@@ -1,0 +1,45 @@
+name: 01-Coaching-Regression
+on:
+  push:
+    branches: [master]
+    paths:
+      - "01_Coaching/**"
+      - ".github/workflows/01-coaching-regression.yml"
+  pull_request:
+    paths:
+      - "01_Coaching/**"
+      - ".github/workflows/01-coaching-regression.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install statistical dependency
+        run: python -m pip install --disable-pip-version-check scipy
+      - name: Run coaching tests
+        working-directory: 01_Coaching
+        run: python -m unittest -v test_phan_tich_pythagoras.py test_kiem_dinh_thong_ke.py
+      - name: Validate question corpus
+        run: |
+          python - <<'PY'
+          import json
+          from collections import Counter
+          from pathlib import Path
+          data = json.loads(Path("01_Coaching/cau_hoi_doi_chung.json").read_text(encoding="utf-8"))
+          prompts = data["prompts"]
+          counts = Counter(item["topic"] for item in prompts)
+          assert len(prompts) == 100, len(prompts)
+          assert len({item["prompt_id"] for item in prompts}) == 100
+          assert len(counts) == 5, counts
+          assert set(counts.values()) == {20}, counts
+          assert all(item["response_words_min"] == 150 and item["response_words_max"] == 250 for item in prompts)
+          print({"prompt_count": len(prompts), "topic_counts": dict(counts)})
+          PY
