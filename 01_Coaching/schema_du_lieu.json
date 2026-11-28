@@ -1,0 +1,57 @@
+{
+  "schema": "01_COACHING_RESPONSE_V1",
+  "required": [
+    "model",
+    "prompt_id",
+    "topic",
+    "text"
+  ],
+  "properties": {
+    "model": {
+      "type": "string"
+    },
+    "prompt_id": {
+      "type": "string"
+    },
+    "topic": {
+      "type": "string"
+    },
+    "text": {
+      "type": "string",
+      "description": "Phản hồi nguyên văn, không làm sạch"
+    },
+    "run_id": {
+      "type": "string"
+    },
+    "replicate": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "provider": {
+      "type": "string"
+    },
+    "model_version": {
+      "type": "string"
+    },
+    "temperature": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 2
+    },
+    "seed": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "timestamp_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "raw_response_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  },
+  "additionalProperties": true
+}
