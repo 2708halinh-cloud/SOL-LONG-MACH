@@ -5,7 +5,9 @@ Bộ câu hỏi gồm **100 prompt**, chia đều 20 prompt cho mỗi nhóm: kho
 ## Vật mang
 - `cau_hoi_doi_chung.json`: nguyên văn 100 prompt và metadata.
 - `schema_du_lieu.json`: hợp đồng dữ liệu phản hồi.
+- `ke_hoach_thu_thap.json`: ma trận lấy mẫu DeepSeek/GPT/Gemini và điều kiện phiên sạch.
 - `phan_tich_pythagoras.py`: làm sạch và tính chỉ số.
+- `kiem_dinh_thong_ke.py`: ANOVA, Kruskal–Wallis, η² và Mann–Whitney U hiệu chỉnh Bonferroni.
 - `test_phan_tich_pythagoras.py`: kiểm thử đơn vị.
 - `QUY_TRINH_THU_THAP_VA_KIEM_DINH.md`: quy trình thực nghiệm.
 
