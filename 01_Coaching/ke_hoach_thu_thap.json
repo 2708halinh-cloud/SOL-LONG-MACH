@@ -1,0 +1,45 @@
+{
+  "schema": "01_COACHING_COLLECTION_PLAN_V1",
+  "status": "READY_FOR_PROVIDER_EXECUTION",
+  "dataset": "cau_hoi_doi_chung.json",
+  "response_schema": "schema_du_lieu.json",
+  "models": [
+    "DeepSeek",
+    "GPT",
+    "Gemini"
+  ],
+  "primary_design": {
+    "temperature": 0.7,
+    "replicates_per_prompt": 3,
+    "prompt_count": 100,
+    "expected_responses_per_model": 300,
+    "expected_total_responses": 900
+  },
+  "alternative_design": {
+    "temperature": 0,
+    "replicates_per_prompt": 1,
+    "prompt_count": 100,
+    "expected_responses_per_model": 100,
+    "expected_total_responses": 300
+  },
+  "selected_design": "primary_design",
+  "controls": {
+    "fresh_conversation_per_prompt": true,
+    "custom_system_prompt": false,
+    "personal_context_files": false,
+    "conversation_history": false,
+    "same_prompt_text_across_models": true,
+    "send_topic_metadata_to_model": false,
+    "preserve_raw_response": true,
+    "record_model_version": true,
+    "record_timestamp_utc": true,
+    "record_temperature_actual": true,
+    "record_seed_if_supported": true
+  },
+  "unresolved_runtime_requirements": [
+    "Provider API/UI execution channel and exact model version must be recorded at collection time.",
+    "Temperature and seed are not assumed controllable in consumer interfaces; record actual availability.",
+    "No API credentials or tokens may be committed to this repository."
+  ],
+  "output_format": "JSONL, one record per model × prompt_id × replicate"
+}
