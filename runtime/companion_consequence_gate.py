@@ -142,6 +142,29 @@ def execute_with_causal_gate(action: dict[str, Any], target_root: Path,
     verified = actual_hash == simulation.candidate_sha256
     return CausalExecution(True, simulation, actual_hash, verified)
 
+class CausalGate:
+    """Callable pre-execution gate used by ToolRouter for local file mutations."""
+    def simulate_causal_paths(self, action: dict[str, Any], target_root: Path) -> CausalSimulation:
+        return simulate_causal_paths(action, target_root)
+
+    def execute_guarded_action(self, action: dict[str, Any], target_root: Path,
+                               writer: Callable[[], Any]) -> tuple[Any, CausalExecution]:
+        simulation = self.simulate_causal_paths(action, target_root)
+        if not simulation.allowed:
+            raise CausalGateBlocked(";".join(simulation.reasons))
+        result_box: list[Any] = []
+        execution = execute_with_causal_gate(action, target_root,
+            lambda: result_box.append(writer()))
+        if not execution.readback_verified:
+            raise RuntimeError("CAUSAL_READBACK_MISMATCH")
+        return (result_box[0] if result_box else None), execution
+
+
+def execute_guarded_action(action: dict[str, Any], target_root: Path,
+                           writer: Callable[[], Any]) -> tuple[Any, CausalExecution]:
+    return CausalGate().execute_guarded_action(action, target_root, writer)
+
+
 def _file_evidence(path: Path, claimed_sha256: str) -> bool:
     if not path.is_file() or path.is_symlink() or len(claimed_sha256) != 64:
         return False
