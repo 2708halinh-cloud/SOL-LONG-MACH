@@ -20,7 +20,7 @@ from pydantic import BaseModel, Field, ConfigDict, model_validator
 from jsonschema import Draft202012Validator
 
 # Load the repository-owned gate relative to this runtime file.
-_REPO_ROOT = Path(__file__).resolve().parents[4]
+_REPO_ROOT = Path(__file__).resolve().parents[5]
 if str(_REPO_ROOT) not in __import__("sys").path:
     __import__("sys").path.insert(0, str(_REPO_ROOT))
 from runtime.companion_consequence_gate import CausalGate, CausalGateBlocked
@@ -386,9 +386,9 @@ class ToolRouter:
                 if not valid:
                     attempts.append({"tool_id": tool.content_id, "reason": "PAYLOAD_READBACK_INVALID"})
                     continue
-                return {"status": "TOOL_RESULT_UNVERIFIED", "tool_id": tool.content_id,
-                        "version": tool.version, "payload": result, "attempts": attempts,
-                        "readback_verified": False}
+                return {"status": "TOOL_RESULT_READBACK_VERIFIED" if mutation_caps else "TOOL_RESULT_UNVERIFIED",
+                        "tool_id": tool.content_id, "version": tool.version, "payload": result,
+                        "attempts": attempts, "readback_verified": bool(mutation_caps)}
             except CausalGateBlocked as exc:
                 attempts.append({"tool_id": tool.content_id, "reason": "CAUSAL_GATE_BLOCKED:" + str(exc)})
             except (Exception,) as exc:  # local fallback, preserving failure class only
