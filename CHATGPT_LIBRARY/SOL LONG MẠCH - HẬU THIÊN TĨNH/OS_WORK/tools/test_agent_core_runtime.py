@@ -208,7 +208,7 @@ class RuntimeTests(unittest.TestCase):
                                  "allow_replace": True}
         out = r.execute("files", "file:write",
                         {"path": str(target), "content": "changed"}, live)
-        self.assertEqual(out["status"], "NO_AUTHORIZED_VALID_RESULT")
+        self.assertEqual(out["status"], "MUTATION_BLOCKED_NO_RETRY")
         self.assertEqual(calls, [])
         self.assertEqual(target.read_text(encoding="utf-8"), "original")
 
