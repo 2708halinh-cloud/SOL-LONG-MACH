@@ -374,6 +374,22 @@ class ToolRouter:
                         attempts.append({"tool_id": tool.content_id,
                                          "reason": "CAUSAL_GATE_OPERATION_MISMATCH"})
                         continue
+                    # Bind the simulated target and payload to the actual tool arguments.
+                    argument_path = arguments.get("path")
+                    if not isinstance(argument_path, str):
+                        attempts.append({"tool_id": tool.content_id,
+                                         "reason": "CAUSAL_GATE_ARGUMENT_PATH_REQUIRED"})
+                        continue
+                    expected_path = (Path(causal_root) / causal_action.get("target_relpath", "")).resolve()
+                    actual_path = Path(argument_path).resolve()
+                    if actual_path != expected_path:
+                        attempts.append({"tool_id": tool.content_id,
+                                         "reason": "CAUSAL_GATE_TARGET_ARGUMENT_MISMATCH"})
+                        continue
+                    if expected_operation == "write" and arguments.get("content") != causal_action.get("content"):
+                        attempts.append({"tool_id": tool.content_id,
+                                         "reason": "CAUSAL_GATE_PAYLOAD_ARGUMENT_MISMATCH"})
+                        continue
                     result, causal_execution = self.causal_gate.execute_guarded_action(
                         causal_action, Path(causal_root), lambda: tool.func(**arguments))
                     if not causal_execution.readback_verified:
