@@ -36,9 +36,6 @@ class CausalGate:
 
     def execute_guarded_action(self, action: dict[str, Any], target_root: Path,
                                writer: Callable[[], Any]) -> tuple[Any, CausalExecution]:
-        simulation = self.simulate_causal_paths(action, target_root)
-        if not simulation.allowed:
-            raise CausalGateBlocked(";".join(simulation.reasons))
         result_box: list[Any] = []
         execution = execute_with_causal_gate(action, target_root,
             lambda: result_box.append(writer()))
