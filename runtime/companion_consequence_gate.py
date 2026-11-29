@@ -186,9 +186,16 @@ def evaluate(action: dict[str, Any], target_root: Path) -> GateDecision:
     missing: list[str] = []
     if action.get("source_ref") != SOURCE:
         missing.append("source_identity")
-    for key in ("action_id", "target_relpath", "consequence_ref", "receipt_ref", "readback_sha256"):
+    required_fields = {
+        "action_id": "action_and_exact_target",
+        "target_relpath": "action_and_exact_target",
+        "consequence_ref": "consequence_reference",
+        "receipt_ref": "receipt_reference",
+        "readback_sha256": "target_byte_readback",
+    }
+    for key, missing_name in required_fields.items():
         if not action.get(key):
-            missing.append(key)
+            missing.append(missing_name)
     if action.get("attempted_to_assert_remote_provider_outcome"):
         missing.append("remote_provider_independent_proof")
     rel = action.get("target_relpath")
@@ -197,7 +204,10 @@ def evaluate(action: dict[str, Any], target_root: Path) -> GateDecision:
             target, _ = _resolve_target({"target_relpath": rel}, target_root)
             if not _file_evidence(target, action["readback_sha256"]):
                 missing.append("exact_target_readback_mismatch")
-        except (OSError, CausalGateBlocked):
+        except CausalGateBlocked as exc:
+            missing.append("unsafe_target_outside_root" if str(exc) == "TARGET_OUTSIDE_ROOT"
+                           else "unsafe_or_unreadable_target")
+        except OSError:
             missing.append("unsafe_or_unreadable_target")
     if missing:
         return GateDecision(UNVERIFIED, "Chưa đủ vật chứng; tiếp tục truy hành động và hậu quả.",
