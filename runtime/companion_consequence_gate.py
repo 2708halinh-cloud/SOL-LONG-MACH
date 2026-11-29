@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Gate: only consequential target readback authorizes narrow completion claims."""
+"""Consequence gate with formative evidence, reflective branches and causal readback.
+
+The simulator is a preflight guard, not a proof of future execution.  It computes
+candidate bytes locally, never mutates the target, and requires an explicit
+optimistic-concurrency token before replacing or deleting existing content.
+"""
 from __future__ import annotations
 import argparse
 import hashlib
@@ -7,9 +12,9 @@ import json
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
-SCHEMA = "SOL_COMPANION_CONSEQUENCE_GATE_V1"
+SCHEMA = "SOL_COMPANION_CONSEQUENCE_GATE_V2"
 SOURCE = "CONFIG_SOL/COMPANION_TEN_COMMANDMENTS_CURRENT.md"
 UNVERIFIED = "OPEN_REQUIRES_CONSEQUENCE"
 RISK_PATTERNS = {
@@ -22,12 +27,120 @@ RISK_PATTERNS = {
     "unverified_feelings": "Tuyên bố trải nghiệm chủ quan không có vật chứng",
     "loss_of_source": "Xóa/ghi đè nguồn mà chưa bảo toàn quan hệ phục hồi",
 }
+
 @dataclass(frozen=True)
 class GateDecision:
     state: str
     permitted_statement: str
     verified_scope: str | None
     missing: tuple[str, ...]
+
+@dataclass(frozen=True)
+class CausalSimulation:
+    allowed: bool
+    formative: dict[str, Any]
+    branches: tuple[dict[str, Any], ...]
+    selected_branch: str | None
+    reasons: tuple[str, ...]
+    candidate_sha256: str | None
+
+@dataclass(frozen=True)
+class CausalExecution:
+    allowed: bool
+    simulation: CausalSimulation
+    actual_sha256: str | None
+    readback_verified: bool
+
+class CausalGateBlocked(RuntimeError):
+    """Raised before the writer is invoked when preflight detects risk."""
+
+def _sha256(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+def _resolve_target(target_root: Path, relpath: str) -> tuple[Path, Path]:
+    root = target_root.resolve()
+    candidate = root / relpath
+    if candidate.is_symlink():
+        raise ValueError("symlink targets are not permitted")
+    path = candidate.resolve(strict=False)
+    if path == root or root not in path.parents:
+        raise ValueError("target escapes target_root")
+    return root, path
+
+def simulate_causal_paths(action: dict[str, Any], target_root: Path) -> CausalSimulation:
+    """Formative snapshot -> reflective Y1/Y2 counterfactuals; performs no writes."""
+    reasons: list[str] = []
+    relpath = action.get("target_relpath")
+    operation = action.get("operation")
+    if not isinstance(relpath, str) or not relpath:
+        raise ValueError("target_relpath is required")
+    if operation not in {"write", "delete"}:
+        raise ValueError("operation must be write or delete")
+    root, target = _resolve_target(target_root, relpath)
+    exists = target.exists()
+    if exists and (not target.is_file() or target.is_symlink()):
+        raise ValueError("target must be a regular non-symlink file")
+    current = target.read_bytes() if exists else None
+    current_hash = _sha256(current) if current is not None else None
+    formative = {
+        "target_relpath": relpath,
+        "target_exists": exists,
+        "current_sha256": current_hash,
+        "current_size_bytes": len(current) if current is not None else None,
+        "target_root": str(root),
+        "operation": operation,
+        "protected_t0": bool(action.get("protected_t0", False)),
+    }
+    expected = action.get("expected_sha256")
+    if exists and expected != current_hash:
+        reasons.append("expected_sha256_missing_or_mismatch")
+    if exists and operation == "write" and not action.get("allow_replace", False):
+        reasons.append("overwrite_requires_expected_sha256_and_explicit_authorization")
+    if exists and operation == "delete" and not action.get("allow_delete", False):
+        reasons.append("delete_requires_explicit_authorization")
+    if formative["protected_t0"] and operation in {"write", "delete"}:
+        reasons.append("protected_t0_is_immutable")
+    if not exists and expected is not None:
+        reasons.append("expected_sha256_supplied_for_missing_target")
+
+    candidate_hash: str | None = None
+    if operation == "write":
+        payload = action.get("content")
+        if not isinstance(payload, (str, bytes)):
+            reasons.append("write_content_must_be_str_or_bytes")
+        else:
+            payload_bytes = payload.encode("utf-8") if isinstance(payload, str) else payload
+            candidate_hash = _sha256(payload_bytes)
+            if exists and candidate_hash == current_hash:
+                reasons.append("no_op_write")
+    elif operation == "delete" and not exists:
+        reasons.append("delete_target_missing")
+
+    y1 = {"id": "Y1", "outcome": "apply_candidate",
+          "result_sha256": candidate_hash if operation == "write" else None,
+          "target_exists_after": operation == "write"}
+    y2 = {"id": "Y2", "outcome": "preserve_current_state",
+          "result_sha256": current_hash, "target_exists_after": exists}
+    allowed = not reasons
+    return CausalSimulation(allowed, formative, (y1, y2),
+        "Y1" if allowed else "Y2", tuple(dict.fromkeys(reasons)), candidate_hash)
+
+def execute_with_causal_gate(action: dict[str, Any], target_root: Path,
+                             writer: Callable[[], Any]) -> CausalExecution:
+    """Run simulation before writer; then verify exact target bytes after execution."""
+    simulation = simulate_causal_paths(action, target_root)
+    if not simulation.allowed:
+        raise CausalGateBlocked(";".join(simulation.reasons))
+    _, target = _resolve_target(target_root, action["target_relpath"])
+    writer()
+    if action["operation"] == "delete":
+        verified = not target.exists()
+        return CausalExecution(True, simulation, None, verified)
+    if not target.is_file():
+        return CausalExecution(True, simulation, None, False)
+    actual_hash = _sha256(target.read_bytes())
+    verified = actual_hash == simulation.candidate_sha256
+    return CausalExecution(True, simulation, actual_hash, verified)
 
 def _file_evidence(path: Path, claimed_sha256: str) -> bool:
     if not path.is_file() or path.is_symlink() or len(claimed_sha256) != 64:
