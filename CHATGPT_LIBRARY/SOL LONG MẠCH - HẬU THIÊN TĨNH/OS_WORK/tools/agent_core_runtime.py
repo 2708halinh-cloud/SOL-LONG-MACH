@@ -20,7 +20,7 @@ from pydantic import BaseModel, Field, ConfigDict, model_validator
 from jsonschema import Draft202012Validator
 
 # Resolve the repository-owned causal gate from this runtime's stable location.
-_REPO_ROOT = Path(__file__).resolve().parents[3]
+_REPO_ROOT = Path(__file__).resolve().parents[4]
 if str(_REPO_ROOT) not in __import__("sys").path:
     __import__("sys").path.insert(0, str(_REPO_ROOT))
 from runtime.companion_consequence_gate import CausalGate, CausalGateBlocked
