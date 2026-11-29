@@ -401,14 +401,24 @@ class ToolRouter:
                 valid = (validator(result) if validator else (result is not None and result != {} and result != ""))
                 if not valid:
                     attempts.append({"tool_id": tool.content_id, "reason": "PAYLOAD_READBACK_INVALID"})
+                    if mutation_caps:
+                        return {"status": "MUTATION_READBACK_VERIFIED_TOOL_PAYLOAD_INVALID",
+                                "tool_id": tool.content_id, "version": tool.version,
+                                "payload": result, "attempts": attempts, "readback_verified": True}
                     continue
                 return {"status": "TOOL_RESULT_READBACK_VERIFIED" if mutation_caps else "TOOL_RESULT_UNVERIFIED",
                         "tool_id": tool.content_id, "version": tool.version, "payload": result,
                         "attempts": attempts, "readback_verified": bool(mutation_caps)}
             except CausalGateBlocked as exc:
                 attempts.append({"tool_id": tool.content_id, "reason": "CAUSAL_GATE_BLOCKED:" + str(exc)})
-            except (Exception,) as exc:  # local fallback, preserving failure class only
+                if operation in self.MUTATING_FILE_CAPABILITIES:
+                    return {"status": "MUTATION_BLOCKED_NO_RETRY", "attempts": attempts,
+                            "readback_verified": False}
+            except (Exception,) as exc:  # unknown mutation outcome must never trigger a second writer
                 attempts.append({"tool_id": tool.content_id, "reason": "CALL_FAILED:" + type(exc).__name__})
+                if operation in self.MUTATING_FILE_CAPABILITIES:
+                    return {"status": "MUTATION_OUTCOME_UNKNOWN_NO_RETRY", "attempts": attempts,
+                            "readback_verified": False}
         return {"status": "NO_AUTHORIZED_VALID_RESULT", "attempts": attempts,
                 "readback_verified": False, "next": "TRY_OTHER_AUTHORIZED_GROUP_OR_PAUSE"}
 
