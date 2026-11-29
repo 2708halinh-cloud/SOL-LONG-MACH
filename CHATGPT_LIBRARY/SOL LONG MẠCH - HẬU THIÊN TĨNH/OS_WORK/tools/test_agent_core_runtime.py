@@ -133,6 +133,31 @@ class RuntimeTests(unittest.TestCase):
         self.assertTrue(target.is_file())
         self.assertEqual(target.read_text(encoding="utf-8"), "verified-payload")
 
+    def test_file_mutation_target_argument_mismatch_never_invokes_tool(self):
+        calls = []
+        def write_file(path: str, content: str) -> dict:
+            calls.append("WRITE")
+            Path(path).write_text(content, encoding="utf-8")
+            return {"written": path}
+        schema = {"type": "object", "properties": {
+            "path": {"type": "string"}, "content": {"type": "string"}},
+            "required": ["path", "content"], "additionalProperties": False}
+        target = Path(self.temp.name) / "guarded.txt"
+        other = Path(self.temp.name) / "other.txt"
+        r = ToolRouter()
+        r.register_tool(group_key="files", capabilities=["file:write"], version="1.0.0",
+                        argument_schema=schema)(write_file)
+        live = self.live(("file:write",))
+        live["causal_target_root"] = self.temp.name
+        live["causal_action"] = {"operation": "write", "target_relpath": "guarded.txt",
+                                 "content": "payload"}
+        out = r.execute("files", "file:write",
+                        {"path": str(other), "content": "payload"}, live)
+        self.assertEqual(out["status"], "NO_AUTHORIZED_VALID_RESULT")
+        self.assertEqual(out["attempts"][0]["reason"], "CAUSAL_GATE_TARGET_ARGUMENT_MISMATCH")
+        self.assertEqual(calls, [])
+        self.assertFalse(other.exists())
+
     def test_file_mutation_hash_mismatch_never_invokes_tool(self):
         calls = []
         def write_file(path: str, content: str) -> dict:
