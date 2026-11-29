@@ -361,7 +361,7 @@ class ToolRouter:
                 attempts.append({"tool_id": tool.content_id, "reason": reason})
                 continue
             try:
-                mutation_caps = tool.capabilities & self.MUTATING_FILE_CAPABILITIES
+                mutation_caps = (tool.capabilities & self.MUTATING_FILE_CAPABILITIES) if operation in self.MUTATING_FILE_CAPABILITIES else frozenset()
                 if mutation_caps:
                     causal_action = live.get("causal_action")
                     causal_root = live.get("causal_target_root")
