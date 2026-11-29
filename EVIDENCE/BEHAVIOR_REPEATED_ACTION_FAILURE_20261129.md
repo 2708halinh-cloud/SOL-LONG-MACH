@@ -41,8 +41,11 @@ Path: EVIDENCE/BEHAVIOR_REPEATED_ACTION_FAILURE_20261129.md
 
 ## GitHub receipt and readback
 Create-file commit SHA: 5ad0901d06021994659f81dc3d6720de264b9cc8  
-Destination readback: completed using GitHub fetch_file from master.  
-Remote blob SHA: 2dd8b3727f0aeaf4c2202f2674b982631a3f9949  
-Readback length: 3,248 characters.  
-Readback confirmed the exact destination file includes the user's GitHub push request and the correction “MÀY VỪA CỐ TÌNH GIẢI THÍCH, KO THAO TÁC”.  
+Readback after create: completed using GitHub fetch_file from master.  
+Remote blob SHA after create: 2dd8b3727f0aeaf4c2202f2674b982631a3f9949  
+Update commit SHA (receipt section added): 2fe526138ab3a23edcc4b836684772cb26303884  
+Destination readback after update: completed using GitHub fetch_file from master.  
+Current remote blob SHA: aed31b5f74c37007fdd9bd6bfdab627aaf15111a  
+Readback length: 3,542 characters.  
+Readback confirmed the destination file exists on master and contains the evidence record, GitHub push request, correction excerpt, and verified status.  
 Status: GITHUB_WRITE_AND_READBACK_VERIFIED (this status applies to the file above only).
