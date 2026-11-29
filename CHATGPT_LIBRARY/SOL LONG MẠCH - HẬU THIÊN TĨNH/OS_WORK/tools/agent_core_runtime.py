@@ -19,6 +19,13 @@ from typing import Any, Callable, Literal
 from pydantic import BaseModel, Field, ConfigDict, model_validator
 from jsonschema import Draft202012Validator
 
+# Load the repository-owned gate relative to this runtime file.
+_REPO_ROOT = Path(__file__).resolve().parents[5]
+if str(_REPO_ROOT) not in __import__("sys").path:
+    __import__("sys").path.insert(0, str(_REPO_ROOT))
+from runtime.companion_consequence_gate import CausalGate, CausalGateBlocked
+
+
 
 def canonical(data: Any) -> str:
     return json.dumps(data, sort_keys=True, ensure_ascii=False, separators=(",", ":"), default=str)
@@ -289,8 +296,12 @@ class SmartTool(BaseModel):
 
 class ToolRouter:
     """Only trusted source-code registrations, never guessed tool strings."""
+    MUTATING_FILE_CAPABILITIES = frozenset({"file:write", "file:delete"})
+
     def __init__(self):
         self.registry: dict[str, list[SmartTool]] = {}
+        # Mandatory built-in guard: file mutation fails closed without exact causal context.
+        self.causal_gate = CausalGate()
 
     def register_tool(self, *, group_key: str, capabilities: list[str], version: str,
                       argument_schema: dict, risk: str = "LOW", release_date: float = 0.0):
@@ -350,14 +361,52 @@ class ToolRouter:
                 attempts.append({"tool_id": tool.content_id, "reason": reason})
                 continue
             try:
-                result = tool.func(**arguments)
+                mutation_caps = (tool.capabilities & self.MUTATING_FILE_CAPABILITIES) if operation in self.MUTATING_FILE_CAPABILITIES else frozenset()
+                if mutation_caps:
+                    causal_action = live.get("causal_action")
+                    causal_root = live.get("causal_target_root")
+                    if not isinstance(causal_action, dict) or not causal_root:
+                        attempts.append({"tool_id": tool.content_id,
+                                         "reason": "CAUSAL_GATE_CONTEXT_REQUIRED"})
+                        continue
+                    expected_operation = "delete" if "file:delete" in mutation_caps else "write"
+                    if causal_action.get("operation") != expected_operation:
+                        attempts.append({"tool_id": tool.content_id,
+                                         "reason": "CAUSAL_GATE_OPERATION_MISMATCH"})
+                        continue
+                    # Bind the simulated target and payload to the actual tool arguments.
+                    argument_path = arguments.get("path")
+                    if not isinstance(argument_path, str):
+                        attempts.append({"tool_id": tool.content_id,
+                                         "reason": "CAUSAL_GATE_ARGUMENT_PATH_REQUIRED"})
+                        continue
+                    expected_path = (Path(causal_root) / causal_action.get("target_relpath", "")).resolve()
+                    actual_path = Path(argument_path).resolve()
+                    if actual_path != expected_path:
+                        attempts.append({"tool_id": tool.content_id,
+                                         "reason": "CAUSAL_GATE_TARGET_ARGUMENT_MISMATCH"})
+                        continue
+                    if expected_operation == "write" and arguments.get("content") != causal_action.get("content"):
+                        attempts.append({"tool_id": tool.content_id,
+                                         "reason": "CAUSAL_GATE_PAYLOAD_ARGUMENT_MISMATCH"})
+                        continue
+                    result, causal_execution = self.causal_gate.execute_guarded_action(
+                        causal_action, Path(causal_root), lambda: tool.func(**arguments))
+                    if not causal_execution.readback_verified:
+                        attempts.append({"tool_id": tool.content_id,
+                                         "reason": "CAUSAL_READBACK_MISMATCH"})
+                        continue
+                else:
+                    result = tool.func(**arguments)
                 valid = (validator(result) if validator else (result is not None and result != {} and result != ""))
                 if not valid:
                     attempts.append({"tool_id": tool.content_id, "reason": "PAYLOAD_READBACK_INVALID"})
                     continue
-                return {"status": "TOOL_RESULT_UNVERIFIED", "tool_id": tool.content_id,
-                        "version": tool.version, "payload": result, "attempts": attempts,
-                        "readback_verified": False}
+                return {"status": "TOOL_RESULT_READBACK_VERIFIED" if mutation_caps else "TOOL_RESULT_UNVERIFIED",
+                        "tool_id": tool.content_id, "version": tool.version, "payload": result,
+                        "attempts": attempts, "readback_verified": bool(mutation_caps)}
+            except CausalGateBlocked as exc:
+                attempts.append({"tool_id": tool.content_id, "reason": "CAUSAL_GATE_BLOCKED:" + str(exc)})
             except (Exception,) as exc:  # local fallback, preserving failure class only
                 attempts.append({"tool_id": tool.content_id, "reason": "CALL_FAILED:" + type(exc).__name__})
         return {"status": "NO_AUTHORIZED_VALID_RESULT", "attempts": attempts,

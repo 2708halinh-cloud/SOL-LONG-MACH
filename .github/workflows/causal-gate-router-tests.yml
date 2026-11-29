@@ -1,0 +1,35 @@
+name: Causal Gate Router Tests
+# Regression rerun after ToolRouter mutation classification correction.
+
+on:
+  pull_request:
+    paths:
+      - "runtime/companion_consequence_gate.py"
+      - "CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/OS_WORK/tools/agent_core_runtime.py"
+      - "CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/OS_WORK/tools/test_agent_core_runtime.py"
+      - "CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/OS_WORK/tools/causal_gate_router_tests.py"
+      - ".github/workflows/causal-gate-router-tests.yml"
+  push:
+    branches:
+      - "integrate/causal-gate-toolrouter"
+
+jobs:
+  python-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install runtime dependencies
+        run: python -m pip install "pydantic>=2" "jsonschema>=4"
+      - name: Run ToolRouter regression suite
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+        run: |
+          cd "CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/OS_WORK/tools"
+          python -m unittest -v test_agent_core_runtime.py
+      - name: Run companion causal gate suite
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+        run: python -m unittest discover -s tests -p "test_companion_consequence_gate.py" -v
