@@ -40,6 +40,9 @@ Branch: master
 Path: EVIDENCE/BEHAVIOR_REPEATED_ACTION_FAILURE_20261129.md
 
 ## GitHub receipt and readback
-Commit SHA: pending actual create-file result.  
-Destination readback: pending fetch from GitHub.  
-Status: OPEN until actual commit and readback confirm the remote file contents.
+Create-file commit SHA: 5ad0901d06021994659f81dc3d6720de264b9cc8  
+Destination readback: completed using GitHub fetch_file from master.  
+Remote blob SHA: 2dd8b3727f0aeaf4c2202f2674b982631a3f9949  
+Readback length: 3,248 characters.  
+Readback confirmed the exact destination file includes the user's GitHub push request and the correction “MÀY VỪA CỐ TÌNH GIẢI THÍCH, KO THAO TÁC”.  
+Status: GITHUB_WRITE_AND_READBACK_VERIFIED (this status applies to the file above only).
