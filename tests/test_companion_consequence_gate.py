@@ -4,7 +4,8 @@ import tempfile
 import unittest
 from pathlib import Path
 from runtime.companion_consequence_gate import (
-    SOURCE, UNVERIFIED, RISK_PATTERNS, append_receipt, companion_signal, evaluate
+    SOURCE, UNVERIFIED, RISK_PATTERNS, append_receipt, companion_signal, evaluate,
+    CausalGateBlocked, simulate_causal_paths, execute_with_causal_gate
 )
 
 class CompanionConsequenceGateTests(unittest.TestCase):
@@ -49,6 +50,39 @@ class CompanionConsequenceGateTests(unittest.TestCase):
             second = append_receipt(Path(path), event)
             self.assertEqual(first, second)
             self.assertEqual(json.loads(first.read_text()), event)
+
+    def test_formative_reflective_simulation_blocks_unapproved_overwrite(self):
+        with tempfile.TemporaryDirectory() as path:
+            target = Path(path) / "source.txt"
+            target.write_bytes(b"STAMP_T0")
+            result = simulate_causal_paths({"operation": "write", "target_relpath": "source.txt",
+                "content": "replacement"}, Path(path))
+            self.assertFalse(result.allowed)
+            self.assertIn("overwrite_requires_expected_sha256_and_explicit_authorization", result.reasons)
+            self.assertEqual(target.read_bytes(), b"STAMP_T0")
+            self.assertEqual([branch["id"] for branch in result.branches], ["Y1", "Y2"])
+
+    def test_hash_mismatch_blocks_before_writer_runs(self):
+        with tempfile.TemporaryDirectory() as path:
+            target = Path(path) / "data.txt"
+            target.write_bytes(b"original")
+            calls = []
+            with self.assertRaises(CausalGateBlocked):
+                execute_with_causal_gate({"operation": "write", "target_relpath": "data.txt",
+                    "content": "changed", "expected_sha256": "0" * 64,
+                    "allow_replace": True}, Path(path),
+                    lambda: calls.append("WRITE"))
+            self.assertEqual(calls, [])
+            self.assertEqual(target.read_bytes(), b"original")
+
+    def test_new_file_write_requires_simulation_and_readback(self):
+        with tempfile.TemporaryDirectory() as path:
+            target = Path(path) / "new.txt"
+            result = execute_with_causal_gate({"operation": "write", "target_relpath": "new.txt",
+                "content": "new-data"}, Path(path), lambda: target.write_text("new-data", encoding="utf-8"))
+            self.assertTrue(result.allowed)
+            self.assertEqual(result.actual_sha256, hashlib.sha256(b"new-data").hexdigest())
+            self.assertEqual(target.read_text(), "new-data")
 
 if __name__ == "__main__":
     unittest.main()
