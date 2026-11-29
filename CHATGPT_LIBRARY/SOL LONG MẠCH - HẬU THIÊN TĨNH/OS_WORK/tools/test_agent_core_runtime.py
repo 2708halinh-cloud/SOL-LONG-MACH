@@ -158,6 +158,35 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(calls, [])
         self.assertFalse(other.exists())
 
+    def test_mutation_exception_never_falls_back_to_second_writer(self):
+        calls = []
+        target = Path(self.temp.name) / "uncertain.txt"
+        def first_writer(path: str, content: str) -> dict:
+            calls.append("first")
+            Path(path).write_text(content, encoding="utf-8")
+            raise RuntimeError("provider returned after write")
+        def second_writer(path: str, content: str) -> dict:
+            calls.append("second")
+            Path(path).write_text(content, encoding="utf-8")
+            return {"written": path}
+        schema = {"type": "object", "properties": {
+            "path": {"type": "string"}, "content": {"type": "string"}},
+            "required": ["path", "content"], "additionalProperties": False}
+        r = ToolRouter()
+        r.register_tool(group_key="files", capabilities=["file:write"], version="2.0.0",
+                        argument_schema=schema)(first_writer)
+        r.register_tool(group_key="files", capabilities=["file:write"], version="1.0.0",
+                        argument_schema=schema)(second_writer)
+        live = self.live(("file:write",))
+        live["causal_target_root"] = self.temp.name
+        live["causal_action"] = {"operation": "write", "target_relpath": "uncertain.txt",
+                                 "content": "written-before-error"}
+        out = r.execute("files", "file:write",
+                        {"path": str(target), "content": "written-before-error"}, live)
+        self.assertEqual(out["status"], "MUTATION_OUTCOME_UNKNOWN_NO_RETRY")
+        self.assertEqual(calls, ["first"])
+        self.assertEqual(target.read_text(encoding="utf-8"), "written-before-error")
+
     def test_file_mutation_hash_mismatch_never_invokes_tool(self):
         calls = []
         def write_file(path: str, content: str) -> dict:
