@@ -205,7 +205,8 @@ def evaluate(action: dict[str, Any], target_root: Path) -> GateDecision:
             if not _file_evidence(target, action["readback_sha256"]):
                 missing.append("exact_target_readback_mismatch")
         except CausalGateBlocked as exc:
-            missing.append("unsafe_target_outside_root" if str(exc) == "TARGET_OUTSIDE_ROOT"
+            missing.append("unsafe_target_outside_root" if str(exc) in {
+                "TARGET_OUTSIDE_ROOT", "PATH_TRAVERSAL_REJECTED"}
                            else "unsafe_or_unreadable_target")
         except OSError:
             missing.append("unsafe_or_unreadable_target")
