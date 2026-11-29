@@ -129,7 +129,7 @@ class RuntimeTests(unittest.TestCase):
                                  "content": "verified-payload"}
         out = r.execute("files", "file:write",
                         {"path": str(target), "content": "verified-payload"}, live)
-        self.assertEqual(out["status"], "TOOL_RESULT_UNVERIFIED")
+        self.assertEqual(out["status"], "TOOL_RESULT_READBACK_VERIFIED")
         self.assertTrue(target.is_file())
         self.assertEqual(target.read_text(encoding="utf-8"), "verified-payload")
 
