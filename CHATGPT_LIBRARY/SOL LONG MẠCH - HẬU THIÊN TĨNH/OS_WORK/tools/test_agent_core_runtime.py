@@ -93,6 +93,71 @@ class RuntimeTests(unittest.TestCase):
         r=ToolRouter()
         r.register_tool(group_key='files',capabilities=['file:read'],version='1.0.0',risk='HIGH',argument_schema=SCHEMA)(alpha)
         self.assertEqual(r.execute('files','file:read',{'path':'ok'},self.live())['attempts'][0]['reason'],'HITL_APPROVAL_REQUIRED')
+    def test_file_mutation_fails_closed_without_causal_context(self):
+        calls = []
+        def write_file(path: str, content: str) -> dict:
+            calls.append("WRITE")
+            Path(path).write_text(content, encoding="utf-8")
+            return {"written": path}
+        schema = {"type": "object", "properties": {
+            "path": {"type": "string"}, "content": {"type": "string"}},
+            "required": ["path", "content"], "additionalProperties": False}
+        r = ToolRouter()
+        r.register_tool(group_key="files", capabilities=["file:write"], version="1.0.0",
+                        argument_schema=schema)(write_file)
+        out = r.execute("files", "file:write",
+                        {"path": str(Path(self.temp.name) / "new.txt"), "content": "payload"},
+                        self.live(("file:write",)))
+        self.assertEqual(out["status"], "NO_AUTHORIZED_VALID_RESULT")
+        self.assertEqual(out["attempts"][0]["reason"], "CAUSAL_GATE_CONTEXT_REQUIRED")
+        self.assertEqual(calls, [])
+
+    def test_file_mutation_runs_through_gate_and_readback(self):
+        def write_file(path: str, content: str) -> dict:
+            Path(path).write_text(content, encoding="utf-8")
+            return {"written": path}
+        schema = {"type": "object", "properties": {
+            "path": {"type": "string"}, "content": {"type": "string"}},
+            "required": ["path", "content"], "additionalProperties": False}
+        target = Path(self.temp.name) / "guarded.txt"
+        r = ToolRouter()
+        r.register_tool(group_key="files", capabilities=["file:write"], version="1.0.0",
+                        argument_schema=schema)(write_file)
+        live = self.live(("file:write",))
+        live["causal_target_root"] = self.temp.name
+        live["causal_action"] = {"operation": "write", "target_relpath": "guarded.txt",
+                                 "content": "verified-payload"}
+        out = r.execute("files", "file:write",
+                        {"path": str(target), "content": "verified-payload"}, live)
+        self.assertEqual(out["status"], "TOOL_RESULT_UNVERIFIED")
+        self.assertTrue(target.is_file())
+        self.assertEqual(target.read_text(encoding="utf-8"), "verified-payload")
+
+    def test_file_mutation_hash_mismatch_never_invokes_tool(self):
+        calls = []
+        def write_file(path: str, content: str) -> dict:
+            calls.append("WRITE")
+            Path(path).write_text(content, encoding="utf-8")
+            return {"written": path}
+        schema = {"type": "object", "properties": {
+            "path": {"type": "string"}, "content": {"type": "string"}},
+            "required": ["path", "content"], "additionalProperties": False}
+        target = Path(self.temp.name) / "existing.txt"
+        target.write_text("original", encoding="utf-8")
+        r = ToolRouter()
+        r.register_tool(group_key="files", capabilities=["file:write"], version="1.0.0",
+                        argument_schema=schema)(write_file)
+        live = self.live(("file:write",))
+        live["causal_target_root"] = self.temp.name
+        live["causal_action"] = {"operation": "write", "target_relpath": "existing.txt",
+                                 "content": "changed", "expected_sha256": "0" * 64,
+                                 "allow_replace": True}
+        out = r.execute("files", "file:write",
+                        {"path": str(target), "content": "changed"}, live)
+        self.assertEqual(out["status"], "NO_AUTHORIZED_VALID_RESULT")
+        self.assertEqual(calls, [])
+        self.assertEqual(target.read_text(encoding="utf-8"), "original")
+
     def test_retry_after_empty_and_exception(self):
         r=ToolRouter()
         r.register_tool(group_key='files',capabilities=['file:read'],version='3.0.0',argument_schema=SCHEMA)(hollow)
