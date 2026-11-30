@@ -186,3 +186,12 @@ Counts are point-in-time channel inventory values, not counts of matching incide
 - This directly correlates the repeated listener-enumeration failures with the current stopped WinRM service state. It does not prove the exact service state at every historical event timestamp.
 - A 30-day System-log search for Service Control Manager Event IDs 7036, 7040, and 7045 with WinRM/Windows Remote Management in the message returned zero records. No service transition time was recovered from that query.
 - The separate Desktop Commander connection remained available during this collection; WinRM being stopped does not mean that separate transport was stopped.
+
+
+## Additional control-channel search for Codex sandbox blocking
+- A 30-day keyword search for `OpenAI.Codex`, `CodexSandboxService`, `codex-windows-sandbox-service`, and `G:\\OS_Workspace\\.codex` returned zero matching messages in:
+  - `Microsoft-Windows-CodeIntegrity/Operational` (1,364 records queried).
+  - `Microsoft-Windows-AppLocker/EXE and DLL` (33 records queried).
+  - `Microsoft-Windows-AppLocker/MSI and Script` (308 records queried).
+  - `Microsoft-Windows-Windows Defender/Operational` (1,529 records queried).
+- This bounded message search found no matching Codex-specific block/detection record in those channels. It does not establish that no security control acted; events may be logged under other names or channels, or not retained.
