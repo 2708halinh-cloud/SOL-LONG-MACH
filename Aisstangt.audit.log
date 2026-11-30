@@ -355,3 +355,22 @@ Mỗi lần chạy, không chỉ kiểm tra/ghi nhật ký dừng: chủ động
 - Not verified: current live Drive metadata/parent IDs, read-first document bodies, TESSERACT_OS runtime/ledger files, local Windows/WSL paths.
 - No source writes, merges, or local nạp were performed. The previously committed merge EVT-20261123-0002 (3,028 items) was not rerun.
 - This record contains no secret credentials.
+
+
+## AUTOMATION AUDIT — User reissued append-only stop-evidence instructions; audit continuation (2026-11-30 12:52 +07)
+
+### USER (verbatim; repeated task instruction)
+Mỗi lần chạy, rà soát lịch sử hội thoại ChatGPT kể từ lần kiểm tra trước và tìm các sự kiện mới có dấu hiệu tác vụ được yêu cầu tiếp tục nhưng phản hồi lại dừng, nói “chưa làm xong”, “chưa nạp”, chỉ đưa NEXT/kế hoạch thay vì hành động, hoặc lặp lại giới hạn mà không thử nguồn/công cụ đã có. Không suy diễn ý định nội tâm; ghi nguyên văn lời người dùng và assistant, thời điểm, hành động/công cụ thực tế đã được xác nhận, phân biệt VERIFIED / UNVERIFIED / BLOCKED. Nếu có sự kiện mới, append-only vào GitHub 2708halinh-cloud/SOL-LONG-MACH, file master/Aisstangt.audit.log (branch master): fetch bản hiện tại, thêm một mục mới với marker và timestamp, update dựa trên blob SHA hiện tại, sau đó fetch readback để xác minh marker/nội dung. Không sửa/xóa/rewrite mục cũ, không gộp trùng; chỉ append sự kiện mới, giữ nguyên lời cáo buộc “cố tình stop” như lời người dùng đã nêu, không hạ thành kết luận “chỉ là cáo buộc” và cũng không tự tuyên bố động cơ là sự thật đã chứng minh. Nếu không có sự kiện mới, ghi kết quả “không phát hiện sự kiện mới trong phạm vi đã rà” (không append file). Nếu GitHub không truy cập được, nêu rõ BLOCKED và giữ nguyên dữ liệu cần ghi trong lần chạy; không tuyên bố đã push/readback. Báo ngắn gọn mỗi lần chạy: số sự kiện mới, commit/link nếu push, readback status, hoặc blocker cụ thể.
+
+### NEW OBSERVABLE EVENTS SINCE THE PREVIOUS CHECK
+- The prior assistant's response to the user's “?” explicitly said the automation had not yet performed a run, and stated: “Chưa có lần chạy tự động nào được xác nhận thực thi cho đến thời điểm này.” That was a status clarification, not source execution.
+- In this audit execution, a GitHub fetch with API path `master/Aisstangt.audit.log` returned 404. This was a path-format error, not proof that the repository/file was unavailable.
+- Corrected fetch using API path `Aisstangt.audit.log` with branch/ref `master` succeeded and returned the current file content and blob SHA `bd884447667c84651ba7d69fcd3c7a3c98991a39`.
+- The successful readback confirmed prior audit content through the 2026-11-30 Library source recovery entry. No update/commit had yet been confirmed at the time this record was composed.
+
+### STATUS
+- Fetch/read of current GitHub source: VERIFIED.
+- Initial 404 path error: VERIFIED.
+- New append and commit: pending until update result.
+- Readback of appended marker: pending until post-write fetch.
+- User's allegation of intentional stopping is preserved as the user's allegation; this entry does not infer hidden motive.
