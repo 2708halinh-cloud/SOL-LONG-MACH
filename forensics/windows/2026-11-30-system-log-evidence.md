@@ -177,3 +177,12 @@ Counts are point-in-time channel inventory values, not counts of matching incide
   - W: = Google Drive account volume; DeviceID `{2d519686-ec2f-11f1-a0a3-010101010000}`.
 - The System log's base device GUID `{042dcf0d-1a8f-3c45-87b7-1a3469d2a54b}` is not the current G: volume DeviceID. The current G:/H: volume identities therefore do not directly match the driver event's base GUID. I:/J: current DeviceIDs do match the two volume GUIDs that the driver event logged as newly created links.
 - This is a historical driver mount-table event plus a later current volume snapshot. Without the intervening mount-manager/device events or readable USN records, the precise transition between the logged G:/H: mount entries and current G:/H: volume identities remains unresolved. It must not be described as proof that W: was deleted or that G: became a Google Drive volume.
+
+
+## WinRM service-state correlation
+- Live `Get-Service WinRM` readback: Status = `Stopped`; StartType = `Manual`.
+- Live `winrm enumerate winrm/config/listener` failed with WSMan error `0x80338012` / decimal `-2144108526`: the client cannot connect because the WinRM destination service is not running/accepting requests.
+- The 14-day WinRM Operational event pattern recorded Event ID 142 with decimal error code `2150858770`, which is the unsigned representation of `0x80338012`; Event ID 161 carried the same “client cannot connect” message.
+- This directly correlates the repeated listener-enumeration failures with the current stopped WinRM service state. It does not prove the exact service state at every historical event timestamp.
+- A 30-day System-log search for Service Control Manager Event IDs 7036, 7040, and 7045 with WinRM/Windows Remote Management in the message returned zero records. No service transition time was recovered from that query.
+- The separate Desktop Commander connection remained available during this collection; WinRM being stopped does not mean that separate transport was stopped.
