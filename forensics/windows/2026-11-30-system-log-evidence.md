@@ -62,3 +62,35 @@ Counts are point-in-time channel inventory values, not counts of matching incide
 - The Google Drive filesystem entries show mount operations and a skipped W: mount-point entry; they do not prove deletion or loss of the contents of W:.
 - The virtual-memory warning is direct evidence of memory pressure at 03:51:05 ICT. It does not establish which process caused the pressure.
 - No Windows Security-log event history has been validated in this collection because access was denied.
+
+
+## Follow-up correlation: Codex sandbox and WinRM (read-only, 2026-11-30)
+
+### Codex sandbox service events
+- Application provider: `CodexSandboxService.OpenAI.Codex`.
+- 30-day event counts observed: ID 1000 = 29; ID 1001 = 10; ID 1002 = 7; ID 1003 = 58; ID 2000 = 5 (109 total).
+- Event ID 1000 explicitly states: “The Codex sandbox service is running.”
+- Event ID 1003 records repeated failures:
+  - “unable to restore package uninstall listener: open the logged-in user's token: An attempt was made to reference a token that does not exist. (os error 1008)”
+  - “skipping sandbox file cleanup because the home could not be pinned” for `G:\\OS_Workspace\\.codex`, with `NtCreateFile: The system cannot find the file specified. (os error 2)`.
+- The same token error and missing-home cleanup warning recur across 2026-11-20 through 2026-11-28. Examples include 2026-11-27 15:12:32–15:12:34, 2026-11-28 02:19:39, 02:29:15–02:29:20, 06:53:29–06:53:32, and 18:25:45–18:25:49 ICT.
+- At collection time the Windows service `CodexSandboxService.OpenAI.Codex` (display name `ChatGPT`) was Running, StartMode Auto, PID 7408, executable under the installed OpenAI.Codex WindowsApps package. This is a current service-state readback, not proof that all sandbox operations succeeded.
+
+### Path readback correlated with the service error
+- `G:\\OS_Workspace` exists; `G:\\OS_Workspace\\.codex` does not exist at collection time.
+- `D:\\PHÒNG CHỈ HUY` exists; `D:\\PHÒNG CHỈ HUY\\.codex` does not exist at collection time.
+- `D:\\PHÒNG CHỈ HUY\\.codex-beta` does exist. Its directory inventory includes `.agents`, `.sandbox`, `AGENTS.md`, `config.toml`, `workspace.json`, `workspacememory.md`, `sessions`, `sqlite`, `plugins`, and other application data. Contents of secrets/auth files were not read.
+- `D:\\Agents\\AGENTS.md` exists (121,509 bytes; last write 2026-11-20 23:16:55 +07:00).
+- `G:\\OS_Workspace\\AGENTS.md` and `G:\\OS_Workspace\\Tools` do not exist at collection time.
+- These are exact current path-existence results. They do not establish when or by whom any path was moved, renamed, or removed.
+
+### WinRM / WS-Management event pattern
+- `Microsoft-Windows-WinRM/Operational`: 340 events in the 14-day query; IDs 145, 254, 161, and 142 each occurred 85 times.
+- The observed repeating sequence includes ID 145 (enumeration started for WSMan listener configuration), ID 161 (“The client cannot connect to the destination specified in the request”), and ID 142 (enumeration failed, error code `2150858770`), with ID 254 activity-transfer records.
+- Samples on 2026-11-30 occurred around 03:32, 04:01, 04:52, and 15:57 ICT.
+- This is evidence of repeated WinRM listener-enumeration connection failures in that channel. It does not prove that the separate authorized Desktop Commander transport was unavailable; that transport was live during this collection.
+
+### PowerShell script-block query boundary
+- A 14-day query of PowerShell Operational Event ID 4104 returned 345 records at query time.
+- The only keyword hit returned by that query was the query command itself, recorded at 2026-11-30 22:04:24 ICT. It queried the Application log for the Codex sandbox provider.
+- That self-generated record is excluded from historical activity conclusions. No prior matching 4104 excerpts for the requested archive/path/agent keywords were returned by this query.
