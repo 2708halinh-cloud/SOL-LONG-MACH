@@ -124,3 +124,19 @@ Counts are point-in-time channel inventory values, not counts of matching incide
 - Reading the actual journal records with `fsutil usn readjournal D: csv tail` and `fsutil usn readjournal G: csv tail` returned `Error 5: Access is denied.`
 - Earlier `auditpol` reads for File System, Handle Manipulation, and Process Creation returned `0x00000522`: “A required privilege is not held by the client.”
 - Therefore the existence of the D: and G: USN journals is verified, but record-level rename/delete history and the active audit-policy settings remain unverified from this non-elevated session.
+
+
+## Codex home-path divergence — live environment and reparse-point readback
+
+- Current PowerShell process environment and HKCU user environment both return:
+  `CODEX_HOME=G:\\Workspace\\02_Mentoring\\Hybrid AI\\.codex`.
+- The `G:\\Workspace` directory is a Windows Junction whose reparse target is `G:\\OS_Workspace`. Thus the current CODEX_HOME resolves through that junction to the corresponding subdirectory under `G:\\OS_Workspace`.
+- The current CODEX_HOME target exists and contains an `AGENTS.md` (113,823 bytes; last write 2026-11-27 08:32:30 +07:00) and `config.toml` (36,193 bytes; last write 2026-11-29 14:14:59 +07:00).
+- The Codex sandbox service error, however, names `G:\\OS_Workspace\\.codex` at the workspace root. That exact directory does not exist. It is not the same path as the current CODEX_HOME subdirectory.
+- The older `D:\\PHÒNG CHỈ HUY\\.codex-beta\\config.toml` contains:
+  - line 1 comment: `CODEX_HOME = G:\\OS_Workspace`
+  - line 249: `CODEX_HOME = 'D:\\PHÒNG CHỈ HUY\\.codex'`
+  - line 297: `projectlessWorkspaceRoot = 'G:\\OS_Workspace'`
+  - line 334 project entry for `G:\\OS_Workspace`
+- At collection time, `D:\\PHÒNG CHỈ HUY\\.codex` did not exist, while `D:\\PHÒNG CHỈ HUY\\.codex-beta` did exist. The current HKCU CODEX_HOME points to the existing G:\\Workspace subdirectory, not to the D:\\PHÒNG CHỈ HUY path in the older config file.
+- This establishes a live configuration/path divergence across: (1) current HKCU/process CODEX_HOME, (2) legacy .codex-beta config values, and (3) the Codex sandbox service's logged cleanup target. It does not by itself prove which component selected each value or who changed any setting.
