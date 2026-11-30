@@ -164,3 +164,16 @@ Counts are point-in-time channel inventory values, not counts of matching incide
 - A 30-day search of `Microsoft-Windows-PowerShell/Operational` Event ID 4104 returned 319 records in the query result.
 - Filtering those records for `CODEX_HOME`, the missing `G:\\OS_Workspace\\.codex` path, the configured `D:\\PHÒNG CHỈ HUY\\.codex` path, `.codex-beta`, `config.toml`, `SetEnvironmentVariable`, and `setx` returned zero historical matches after excluding the current query's own event window.
 - This is a bounded search of the retained 4104 script-block records, not proof that the setting was never changed. Other shells, registry APIs, application writes, unlogged sessions, and overwritten/expired events may not appear in this channel.
+
+
+## Cross-check: mount-driver event versus current volume identity
+
+- The 2026-11-30 17:50–18:05 ICT query returned 79 System events, all displayed events from provider `googledrivefs32452` in that interval. The same interval returned no events from `Microsoft-Windows-StorageVolume/Operational`, `Microsoft-Windows-StorageManagement/Operational`, or `Microsoft-Windows-StorageManagement-PartUtil/Operational`.
+- Current `Win32_Volume` readback at collection time:
+  - G: = NTFS, 235,760,775,168 bytes; volume DeviceID `{000000bb-9390-10be-66ee-dc0176010000}`.
+  - H: = FAT32, 4,282,384,384 bytes; volume DeviceID `{f40e74a2-61c2-4158-ad81-441767aa188e}`.
+  - I: = Google Drive account volume; DeviceID `{939dcf5b-eca9-11f1-a0a3-010101010000}`.
+  - J: = Google Drive account volume; DeviceID `{939dcf64-eca9-11f1-a0a3-010101010000}`.
+  - W: = Google Drive account volume; DeviceID `{2d519686-ec2f-11f1-a0a3-010101010000}`.
+- The System log's base device GUID `{042dcf0d-1a8f-3c45-87b7-1a3469d2a54b}` is not the current G: volume DeviceID. The current G:/H: volume identities therefore do not directly match the driver event's base GUID. I:/J: current DeviceIDs do match the two volume GUIDs that the driver event logged as newly created links.
+- This is a historical driver mount-table event plus a later current volume snapshot. Without the intervening mount-manager/device events or readable USN records, the precise transition between the logged G:/H: mount entries and current G:/H: volume identities remains unresolved. It must not be described as proof that W: was deleted or that G: became a Google Drive volume.
