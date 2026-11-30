@@ -149,3 +149,12 @@ Counts are point-in-time channel inventory values, not counts of matching incide
 - Its line 1 comment points to `G:\\OS_Workspace\\Mentoring\\Hybrid AI\\.codex`, which is absent; the existing directory is `G:\\OS_Workspace\\02_Mentoring\\Hybrid AI\\.codex`.
 - Its line 300 sets `sandbox = "unelevated"`; this is recorded as a config value only, not interpreted as a cause of the service error.
 - Therefore the current HKCU/process environment points to an existing CODEX_HOME directory, while the selected config's CODEX_HOME key points to a missing D: path, its comment points to a missing G: path, and the Windows sandbox service error names a different missing root-level `G:\\OS_Workspace\\.codex`.
+
+
+### Exact distribution of Codex sandbox Event ID 1003 payloads (30 days)
+- Total Event ID 1003 records: 58.
+- 48 records: logged-in-user token could not be opened because the token did not exist (`os error 1008`).
+- 8 records: sandbox cleanup skipped because `G:\\OS_Workspace\\.codex` could not be opened; path not found (`os error 2`).
+- 2 records: logged-in-user token path could not be opened because the system could not find the file (`os error 2`).
+- First observed Event ID 1003 in the 30-day window: 2026-11-18 16:11:22.988 +07:00.
+- Last observed Event ID 1003 in the 30-day window: 2026-11-28 18:25:49.255 +07:00.
