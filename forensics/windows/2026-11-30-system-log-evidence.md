@@ -140,3 +140,12 @@ Counts are point-in-time channel inventory values, not counts of matching incide
   - line 334 project entry for `G:\\OS_Workspace`
 - At collection time, `D:\\PHÒNG CHỈ HUY\\.codex` did not exist, while `D:\\PHÒNG CHỈ HUY\\.codex-beta` did exist. The current HKCU CODEX_HOME points to the existing G:\\Workspace subdirectory, not to the D:\\PHÒNG CHỈ HUY path in the older config file.
 - This establishes a live configuration/path divergence across: (1) current HKCU/process CODEX_HOME, (2) legacy .codex-beta config values, and (3) the Codex sandbox service's logged cleanup target. It does not by itself prove which component selected each value or who changed any setting.
+
+
+### Cross-check of the active CODEX_HOME config file
+- The current environment-selected config file `G:\\Workspace\\02_Mentoring\\Hybrid AI\\.codex\\config.toml` (36,193 bytes; last write 2026-11-29 14:14:59 ICT) was inspected only for path-related lines.
+- Its line 230 sets `CODEX_HOME = 'D:\\PHÒNG CHỈ HUY\\.codex'`, which is absent at collection time.
+- Its line 278 sets `projectlessWorkspaceRoot = 'G:\\OS_Workspace'`.
+- Its line 1 comment points to `G:\\OS_Workspace\\Mentoring\\Hybrid AI\\.codex`, which is absent; the existing directory is `G:\\OS_Workspace\\02_Mentoring\\Hybrid AI\\.codex`.
+- Its line 300 sets `sandbox = "unelevated"`; this is recorded as a config value only, not interpreted as a cause of the service error.
+- Therefore the current HKCU/process environment points to an existing CODEX_HOME directory, while the selected config's CODEX_HOME key points to a missing D: path, its comment points to a missing G: path, and the Windows sandbox service error names a different missing root-level `G:\\OS_Workspace\\.codex`.
