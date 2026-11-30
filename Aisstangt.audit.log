@@ -374,3 +374,66 @@ Mỗi lần chạy, rà soát lịch sử hội thoại ChatGPT kể từ lần 
 - New append and commit: pending until update result.
 - Readback of appended marker: pending until post-write fetch.
 - User's allegation of intentional stopping is preserved as the user's allegation; this entry does not infer hidden motive.
+
+
+## WINDOWS_FORENSIC_READBACK_2026-11-30T20:40ICT — Windows telemetry / PowerShell history evidence
+
+### Scope and collection identity
+- Collection time: 2026-11-30 20:39–20:41 ICT (UTC+07).
+- Connected Windows host: `SUPER-AI-FLATFO` (PowerShell `$env:COMPUTERNAME`); Desktop Commander device label: `Super-AI-Flatform`; device ID: `7cb05fd3-3ad7-4f66-9ee2-a75020fa0621`.
+- This host/device identity is recorded as observed; it is not equated with other historical device names.
+- Read-only inspection. No Windows files, environment values, WSL distro registrations, audit settings, or source repositories were changed.
+
+### Windows event-log availability and results
+- Security event log: `Get-WinEvent -ListLog Security` returned an unauthorized-operation error. Security event IDs 4688 (process creation), 4663/4656/4660 (object access/deletion), and 1102 (audit log cleared) therefore could not be inspected. Audit policy query returned no readable result. This is an access boundary, not evidence that those events did not occur.
+- `Microsoft-Windows-PowerShell/Operational`: enabled; 583 records at enumeration time. In the preceding 14 days, observed event counts were ID 400: 38, ID 403: 40, ID 600: 222. A separate 30-day query counted ID 4104: 346.
+- A targeted 4104 search for `API.zip`, `Sol-cu-nho`, `MAP_NGUON.md`, `NOTE_LANH_DAO.md`, `OpenRouter`, `AGENTS.md`, Git push/commit, WSL and Ubuntu returned no matching event excerpts in the queried 14-day range. This does not prove those actions never occurred; script-block logging coverage and retention are limited.
+- `System`: enabled; 26,985 records at enumeration time. A 14-day query for disk/NTFS/storage/volume/partition/kernel-PnP event providers and IDs 7, 11, 15, 51, 55, 98, 129, 140, 153, 157, 225, 6008, 7045 returned no matching storage-event rows.
+- `Microsoft-Windows-TaskScheduler/Operational`: disabled; no task scheduler operational history was available through that channel.
+- Sysmon was not present in the returned matching event-log enumeration; no Sysmon evidence was read.
+- Windows PowerShell classic log: enabled; 9,795 records at enumeration time. In the preceding 14 days, IDs 400: 38, 403: 40, 600: 222.
+- These counts are the results of the stated queries, not a claim that every Windows telemetry channel was available.
+
+### PowerShell command-history evidence
+- Read-only source: `C:\Users\2708h\AppData\Roaming\Microsoft\Windows\PowerShell\PSReadLine\ConsoleHost_history.txt`.
+- File metadata at readback: 104,284 bytes; LastWriteTimeUtc `2026-11-30T12:34:49.3098690Z`.
+- Search returned 82 matching history lines for the request-related terms. PSReadLine history records submitted/entered command text; by itself it does not prove successful execution or resulting state.
+- Relevant exact line references:
+  - 174: `wsl --install`
+  - 362–384: repeated `curl https://openrouter.ai/api/v1/models` requests with output-modality/endpoints query variants.
+  - 385: `curl -fsSL https://openrouter.ai/labs/ori/install.sh | bash`
+  - 483, 485, 488: `git commit --amend`
+  - 561, 574: `cd D:\SOL-LONG-MACH`
+  - 565: `git config --global --add safe.directory D:/SOL-LONG-MACH`
+  - 583, 587: `git remote add upstream https://github.com/training-mode/ruby.git`
+  - 702: `git am "J:\Drive của tôi\Consulting\Windows_Unification_Kit\0001-SOL-LONG-MACH-move-30-tools-to-Tools.patch" && git push origin main`
+  - 703–704, 708–712: Windows VM/WSL/Docker and disk-audit script invocations, including a call to `G:\OS_Workspace\SOL-LONG-MACH\runtime\windows_c_root_cause_probe.ps1`.
+  - 706: `wsl --set-default-version 2`
+  - 707: `wsl --install -d Ubuntu-24.04 --no-launch`
+  - 788–789: navigation to `W:\Máy tính khác\MÁY TÍNH CỦA SOL\.codex`
+  - 826: `ubuntu`
+  - 864–866: `wsl --shutdown`, `wsl -l -v`, `wsl --status`
+  - 898–901: `cd G:\WSL`, `wsl.exe -d Ubuntu`, `wsl --status`, `wsl --list --verbose`
+  - 1348, 1357–1358: command-history references to moving an `AGENTS.md` item and inspecting config/agent directories; history alone does not prove the move completed.
+  - 1422, 1424, 1449, 1473, 1855, 1911: references to `D:\.Assistant\UBUBU_LOCAL_RAW_ARCHIVE_20261006_EXTRACTED\...`.
+  - 1521: `ln -s /UBUBU /Untubu 2>/dev/null || true` (literal spelling preserved as recorded).
+  - 1654–1655: `git push` and `git push --tags`.
+- Search output was filtered for credential-like assignments before review; no credential values are included in this record.
+
+### Live WSL state
+- `wsl.exe --list --verbose` readback:
+  - `Ubuntu`: Running, WSL version 2, default distro.
+  - `docker-desktop`: Running, WSL version 2.
+- Registry readback was requested for registered distro names/base paths/version; the returned result did not include a usable registry mapping. The live WSL list is the direct evidence for the two running distro names.
+- The recorded command history contains several spelling/path variants (`UBUBU`, `Untubu`, `Ubuntu`, and `UBUBU_LOCAL_RAW_ARCHIVE`). These are historical text occurrences, not proof that separate distros exist. Current WSL registration readback lists only `Ubuntu` and `docker-desktop`.
+
+### GitHub push context and limits
+- GitHub repository `2708halinh-cloud/SOL-LONG-MACH` is the intended non-empty repository identified in this work; its default branch is `master`.
+- The local `G:\OS_Workspace` Git worktree readback showed branch `master`, no commit history, and remote `origin` pointing to the empty `SOL-KONG-MACH` repository. It was not used as the push source.
+- This audit entry is being appended directly to the verified GitHub audit log. It does not claim that the local worktree was pushed.
+- No raw EVTX exports, full PSReadLine history, API keys, access tokens, or other secret environment-variable values are embedded in this public repository record. Security-log denial and disabled task-scheduler logging remain explicit evidence gaps.
+
+### Status
+- Verified: Windows host/device identity for this connection; PSReadLine file metadata and 82 matching line hits; event-log availability/counts above; current WSL distro names/states; GitHub audit-log source read and blob SHA.
+- Not verified: successful execution/result for each historical command; Security audit events; task scheduler events; Sysmon events; complete file/process activity; secret environment-variable values; historical archive contents; API.zip/Sol-cu-nho location or integrity; 47-to-152 item replacement; any AGENTS overwrite; OpenRouter credential restoration; WSL SOL runtime activation.
+- No claim of hidden intent is made from these telemetry records. The user's report of insulting behavior and intentional conduct is preserved in the conversation; Windows telemetry does not itself establish intent.
