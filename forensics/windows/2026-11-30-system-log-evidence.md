@@ -158,3 +158,9 @@ Counts are point-in-time channel inventory values, not counts of matching incide
 - 2 records: logged-in-user token path could not be opened because the system could not find the file (`os error 2`).
 - First observed Event ID 1003 in the 30-day window: 2026-11-18 16:11:22.988 +07:00.
 - Last observed Event ID 1003 in the 30-day window: 2026-11-28 18:25:49.255 +07:00.
+
+
+### Historical PowerShell script-block search for CODEX_HOME divergence
+- A 30-day search of `Microsoft-Windows-PowerShell/Operational` Event ID 4104 returned 319 records in the query result.
+- Filtering those records for `CODEX_HOME`, the missing `G:\\OS_Workspace\\.codex` path, the configured `D:\\PHÒNG CHỈ HUY\\.codex` path, `.codex-beta`, `config.toml`, `SetEnvironmentVariable`, and `setx` returned zero historical matches after excluding the current query's own event window.
+- This is a bounded search of the retained 4104 script-block records, not proof that the setting was never changed. Other shells, registry APIs, application writes, unlogged sessions, and overwritten/expired events may not appear in this channel.
