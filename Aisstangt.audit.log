@@ -473,3 +473,23 @@ Source device: Desktop Commander device ID `7cb05fd3-3ad7-4f66-9ee2-a75020fa0621
 - Directly supported: Google Drive File System provider logged multiple mount and unmount/link-deletion operations across several drive letters between 2026-11-27 and 2026-11-30; a later 2026-11-30 sequence logged successful mounts and returned actual mount point J.
 - Not established: that cloud files were deleted, that drive letters were stable one-to-one aliases, that all mounted volumes contained identical data, which human or process initiated every lifecycle transition, or that these events caused the reported missing-file problem.
 - The distinction between mount-link deletion and underlying file deletion is mandatory. No Windows files, mounts, or logs were modified by this read-only collection.
+
+
+## WINDOWS_SERVICE_BITS_CORRELATION_2026-11-30T22ICT — Follow-on read-only correlation
+### Service Control Manager
+- Query: `System` log, last 7 days, Event IDs 7040, 7045, 7036, 7034. The query returned 139 events in total.
+- Repeated Event ID 7040 messages show the Background Intelligent Transfer Service (BITS) start type alternating between `auto start` and `demand start` multiple times on 2026-11-28 through 2026-11-30. The observed sample includes repeated transitions on 2026-11-30 from 00:09 through 15:57 ICT. Event 7040 identifies the service and old/new start type; it does not identify the responsible user/process in the returned message.
+- Event ID 7045 records include installation of the HWiNFO Kernel Driver (v217) at multiple times in the sampled period, and installation of NextDNS user-mode and kernel-mode services on 2026-11-29 23:14 ICT. These are recorded as chronology only; no causal relationship to DriveFS has been established.
+- Event ID 7036 includes VfpExt filter attach/detach/restart and driver-load state transitions. These events do not, by themselves, establish a DriveFS fault.
+
+### BITS and Windows Update channels
+- `Microsoft-Windows-Bits-Client/Operational` is enabled and had 1,154 records at enumeration.
+- The latest 100-event sample included recurring Edge Component Updater BITS transfer-job start/stop events at roughly five-minute intervals. Event ID 3 identified an Edge Component Updater job created by `msedge.exe`; event ID 4 recorded a completed Edge Component Updater transfer job. Several Event ID 60 stop messages carried status code `0x40008`; other completed transfer records carried `0x0`. Signed/expiring transfer URLs and job payloads are intentionally omitted.
+- `Microsoft-Windows-WindowsUpdateClient/Operational` is enabled and had 421 records at enumeration; the sample included a 2026-11-30 19:50 ICT event stating Windows Update successfully found three updates.
+- `Microsoft-Windows-TaskScheduler/Operational` is disabled; `Microsoft-Windows-TaskScheduler/Maintenance` is enabled with 120 records. Therefore the full task-scheduler operational history is not available from this device's current log configuration.
+- Current BITS service readback: service state `Running`, start mode `Auto`, service account `LocalSystem`. Current service/process readback did not return a running Google DriveFS-named Windows service or process; this does not negate the earlier provider events, which were recorded by the System log.
+
+### Correlation boundary
+- BITS start-type transitions and Edge updater transfers are both present in the same observation window. The evidence does not yet prove that every 7040 transition was caused by Edge, nor that BITS activity caused DriveFS mount/unmount events.
+- Security log access remains denied, so attribution to a user or process for service configuration changes is unavailable from the currently readable logs.
+- No changes were made to BITS, services, scheduled tasks, drives, files, or event-log configuration.
