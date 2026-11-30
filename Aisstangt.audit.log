@@ -559,3 +559,33 @@ The following exact files were found and SHA-256 hashed. These are distinct sour
 - Exact paths `D:\PHÒNG CHỈ HUY\AGENTS.md`, `G:\OS_Workspace\AGENTS.md`, and `G:\OS_Workspace\SOL-LONG-MACH\AGENTS.md` returned `NOT_FOUND` in this readback.
 - Filename search under `I:\Drive của tôi`, `I:\Máy tính khác`, `J:\Máy tính khác`, and `W:\Máy tính khác` returned no `API.zip`, `Sol-cu-nho*`, `MAP_NGUON.md`, or `NOTE_LANH_DAO.md` hits. It did return multiple AGENTS.md files on W:; the six listed above are the files explicitly hashed in this inventory.
 - Hash differences establish that these AGENTS files are not byte-identical. They do not establish which file is authoritative or should replace another. Preserve all copies until source lineage and intended target are established.
+
+
+## DRIVEFS_METADATA_SQLITE_READONLY_2026-11-30T22ICT — Mirror metadata findings
+### Databases and schema
+- Three account-scoped `mirror_metadata_sqlite.db` files were opened using SQLite URI `mode=ro` and `PRAGMA query_only=ON`. No writes were issued.
+- All three expose tables including `items`, `deleted_items`, `item_properties`, `stable_parents`, `stable_ids`, `operations`, `properties`, and `workspaces`.
+- The `items` table contains `stable_id`, cloud `id`, `local_title`, `trashed`, `is_tombstone`, `is_folder`, `mime_type`, `modified_date`, and `file_size`. Parent relationships are stored in `stable_parents`.
+
+### Per-database row counts
+- Account-scoped directory `104564495106980796569` (409,538,560 bytes): `items=231,488`; `trashed=216,449`; `is_tombstone=17,255`; `deleted_items=0`.
+- Account-scoped directory `115328073328383063064` (1,060,864 bytes): `items=781`; `trashed=705`; `is_tombstone=0`; `deleted_items=0`.
+- Account-scoped directory `116273198798864855297` (2,745,143,296 bytes): `items=1,094,814`; `trashed=201,797`; `is_tombstone=515`; `deleted_items=0`.
+- Counts are local mirror metadata counts, not server-side Google Drive totals.
+
+### Target-name search in all three metadata databases
+- Search was performed against `items.local_title` for `API.zip`, `Sol-cu-nho`, `MAP_NGUON.md`, `NOTE_LANH_DAO.md`, and `AGENTS.md`.
+- No `API.zip`, `MAP_NGUON.md`, or `NOTE_LANH_DAO.md` title match was returned in these three databases.
+- In database `104564495106980796569`, `sol-cu-nho-open-living-system` exists as a folder with `trashed=1`, `is_tombstone=0`, modified `2026-10-21T02:56:59.140Z`. A separate `.sol-cu-nho` folder exists with `trashed=0`, `is_tombstone=0`.
+- In database `116273198798864855297`, multiple `sol-cu-nho-open-living-system` folders exist. One is marked `trashed=1` under a parent chain whose `TESSERACT_OS`, `SOL-LONG-MACH-main`, `plugins`, and skill folders are also marked trashed. Other same-name folders are marked active in distinct parent chains, including under `05_Consulting\_L\09_Tools\08_TOOLS_HARDWARE\SOL-LONG-MACH-main\plugins\sol-long-mach-hau-thien-tinh\skills`, and under `04_Training\TESSERACT_OS_CLEAN\04_RUNTIME\SOL-LONG-MACH-main\plugins\sol-long-mach-hau-thien-tinh\skills`.
+- The same database contains two active `sol-cu-nho` folder entries under separate parent chains:
+  - `05_Consulting\_L\06_DESIGN_AND_SUPPORT\blueprints\skills_registry\root_catalog\sol-cu-nho`
+  - `05_Consulting\_L\09_Tools\08_TOOLS_HARDWARE\sol-cu-nho`
+- Each of those two active `sol-cu-nho` folders has 13 direct child entries in metadata: `BUILD_RECEIPT.json`, `MANIFEST.json`, `PRIVATE_MEMORY_BINDING.json`, `SHA256SUMS.txt`, `SKILL.md`, `VERSION.txt`, and folders `agents`, `assets`, `bundled-skills`, `references`, `scripts`, `state`, and `tests`. The metadata rows reported file_size 0 for these children; that does not prove the cloud-side content is empty.
+- In database `104564495106980796569`, the active `.sol-cu-nho` folder has a direct child named `state`.
+
+### Evidentiary limits
+- `trashed=1` and `is_tombstone=0` are distinct metadata states. The trashed flag is not equivalent to a tombstone, and neither alone proves permanent server-side deletion.
+- Multiple same-name folders are distinct metadata entries and must not be merged by name alone.
+- The metadata database account IDs have not yet been authoritatively mapped to current I:/J:/W: drive letters. Current mount labels and old mirror metadata are separate evidence sets until a direct mapping is obtained.
+- No database, folder, or file was restored, moved, copied, or modified.
