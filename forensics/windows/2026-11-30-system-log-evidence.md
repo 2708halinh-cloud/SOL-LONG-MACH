@@ -117,3 +117,10 @@ Counts are point-in-time channel inventory values, not counts of matching incide
 - `D:\\Agents\\AGENTS.md`: 121,509 bytes; last write 2026-11-20 23:16:55 +07:00; SHA-256 `DD1AA606C2836E296B5C04848954B4AD9CA92C939F2FA5614D785B4803CDEB9E`.
 - `D:\\PHÒNG CHỈ HUY\\AGENTSS.md` (double S in the actual filename): 12,394 bytes; last write 2026-09-19 05:33:35 +07:00; SHA-256 `5DEFE78A3776B858389B9E07F9D8C209101127ED77BDAE4FB78C0280831B1475`.
 - These are distinct files at distinct paths. Hashes establish the current byte fingerprints only; they do not establish the historical content or actor responsible for any prior write.
+
+
+## NTFS USN Journal and audit-policy access checks
+- `fsutil usn queryjournal D:` and `fsutil usn queryjournal G:` both succeeded and returned active journal metadata. Both journals reported 32.0 MB maximum size and 8.0 MB allocation delta; D: and G: had distinct journal IDs and USN ranges.
+- Reading the actual journal records with `fsutil usn readjournal D: csv tail` and `fsutil usn readjournal G: csv tail` returned `Error 5: Access is denied.`
+- Earlier `auditpol` reads for File System, Handle Manipulation, and Process Creation returned `0x00000522`: “A required privilege is not held by the client.”
+- Therefore the existence of the D: and G: USN journals is verified, but record-level rename/delete history and the active audit-policy settings remain unverified from this non-elevated session.
