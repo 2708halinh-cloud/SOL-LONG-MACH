@@ -444,3 +444,32 @@ Mỗi lần chạy, rà soát lịch sử hội thoại ChatGPT kể từ lần 
 - `Microsoft-Windows-PowerShell/Operational` was enabled and showed 583 records at the later log enumeration. The separate 30-day query for this log counted `ID 4104: 346`.
 - The 14-day targeted 4104 query for the listed request terms returned no matching excerpts.
 - This correction supplements the preceding entry; no earlier audit text was removed or rewritten.
+
+
+## WINDOWS_SYSTEM_DRIVEFS_FORENSICS_2026-11-30T22ICT — Live Windows event-log extraction (append-only)
+Source device: Desktop Commander device ID `7cb05fd3-3ad7-4f66-9ee2-a75020fa0621`, displayed device label `Super-AI-Flatform`. Collection performed read-only with PowerShell on 2026-11-30 local time (ICT). This entry records the latest query, not a complete EVTX export.
+
+### System / Google Drive File System provider
+- Query: `System`, last 30 days, newest 5,000 records, filtered to provider name matching `googledrivefs|Google`.
+- Returned 2,178 records, all Event ID 1 and level `Information`.
+- Returned time range: `2026-11-27 11:18:32.996 +07:00` through `2026-11-30 19:46:03.931 +07:00`.
+- Observed mount activity on 2026-11-30 around 17:56:10–17:56:14 +07:00:
+  - Provider messages include `Mounting successfully done`, `Returning actual mount point J`, and creation of DOS-device links for `G:`, `H:`, `I:`, and `J:`.
+  - The provider reported different volume identifiers for different drive-letter mappings; these are not evidence that all letters expose the same data. Examples observed in event messages include device-volume identifiers ending `1a8e-3c45-87b7-1a3469d2a54b`, `1a8f-3c45-87b7-1a3469d2a54b`, and `1a88-3c45-87b7-1a3469d2a54b`.
+- Earlier activity on 2026-11-28 around 02:17:55 +07:00 includes `Starting unmount`, `Unmounting due to keepalive close`, `Removing mount entry`, and `Link deleted` messages for `J:`, `I:`, and `W:`. The event messages say the mount-manager deletion was ignored because it was disabled for the device or initiated by Dokan. This establishes logged mount-link lifecycle events, not file deletion from cloud storage.
+- The latest sampled event at 2026-11-30 19:46:03 +07:00 says the provider opened `\\drive_fs_notification` with user-mode dispatch blocked. The 17:56 sequence also includes `\\__drive_fs_keepalive` messages.
+- No error/warning levels were returned among these 2,178 provider events; the sampled provider records were informational. This does not rule out failures recorded by another provider or log.
+
+### Other event-log readback
+- `System`: 26,988 total records at query time; 1,500 newest records sampled for the 30-day overview.
+- `Application`: 9,111 total records; 1,500 newest records sampled. The sample included 534 Windows Error Reporting Event ID 1001 entries.
+- `Windows PowerShell` classic log: 9,556 total records; 1,500 newest sampled, comprising IDs 600=1,120, 403=192, 400=187, and 300=1 in that sample.
+- `Microsoft-Windows-PowerShell/Operational`: 1,064 total records, all within the queried 30-day interval at collection time; sampled counts included 4104=365, 40961=194, 53504=194, 40962=194, 4100=116, and 4102=1.
+- A subsequent targeted 4104 query returned 357 events and zero matches for the searched strings `API.zip`, `Sol-cu-nho`, `MAP_NGUON`, `NOTE_LANH_DAO`, `OpenRouter`, `AGENTS.md`, `SOL-LONG-MACH`, `UBUBU`, `Untubu`, `git push`, `git commit`, and `wsl`. The query used event text matching; zero matches is not proof that the associated actions never occurred.
+- The Security log query again failed with an unauthorized-operation error. No Security events are asserted.
+- Raw EVTX, full command history, message payloads beyond the minimal sanitized examples above, user credentials, tokens, and environment-variable values are not included in this repository record.
+
+### Evidentiary interpretation / limits
+- Directly supported: Google Drive File System provider logged multiple mount and unmount/link-deletion operations across several drive letters between 2026-11-27 and 2026-11-30; a later 2026-11-30 sequence logged successful mounts and returned actual mount point J.
+- Not established: that cloud files were deleted, that drive letters were stable one-to-one aliases, that all mounted volumes contained identical data, which human or process initiated every lifecycle transition, or that these events caused the reported missing-file problem.
+- The distinction between mount-link deletion and underlying file deletion is mandatory. No Windows files, mounts, or logs were modified by this read-only collection.
