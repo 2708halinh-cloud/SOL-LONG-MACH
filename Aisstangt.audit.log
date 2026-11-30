@@ -508,3 +508,33 @@ Source device: Desktop Commander device ID `7cb05fd3-3ad7-4f66-9ee2-a75020fa0621
 - A targeted 7-day query showed these IDs are from `Microsoft-Windows-HttpEvent` and `Microsoft-Windows-HttpService`, not the Google DriveFS provider.
 - The returned messages describe SSL certificate binding creation/deletion for endpoint port `50443`; Event ID 119 attributes the delete messages to `WebManagement.exe` (PID `0x1914`) running as LocalSystem.
 - These records are separate from the Google DriveFS Event ID 1 mount lifecycle stream and must not be used as evidence of DriveFS or file deletion.
+
+
+## GOOGLE_DRIVEFS_LOCAL_LOGS_2026-11-30T22ICT — Application-level sync evidence
+### Log and metadata inventory
+- Read-only inventory found the active local log root `%LOCALAPPDATA%\Google\DriveFS\Logs`.
+- Text logs observed: `drive_fs.txt` (18,725 bytes), `drive_fs_15.txt` (124,373,719 bytes), and active `drive_fs_16.txt` (approximately 29.8 MB at the later readback).
+- Structured binary logs observed for global and three account-scoped numeric directories. Their contents are binary/structured, not ordinary line-oriented text.
+- Local DriveFS databases observed include `mirror_metadata_sqlite.db` files of approximately 2.7 GB, 409 MB, and 1 MB across separate account-scoped directories, plus other mirror/metrics databases. These are live application data stores; they were not opened, copied, or modified in this collection.
+- A `startup_trace_2026-11-30T10_56_22.json` file was observed at approximately 304.8 MB. It was not opened or copied.
+
+### Direct text-log findings
+- `drive_fs.txt`, 2026-11-29 20:27:10 +07:00: a second DriveFS launch logged that `SingleInstance.lock` was held by another process, stated that DriveFS seemed to be already running, received remote-control status `OK`, and returned `CANNOT_ACQUIRE_INSTANCE_MUTEX`. This is evidence of a duplicate launch being rejected while another instance was active; it is not proof that the active DriveFS instance was stopped.
+- `drive_fs_16.txt`, 2026-11-30 around 22:06 +07:00: DriveFS attempted to checksum Edge browser profile files `Cookies` and `Cookies-journal`; Windows returned `FILE_SHARING_VIOLATION_ERROR` because the files were in use by another process. The log reports `PARTIAL_RESULTS` and failed upload/modify-merge queue processing after 9–10 attempts for those specific local items. These examples concern Edge profile database files, not the user's project/archive files.
+- `drive_fs_15.txt`, 2026-11-30 around 03:18 +07:00: DriveFS logged cloud operations being retried after a `THROTTLED` response, including a message stating 8 cloud attempts. This is direct evidence of cloud-side throttling for at least one DriveFS operation, not proof of a specific user's files being deleted.
+- The current `drive_fs_16.txt` file was in use by another process when SHA-256 hashing was attempted; Windows returned a sharing/access error. No lock was bypassed and no process was stopped.
+
+### SHA-256 readback
+The following hashes were successfully computed from files that allowed read access. Timestamps are UTC from the same readback:
+- `drive_fs.txt` — 18,725 bytes; LastWriteTimeUtc `2026-11-29T20:27:10.0899726Z`; SHA-256 `9351510CB7BDB723A2350C0CA2DBA1688E6C95DBD30464A503A122078C1840B2`.
+- `drive_fs_15.txt` — 124,373,719 bytes; LastWriteTimeUtc `2026-11-30T20:18:42.5558346Z`; SHA-256 `3EA3FFD4B25B26BB4DD3FFE161EC1015CE878E797D440718580827C1543DCE70`.
+- `structured_log_global` — 4,103,420 bytes; LastWriteTimeUtc `2026-11-30T15:07:45.0432360Z`; SHA-256 `453022D7140405DFC3BBDE5A1F049BAEC2362FC637D60399D9AF4B58EB7555C4`.
+- `structured_log_104564495106980796569` — 5,009,742 bytes; LastWriteTimeUtc `2026-11-30T15:07:52.5034069Z`; SHA-256 `5CED4AAB2B8F98B3CBDDB457A1324D5E4B7190EE25E04611B33C8394594AC6E2`.
+- `structured_log_115328073328383063064` — 1,645,973 bytes; LastWriteTimeUtc `2026-11-30T15:07:29.7233616Z`; SHA-256 `21321629BC50D1599D5CDB4D9AC1AB74795B84B9A95E71B2515C3C9AF604F259`.
+- `structured_log_116273198798864855297` — 3,562,429 bytes; LastWriteTimeUtc `2026-11-30T15:07:56.3352011Z`; SHA-256 `F8117270F7B862756694FD675BA9EC9778F79B8DBF3567305915AE5F91F1C833`.
+- `drive_fs_16.txt` hash was not obtained because the file was actively held open and the read attempt failed. This is recorded as an access limitation, not silently omitted.
+
+### Preservation boundary
+- No DriveFS database, active log, browser profile file, lock file, service, or mount was modified.
+- No raw DriveFS log or database, account email, token, signed transfer URL, or browser-cookie data is included in this public repository record.
+- These application logs materially narrow the investigation: they show (a) an already-running DriveFS instance rejecting a second launch, (b) file-sharing conflicts for Edge profile files, and (c) cloud throttling. They do not establish deletion of the target project files; those paths must be searched and correlated separately.
