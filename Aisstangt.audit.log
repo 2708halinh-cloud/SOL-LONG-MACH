@@ -493,3 +493,18 @@ Source device: Desktop Commander device ID `7cb05fd3-3ad7-4f66-9ee2-a75020fa0621
 - BITS start-type transitions and Edge updater transfers are both present in the same observation window. The evidence does not yet prove that every 7040 transition was caused by Edge, nor that BITS activity caused DriveFS mount/unmount events.
 - Security log access remains denied, so attribution to a user or process for service configuration changes is unavailable from the currently readable logs.
 - No changes were made to BITS, services, scheduled tasks, drives, files, or event-log configuration.
+
+
+## WINDOWS_LIVE_DRIVE_MAPPING_2026-11-30T22ICT — Current logical-drive readback
+- Read-only `Win32_LogicalDisk` readback on the same connected device returned:
+  - `G:`: DriveType 3, NTFS, 235,760,775,168 bytes total, 8,970,133,504 bytes free. A separate `Get-Volume` readback reports this as Fixed / Healthy / OperationalStatus OK.
+  - `H:`: DriveType 3, FAT32, 4,282,384,384 bytes total, 3,542,339,584 bytes free; no volume label returned.
+  - `I:`, `J:`, and `W:`: each DriveType 3, FAT32, 16,106,127,360 bytes total. Their volume labels identify three different Google Drive account labels. Account names/emails are intentionally omitted from this public record. Reported free space was 11,984,027,648 bytes on I:, and 0 bytes on J: and W:.
+- `Get-Volume` returned a normal volume object for G: only; it did not return matching volume objects for H:, I:, J:, or W: in this query. The WMI logical-disk view still exposed those letters.
+- This live readback distinguishes the current local G: NTFS disk from three account-labelled Google Drive virtual logical disks I:/J:/W:. H: is a separate FAT32 logical disk and was not identified as one of the account-labelled Google Drive volumes.
+- These are current-state observations only. They do not prove that the same letters or accounts were mounted at earlier times, and they do not establish file-level equality or cloud-side deletion.
+
+### Clarification of System Event IDs 15300 / 15301 / 119
+- A targeted 7-day query showed these IDs are from `Microsoft-Windows-HttpEvent` and `Microsoft-Windows-HttpService`, not the Google DriveFS provider.
+- The returned messages describe SSL certificate binding creation/deletion for endpoint port `50443`; Event ID 119 attributes the delete messages to `WebManagement.exe` (PID `0x1914`) running as LocalSystem.
+- These records are separate from the Google DriveFS Event ID 1 mount lifecycle stream and must not be used as evidence of DriveFS or file deletion.
