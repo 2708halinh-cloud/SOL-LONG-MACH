@@ -195,3 +195,8 @@ Counts are point-in-time channel inventory values, not counts of matching incide
   - `Microsoft-Windows-AppLocker/MSI and Script` (308 records queried).
   - `Microsoft-Windows-Windows Defender/Operational` (1,529 records queried).
 - This bounded message search found no matching Codex-specific block/detection record in those channels. It does not establish that no security control acted; events may be logged under other names or channels, or not retained.
+
+
+### Active CODEX_HOME AGENTS fingerprint
+- `G:\\Workspace\\02_Mentoring\\Hybrid AI\\.codex\\AGENTS.md`: 113,823 bytes; last write 2026-11-27 08:32:30 +07:00; SHA-256 `172842573A0BF9BD32AA0ADE220841F83C211F387B7B31FE6D8CC89C3C7CE958`.
+- Its SHA-256 differs from the two other AGENTS.md files fingerprinted above under `D:\\PHÒNG CHỈ HUY\\.codex-beta` and `D:\\Agents`. These are three separate artifacts, not a single file proven to have been moved between paths.
