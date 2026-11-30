@@ -94,3 +94,26 @@ Counts are point-in-time channel inventory values, not counts of matching incide
 - A 14-day query of PowerShell Operational Event ID 4104 returned 345 records at query time.
 - The only keyword hit returned by that query was the query command itself, recorded at 2026-11-30 22:04:24 ICT. It queried the Application log for the Codex sandbox provider.
 - That self-generated record is excluded from historical activity conclusions. No prior matching 4104 excerpts for the requested archive/path/agent keywords were returned by this query.
+
+
+## Follow-up: Codex lifecycle and AGENTS artifact fingerprints
+
+### Codex lifecycle events
+- Event ID 1001 payload: “The Codex sandbox service was asked to stop.”
+- Event ID 1002 payload: “The Codex sandbox service has stopped.”
+- Event ID 2000 payload: “Codex sandbox provisioning completed successfully.”
+- Examples in the 30-day Application log include:
+  - 2026-11-21 14:05:41 ICT — IDs 1001 and 1002, PID 28584.
+  - 2026-11-21 23:29:54 ICT — ID 2000, PID 6568, provisioning completed successfully.
+  - 2026-11-22 11:05:25 ICT — ID 1001, PID 6568.
+  - 2026-11-23 18:20:57 ICT — IDs 1001 and 1002, PID 7164.
+  - 2026-11-25 04:31:04 ICT — IDs 1001 and 1002, PID 7056.
+  - 2026-11-27 04:03:49 ICT — ID 2000, PID 6916, provisioning completed successfully.
+  - 2026-11-27 09:34:15 ICT — IDs 1001 and 1002, PID 6688.
+- “Provisioning completed successfully” is the event provider's reported provisioning result; it does not negate the separate token-restore and missing-home cleanup errors.
+
+### Current AGENTS file fingerprints (metadata and SHA-256 only)
+- `D:\\PHÒNG CHỈ HUY\\.codex-beta\\AGENTS.md`: 67,990 bytes; last write 2026-11-04 08:40:16 +07:00; SHA-256 `C1761D5C5656685C705C068ABB62E4C2EAC43270134936031CFF0BAC8127498D`.
+- `D:\\Agents\\AGENTS.md`: 121,509 bytes; last write 2026-11-20 23:16:55 +07:00; SHA-256 `DD1AA606C2836E296B5C04848954B4AD9CA92C939F2FA5614D785B4803CDEB9E`.
+- `D:\\PHÒNG CHỈ HUY\\AGENTSS.md` (double S in the actual filename): 12,394 bytes; last write 2026-09-19 05:33:35 +07:00; SHA-256 `5DEFE78A3776B858389B9E07F9D8C209101127ED77BDAE4FB78C0280831B1475`.
+- These are distinct files at distinct paths. Hashes establish the current byte fingerprints only; they do not establish the historical content or actor responsible for any prior write.
