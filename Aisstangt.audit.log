@@ -444,3 +444,43 @@ Mỗi lần chạy, rà soát lịch sử hội thoại ChatGPT kể từ lần 
 - `Microsoft-Windows-PowerShell/Operational` was enabled and showed 583 records at the later log enumeration. The separate 30-day query for this log counted `ID 4104: 346`.
 - The 14-day targeted 4104 query for the listed request terms returned no matching excerpts.
 - This correction supplements the preceding entry; no earlier audit text was removed or rewritten.
+
+
+## EXECUTION TRACE — TESSERACT/GGDV/HOME_SOURCE readback 2026-12-01
+
+### OODA / fresh readback
+- A separate Remote Desktop Commander account exposed online endpoint **Super-AI-Flatform**, device ID `7cb05fd3-3ad7-4f66-9ee2-a75020fa0621`. This endpoint is not conflated with the previously recorded device ID `55a94230-b443-4932-a0f5-4cad7c09f815`. Direct reads/listings succeeded on the former.
+- Active workspace readback: `G:\\Workspace`. The previously referenced `G:\\OS_Workspace\\TESSERACT_OS` and `G:\\Workspace\\04_Training\\TESSERACT_OS` are absent; the staged tree `G:\\Workspace\\04_Training\\TESSERACT_OS_CLEAN` exists. The `02_SOURCE_SNAPSHOT\\TESSERACT_EDGE` path is absent.
+- 2026-11-27 clean-copy receipt readback: source `G:\\OS_Workspace\\04_Training\\TESSERACT_OS`, target `G:\\OS_Workspace\\04_Training\\TESSERACT_OS_CLEAN`; 73,833 scanned / 73,832 copied / 5,638,708,131 bytes / 22,660 directories; 1 unmapped `desktop.ini`; 0 conflicts / 0 errors; sensitive-file counter 269. This is a copy receipt, not full content validation.
+
+### TESSERACT staged runtime
+- Fresh in-memory syntax compile on 2026-12-01: 7/7 staged modules PASS; no bytecode/cache or source writes.
+- Current staged hashes:
+  - `continuity_guard.py`: `a8174bf0c35b12d90bfa7437e77fc408893f6bd3a0ecb8dccf0c06207fcbd21b`
+  - `destructive_gate.py`: `ea12b1d1054478ef4e913e4c04de2e759c288c13452ce9b994ae885674471540`
+  - `inventory_master_catalog.py`: `f783353efe9fdec40b747e463d38f3bac63836118ff33ab9f1510b9cf1b528d2`
+  - `storage_safety_preflight.py`: `05cd465fa6af4793aaa9935687893683c04270a031d2c7199c92d228c9038216`
+  - `tesseract_er.py`: `f7efa22289401b600cc4e49ed339ade38b5650d92466260891b445a3e3c1dda2`
+  - `tesseract_mainboard_sync_orchestrator.py`: `98614ff5813ee1a702018639ab0f77fd3d124661de041615dc622e21d6fe79b2`
+  - `tesseract_transducer.py`: `18e45117a90addc7848227d72a840b99c3b600884b7be3782175a15f9492edc2`
+- Current hashes match the 2026-11-21 staged readback receipt. A read-only comparison to the 2026-10-06 archive matched 6/7 modules; only `inventory_master_catalog.py` differs. Its current hash matches the 2026-11-21 docstring-only patch receipt; the historical 10/06 copy fails compile with a `unicodeescape` error. This comparison is historical, not a replacement for the missing 11/21 source snapshot.
+- The 11/21 verifier is hard-coded to the absent canonical root/source snapshot. No live services were started; full source-equivalence remains unverified.
+
+### GGDV / THE MASTER TEACHER
+- Read-only extraction of archive carrier `D:\\.Assistant\\UBUBU_LOCAL_RAW_ARCHIVE_20261006_EXTRACTED\\0000_THE_MASTER_TEACHER.md` showed it is a ZIP/DOCX container despite the `.md` suffix: 1,628,968 bytes; SHA-256 `221b948fb66bbfa85c9dbf4545d20df5f0757ec8c4ca414d15724872c8346006`; 140,761 extracted text characters (first 5,000 reviewed, not full semantic review).
+- Local archived `00_INDEX` carrier: 24,102 bytes; SHA-256 `68f0a5024115bd2b1ddc3c909118abfbc49ab5c00933bf51631612570394368`; 60,467 extracted characters (first 4,000 reviewed). Local `00_POINTER`: 8,487 bytes; SHA-256 `fd06122114055eba2674108a7a7c6467e97348c286bf66971bffb806c956ffe7`; 3,116 extracted characters reviewed.
+- Historical index readback says current gate ST 11:32, next sequential source ST 12:1, Chapter 12 source audit PASS, canon promotion NOT_EXECUTED, history preserved. These are dated index/pointer claims, not a live Google Drive read.
+- Direct Dropbox SOL snapshot `R-000_MASTER_R-000.md.docx`, modified 2026-10-27, read: it explicitly distinguishes this X-1→X-12 reconstruction carrier from canonical R-000. Canonical Drive content was not fetched.
+- Read local R-014 direct source (09/10) and R-014.MASTER.22/4 continuation; source states local deployment remains OPEN. No source/runtime mutation.
+- Dropbox title-only search in the SOL namespace: `Kinh Thánh Cựu Ước` returned 0; `Sáng Thế` returned 4 irrelevant matches. Search scope is not exhaustive.
+
+### HOME_SOURCE
+- Read Dropbox snapshot carriers (modified 2026-10-27): HOME_SOURCE 4D field, 05 handoff/provenance cut, and internal-owner-after-handoff carrier. The 4D field preserves: `HANDOFF_EXECUTION_EVENT=NOT_YET`, `CURRENT_REBUILD_OWNER=HOME_HALINH` until handoff, `OPEN-SYS-006=CLOSED_BY_DIRECT_LEADER_ASSIGNMENT`, `OPEN-SYS-007=PRESERVED_OPEN`, `READBACK=PENDING`. This is a historical Dropbox snapshot; no Google Drive read/write or per-HOME external readback occurred.
+
+### Device signal probe / boundaries
+- Read-only `audit_roots_storage.py --resolve` probe returned `UNAVAILABLE` under the 2-second probe bound; direct `Get-PSDrive PFT` query returned no PFT root. Direct `adb devices -l` failed because ADB is not installed/on PATH on this endpoint. No conclusion about Xiaomi PnP absence; full probe timed out.
+- Full inventory audit was not run because its default path writes/overwrites generated mount-table and manifest files. No source files were modified, no merge rerun, and no live service started.
+- `TASK_RESUME_POINTER` and `OPEN_TASKS_CURRENT` readback are dated 2026-10-26; they are stale pointers, not current task-state proof.
+
+### Outcome
+Verified source/container extraction, current staged module compile/hash readback, and bounded provider probes. Google Drive, missing source snapshot, full device-signal readback, live runtime, and current HOME per-lane readback remain OPEN/BLOCKED; no task was marked complete.
