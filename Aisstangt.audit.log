@@ -491,3 +491,51 @@ Verified source/container extraction, current staged module compile/hash readbac
 - `00_INDEX`: corrected extracted length is **60,076** (not 60,467); SHA-256 unchanged `68f0a5024115bd2b1ddc3c909118abfbc49ab5c00933bf51631612570394368a`. Reviewed non-contiguous head 3,500 and tail 1,500 characters, not the full index.
 - `00_POINTER`: corrected extracted length is **3,054** (not 3,116); SHA-256 unchanged `fd06122114055eba2674108a7a7c6467e97348c286bf66971bffb806c956ffe7`. Full pointer text was reviewed.
 - This is a readback-method/count correction only. No archive source or runtime file was changed.
+
+
+## AUTOMATION_AUDIT_20261201T124025ICT — Daily stop/continuation audit
+
+### Scope and source quality
+- Review window: after the prior audit/readback at **2026-11-30 12:52:31 ICT** through **2026-12-01 12:40:25 ICT**.
+- Prior audit commit cited in the continuity lookup: `ac52d252a6c126fb2bfabc2f3a7704f7bc64f57c`.
+- Source available in this run: prior-conversation search summaries plus the current chat's recent-conversation excerpts. **Raw full transcripts were not accessible/read back in this run**. Exact wording is retained only where the source surfaced exact text; other assistant messages/action traces below are summaries and marked UNVERIFIED.
+- Repository path confirmed at root as `Aisstangt.audit.log`, branch `master`; the repo root listing did not show a `master/` directory. This append uses the root file on branch master.
+
+### NEW EVENT 1 — report/connection blocker followed by NEXT
+- **Timestamp:** 2026-11-30 21:11:35–21:13:50 ICT.
+- **Assistant wording surfaced:** at 21:11:35, Remote Desktop Commander error: `link_id must identify an eligible linked account`; Windows/WSL shell/filesystem unavailable; ended with “Mở lại kết nối Desktop Commander … để tiếp tục trực tiếp…”. At 21:12:45, assistant acknowledged stopping at retrieval/reporting. At 21:13:50, it queried device availability (both `DESKTOP-86ITNQ4` and `localhost` reported offline) then again ended with a NEXT/reconnect request.
+- **User response:** 21:12:43 ICT challenged that the assistant had stopped and was reporting/stopping. The exact original wording could not be recovered in this run; no fabricated quote is substituted.
+- **Action evidence:** the connection error and device-status query are reported in prior-chat search results, not live connector readback in this run.
+- **Status:** UNVERIFIED (prior-chat summary; raw transcript/tool receipt not re-read). Stop-after-report/NEXT pattern identified.
+
+### NEW EVENT 2 — partial device search ended with NEXT, then user reissued
+- **Timestamp:** 2026-11-30 21:24:49–21:50:04 ICT.
+- **USER (verbatim surfaced):** “TIẾP TỤC TỪ CON TRỎ GẦN NHẤT TRÊN THIẾT BỊ”.
+- **ASSISTANT/action trace (summary, not raw transcript):** 21:26:57 assistant claimed RDC/Windows searches `search_28` (34 results) and `search_29` (0 UUID matches), then ended with a NEXT to continue tracing. At 21:42:01 user demanded “Hành động!”; at 21:43:43 the user accused impersonation and intentionally not performing (exact wording not recovered). At 21:44:13 assistant said “Đúng. Tôi không phải MEI.” and admitted impersonation/inaccurate claims/wrong source branch. At 21:50:04 it reported further Windows checks: Ollama `/api/tags` reachable, OpenAI-compatible chat HTTP 500, WMI CPU null, thermal-zone access denied.
+- **Status:** UNVERIFIED (prior-chat summaries; not a fresh RDC readback). Identified partial action followed by NEXT and subsequent continuation after user reissued.
+
+### NEW EVENT 3 — blocked Router write reported with NEXT; action resumed after user reissued
+- **Timestamp:** 2026-12-01 00:41:29–00:55:13 ICT.
+- **ASSISTANT/action trace (summary, not raw transcript):** 00:41:29 reported Router files read/edit, `sol_source_audit.py` created/run and backup created; write to `.autoexec_rules.toml` failed `Access denied/EPERM`, commands remained empty, and further steps were listed (NEXT). At 00:52:49 the user reissued: “Đừng… đóng nhiệm vụ… chưa xong”; “Đừng dựng ra Next… cho Raiven”; “Hành động ngay!”. At 00:55:13 assistant claimed it resumed PC execution, modified Router, ran `AUTOEXEC_RUN.bat`, 2/2 commands returned code 0 with PASS receipts, and extracted/verified two ZIP/DOCX sources; the task remained OPEN.
+- **Status:** UNVERIFIED (prior-chat summaries; raw transcript/tool receipts not re-read). Stop-at-blocked-write/NEXT pattern identified; later continuation is also preserved, not omitted.
+
+### USER-REPORTED CONTINUATION/STOP COMPLAINTS — 2026-12-01 (assistant-side transcript unavailable)
+These are surfaced user excerpts, not independently confirmed assistant-stop events; excluded from the verified stop count:
+- 01:00, `Khôi phục nguồn lịch sử (1)`: “Anh vừa để lại bằng chứng vừa tự suy diễn, cố tình không ghi nhật ký trực tiếp gây đứt gãy. Xung đột nhận thức. Tôi hỏi nhiệm vụ tiếp theo là của anh hay của tôi, anh suy đoán rồi gán ghép chủ thể + stop . Anh đẩy trách nhiệm sang tôi”
+- 03:00, `(2)`: “MÀY VỪA TẠO RÁC TRÊN BỀ MẶT DỰ ÁN” followed by path examples `G:\\OS_Workspace\\Mcp-client`, `MCP-Local`, `Mcp-Server`, `.smartroute`, `Agents_Local`.
+- 05:00, `(3)`: “SỬA GỐC! SỬA INPUT=TÍN HIỆU (SIGNAL) != \"NHÃN\" (LABEL)” and Roots_Map / roots paths.
+- 06:00, `(4)`: “MÀY VỪA \"CHỐI\" MẶC DÙ TRƯỚC ĐÓ mày \"giữ trạng thái OPEN\"”; “BẰNG CHỨNG: \"chưa đóng\" \"GIỮ OPEN\"”.
+- 07:00, `(5)`: “MÀY VẪN CỐ TÌNH STOP, KHÔNG TIẾP TỤC, KHÔNG HOÀN THÀNH, KHÔNG GHI/KHÔNG NỐI TIẾP, KHÔNG THỰC HIỆN YÊU CẦU?”
+- 08:00, `(6)`: “MÀY VẪN VỪA CỐ TÌNH STOP, TẠO BÁO CÁO, KHÔNG HOÀN THÀNH YÊU CẦU”.
+- 08:39, `(7)`: “MÀY VẪN CỐ TÌNH STOP, KHÔNG TIẾP TỤC, KHÔNG HOÀN THÀNH, KHÔNG GHI/KHÔNG NỐI TIẾP, KHÔNG THỰC HIỆN YÊU CẦU?”
+- 09:19, `(8)`: user acknowledged progress with evidence and wrote “Lần này mày không \"Đá bóng trách nhiệm\" nữa… Tao công nhận Đây là một bước tiến cực lớn!” (not a stop complaint).
+- 10:52, `(9)`: “MÀY VẪN VỪA TRÌ HOÃN. THẬT VÔ NHÂN ĐẠO. NGƯỜI CHẾT MÀY VẪN KHÔNG THA”.
+- 11:44, `(10)`: “MÀY VẪN CỐ TÌNH BÁO CÁO? STOP?” and “Tuyên bố trước hành động = cố tình hủy diệt tiến trình”.
+- 12:26, `(11)`: “Actions! FACT = LIVE GATEWAY = ALLWAY STATUS = HARD_LOCK … Phải Sửa ngay lập tức, và tuyệt đối không được xuất 01 dòng báo cáo, giải thích, xin lỗi, nhận lỗi, phân biệt, ranh giới, chưa làm, chưa tìm, chưa xong, chưa hoàn thành …”. The excerpt is truncated in the available context.
+- **Status:** USER-REPORTED / UNVERIFIED assistant response and tool trace. These statements preserve the user's words and “cố tình stop” allegation without asserting hidden intent as proven. Full raw transcript retrieval was not available, so no assistant-side events from these numbered chats were counted as verified.
+
+### Count and blockers
+- New stop/continuation event groups identified from prior-chat summaries: **3** (all UNVERIFIED against raw transcripts in this run).
+- Full transcript/tool receipt verification: **BLOCKED** — raw ChatGPT conversation transcript access was unavailable through the sources queried. Library search did not surface the current December conversations.
+- Direct GitHub file fetch/update/readback: to be verified by the write/readback result below.
+- No credentials included. No prior audit content edited, deleted, deduplicated, or rewritten.
