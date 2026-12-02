@@ -381,7 +381,7 @@ def ensure_desktop_commander_remote(receipt):
 
     # The installer writes beneath the active Windows user's LOCALAPPDATA.
     # Parse the exact path it reports, convert it through wslpath, then read that
-    # exact receipt back. Never guess a profile such as C:\Users\halin.
+    # exact receipt back. Never guess a machine-specific profile path.
     installer_payload = None
     stdout = (p.stdout or "").lstrip("\ufeff").strip()
     try:
