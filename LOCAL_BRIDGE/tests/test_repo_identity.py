@@ -56,6 +56,30 @@ class RepositoryIdentityTests(unittest.TestCase):
         self.assertIn('raw.githubusercontent.com/{repo}/{default_branch}', source)
 
 
+    def test_desktop_commander_remote_uses_dynamic_install_receipt_readback(self):
+        queue = json.loads((REPO_ROOT / "LOCAL_BRIDGE" / "QUEUE_CURRENT.json").read_text(encoding="utf-8"))
+        bridge = (REPO_ROOT / "LOCAL_BRIDGE" / "bridge.py").read_text(encoding="utf-8")
+        installer = (REPO_ROOT / "LOCAL_BRIDGE" / "install_desktop_commander_remote_autostart.ps1").read_text(encoding="utf-8")
+
+        self.assertEqual(queue.get("action"), "ENSURE_DESKTOP_COMMANDER_REMOTE")
+        self.assertIn("'ENSURE_DESKTOP_COMMANDER_REMOTE'", bridge)
+        self.assertIn("json.JSONDecoder().raw_decode", bridge)
+        self.assertIn("['wslpath', '-u', str(win_receipt_path)]", bridge)
+        self.assertNotIn("/mnt/c/Users/halin/", bridge)
+
+        self.assertIn("receipt_path = $receiptPath", installer)
+        self.assertNotIn(r"C:\Users\halin", installer)
+
+        invariants = queue.get("invariants", {})
+        for name in (
+            "authorized_host_only",
+            "at_logon_autostart",
+            "no_unrelated_task_changes",
+            "readback_required",
+            "open_not_stop",
+        ):
+            self.assertIs(invariants.get(name), True, name)
+
     def test_desktop_current_route_pointer_reaches_input_contract_and_roots_source(self):
         pointer_path = REPO_ROOT / "CONFIG" / "AGENTS_LOAD_ROUTE_CURRENT.json"
         pointer = json.loads(pointer_path.read_text(encoding="utf-8"))
