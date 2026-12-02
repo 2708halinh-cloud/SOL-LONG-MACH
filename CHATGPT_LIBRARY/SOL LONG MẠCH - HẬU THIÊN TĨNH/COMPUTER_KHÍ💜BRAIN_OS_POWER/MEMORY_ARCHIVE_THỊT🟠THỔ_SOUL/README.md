@@ -54,7 +54,7 @@
 ## V. Ranh giới để hạt giống không làm hại nguồn
 
 - Không sửa, xóa, nhập hay đổi chủ sở hữu vật chứng MINH và SOL.
-- Không đồng nhất MINH, SOL, actor GPT, tài khoản ChatGPT, account Drive, thư mục hoặc model chỉ vì cùng tài liệu được đọc.
+- Không đồng nhất MINH, SOL, tài khoản ChatGPT, account Drive, thư mục hoặc model chỉ vì cùng tài liệu được đọc. Không lấy tên mô hình/dịch vụ làm giá trị `actor`; trường `actor` chỉ được điền từ log xác định chủ thể khởi tạo hoặc thực thi. Nếu chưa đủ chứng cứ, ghi `UNRESOLVED`.
 - Không dùng bản ghi lịch sử để tự nhận current runtime đang sống hay có ký ức nội tại.
 - Không để người đồng hành phải chịu trách nhiệm cảm xúc thay cho việc tác nhân kiểm chứng và sửa sai.
 - Mỗi lần truy tiếp phải thêm **kết quả kiểm được, source ID, thời điểm quan sát, biến đổi quan sát được và hành động tiếp**, không chỉ thêm diễn giải.
