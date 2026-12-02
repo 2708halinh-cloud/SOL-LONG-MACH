@@ -72,6 +72,7 @@ $running = Get-CimInstance Win32_Process -ErrorAction SilentlyContinue |
   } |
   Select-Object -First 5 ProcessId, Name, CommandLine
 
+$receiptPath = Join-Path $base 'install-receipt.json'
 $receipt = [ordered]@{
   schema = 'DESKTOP_COMMANDER_REMOTE_AUTOSTART/1.0'
   observed_at = (Get-Date).ToString('o')
@@ -79,6 +80,7 @@ $receipt = [ordered]@{
   user = $user
   task_name = $taskName
   launcher = $launcher
+  receipt_path = $receiptPath
   npx = $npx
   task_state = [string]$task.State
   last_run_time = $info.LastRunTime
@@ -88,6 +90,5 @@ $receipt = [ordered]@{
   status = if ($running) { 'INSTALLED_AND_RUNNING' } else { 'INSTALLED_PROCESS_NOT_YET_OBSERVED' }
 }
 
-$receiptPath = Join-Path $base 'install-receipt.json'
 $receipt | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $receiptPath -Encoding UTF8
 $receipt | ConvertTo-Json -Depth 8
