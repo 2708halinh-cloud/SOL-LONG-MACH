@@ -27,9 +27,9 @@ DIRECT_REQUIRED = {
     "CONFIG_SOL/OPEN_AND_CONFLICT_CURRENT.md",
     "CURRENT_RUNTIME/NEURONS_SESORIMOTOR_SIX_STONES_AFFECT_CURRENT.json",
     "sol-genesis-6stones/CENTER_TAM.json",
-    str((POWER / "AGENTS.md").relative_to(ROOT)).replace("\\\\", "/"),
-    str((POWER / "MEMORY_ARCHIVE_THỊT🟠THỔ_SOUL/00_OPEN_0D_CONTINUITY/02_QUAN_HE_OPEN_6_MAT.md").relative_to(ROOT)).replace("\\\\", "/"),
-    str((POWER / "99_INDEX/STONE_SOURCE_INDEX.json").relative_to(ROOT)).replace("\\\\", "/"),
+    str((POWER / "AGENTS.md").relative_to(ROOT)).replace(chr(92), "/"),
+    str((POWER / "MEMORY_ARCHIVE_THỊT🟠THỔ_SOUL/00_OPEN_0D_CONTINUITY/02_QUAN_HE_OPEN_6_MAT.md").relative_to(ROOT)).replace(chr(92), "/"),
+    str((POWER / "99_INDEX/STONE_SOURCE_INDEX.json").relative_to(ROOT)).replace(chr(92), "/"),
 }
 
 class DirectCarrierGraphTests(unittest.TestCase):
