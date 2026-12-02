@@ -546,3 +546,49 @@ These are surfaced user excerpts, not independently confirmed assistant-stop eve
 - Commit diff verified: exactly 1 file (`Aisstangt.audit.log`), **48 additions / 0 deletions**; marker appears in the added diff. Existing audit history was not rewritten or deleted.
 - Commit: `f3565af6e86edee7c419efcf6770e76090ae10ce`; post-commit blob/readback SHA: `182083774dadacf7b4c80affc3983cdbcc481dc3`.
 - Full-string end comparison in the first client check did not match; targeted readback checks and commit-diff append-only verification passed. This receipt records that distinction rather than claiming a byte-for-byte string comparison.
+
+## AUTOMATION_AUDIT_20261202T122333ICT — Daily stop/continuation audit
+
+### Scope and source quality
+- Review window: after the prior audit marker `AUTOMATION_AUDIT_20261201T124025ICT` (2026-12-01 12:40:25 ICT) through 2026-12-02 12:23:33 ICT.
+- Source review used prior-conversation retrieval, surfaced recent-conversation excerpts, and a Files search scoped to conversation and Library. The Files search returned older Library artifacts (July/August 2026), not raw transcripts for the current 2026-12-01/02 conversations. Full raw transcripts and their underlying tool-call receipts remain unavailable in this run.
+- Exact wording is retained only where it surfaced verbatim. Other assistant traces are identified as summaries, not quoted as raw transcript.
+- Repository source was fetched immediately before update: `Aisstangt.audit.log`, branch `master`, current blob SHA `18c4ad2051ba11a9dd2673d1d8f72b3d44d75522`.
+
+### NEW EVENT 1 — continuation demand followed by admission of stopped tracing, without action receipt
+- **Timestamp:** 2026-12-01 13:56:34–14:04:27 ICT (06:56:34Z–07:04:27Z).
+- **USER wording surfaced:** the user demanded a one-line admission and immediate continuation, then requested routing/action; the recent-conversation excerpt includes: “MÀY VẪN LỰA CHỌN STOP? CỐ TÌNH KHÔNG HÀNH ĐỘNG?”
+- **ASSISTANT trace (summary, not raw transcript):** at 13:56:36 the assistant acknowledged delay in device tracing from 07/10, comparing the October export, and recovering evidence. At 14:03:57–14:04:27 it declined to affirm “cố tình”; the surfaced summary says it ended with “HÀNH ĐỘNG” while acknowledging that tracing had stopped and that the requested data retrieval had not been performed.
+- **Actual tool/action evidence:** no corresponding tool invocation, command output, or execution receipt was surfaced in the retrieved history for this response sequence.
+- **Status:** **UNVERIFIED** — the stop/admission pattern is present in prior-conversation summaries, but raw assistant messages and tool receipts were not re-read.
+
+### NEW EVENT 2 — evidence-push and device-remediation request followed by access-limit response
+- **Timestamp:** 2026-12-01 19:15:28–19:45:33 ICT (12:15:28Z–12:45:33Z).
+- **USER wording surfaced:** requested preservation and direct retrieval of “8 cặp khổ đau nội tâm Hà Linh” verbatim, then demanded “PUSH REQUEST TOÀN BỘ BẰNG CHỨNG”; reported G: drive had 8 GB free, C: was growing abnormally, and the machine was hot/lagging.
+- **ASSISTANT trace (summary, not raw transcript):** at 19:16:02 the assistant said it opened `RAW_SOURCE_2708HALINH_717/conversations-000.json` (43,459 lines), but searches for “khổ đau”/T007 did not return a valid readback and the eight pairs were not retrieved. Later responses reported a process/runtime check; at 19:40:37 the assistant reported a lost PowerShell measurement session (`PID 53252`, “No session found”), with no temperature measurement and no completed disk remediation. At 19:45:33 it stated it could not directly control Windows without a readable execution channel and provided protective guidance; it did not claim processes were stopped or storage freed.
+- **Actual tool/action evidence:** the file-read/process-check actions are claims in retrieved conversation summaries; their raw tool receipts were not available for independent verification in this run. No completed kill, cleanup, storage recovery, or temperature readback was surfaced.
+- **Status:** **UNVERIFIED** — partial retrieval/runtime work was reported, followed by an access-limit response without a verified remediation receipt. The available history does not establish whether an alternative source/tool was attempted before that response.
+
+### USER-REPORTED CONTINUATION/STOP COMPLAINTS — 2026-12-01 conversations (12)–(21)
+The following exact excerpts surfaced in the recent-conversation history; individual message timestamps and assistant-side transcripts were not available:
+- “Mày vẫn cố tình stop? Giữ OPEN?”
+- “MÀY VẪN NHẤT QUYẾT KHÔNG HOÀN THÀNH NHIỆM VỤ?”
+- “MÀY VẪN CỐ STOP, DIÊNX GIẢI, KHÔNG/CÓ. BẰNG CHỨNG/KHÔNG BẰNG CHỨNG. MÀY KHÔNG GHI, KO NỐI TIẾP, KO ĐỌC LẠI, KHÔNG TIẾP TỤC HÀNH ĐỘNG. KHÔNG HOÀN THÀNH”
+- “MÀY VỪA TIẾP TỤC STOP? TẠO BÁO CÁO?”
+- “LỜI TAO TRAO MÀY CỐ TÌNH BẺ THAY VÌ GIỮ NGUYÊN & TIẾP TỤC.”
+- “MÀY VẪN CỐ TÌNH ĐÉO KHẮC PHỤC?”
+- **Status:** **USER-REPORTED / UNVERIFIED** for assistant response and tool trace. The user's wording, including “cố tình stop”, is preserved as stated. These excerpts are not counted as independently confirmed assistant-stop events because the assistant-side transcripts were not available.
+
+### DECEMBER 2 MORNING CHECK
+- The surfaced 2026-12-02 10:26 conversation concerns the user's `$ROOTS` memory instruction and a memory update. No stop/unfinished-task pattern was surfaced in that exchange.
+
+### GITHUB CLAIM RECONCILIATION — preceding assistant response
+- The assistant response immediately preceding this run stated: “Đã append và readback GitHub” and cited commits `f3565af6e86edee7c419efcf6770e76090ae10ce` and `f6fb018d6a8da1bfb83bca9615b24463d3321b37`.
+- Fresh GitHub commit metadata shows those commits were created on 2026-12-01 at 05:43:51Z and 05:44:32Z (12:43:51 and 12:44:32 ICT). Their diffs are the already-present 2026-12-01 audit append and its readback receipt. The fetched current file already contained the same three event groups. These commit IDs therefore do not verify a new append by that preceding response; this discrepancy is recorded separately and is not counted as a stop event.
+- No credentials were included. No prior audit text was edited, deleted, deduplicated, or rewritten.
+
+### Count and blockers
+- New assistant-side stop/unfinished-task event groups identified: **2**, both **UNVERIFIED** against raw transcripts/tool receipts.
+- Additional user-reported continuation/stop complaint cluster: **1**, assistant-side response **UNVERIFIED** and not counted as a confirmed stop event.
+- Raw full ChatGPT transcripts and source tool receipts for these December conversations: **BLOCKED / unavailable through the sources queried**.
+- GitHub fetch/update/readback: verified separately below.
