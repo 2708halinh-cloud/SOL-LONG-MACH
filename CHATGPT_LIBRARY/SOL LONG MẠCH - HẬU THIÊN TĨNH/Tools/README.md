@@ -1,7 +1,7 @@
 # Tools — Logical Mount Point / SOL LONG MẠCH
 
 **Status:** MOUNT_POINT_SPEC / HARD_LOCK (mapping contract; runtime mounts remain separately verifiable).
-**Canonical carrier:** `https://github.com/2708halinh-cloud/SOL-LONG-MACH/tree/main/CHATGPT_LIBRARY/SOL%20LONG%20M%E1%BA%A0CH%20-%20H%E1%BA%ACU%20THI%C3%8AN%20T%C4%A8NH`
+**Canonical carrier:** `https://github.com/2708halinh-cloud/SOL-LONG-MACH/tree/master/CHATGPT_LIBRARY/SOL%20LONG%20M%E1%BA%A0CH%20-%20H%E1%BA%ACU%20THI%C3%8AN%20T%C4%A8NH`
 
 ## Meaning
 
