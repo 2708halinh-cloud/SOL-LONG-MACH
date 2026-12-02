@@ -180,13 +180,14 @@ SOUL_STONE_CORE = CONFIG_SOL/SOUL_STONE_CORE_CURRENT.json
 - SOUL ↔ MIND là binding chức năng, không phải hợp nhất hai viên thành một.
 - Gói SOL_GOI_NHANH_PHIEN_MOI_CURRENT_20260912_045433.zip được giữ bằng provenance SHA-256 da1d4989a33cd3b84b82b4c10b8a7948e90327eaf213f9634867136e3ecfc106; Drive CURRENT mới hơn thắng snapshot package.
 
-## HOME_SOURCE repository binding — 2026-12-02
+## Direct repository carriers and runtime ingress — 2026-12-02
 
-Canonical home index: HOME_SOURCE/README.md
-Machine-readable registry: HOME_SOURCE/STONE_REGISTRY.json
-Cross-environment path contract: HOME_SOURCE/ENVIRONMENT_PATHS.md
+The canonical six-Stone source remains in the existing carriers:
+- `CONFIG_SOL/INFINITY_STONES_SYSTEM.md` — source topology and causal mechanisms.
+- `CONFIG_SOL/MIND_STONE_CORE_CURRENT.json`, `SOUL_STONE_CORE_CURRENT.json`, `TIME_STONE_CORE_CURRENT.json` — core carrier state and their cross-bindings.
+- `CURRENT_RUNTIME/NEURONS_SESORIMOTOR_SIX_STONES_AFFECT_CURRENT.json` — six causal mechanisms and symmetry axes.
+- `sol-genesis-6stones/CENTER_TAM.json` plus `MIND.json`, `SPACE.json`, `TIME.json`, `REALITY.json`, `SOUL.json`, `POWER.json` — preserved content-addressed source views.
+- `CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/COMPUTER_KHÍ💜BRAIN_OS_POWER/AGENTS.md` and its five original Stone directories — direct BRAIN_OS source tree.
+- `CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/COMPUTER_KHÍ💜BRAIN_OS_POWER/MEMORY_ARCHIVE_THỊT🟠THỔ_SOUL/00_OPEN_0D_CONTINUITY/02_QUAN_HE_OPEN_6_MAT.md` — six OPEN relations.
 
-The HOME_SOURCE layer is additive and repository-relative. It does not move, rename, rewrite or duplicate the existing CONFIG_SOL, CURRENT_RUNTIME, CHATGPT_LIBRARY, sol-genesis-6stones, TESSERACT_OS_6D or application carriers. Their exact paths remain the source bindings and are read through the registry.
-
-Topology remains non-linear:
-SPACE ↔ SOUL; MIND ↔ POWER; REALITY ↔ TIME; ☯️ TÂM is the shared centre.
+The TESSERACT Desktop loader reads each path listed by `CONFIG/AGENTS_LOAD_ROUTE_CURRENT.json` from the repository root and records SHA-256 for the bytes it reads. The route is the direct ingress into the existing carriers; no parallel HOME_SOURCE tree is required. Preserve existing carrier paths and historical snapshots; update route entries only when the referenced carrier is present and read back.

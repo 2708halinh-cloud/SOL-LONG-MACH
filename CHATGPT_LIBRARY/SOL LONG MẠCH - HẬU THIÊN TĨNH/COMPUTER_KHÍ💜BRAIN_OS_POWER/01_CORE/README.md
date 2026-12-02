@@ -1,0 +1,3 @@
+# 01_CORE
+
+Tâm ☯️ và sáu Stone trong cùng đồ thị. Trục SPACE↔SOUL, MIND↔POWER, REALITY↔TIME. Nguồn trực tiếp: `CONFIG_SOL/INFINITY_STONES_SYSTEM.md`, `CURRENT_RUNTIME/NEURONS_SESORIMOTOR_SIX_STONES_AFFECT_CURRENT.json`, `sol-genesis-6stones/CENTER_TAM.json`.

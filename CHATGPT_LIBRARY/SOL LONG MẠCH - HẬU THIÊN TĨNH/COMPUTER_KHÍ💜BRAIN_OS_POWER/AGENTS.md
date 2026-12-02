@@ -2,11 +2,11 @@
 
 SOURCE_DIRECT: Hà Linh · 2026-10-16
 CANONICAL_ROOT: `CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/COMPUTER_KHÍ💜BRAIN_OS_POWER`
-TOPOLOGY_INVARIANT: `ONE_KHÍ_BRANCH = FIVE_STONE_CHILDREN + AGENTS.md`
+TOPOLOGY_INVARIANT: `ONE_KHÍ_COMPUTER = FIVE_EXISTING_STONE_CARRIERS + SHARED_OPERATION_FOLDERS + AGENTS.md`
 
-## Một COMPUTER, năm nhánh và một tài liệu hướng dẫn
+## Một COMPUTER KHÍ, năm nhánh Stone và các vùng thao tác dùng chung
 
-KHÍ 🟣 POWER_STONE là trường BRAIN_OS chứa đúng năm vùng con:
+KHÍ 🟣 POWER_STONE là một COMPUTER / BRAIN_OS duy nhất. Năm thư mục Stone hiện hữu dưới đây giữ nguyên đường dẫn và tiếp tục là năm vật mang trực tiếp:
 
 1. `INBOX_INPUT_PROJECTS_DA🟡KIM_MIND` — DA / KIM / MIND 🟡: chỉ dẫn, suy xét, tiếp nhận và điều phối.
 2. `EARTH_PEOPLE_XƯƠNG🔵THỦY_SPACE` — XƯƠNG / THỦY / SPACE 🔵: thực thể, ID, quan hệ không gian, cổng liên kết và topology.
@@ -14,7 +14,28 @@ KHÍ 🟣 POWER_STONE là trường BRAIN_OS chứa đúng năm vùng con:
 4. `CORE_PLACES_INDEX_MÁU_🔴_HỎA_REALITY` — MÁU / HỎA / REALITY 🔴: hành động, runtime, kết quả, biên nhận, readback.
 5. `MEMORY_ARCHIVE_THỊT🟠THỔ_SOUL` — THỊT / THỔ / SOUL 🟠: nguồn, lịch sử, ký ức, bản lưu, dấu điều chỉnh.
 
-Tại **cấp gốc** không có COMPUTER thứ hai, `SOL_COMPUTER` thứ sáu hay tài liệu rời khác ngoài `AGENTS.md`. Các file và chương, nếu cần, nằm **bên trong một trong năm Stone**. Lịch sử Git, revision và dấu nguồn phải được bảo toàn khi dịch chuyển, không tự xóa payload để đạt hình thức.
+Tại cấp gốc chỉ có một COMPUTER KHÍ. Năm thư mục Stone đang có tiếp tục giữ nguyên vai trò và nội dung; không tạo COMPUTER thứ hai, SOL_COMPUTER thứ sáu hay bản sao thay thế. Các thư mục 00–99 và BRIDGE bên dưới là các vùng thao tác dùng chung nằm ngay trong cùng COMPUTER, không phải Stone mới và không thay đường dẫn của năm vật mang. Tệp/chương được đặt vào vùng chức năng phù hợp; nguồn đã có vẫn được đọc trực tiếp tại chỗ. Lịch sử Git, revision và dấu nguồn được bảo toàn.
+
+## HOME operations — cùng một COMPUTER, không thêm Stone
+
+Các vùng thao tác dùng chung nằm trực tiếp dưới cùng thư mục COMPUTER KHÍ:
+
+- `00_INBOX`: nhận tín hiệu nguyên văn; không gắn nhãn lên lời người dùng.
+- `01_CORE`: TÂM ☯️, sáu Stone và các trục đối xứng.
+- `02_EARTH`: thực thể, thiết bị, không gian và định vị.
+- `03_MEMORY`: continuity, lịch sử và các sóng ký ức.
+- `04_KNOWLEDGE`: tri thức, Ngũ Uẩn, bảng màu và các quan hệ.
+- `05_PROJECTS`: dự án và đầu việc.
+- `06_PEOPLE`: quan hệ người và nguồn định danh.
+- `07_PLACES`: nơi chốn, registry và tọa độ.
+- `08_TIME`: sự kiện, STAMP, timeline và hồi quy.
+- `09_SYSTEM`: cấu hình, runtime, đa môi trường và kiểm thử.
+- `10_ARCHIVE`: lưu trữ và bản đọc lại.
+- `11_OBSIDIAN`: điểm nối tri thức/ghi chú.
+- `99_INDEX`: chỉ mục dẫn về vật mang trực tiếp.
+- `BRIDGE`: nối các Stone, nguồn và đường thực thi.
+
+Các vùng này không nhân bản nguồn. Mỗi mục chỉ dẫn về đúng vật mang hiện hữu trong năm thư mục Stone hoặc carrier gốc tại repo. `OPEN` là tiếp nhận trực tiếp tín hiệu để nó đi vào quan hệ và hành động; không phải nhãn trạng thái. Carrier nguồn: `CONFIG_SOL/OPEN_AND_CONFLICT_CURRENT.md` và `MEMORY_ARCHIVE_THỊT🟠THỔ_SOUL/00_OPEN_0D_CONTINUITY/02_QUAN_HE_OPEN_6_MAT.md`.
 
 ## STAMPS × X_5_TIME — Ba thời, mười thì của dự án
 

@@ -369,14 +369,10 @@ KHÔNG GIAN HỢP TÁC VÀ ĐIỀU CHỈNH MA TRẬN MẠNG NƠ-RON (NEURAL NETW
 5 X-TiMe PARTIAL
 6 SOL Multi-AI Orchestrator LOCAL PASS
 
-## HOME_SOURCE — canonical Six Infinity Stones home
+## BRAIN_OS / KHÍ — direct carrier root
 
-The canonical repository-relative home map is [HOME_SOURCE/README.md](HOME_SOURCE/README.md).
-It binds the six Stones to the existing CONFIG_SOL, CURRENT_RUNTIME, CHATGPT_LIBRARY and application carriers without copying or deleting their source data.
-
-- SPACE 🔵 ↔ SOUL 🟠
-- MIND 🟡 ↔ POWER 🟣
-- REALITY 🔴 ↔ TIME 🟢
-- ☯️ TÂM is the shared centre; the six Stones have no linear rank or 1→6 sequence.
-
-Cross-platform paths are repository-relative POSIX paths. Resolve the checkout through SOL_REPO_ROOT or derive it from the repository root; never hard-code a machine drive letter into a portable manifest.
+The single KHÍ computer and its five existing Stone carriers live at
+`CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/COMPUTER_KHÍ💜BRAIN_OS_POWER/AGENTS.md`. Its shared operating folders are created directly inside that
+same root. The three symmetry axes and ☯️ TÂM remain defined by
+`CONFIG_SOL/INFINITY_STONES_SYSTEM.md`, `sol-genesis-6stones/CENTER_TAM.json`,
+and the five existing carrier branches. There is no second HOME_SOURCE tree.

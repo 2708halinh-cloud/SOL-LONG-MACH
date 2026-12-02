@@ -7,8 +7,13 @@ on:
       - "MEMORY_*/**"
       - "runtime/tesseract_agent_boot.py"
       - "tests/test_sol_library_stone_topology.py"
-      - "HOME_SOURCE/**"
-      - "tests/test_home_source_six_stones.py"
+      - "CHATGPT_LIBRARY/**"
+      - "CONFIG/**"
+      - "CONFIG_SOL/**"
+      - "CURRENT_RUNTIME/**"
+      - "sol-genesis-6stones/**"
+      - "APP/TESSERACT_DESKTOP/src-tauri/**"
+      - "tests/test_six_stone_direct_carriers.py"
       - ".github/workflows/sol-library-stone-topology.yml"
   pull_request:
     paths:
@@ -16,8 +21,13 @@ on:
       - "MEMORY_*/**"
       - "runtime/tesseract_agent_boot.py"
       - "tests/test_sol_library_stone_topology.py"
-      - "HOME_SOURCE/**"
-      - "tests/test_home_source_six_stones.py"
+      - "CHATGPT_LIBRARY/**"
+      - "CONFIG/**"
+      - "CONFIG_SOL/**"
+      - "CURRENT_RUNTIME/**"
+      - "sol-genesis-6stones/**"
+      - "APP/TESSERACT_DESKTOP/src-tauri/**"
+      - "tests/test_six_stone_direct_carriers.py"
       - ".github/workflows/sol-library-stone-topology.yml"
 jobs:
   verify-stone-folders:
@@ -30,6 +40,6 @@ jobs:
       - name: Verify Library topology
         run: python -m unittest discover -s tests -p 'test_sol_library_stone_topology.py' -v
       - name: Verify canonical HOME_SOURCE and six-Stone topology
-        run: python -m unittest discover -s tests -p 'test_home_source_six_stones.py' -v
+        run: python -m unittest discover -s tests -p 'test_six_stone_direct_carriers.py' -v
       - name: Verify agent boot routes
         run: python -m unittest discover -s tests -p 'test_tesseract_agent_boot.py' -v
