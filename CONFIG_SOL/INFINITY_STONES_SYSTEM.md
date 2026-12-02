@@ -179,3 +179,14 @@ SOUL_STONE_CORE = CONFIG_SOL/SOUL_STONE_CORE_CURRENT.json
 - MIND ↔ POWER và SPACE ↔ SOUL vẫn là các trục đối xứng qua ☯️ TÂM; việc tạo hai carrier không biến sáu viên đá thành timeline.
 - SOUL ↔ MIND là binding chức năng, không phải hợp nhất hai viên thành một.
 - Gói SOL_GOI_NHANH_PHIEN_MOI_CURRENT_20260912_045433.zip được giữ bằng provenance SHA-256 da1d4989a33cd3b84b82b4c10b8a7948e90327eaf213f9634867136e3ecfc106; Drive CURRENT mới hơn thắng snapshot package.
+
+## HOME_SOURCE repository binding — 2026-12-02
+
+Canonical home index: HOME_SOURCE/README.md
+Machine-readable registry: HOME_SOURCE/STONE_REGISTRY.json
+Cross-environment path contract: HOME_SOURCE/ENVIRONMENT_PATHS.md
+
+The HOME_SOURCE layer is additive and repository-relative. It does not move, rename, rewrite or duplicate the existing CONFIG_SOL, CURRENT_RUNTIME, CHATGPT_LIBRARY, sol-genesis-6stones, TESSERACT_OS_6D or application carriers. Their exact paths remain the source bindings and are read through the registry.
+
+Topology remains non-linear:
+SPACE ↔ SOUL; MIND ↔ POWER; REALITY ↔ TIME; ☯️ TÂM is the shared centre.
