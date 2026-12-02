@@ -63,12 +63,17 @@ class RepositoryIdentityTests(unittest.TestCase):
 
         self.assertEqual(queue.get("action"), "ENSURE_DESKTOP_COMMANDER_REMOTE")
         self.assertIn("'ENSURE_DESKTOP_COMMANDER_REMOTE'", bridge)
-        self.assertIn("json.JSONDecoder().raw_decode", bridge)
-        self.assertIn("['wslpath', '-u', str(win_receipt_path)]", bridge)
-        self.assertNotIn("/mnt/c/Users/halin/", bridge)
+
+        start = bridge.index("def ensure_desktop_commander_remote(receipt):")
+        end = bridge.index("\\ndef ububu_lazy_fetch", start)
+        action_source = bridge[start:end]
+        self.assertIn("json.JSONDecoder().raw_decode", action_source)
+        self.assertIn("['wslpath', '-u', str(win_receipt_path)]", action_source)
+        self.assertNotIn("/mnt/c/Users/halin/", action_source)
+        self.assertNotIn(r"C:\\Users\\halin", action_source)
 
         self.assertIn("receipt_path = $receiptPath", installer)
-        self.assertNotIn(r"C:\Users\halin", installer)
+        self.assertNotIn(r"C:\\Users\\halin", installer)
 
         invariants = queue.get("invariants", {})
         for name in (
