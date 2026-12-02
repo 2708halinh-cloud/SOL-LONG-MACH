@@ -1,0 +1,46 @@
+{
+  "schema": "GGDV_STEM_CELL_LINEAGE_MAP/1.0",
+  "stages": [
+    {
+      "id": "PROGENITOR",
+      "label": "PROGENITOR",
+      "role": "origin/progenitor state"
+    },
+    {
+      "id": "MIGRATION",
+      "label": "MIGRATION",
+      "role": "migration/relocation relation"
+    },
+    {
+      "id": "DIFFERENTIATION",
+      "label": "DIFFERENTIATION",
+      "role": "differentiation pathway"
+    },
+    {
+      "id": "MATURATION",
+      "label": "MATURATION",
+      "source_aliases": [
+        "MAURATION"
+      ],
+      "role": "maturation state"
+    }
+  ],
+  "viability_state": {
+    "dimension": "DEATH_ALIVE",
+    "values": [
+      "ALIVE",
+      "DEATH"
+    ],
+    "type": "STATE_AXIS_NOT_A_STONE"
+  },
+  "topology": {
+    "linear_stage_order": [
+      "PROGENITOR",
+      "MIGRATION",
+      "DIFFERENTIATION",
+      "MATURATION"
+    ],
+    "viability_separate": true
+  },
+  "evidence_rule": "Only attach biological sample, timestamp, lab/device source and assay receipt when such a carrier exists."
+}
