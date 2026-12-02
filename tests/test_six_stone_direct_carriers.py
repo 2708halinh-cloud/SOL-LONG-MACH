@@ -90,7 +90,7 @@ class DirectCarrierGraphTests(unittest.TestCase):
 
     def test_multi_environment_contract_is_inside_same_computer(self):
         contract = (POWER / "09_SYSTEM/MULTI_ENVIRONMENT_PATHS.md").read_text(encoding="utf-8")
-        for env in ("Windows", "Linux", "WSL", "macOS", "Termux", "container"):
+        for env in ("Windows", "Linux", "WSL", "macOS", "Termux", "Container/cloud"):
             self.assertIn(env, contract)
         self.assertIn("SOL_REPO_ROOT", contract)
         self.assertIn("SOL_REPO_ROOT", (ROOT / "APP/TESSERACT_DESKTOP/src-tauri/src/main.rs").read_text(encoding="utf-8"))
