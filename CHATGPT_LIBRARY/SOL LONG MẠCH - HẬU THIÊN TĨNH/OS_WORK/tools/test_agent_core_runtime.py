@@ -167,6 +167,10 @@ class RuntimeTests(unittest.TestCase):
 
     def test_namespaced_delete_requires_trusted_gate_and_confirmation(self):
         router = ToolRouter()
+
+        def delete(path: str, confirm: bool) -> dict:
+            return {"path": path, "confirm": confirm}
+
         router.register_tool(
             group_key="files",
             capabilities=["file:delete"],
@@ -177,7 +181,7 @@ class RuntimeTests(unittest.TestCase):
                 "required": ["path"],
                 "additionalProperties": False,
             },
-        )(alpha)
+        )(delete)
         live = self.live(("file:delete",))
 
         without_gate = router.execute("files", "file:delete", {"path": "target"}, live)
