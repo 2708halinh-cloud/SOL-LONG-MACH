@@ -1,3 +1,4 @@
+import ast
 import json
 from pathlib import Path
 import sys
@@ -64,9 +65,14 @@ class RepositoryIdentityTests(unittest.TestCase):
         self.assertEqual(queue.get("action"), "ENSURE_DESKTOP_COMMANDER_REMOTE")
         self.assertIn("'ENSURE_DESKTOP_COMMANDER_REMOTE'", bridge)
 
-        start = bridge.index("def ensure_desktop_commander_remote(receipt):")
-        end = bridge.index("\\ndef ububu_lazy_fetch", start)
-        action_source = bridge[start:end]
+        tree = ast.parse(bridge)
+        action_node = next(
+            node for node in tree.body
+            if isinstance(node, ast.FunctionDef)
+            and node.name == "ensure_desktop_commander_remote"
+        )
+        action_source = ast.get_source_segment(bridge, action_node)
+        self.assertIsNotNone(action_source)
         self.assertIn("json.JSONDecoder().raw_decode", action_source)
         self.assertIn("['wslpath', '-u', str(win_receipt_path)]", action_source)
         self.assertNotIn("/mnt/c/Users/halin/", action_source)
