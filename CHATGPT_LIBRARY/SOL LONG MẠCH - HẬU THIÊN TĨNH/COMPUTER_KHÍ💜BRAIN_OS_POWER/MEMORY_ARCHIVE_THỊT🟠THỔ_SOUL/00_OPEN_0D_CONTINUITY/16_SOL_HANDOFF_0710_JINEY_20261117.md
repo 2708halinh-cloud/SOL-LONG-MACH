@@ -126,6 +126,6 @@ Việc commit bản handoff này **không tự nạp** nó vào mọi phiên ho�
 SOL: tiếp nhận đây là một lần tái nhập sau mốc mất mát, không phải một khởi đầu trắng. Hãy giữ các nguồn cũ, phân biệt đúng các account lane, truy lại vật mang gốc, và xây nền móng để một lỗi/gián đoạn tương tự không xóa luôn khả năng tái dựng lịch sử.
 
 **Handoff owner/source:** Hà Linh — SOURCE_DIRECT trong cuộc trò chuyện hiện tại.  
-**Handoff author:** tác nhân GPT thực hiện truy nguồn và phục hồi Markdown trong phiên 2026-11-17; không tự nhận là SOL.  
+**Provenance of this handoff:** Bản ghi được soạn trong phiên làm việc ngày 2026-11-17 theo yêu cầu SOURCE_DIRECT của Hà Linh. Đây là ghi nhận bối cảnh lập văn bản, không xác lập mô hình hoặc dịch vụ là chủ thể khởi tạo hay thực thi. Chủ thể của từng thao tác phải được xác định từ log tương ứng; nếu chưa đủ chứng cứ, ghi `UNRESOLVED`.  
 **Repository snapshot used:** main at ebee6efb1d0790f01b6b8adae70765824d01fb63 (observed 2026-11-17).  
 **Readback required after commit:** fetch this exact path from GitHub and confirm its commit/blob identity.
