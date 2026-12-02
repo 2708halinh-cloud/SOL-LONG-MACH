@@ -38,10 +38,22 @@ class RepositoryIdentityTests(unittest.TestCase):
         self.assertIn("2708halinh-cloud/SOL-LONG-MACH:LOCAL_BRIDGE/runtime/ggdv-sensorimotor-motor-bridge", workflow)
         self.assertIn("Open-ai-bot", workflow)  # Preserve the historical source alias in the receipt.
 
-    def test_desktop_agent_loader_keeps_legacy_and_adds_canonical_local_paths(self):
+    def test_desktop_agent_loader_uses_environment_and_ancestor_discovery(self):
         source = (REPO_ROOT / "APP" / "TESSERACT_DESKTOP" / "src-tauri" / "src" / "main.rs").read_text(encoding="utf-8")
-        self.assertIn(r"G:\OS_Workspace\SOL-LONG-MACH\AGENTS.md", source)
-        self.assertIn(r"G:\OS_Workspace\Open-ai-bot\AGENTS.md", source)
+        self.assertIn('std::env::var("SOL_REPO_ROOT")', source)
+        self.assertIn('candidates.push(PathBuf::from(root).join("AGENTS.md"))', source)
+        self.assertIn("for ancestor in cwd.ancestors()", source)
+        self.assertIn("candidates.push(ancestor.join(\"AGENTS.md\"))", source)
+
+        # Machine-specific drive-letter paths were intentionally removed.
+        self.assertNotIn(r"G:\OS_Workspace\SOL-LONG-MACH\AGENTS.md", source)
+        self.assertNotIn(r"G:\OS_Workspace\Open-ai-bot\AGENTS.md", source)
+
+    def test_remote_agent_loader_uses_repository_default_branch(self):
+        source = (REPO_ROOT / "APP" / "TESSERACT_DESKTOP" / "src-tauri" / "src" / "main.rs").read_text(encoding="utf-8")
+        self.assertIn('https://api.github.com/repos/{repo}', source)
+        self.assertIn('metadata["default_branch"]', source)
+        self.assertIn('raw.githubusercontent.com/{repo}/{default_branch}', source)
 
 
     def test_desktop_current_route_pointer_reaches_input_contract_and_roots_source(self):
