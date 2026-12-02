@@ -35,13 +35,24 @@ class LibraryStoneTopologyTests(unittest.TestCase):
             for namespace in required_namespaces:
                 self.assertTrue((tools_root / namespace / "README.md").is_file(), namespace)
 
-    def test_computer_five_stones_and_one_agents(self):
-        self.assertEqual({p.name for p in CORE.iterdir()},
-            {"AGENTS.md", "BRIDGE_TIME_TÓC🟢MỘC_TIME",
-             "CORE_PLACES_INDEX_MÁU_🔴_HỎA_REALITY",
-             "EARTH_PEOPLE_XƯƠNG🔵THỦY_SPACE",
-             "INBOX_INPUT_PROJECTS_DA🟡KIM_MIND",
-             "MEMORY_ARCHIVE_THỊT🟠THỔ_SOUL"})
+    def test_computer_five_stones_and_shared_home_folders(self):
+        observed = {p.name for p in CORE.iterdir()}
+        original_carriers = {
+            "AGENTS.md",
+            "BRIDGE_TIME_TÓC🟢MỘC_TIME",
+            "CORE_PLACES_INDEX_MÁU_🔴_HỎA_REALITY",
+            "EARTH_PEOPLE_XƯƠNG🔵THỦY_SPACE",
+            "INBOX_INPUT_PROJECTS_DA🟡KIM_MIND",
+            "MEMORY_ARCHIVE_THỊT🟠THỔ_SOUL",
+        }
+        shared_home_folders = {
+            "00_INBOX", "01_CORE", "02_EARTH", "03_MEMORY", "04_KNOWLEDGE",
+            "05_PROJECTS", "06_PEOPLE", "07_PLACES", "08_TIME", "09_SYSTEM",
+            "10_ARCHIVE", "11_OBSIDIAN", "99_INDEX", "BRIDGE",
+        }
+        self.assertTrue(original_carriers.issubset(observed), original_carriers - observed)
+        self.assertTrue(shared_home_folders.issubset(observed), shared_home_folders - observed)
+        self.assertEqual(observed, original_carriers | shared_home_folders)
 
     def test_memory_archive_has_no_parallel_root_and_routes_to_existing_executors(self):
         # An archive created at repository root repeats the exact structural
