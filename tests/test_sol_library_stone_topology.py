@@ -1,6 +1,7 @@
 """Prevent unauthorized third SPACE root and broken boot pointers."""
 import json
 import unittest
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,6 +22,30 @@ class LibraryStoneTopologyTests(unittest.TestCase):
         self.assertFalse((LIB / "SPACE_STONE_WORKSPACE").exists())
         if "BRAIN_WAVE_LOGS" in roots:
             self.assertTrue((LIB / "BRAIN_WAVE_LOGS" / "README_TOKEN_OBSERVABILITY.md").is_file())
+
+    def test_no_case_insensitive_tracked_path_collisions(self):
+        result = subprocess.run(
+            ["git", "ls-files", "-z"],
+            cwd=ROOT,
+            check=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+        )
+        paths = [p for p in result.stdout.decode("utf-8").split("\\0") if p]
+        seen = {}
+        collisions = []
+        for path in paths:
+            key = path.casefold()
+            previous = seen.get(key)
+            if previous is not None and previous != path:
+                collisions.append((previous, path))
+            else:
+                seen[key] = path
+        self.assertEqual(
+            collisions,
+            [],
+            "Case-insensitive path collisions break Windows checkouts",
+        )
 
     def test_tools_logical_mount_facade(self):
         tools_root = LIB / "Tools"
