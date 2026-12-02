@@ -15,11 +15,25 @@ class LibraryStoneTopologyTests(unittest.TestCase):
         roots = {p.name for p in LIB.iterdir() if p.is_dir()}
         canonical = {"COMPUTER_KHÍ💜BRAIN_OS_POWER", "OS_WORK"}
         allowed_log_roots = {"BRAIN_WAVE_LOGS"}
+        allowed_logical_roots = {"Tools"}
         self.assertTrue(canonical.issubset(roots), roots)
-        self.assertLessEqual(roots, canonical | allowed_log_roots)
+        self.assertLessEqual(roots, canonical | allowed_log_roots | allowed_logical_roots)
         self.assertFalse((LIB / "SPACE_STONE_WORKSPACE").exists())
         if "BRAIN_WAVE_LOGS" in roots:
             self.assertTrue((LIB / "BRAIN_WAVE_LOGS" / "README_TOKEN_OBSERVABILITY.md").is_file())
+
+    def test_tools_logical_mount_facade(self):
+        tools_root = LIB / "Tools"
+        self.assertTrue(tools_root.is_dir())
+        readme_path = tools_root / "README.md"
+        self.assertTrue(readme_path.is_file())
+        contract = readme_path.read_text(encoding="utf-8")
+        self.assertIn("MOUNT_POINT_SPEC / HARD_LOCK", contract)
+        self.assertIn("logical root of the operational toolchain", contract)
+        self.assertIn("OS_WORK/tools/", contract)
+        self.assertTrue((LIB / "OS_WORK" / "tools").is_dir())
+        for namespace in ("_Plugins", "_skills", "_Mcp", "_Trình duyệt"):
+            self.assertTrue((tools_root / namespace / "README.md").is_file(), namespace)
 
     def test_computer_five_stones_and_one_agents(self):
         self.assertEqual({p.name for p in CORE.iterdir()},
