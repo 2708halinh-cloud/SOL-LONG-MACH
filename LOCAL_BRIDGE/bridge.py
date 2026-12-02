@@ -379,14 +379,40 @@ def ensure_desktop_commander_remote(receipt):
     receipt['desktop_commander_install_stdout'] = p.stdout[-12000:]
     receipt['desktop_commander_install_stderr'] = p.stderr[-12000:]
 
-    receipt_path = Path('/mnt/c/Users/halin/AppData/Local/DesktopCommanderRemote/install-receipt.json')
-    receipt['desktop_commander_receipt_path'] = str(receipt_path)
-    receipt['desktop_commander_receipt_exists'] = receipt_path.exists()
-    if receipt_path.exists():
-        try:
-            receipt['desktop_commander_readback'] = load_json(receipt_path)
-        except Exception as e:
-            receipt['desktop_commander_readback_error'] = repr(e)
+    # The installer writes beneath the active Windows user's LOCALAPPDATA.
+    # Parse the exact path it reports, convert it through wslpath, then read that
+    # exact receipt back. Never guess a profile such as C:\Users\halin.
+    installer_payload = None
+    stdout = (p.stdout or "").lstrip("\ufeff").strip()
+    try:
+        json_start = stdout.find("{")
+        if json_start < 0:
+            raise ValueError("INSTALLER_JSON_RECEIPT_NOT_FOUND")
+        installer_payload, _ = json.JSONDecoder().raw_decode(stdout[json_start:])
+        if not isinstance(installer_payload, dict):
+            raise ValueError("INSTALLER_JSON_RECEIPT_NOT_OBJECT")
+    except Exception as e:
+        receipt['desktop_commander_stdout_parse_error'] = repr(e)
+
+    win_receipt_path = (installer_payload or {}).get('receipt_path')
+    receipt['desktop_commander_windows_receipt_path'] = win_receipt_path
+    if win_receipt_path:
+        path_conv = _run_external(['wslpath', '-u', str(win_receipt_path)])
+        receipt['desktop_commander_receipt_path_conversion_returncode'] = path_conv.returncode
+        receipt['desktop_commander_receipt_path_conversion_stderr'] = path_conv.stderr[-4000:]
+        if path_conv.returncode == 0 and path_conv.stdout.strip():
+            receipt_path = Path(path_conv.stdout.strip())
+            receipt['desktop_commander_receipt_path'] = str(receipt_path)
+            receipt['desktop_commander_receipt_exists'] = receipt_path.is_file()
+            if receipt_path.is_file():
+                try:
+                    receipt['desktop_commander_readback'] = load_json(receipt_path)
+                except Exception as e:
+                    receipt['desktop_commander_readback_error'] = repr(e)
+        else:
+            receipt['desktop_commander_receipt_path_error'] = 'WINDOWS_RECEIPT_PATH_CONVERSION_FAILED'
+    else:
+        receipt['desktop_commander_receipt_path_error'] = 'INSTALLER_RECEIPT_PATH_MISSING'
 
     state = (receipt.get('desktop_commander_readback') or {}).get('status')
     receipt['desktop_commander_state'] = state or ('INSTALLER_EXIT_0_NO_RECEIPT' if p.returncode == 0 else 'INSTALL_FAILED')
