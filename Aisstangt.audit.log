@@ -705,3 +705,6 @@ The following exact excerpts surfaced in the recent-conversation history; indivi
 - Two rollout JSONL contents/session metadata: VERIFIED; raw SHA-256 match for the 117,348-byte file: UNVERIFIED.
 - Exact CAI script, Model_Jiney.jsonl, FTP inventory, and ConsoleHost history bytes: UNVERIFIED/BLOCKED.
 - No original source file, original archive, Dropbox DB/WAL, or prior audit entry was modified/deleted by this work.
+## MODEL_ROUTE_CLEANUP_CORRECTION_20261202T1623ICT — Correction to temporary DB cleanup wording
+- The previous MODEL_ROUTE_PROVENANCE entry said a later cleanup command was blocked before execution. More precisely, the command began and executed shutil.rmtree for the named temporary folder before the subsequent Dropbox download returned HTTP 403. No os.path.exists readback followed that cleanup call; therefore the cleanup result remains UNVERIFIED, but it is incorrect to say the cleanup command itself was blocked before execution.
+- This is an append-only clarification. No prior audit line is changed or deleted.
