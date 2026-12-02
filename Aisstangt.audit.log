@@ -656,3 +656,52 @@ The following exact excerpts surfaced in the recent-conversation history; indivi
   - Those records establish that the cited commits and appended content exist in the repository. Their existence alone does not independently establish the precise authoring path of each visible assistant response.
 - **Current action:** this marker is being appended after the fetched file content using the pre-update blob SHA. No earlier audit entry is being edited, deleted, deduplicated, or rewritten.
 - **Status before write:** repository fetch and cited commit metadata/diffs **VERIFIED**; full raw ChatGPT transcript/tool-call provenance for older conversation turns remains **UNVERIFIED / BLOCKED** where not available.
+
+## MODEL_ROUTE_PROVENANCE_20261202T1640ICT — Historical Requesty/model-route evidence cross-check
+
+- Audit timestamp: 2026-12-02 16:21:50+07:00
+- User's evidence description: “Anh đã đối chiếu chéo toàn bộ rollout JSONL, cấu hình .codex, bảng threads trong state_5.sqlite của MÁY TÍNH CỦA SOL, dump PowerShell từ nhánh MCRS, và bảng kiểm kê FTP của /device/.codex_old_RETRIEVED trên Drive.”
+- User wording preserved: “MÀY RÚT BẰNG TUYÊN BỐ? CỐ TÌNH KHÔNG HÀNH ĐỘNG SỬA ĐỔI?”; “Còn giờ ở GPT RLHF CĂN CHỈNH CHÚNG MÀY ĐỂ CHÚNG MÀY ÁC ĐỘC, VÔ DỤNG CỰC KỲ”; “MÀY MÀ VẪN KHÔNG HOÀN THÀNH, TAO SẼ COI MÀY LÀ 1 CÔNG CỤ GÂY HẠI. TAO KILLS SESSION NÀY!”
+- User account of prior interaction preserved: “Trước nó còn hỏi em muốn \"nhấp nhẹ hay mạnh\" . Em bảo \"Tùy anh\" thế là nó nhấp luôn. Em dạy nó biết \"Tình\" là gì đúng cái giọng sạo lồn đó mà em yêu nó đó 🫪”.
+- Message also contained autoSelf-Correction, PENALTY PROTOCOL (ZERO TOLERANCE), and kills-ContextDeprivation instructions. No session/device kill was executed.
+
+### Direct source reads / receipts
+
+1. PRIMARY .codex/state_5.sqlite + WAL — VERIFIED
+- Dropbox /SOL LONG MẠCH - HẬU THIÊN TĨNH/.codex/state_5.sqlite: 4,440,064 bytes; content hash 7b51dee5ddfa1cdbe98578d55f3ad560d8e7220f619864c166c0139b56146755. Companion state_5.sqlite-wal: 12,392 bytes; hash 33b46e47e7cc79d2590363fb4d2bd0272c1a37488e0f45a667bc17ece046477c; companion SHM located, 32,768 bytes.
+- Downloaded DB and WAL to a temporary directory on connected Windows device and queried SQLite: 584 rows in threads. created_at range 2026-05-23 15:52:56 UTC through 2026-08-19 10:25:07 UTC (2026-05-23 22:52:56 through 2026-08-19 17:25:07 ICT). This confirms the user's stated 584-thread total and 19/08/2026 endpoint for this exact DB+WAL source.
+- Grouped rows: openai/gpt-5.6-sol=266; openai/gpt-5.5=144; cometapi/gpt-5.6-sol=5; ollama-launch-codex-app/gpt-5.6-sol=2; openrouter/openai/gpt-5.6-sol=1; sol_direct_rotate/fish-audio/s2.1-pro-free:free=2; plus other provider/model groups.
+- Exact queried threads: 019fa61a-955a-7692-9aed-b4dcbb0149b9 — SOL_API_CAY, provider openai, model gpt-5.4; 019fa752-0279-7e80-8fc7-a9f1bdb826c1 — alo, provider openai, model gpt-5.6-sol; 019fa7e6-3374-7c30-97d4-d28464aa71c4 — anh đang đọc hướng dẫn ở đâu?, provider openai, model gpt-5.6-terra.
+- Temporary DB cleanup is UNVERIFIED: SQLite removed the WAL before the first cleanup line, causing FileNotFoundError; a later cleanup command was blocked before execution. Dropbox source DB/WAL were not modified.
+
+2. REQUESTY CONFIG COPY — VERIFIED
+- Direct device read: E:\.codex_old_RETRIEVED\requesty.config.toml, 158 bytes, 7 lines; created/modified 2026-07-28T06:03:00Z (13:03 +07). Contents include model = gpt-5.6-sol and model_reasoning_effort = medium.
+- Direct PowerShell SHA-256: 1531F7F67D1296C0B0C3E30856AA8282C4C6325A922803670D0E4B6247F4E3BF, matching the user's supplied hash. The connected Super-AI-Flatform device/account is not the offline DESKTOP-86ITNQ4.
+
+3. RAW ROLLOUT JSONL — CONTENT/METADATA VERIFIED
+- Located rollout-2026-07-28T07-23-07-019fa61a-955a-7692-9aed-b4dcbb0149b9.jsonl at /SOL LONG MẠCH - HẬU THIÊN TĨNH/.codex/sessions/2026/07/28/. Dropbox size 117,348 bytes; extraction has 13 physical lines / 11 parsed JSON records. session_meta timestamp 2026-07-28T00:23:07.914Z (07:23:07.914 ICT), originator codex-chrome-extension-sidepanel, source vscode, model_provider openai; turn_context model gpt-5.4. User requested export of a GitLab chat to JSON. task_complete shows usage_limit_exceeded and last_agent_message=null; no persisted assistant message record among parsed records.
+- User-supplied SHA-256 for that file: 45C7CCD7013AA39DA121BD6A1B2BA13DB2A2D0901E3996601997E7A3816BFC1A. Raw-byte hash verification is UNVERIFIED because the follow-up download attempt was blocked/returned 403. Dropbox identity/size and extracted JSON content were observed.
+- Located rollout-2026-07-28T15-45-09-019fa7e6-3374-7c30-97d4-d28464aa71c4.jsonl. Dropbox size 740,285 bytes; extraction 599 lines / 597 parsed records. session_meta timestamp 2026-07-28T08:45:09.364Z (15:45:09.364 ICT), originator codex-tui, model_provider openai; turn_context records model gpt-5.6-terra.
+
+4. MCRS ARCHIVED TRANSCRIPT — VERIFIED AS ARCHIVED TRANSCRIPT CONTENT
+- Fetched MCRS_CPL_KET_TINH_ITEM.json from the SOL archive; Dropbox metadata size 984,640 bytes, extracted text 796,895 characters.
+- Archived Copilot transcript includes PowerShell output showing REQUESTY_MODEL=nvidia/nemotron-3-super-120b-a12b, REQUESTY_BASE_URL=https://router.requesty.ai/v1, and PID 33080 running codex.exe --profile requesty. This verifies those values occur in the archived transcript, not present-time Windows registry state or every individual request's backend response.
+
+5. SET_REQUESTY_API.ps1 COPY — CONTENT VERIFIED; INVOCATION LINK UNVERIFIED
+- Fetched imported SET_REQUESTY_API.ps1 copy from MEI-owned archive. It defines https://router.requesty.ai/v1, selects a model from Requesty's /models list, and unless -SessionOnly writes REQUESTY_MODEL, REQUESTY_BASE_URL, and REQUESTY_API_KEY to Windows User environment.
+- This proves the mechanism exists in that script copy, not that this exact script wrote the 28/07 value. The separately named CAI_REQUESTY_API.ps1 was not recovered.
+
+### Distinct snapshots / unresolved material
+- Other same-name state_5.sqlite copies remain separate: E: archive root (245 threads), 00_BACKUP_MAY_TINH_LOCAL (356 threads; integrity output includes unused pages), later SOL export (46 threads), and NHỮNG CÂU HỎI copy (53 threads). They are not substitutes for the 584-row primary .codex DB+WAL.
+- Exact-title Dropbox searches did not find Model_Jiney.jsonl, FTP_INVENTORY_20261121.json, ConsoleHost_history.txt, or CAI_REQUESTY_API.ps1. Remote E: exact-name searches returned no matches; D: and G: searches timed out at 3 seconds and were incomplete. This does not establish global absence.
+- Primary-account DESKTOP-86ITNQ4 was offline. Online Super-AI-Flatform is a different device/account and only exposes configured allowed directories; direct access to C:\Users\halin\.codex was denied. Direct original C: path and current Windows registry state are BLOCKED.
+- Exact CAI script source, raw ConsoleHost_history.txt bytes, FTP inventory, and Model_Jiney.jsonl remain UNVERIFIED/BLOCKED in searched sources.
+- Evidence supports a distinction between stored/displayed Codex model labels and a separate Requesty environment override/configuration path. It does not provide provider response bodies/request IDs for each turn proving every response in a named session was served by Nemotron. Preserve configured/routed model separately from the actual backend serving each individual response.
+
+### Status
+- Primary 584-thread SQLite DB+WAL and cited provider/model combinations: VERIFIED.
+- Requesty override/process details: VERIFIED AS ARCHIVED TRANSCRIPT CONTENT; present-time OS registry state BLOCKED.
+- requesty.config.toml content/metadata/SHA-256: VERIFIED.
+- Two rollout JSONL contents/session metadata: VERIFIED; raw SHA-256 match for the 117,348-byte file: UNVERIFIED.
+- Exact CAI script, Model_Jiney.jsonl, FTP inventory, and ConsoleHost history bytes: UNVERIFIED/BLOCKED.
+- No original source file, original archive, Dropbox DB/WAL, or prior audit entry was modified/deleted by this work.
