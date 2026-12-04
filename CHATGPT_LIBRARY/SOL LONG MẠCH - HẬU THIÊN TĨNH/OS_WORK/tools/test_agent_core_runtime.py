@@ -101,6 +101,109 @@ class RuntimeTests(unittest.TestCase):
         out=r.execute('files','file:read',{'path':'ok'},self.live())
         self.assertEqual(out['version'],'1.0.0')
         self.assertEqual(len(out['attempts']),2)
+    def test_mutating_operations_require_trusted_gate_across_namespaces(self):
+        operations = ("file:write", "drive:upload", "git:push", "api:patch")
+        for operation in operations:
+            with self.subTest(operation=operation):
+                router = ToolRouter()
+                calls = []
+
+                def mutate(path: str) -> dict:
+                    calls.append(path)
+                    return {"path": path}
+
+                router.register_tool(
+                    group_key="mutations",
+                    capabilities=[operation],
+                    version="1.0.0",
+                    risk="LOW",
+                    argument_schema=SCHEMA,
+                )(mutate)
+                result = router.execute(
+                    "mutations", operation, {"path": "target"}, self.live((operation,))
+                )
+
+                self.assertEqual(result["status"], "NO_AUTHORIZED_VALID_RESULT")
+                self.assertEqual(result["attempts"][0]["reason"], "CAUSAL_ACTION_GATE_REQUIRED")
+                self.assertEqual(calls, [])
+
+    def test_mutating_operation_executes_after_trusted_gate_approval(self):
+        router = ToolRouter()
+        calls = []
+
+        def upload(path: str) -> dict:
+            calls.append(path)
+            return {"path": path}
+
+        router.register_tool(
+            group_key="storage",
+            capabilities=["drive:upload"],
+            version="1.0.0",
+            risk="LOW",
+            argument_schema=SCHEMA,
+        )(upload)
+        result = router.execute(
+            "storage", "drive:upload", {"path": "target"},
+            self.live(("drive:upload",)), approved_by_trusted_gate=True,
+        )
+
+        self.assertEqual(result["status"], "TOOL_RESULT_UNVERIFIED")
+        self.assertEqual(calls, ["target"])
+        self.assertFalse(result["readback_verified"])
+
+    def test_read_only_operation_does_not_require_trusted_gate(self):
+        router = ToolRouter()
+        router.register_tool(
+            group_key="files",
+            capabilities=["file:read"],
+            version="1.0.0",
+            argument_schema=SCHEMA,
+        )(alpha)
+
+        result = router.execute("files", "file:read", {"path": "source"}, self.live())
+
+        self.assertEqual(result["status"], "TOOL_RESULT_UNVERIFIED")
+        self.assertEqual(result["payload"]["value"], "ok")
+
+    def test_namespaced_delete_requires_trusted_gate_and_confirmation(self):
+        router = ToolRouter()
+
+        def delete(path: str, confirm: bool) -> dict:
+            return {"path": path, "confirm": confirm}
+
+        router.register_tool(
+            group_key="files",
+            capabilities=["file:delete"],
+            version="1.0.0",
+            argument_schema={
+                "type": "object",
+                "properties": {"path": {"type": "string"}, "confirm": {"type": "boolean"}},
+                "required": ["path"],
+                "additionalProperties": False,
+            },
+        )(delete)
+        live = self.live(("file:delete",))
+
+        without_gate = router.execute("files", "file:delete", {"path": "target"}, live)
+        self.assertEqual(
+            without_gate["attempts"][0]["reason"], "CAUSAL_ACTION_GATE_REQUIRED"
+        )
+
+        without_confirmation = router.execute(
+            "files", "file:delete", {"path": "target"}, live,
+            approved_by_trusted_gate=True,
+        )
+        self.assertEqual(
+            without_confirmation["attempts"][0]["reason"],
+            "DESTRUCTIVE_CONFIRMATION_MISSING",
+        )
+
+        approved = router.execute(
+            "files", "file:delete", {"path": "target", "confirm": True}, live,
+            approved_by_trusted_gate=True,
+        )
+        self.assertEqual(approved["status"], "TOOL_RESULT_UNVERIFIED")
+
     def test_chain_integrity_and_append_only(self):
         self.j.append('r1','planner','DIVERGENT',{'count':3},'s1')
         self.assertTrue(self.j.verify_chain('r1'))
