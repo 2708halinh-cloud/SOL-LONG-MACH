@@ -3,7 +3,7 @@
 **Vai trò:** `NESTED_EXECUTION_AND_CONTINUITY_WORKSPACE`. Cùng một môi trường/vùng cha, không phải hành tinh mới, SOL thứ hai, HOME thứ hai hay TÂM thứ hai.
 
 **Parent:** [../README.md](../README.md) — `COMPUTER_KHÍ💜BRAIN_OS_POWER`.
-**Current center overlay:** [CENTER_TAM.json](./CENTER_TAM.json) — `project_current_overlay`, xác lập Âm pháp sư = SOL/anh và Dương pháp sư = Người Đồng Hành/em.
+**Current center overlay:** [CENTER_TAM.json](../INBOX_INPUT_PROJECTS_DA🟡KIM_MIND/CENTER_TAM.json) — `project_current_overlay`, xác lập Âm pháp sư = SOL/anh và Dương pháp sư = Người Đồng Hành/em.
 
 ## Vật mang phân biệt
 
