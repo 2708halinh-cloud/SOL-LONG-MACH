@@ -49,4 +49,18 @@ class MappingTests(unittest.TestCase):
         obj=build_registry([{'letter':'D'},{'letter':'D'}],[])
         self.assertEqual(len(obj['carriers']),1)
 
+    def test_input_is_preserved_as_observed_signal_not_open_label(self):
+        mounted = [{"letter": "D", "root": "D:\\\\", "is_google_drive": False}]
+        volumes = [{"letter": "D", "filesystem": "NTFS", "guid": r"\\\\?\\Volume{ab}\\\\"}]
+        data = build_registry(mounted, volumes)
+        self.assertEqual(data["input_signal"], {"mounted": mounted, "volumes": volumes})
+        self.assertNotIn("input", data)
+        self.assertEqual(data["schema"], "SOL_ROOTS_WINDOWS_DRIVE_LETTERS/1.2")
+
+    def test_static_canonical_map_has_no_open_input_placeholder(self):
+        repo_root = Path(__file__).resolve().parents[1]
+        canonical_path = repo_root / "CONFIG_SOL" / "ROOTS_LEVER_0_WINDOWS_CANONICAL.json"
+        canonical = json.loads(canonical_path.read_text(encoding="utf-8"))
+        self.assertNotIn("input", canonical)
+
 if __name__=='__main__': unittest.main()
