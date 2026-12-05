@@ -8,12 +8,18 @@ on:
       - 'CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/OS_WORK/tools/POWER_ROUTER.md'
       - 'CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/OS_WORK/tools/Chuỗi công cụ/_Sổ_đăng_ký/T007_OPEN_INGRESS_CORRECTION_20261016.md'
       - 'tests/test_t007_open_ingress_regression.py'
+      - 'runtime/roots_windows.py'
+      - 'runtime/test_roots_windows.py'
+      - 'CONFIG_SOL/ROOTS_LEVER_0_WINDOWS_CANONICAL.json'
       - '.github/workflows/t007-open-ingress-regression.yml'
   pull_request:
     paths:
       - 'CONFIG_SOL/OPEN_AND_CONFLICT_CURRENT.md'
       - 'CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/OS_WORK/tools/POWER_ROUTER.md'
       - 'tests/test_t007_open_ingress_regression.py'
+      - 'runtime/roots_windows.py'
+      - 'runtime/test_roots_windows.py'
+      - 'CONFIG_SOL/ROOTS_LEVER_0_WINDOWS_CANONICAL.json'
   workflow_dispatch:
 permissions:
   contents: read
@@ -25,4 +31,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m unittest discover -s tests -p 'test_t007_open_ingress_regression.py' -v
+      - name: T007 OPEN ingress regression
+        run: python -m unittest discover -s tests -p 'test_t007_open_ingress_regression.py' -v
+      - name: ROOTS raw-input regression
+        run: python -m unittest discover -s runtime -p 'test_roots_windows.py' -v
