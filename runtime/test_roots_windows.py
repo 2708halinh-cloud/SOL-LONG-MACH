@@ -50,8 +50,8 @@ class MappingTests(unittest.TestCase):
         self.assertEqual(len(obj['carriers']),1)
 
     def test_input_is_preserved_as_observed_signal_not_open_label(self):
-        mounted = [{"letter": "D", "root": "D:\\\\", "is_google_drive": False}]
-        volumes = [{"letter": "D", "filesystem": "NTFS", "guid": r"\\\\?\\Volume{ab}\\\\"}]
+        mounted = [{"letter": "D", "root": "MOUNT:D", "is_google_drive": False}]
+        volumes = [{"letter": "D", "filesystem": "NTFS", "guid": "VOL-GUID-D"}]
         data = build_registry(mounted, volumes)
         self.assertEqual(data["input_signal"], {"mounted": mounted, "volumes": volumes})
         self.assertNotIn("input", data)
