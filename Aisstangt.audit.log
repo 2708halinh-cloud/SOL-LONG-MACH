@@ -950,3 +950,15 @@ These are historical SHA-256 values copied from the 2026-08-16 00D source report
 `INDEPENDENT_RAW_BYTE_RECOMPUTATION_IN_THIS_PASS=NOT_PERFORMED`.
 `HISTORICAL_LOGS_2_MAIN_DB_STATUS=SOURCE_DECLARED / NOT_REACHED_IN_00D_RUNTIME`.
 `CURRENT_LATER_SQLITE_SIGHTINGS_REMAIN_SEPARATE_FROM_00D_2026_08_16_STATE`.
+
+
+## UPLOADED MEI.txt CLASSIFICATION — 2026-12-06
+
+- The uploaded local file `MEI.txt` was directly inspected.
+- Observed file type: HTML document, UTF-8; 3,398,147 bytes.
+- Its visible title/content identifies a Google reCAPTCHA / Google Cloud configuration export for a website, not a MEI journal, transcript, X register, source manifest or operational carrier.
+- The file includes secret configuration material. No secret value was copied into this audit, public GitHub, or the MEI source mirror.
+- Public manifest now records this exclusion under `excluded_uploads`, commit `54d56b847e5912b616033325f023d4be43e92cbc`; exact readback verified.
+- Classification: `NON_MEI_TRANSCRIPT / GOOGLE_RECAPTCHA_CONFIGURATION_EXPORT`.
+- Handling: excluded from public mirror; secret material not reproduced. If the reCAPTCHA secret remains active, rotate it in the Google Cloud project.
+
