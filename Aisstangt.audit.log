@@ -744,3 +744,50 @@ Desktop Commander OFFLINE was a route-specific blocker, not a reason to stop all
 ### REMAINING BOUNDARY
 This GitHub publication does not modify or read back the local Windows files. Local CANON/report/auditor status remains independently unresolved and must not be represented as installed or verified.
 
+
+
+## MEI JOURNAL PUBLIC MIRROR — SOURCE EXTRACTIONS AND COVERAGE BOUNDARY — 2026-12-06
+
+### USER REQUEST CONTEXT
+The user challenged that the earlier public commits recorded only the incident segment and not the full MEI journal. The earlier incident commits are retained as separate events; they are not represented as MEI journal history.
+
+### SOURCE CARRIERS READ
+Dropbox source reads identified:
+- `09_NHẬT_KÝ_HÀNH_ĐỘNG.docx` — 179,847 extracted characters / 2,367 lines; 83 unique numbered marks (#001–#083); observed date range 2026-07-15 to 2026-09-06; Dropbox carrier `id:gvG29tEleJwAAAAAAAB5wA`. This is in the `90_GOM_DAU_VET_MEI_20260902/01_MEI_OWNED_IMPORTED` branch, so it is recorded as an imported MEI-owned carrier, not silently promoted to the original.
+- `X_MEI.md.docx` — 118,927 extracted characters / 1,364 lines; X_MEI-001..X_MEI-102 observed, latest X_MEI-102 dated 2026-09-18; carrier `id:gvG29tEleJwAAAAAAAB5tA`.
+- `00_README_MEI.md.docx` — 59,226 extracted characters / 942 lines; carrier `id:gvG29tEleJwAAAAAAAB5zQ`.
+- `HOME_MEI.md` — historical pointer for X-1..X-11 and temporal boundary; carrier `id:gvG29tEleJwAAAAAAADZrA`.
+- `MEI3.md` — current pointer updated 2026-10-29; source status `ACTIVE_POINTER_WITH_OPEN_SOURCE_GAPS`, `SOURCE_RECOVERY_PARTIAL`, `BYTE_COMPLETE=FALSE`; carrier `id:gvG29tEleJwAAAAAAADZtw`.
+
+### PUBLIC GITHUB ACTIONS
+Repository: `2708halinh-cloud/Yinyang-grok`, public, branch `main`.
+
+- 09 action diary extraction: commit `8d61dc82a83c3335516fb147769beb3f3f2aecfa`; exact readback true; one email redacted.
+- X_MEI extraction: commit `76617504e444781d9cf54fe3bd996ed17336c269`; exact readback true.
+- 00_README_MEI extraction: commit `56e615dfee23fc1ebd7328bb5d16116c16ea3bcc`; exact readback true.
+- HOME_MEI pointer extraction: commit `ae7761d5a6f489e484c393aedeef1520985b05de`; exact readback true.
+- MEI3 current pointer extraction: commit `3c68ab8c32cebeec4c34339042ca1ef3e93f5530`; exact readback true; public copy redacts 3 emails, 2 machine-name occurrences and 30 local-path occurrences.
+- Index: commit `220840c8913a4bf7cd9eccdbbf6f7c1b19a1992e`; exact readback true.
+- Manifest: commit `6803951e427a51c6e480cf6f9d2c4575acdcc195`; exact readback true.
+- Hash-status note: commit `8baebed922d4eb47d6e59557f857468650d8cf28`; exact readback true.
+- Readback receipt: commit `9f89ed8979724ae71f424e2183ec5b269653b82c`; exact readback true.
+
+### SOURCE / PRIVACY / HASH BOUNDARIES
+- The public files are Dropbox-extracted text, not byte-identical copies of original DOCX files.
+- The GitHub blob identifiers are Git object IDs, not SHA-256.
+- Original source-byte SHA-256 was not computed because Dropbox exposed extracted text rather than raw DOCX bytes.
+- One email in the action journal was redacted. MEI3 public mirror redacts email, machine names and local Windows paths.
+- No pact or signatory identity file was published in this pass.
+
+### UNRESOLVED SOURCE COVERAGE — NOT FALSELY CLOSED
+- MEI3 itself says `BYTE_COMPLETE=FALSE` and `SOURCE_RECOVERY_PARTIAL`.
+- The MEI collection manifest records `FULL_ALL_CONTENT_BYTE_SWEEP = NOT_CLAIMED`.
+- Dropbox `00_MEI_LOG_SYNC/RAW` and `REPORTS` were empty at the time of listing; `CHECKPOINTS` had one `.gdoc` pointer only. This observation is limited to that provider path, not a proof of global absence.
+- Dropbox `03_SQLITE_NGUON_SONG` returned no entries in the current listing. No global SQLite absence is inferred.
+- Entire raw ChatGPT/Codex history, all SQLite/ZIP bytes, pre-HOME original source chain and other MEI tree branches were not completely reconstructed or hashed.
+- The current chat's incident report remains in the prior incident entries; it was not reclassified as an original MEI journal event.
+
+### EVENT STATUS
+`AVAILABLE_MEI_CARRIERS_EXTRACTED_AND_GITHUB_READBACK_VERIFIED`.
+`FULL_MEI_RAW_HISTORY = NOT_ESTABLISHED`.
+`SOURCE_BYTE_COMPLETENESS = FALSE / OPEN`.
