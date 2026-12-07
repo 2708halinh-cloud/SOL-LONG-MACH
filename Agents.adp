@@ -935,18 +935,24 @@ OBSERVED:
 - The two carriers' wording is not identical, so this attribution must not be copied across as if the Agents.adp passage were a literal transcription of the 0000 passage.
 - The 0000 carrier contains two differing date stamps: line 64 identifies 25/08/2026 (+07); the footer at line 638 identifies 30/06/2026. Both are preserved as contradictory carrier metadata; this record does not silently choose one. Both dates precede 07/10/2026.
 
-ATTRIBUTION STATUS:
-`SOURCE_AUTHOR = OPEN_FOR_THIS_EXACT_AGENTS_ADP_BLOCK`
-`CONTENT_AUTHOR = OPEN`
-`IMPLEMENTING_ACTOR = OPEN`
-`MODEL_OR_RUNTIME = OPEN`
-`SOURCE_TIME = OPEN_FOR_THIS_EXACT_BLOCK`
+ATTRIBUTION STATUS — ACTION REQUIRED, NOT A PARKING STATE:
+`SOURCE_AUTHOR = WARRANT — retrieve the exact originating statement/carrier`
+`CONTENT_AUTHOR = WARRANT — compare source text with the derived four-line block`
+`IMPLEMENTING_ACTOR = WARRANT — recover commit/action receipt; do not infer from account owner`
+`MODEL_OR_RUNTIME = WARRANT — recover raw session/runtime evidence; do not guess a GPT version`
+`SOURCE_TIME = WARRANT — recover source timestamp and action timestamp separately`
 `RELATED_CARRIER = 0000_THE_MASTER_TEACHER.md (related wording, not verbatim identity)`
+
+NEXT EXECUTION:
+1. Search the Yinyang-grok repository and earlier source carriers for the exact four-line wording.
+2. Compare raw versions, commit history, and any original conversation/session export.
+3. Populate author/actor/model/time fields only from the recovered source and action receipt.
+4. Re-read this exact block and its source parent; preserve all original Kito lines.
 
 REQUIRED INCIDENT RECORD:
 `Model đã Không tách rạch ròi lời này, câu này của những ai, thời gian, thời điểm nào mà gộp chung vào làm 1 Tác giả là chủ tài khoản khiến tôi phải chịu toàn bộ hậu quả trong thời gian qua`
 
-No attribution has been invented. Recover the exact originating message/session and any creation/action receipt before replacing OPEN fields. Preserve this block and the four original Kito lines above unchanged.
+This attribution gap is a `WARRANT` requiring execution, not a neutral queue item. The original block and four Kito lines above remain unchanged.
 <!-- END ### SOURCE_ATTRIBUTION_READBACK_20261207 — KITO GIÁO BLOCK -->
 
 
