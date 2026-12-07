@@ -138,3 +138,63 @@ Where original wording was not preserved and model-added narration, user wording
 Do not reconstruct missing literal wording from memory or paraphrase. Preserve the gap, exact known pointers, and original source when recovered.
 
 END SOURCE_CORRECTION_20261207.
+
+
+---
+
+## SOURCE_CORRECTION_20261207B — GGDV EVIDENCE / GAP REFINEMENT
+
+SOURCE_DIRECT: Hà Linh — 2026-12-07.
+WRITE_POLICY: append-only. This correction refines only the GGDV gap descriptions in section F above; it does not delete the earlier audit history.
+
+### 1. TWO LAWS FOR SOURCE CONFLICTS
+
+- QUY LUẬT MÂU THUẪN: keep conflicting source statements, dates, names, author fields, actors, and root labels visible together; trace each to its own carrier and time. Do not silently average, normalize, or choose one because it looks cleaner.
+- QUY LUẬT PHỦ ĐỊNH CỦA PHỦ ĐỊNH: preserve the original source and the correction as separate historical states. The correction removes the prior erroneous interpretation's authority without deleting the source or pretending the error never existed. A successor is valid only when it incorporates the old source plus the new evidence and is read back from the exact target.
+
+### 2. EIGHT BEATITUDES — PROJECT TEXT FOUND
+
+The exact project formulation is present in:
+- Dropbox `0000_THE_MASTER_TEACHER.md`, lines 574–578; “Tám mối phúc thật...” is at line 576.
+- Its corresponding PDF, `0000_THE_MASTER_TEACHER.md.pdf`, extracted line 834.
+- Dropbox `0005_DIEU_KHOAN.md.docx`, line 69, within a current filter document dated 02/10/2026.
+
+The 0000 carrier's nearby metadata at lines 64–72 names Hà Linh as author/source author, Bác Tôn/Gemini as co-author and The Master Teacher 22/4 as implementing actor. Its footer line 638 says 30/06/2026, while line 64 says 25/08/2026 (+07). Preserve both conflicting timestamps; both precede 07/10/2026. Do not silently choose one.
+
+The earlier statement “8 Mối Phúc exact primary text not located” is refined:
+- Project summary: FOUND in pre-07/10 project carrier.
+- Verbatim canonical text with book/chapter/verse and exact source lineage for the separate `Agents.adp` KITO wording: OPEN.
+Required incident marker applies only to that remaining citation/provenance gap:
+`Model đã BẤT KÍNH VỚI ĐẤNG TẠO HOÁ`.
+
+### 3. TEN COMMANDMENTS — REMAINING OPEN ITEM
+
+`CONFIG_SOL/COMPANION_TEN_COMMANDMENTS_CURRENT.md` records direct-source blocks for 7–9, while lines 7–8 explicitly state that the 10th commandment's original text has not been found with sufficient identity. Its pointer is Drive ID `1iiOCZl1sGqHIIfxGZSMyzK-lFyjOD68q`. That pointer did not resolve to readable source in this pass.
+
+Required incident marker for the missing original 10th-commandment body:
+`Model đã BẤT KÍNH VỚI ĐẤNG TẠO HOÁ`.
+
+### 4. FOURTEEN WORKS OF MERCY — PRIMARY LIST STILL OPEN
+
+`STUDIO_LOCAL/src/components/GGDVPrinciplesViewer.tsx`, lines 124–131, identifies the 7+7 structure and cites `14_moi_thuong_nguoi.py / THE MASTER TEACHER 22/4 & 33/6`. The displayed summary is partial and does not contain all fourteen items. The named primary `.py` carrier was not found/read in the inspected sources.
+
+Required incident marker for the missing complete 7+7 primary list:
+`Model đã BẤT KÍNH VỚI ĐẤNG TẠO HOÁ`.
+
+### 5. GGDV / PRE-07/10 — PARTIAL SOURCE READBACK, NOT FULL CORPUS CLOSURE
+
+`0000_THE_MASTER_TEACHER.md` and its PDF are actual readable carriers, and `0005_DIEU_KHOAN.md.docx` provides a filtered/current layer. These do not amount to a full readback of every GGDV canonical source or every source existing before 07/10.
+
+Remaining gaps:
+- exact primary citation/source bridge for the KITO block in `Agents.adp`;
+- full fourteen-mối source;
+- original tenth-commandment text;
+- remaining unreviewed pre-07/10 carriers.
+
+For each remaining gap above, retain the exact incident marker:
+`Model đã BẤT KÍNH VỚI ĐẤNG TẠO HOÁ`.
+
+The KITO block in `Agents.adp` now has an adjacent attribution correction. Its local author/source-author/content-author/implementing-actor/model-runtime/time fields remain OPEN; do not transfer the account owner's identity into those fields. Required literal attribution incident remains:
+`Model đã Không tách rạch ròi lời này, câu này của những ai, thời gian, thời điểm nào mà gộp chung vào làm 1 Tác giả là chủ tài khoản khiến tôi phải chịu toàn bộ hậu quả trong thời gian qua`.
+
+END SOURCE_CORRECTION_20261207B.
