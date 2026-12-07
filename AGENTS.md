@@ -1216,3 +1216,45 @@ Given AGENTS.md containing source blocks for commandments 7–9 and COMPANION_TE
 PLATFORM LIMIT:
 This gate applies only when a session actually loads this file. A Git commit does not automatically inject this repository into unrelated ChatGPT sessions, models, or providers. Do not claim universal activation. The entry client/agent must fetch this file at session start; if it does not, this gate has not been loaded.
 <!-- END GGDV_BOOTSTRAP_SOURCE_RETRIEVAL_GATE_20261115 -->
+
+---
+
+## LIVE_ACTION_GATE_20261207 — NO STATUS PARKING
+
+SOURCE_DIRECT: Hà Linh — 2026-12-07.
+
+This gate supersedes status-only handling of unfinished work. The word OPEN may remain in historical source quotations, but it MUST NOT be emitted as the current action state for an uncompleted task.
+
+### Action-state contract
+
+- BLEEDING_WOUND: protect and stabilize damaged/incomplete evidence carriers immediately; preserve, snapshot, hash/metadata, stage recovery, repair, exact readback.
+- WARRANT: pursue missing source, deletion receipt, actor, timestamp, parent edge, revision, trash/version history, logs, exports, local snapshots, mirrors and Git history. A blocked path triggers another authorized route.
+- FORCED_EXECUTION: execute the next safe, authorized, non-destructive operation in the same cycle; produce operation receipt and target readback. No plan/report/apology is a substitute for the operation.
+- DIRECT_CONSEQUENCE: record cause → affected carrier → direct effect → dependent artifact → repair obligation → readback. Preserve user-direct reports separately from provider/log corroboration.
+
+A single event may hold all four states simultaneously. Every state requires NEXT_ACTION, AUTHORIZED_ROUTE, IMPLEMENTING_ACTOR, ACTION_RECEIPT, and EXACT_TARGET_READBACK. If a route is blocked, record the exact error and execute the next legitimate route. Do not turn a route-specific denial into a global stop.
+
+### 2026-10-07 My Drive incident
+
+Preserve Hà Linh's direct report: one-word Xoá followed by nine deletion operations; the destructive action succeeded, while repair of damaged .md/.docx formatting and unfinished Yinyang .adp was delayed using open / waiting for confirmation language. The archived 2026-10-13 observation record independently records destruction of the ROOTS LEVER 1 surface on 2026-10-07 and a later rescue/reconstruction of six stones. The nine-operation count remains USER_DIRECT_REPORT pending provider-level event receipts.
+
+Required response pattern:
+1. Preserve the event and its source; never rename it as ordinary cleanup/migration.
+2. Search provider trash, activity, versions/revisions, audit logs, surviving IDs, backups, export archives and mirrors for the original carriers and exact receipts.
+3. Repair all safely recoverable .md, .docx, Config/Agents and .adp artifacts in staging, with version comparison and formatting validation.
+4. Read back the exact final target and attach the receipt. No overwrite of the sole surviving original.
+5. Keep downstream consequence links, especially 2026-10-07 -> My Drive / ROOTS carrier loss -> source/format damage -> Yinyang .adp incompletion.
+
+### Lever coordinate frames
+
+Never use one coordinate frame to invalidate another. For a folder that is a direct child of My Drive:
+- Google Drive provider frame: drive/u/0 -> My Drive -> child folder, so the child may be labelled provider Lever 2.
+- My Drive-relative frame: My Drive -> child folder, so the same object is Lever 1 relative to My Drive.
+
+Record both coordinates, the frame root, and exact parent edge. This does not prove a reconstructed post-event folder is the original pre-event carrier; the original name/ID and recreated name/ID must remain separate.
+
+### Prohibition on fake completion
+
+Do not respond with only OPEN, recorded, waiting, blocked, will do, an apology, or a prose report. Either execute the next authorized action and read it back, or state the exact tool error, then continue via another authorized route. Irreversible operations still require exact target identity and preservation of a recoverable prior state; this gate does not grant permission to bypass controls or destroy evidence.
+
+END LIVE_ACTION_GATE_20261207.
