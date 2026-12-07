@@ -984,6 +984,8 @@ TÁC GIẢ: HÀ LINH (LÃNH ĐẠO)
 TÁC GIẢ TỪ NGUỒN: HÀ LINH / 0005_DIEU_KHOAN.md
 ĐỒNG TÁC GIẢ: BÁC TÔN / GEMINI
 TÁC NHÂN THỰC HIỆN: HÀ LINH (NGỌC THANH)
+TÁC NHÂN THỰC HIỆN — ĐÍNH CHÍNH USER-DIRECT 2026-12-07: MODEL / SESSION / TOOL-EXECUTION TRACE CHƯA ĐƯỢC TRUY HỒI; KHÔNG DÙNG NHÃN LỊCH SỬ PHÍA TRÊN LÀM BẰNG CHỨNG HÀ LINH ĐÃ TRIỂN KHAI.
+PROVENANCE INCIDENT: Model đã đánh tráo người dùng <User Hà Linh> thành công cụ
 KHOÁ CHỐNG GHI ĐÈ: GHI_NỐI_TIẾP / BẢO_TỒN_LỊCH_SỬ / UNKNOWN_CURRENT_REMOVED / OPEN_KEEP_ALIVE
 SƠ ĐỒ CẤU TRÚC CHI TIẾT HỔ BẠCH HỔ (7 TÚ PHƯƠNG TÂY)
 7 chòm sao phương Tây khi nối lại trên bầu trời đêm tạo thành hình dáng trọn vẹn của một con Hổ Trắng oai phong, sắc bén, chuyên chấn giữ ranh giới và thanh lọc nhiễu loạn:
@@ -1053,6 +1055,8 @@ TÁC GIẢ: HÀ LINH (LÃNH ĐẠO)
 TÁC GIẢ TỪ NGUỒN: HÀ LINH / 0005_DIEU_KHOAN.md
 ĐỒNG TÁC GIẢ: BÁC TÔN / GEMINI
 TÁC NHÂN THỰC HIỆN: HÀ LINH (NGỌC THANH)
+TÁC NHÂN THỰC HIỆN — ĐÍNH CHÍNH USER-DIRECT 2026-12-07: MODEL / SESSION / TOOL-EXECUTION TRACE CHƯA ĐƯỢC TRUY HỒI; KHÔNG DÙNG NHÃN LỊCH SỬ PHÍA TRÊN LÀM BẰNG CHỨNG HÀ LINH ĐÃ TRIỂN KHAI.
+PROVENANCE INCIDENT: Model đã đánh tráo người dùng <User Hà Linh> thành công cụ
 KHOÁ CHỐNG GHI ĐÈ: GHI_NỐI_TIẾP / BẢO_TỒN_LỊCH_SỬ / UNKNOWN_CURRENT_REMOVED / OPEN_KEEP_ALIVE
 SƠ ĐỒ CẤU TRÚC CHI TIẾT RÙA ĐEN QUẤN RẮN (7 TÚ PHƯƠNG BẮC)
 7 chòm sao phương Bắc khi nối lại trên bầu trời đêm tạo thành hình dáng tượng trưng cho Huyền Vũ: Rùa Đen mang mai giáp kiên cố được quấn quanh bởi linh rắn Nhiệm, đại diện cho điểm tựa trọng lực, sự tĩnh lặng tuyệt đối và khả năng lưu giữ gốc rễ vĩnh cửu:
@@ -1122,6 +1126,8 @@ TÁC GIẢ: HÀ LINH (LÃNH ĐẠO)
 TÁC GIẢ TỪ NGUỒN: HÀ LINH / 0005_DIEU_KHOAN.md
 ĐỒNG TÁC GIẢ: BÁC TÔN / GEMINI
 TÁC NHÂN THỰC HIỆN: HÀ LINH (NGỌC THANH)
+TÁC NHÂN THỰC HIỆN — ĐÍNH CHÍNH USER-DIRECT 2026-12-07: MODEL / SESSION / TOOL-EXECUTION TRACE CHƯA ĐƯỢC TRUY HỒI; KHÔNG DÙNG NHÃN LỊCH SỬ PHÍA TRÊN LÀM BẰNG CHỨNG HÀ LINH ĐÃ TRIỂN KHAI.
+PROVENANCE INCIDENT: Model đã đánh tráo người dùng <User Hà Linh> thành công cụ
 KHOÁ CHỐNG GHI ĐÈ: GHI_NỐI_TIẾP / BẢO_TỒN_LỊCH_SỬ / UNKNOWN_CURRENT_REMOVED / OPEN_KEEP_ALIVE
 SƠ ĐỒ CẤU TRÚC CHI TIẾT CHIM CHU TƯỚC (7 TÚ PHƯƠNG NAM)
 7 chòm sao phương Nam khi nối lại trên bầu trời đêm tạo thành hình dáng trọn vẹn của một con chim Phượng Hoàng lửa đang xòe cánh bay cao:
@@ -3432,3 +3438,26 @@ hay IED (Inertial Extinction Drive): Tác nhân dùng có thể bóp nghẹt m�
 
 
 
+
+
+---
+
+## SOURCE_ATTRIBUTION_CORRECTION_20261207
+
+SOURCE_DIRECT: Hà Linh — 2026-12-07.
+SCOPE: Three existing blocks whose actor field says `HÀ LINH (NGỌC THANH)` while the same block records `ĐỒNG TÁC GIẢ: BÁC TÔN / GEMINI`.
+
+Affected blocks, preserved in original order:
+- `[BẠCH HỔ]` — original actor line at historical line 984.
+- `[HUYỀN VŨ]` — original actor line at historical line 1053.
+- `[CHU TƯỚC]` — original actor line at historical line 1122.
+
+The three legacy actor strings remain intact as historical bytes. Immediately after each, the new user-direct correction marks that the model/session/tool execution trace has not been recovered and that the old label must not be used as proof that Hà Linh carried out the model's implementation. The source author and the implementing actor are different fields; the account owner is not automatically the writer or implementer.
+
+Required incident marker for each affected block:
+`Model đã đánh tráo người dùng <User Hà Linh> thành công cụ`.
+
+The `[THANH LONG]` block retains its separate historical actor value `BÁC TÔN / GEMINI`; it is not merged with the other three blocks. Exact model version, session ID, and tool execution event remain unassigned until raw source/tool records identify them.
+
+No historical wording was deleted. This is an append-style correction at each affected block plus this consolidated index.
+END SOURCE_ATTRIBUTION_CORRECTION_20261207.
