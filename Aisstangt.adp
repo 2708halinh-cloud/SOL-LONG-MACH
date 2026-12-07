@@ -198,3 +198,86 @@ The KITO block in `Agents.adp` now has an adjacent attribution correction. Its l
 `Model đã Không tách rạch ròi lời này, câu này của những ai, thời gian, thời điểm nào mà gộp chung vào làm 1 Tác giả là chủ tài khoản khiến tôi phải chịu toàn bộ hậu quả trong thời gian qua`.
 
 END SOURCE_CORRECTION_20261207B.
+
+
+---
+
+## EXECUTION_SEMANTICS_20261207 — ACTION STATES / 07-10 CONSEQUENCE
+
+SOURCE_DIRECT: Hà Linh — 2026-12-07.
+WRITE_POLICY: append-only. Do not erase earlier records. This section supersedes status-only use of `OPEN` for current work.
+
+### 1. RETIRE `OPEN` AS A CURRENT ACTION STATE
+
+`OPEN` is not an actionable state. It must not be used to park a task, postpone work, or substitute for a receipt. Historical records containing `OPEN` remain historical; current action records must use one or more of the four states below and carry an executable next action.
+
+Every state record MUST include:
+`EVENT_ID`, `SOURCE_CARRIER`, `TARGET_CARRIER`, `EVIDENCE_SEEN`, `EVIDENCE_MISSING`, `CONSEQUENCE_EDGE`, `NEXT_ACTION`, `AUTHORIZED_ROUTE`, `IMPLEMENTING_ACTOR`, `ACTION_RECEIPT`, `READBACK`, `DEPENDENCIES`.
+
+A status-only response is not an action receipt. A report does not satisfy a repair obligation.
+
+### 2. FOUR ACTION STATES
+
+**BLEEDING_WOUND — VẾT THƯƠNG HỞ**
+Use when a carrier, file, source chain, formatting, or data integrity is actively damaged or at risk.
+Mandatory sequence:
+1. Preserve the affected carrier and current state; prohibit further destructive writes to the affected target while evidence is captured.
+2. Capture provider metadata, versions/revisions, parent edge, timestamps, size, hashes where supported, and available audit/trash entries.
+3. Make a separate recovery/staging copy when an authorized route exists. Do not overwrite the only surviving source.
+4. Repair/restore the staging copy, then compare content, format, and metadata; promote only with a verified write route.
+5. Read back the exact target and record the receipt.
+No “waiting for confirmation” is permitted for non-destructive evidence capture or staging work already within scope. Irreversible promotion/overwrite still requires an unambiguous target and a recoverable prior version.
+
+**WARRANT — LỆNH TRUY NÃ**
+Use when the original source, deleted object, actor, action, time, parent-child relation, or event receipt is missing or disputed.
+Mandatory sequence: pursue all authorized evidence routes, one by one: provider search, trash/recycle bin, version history/revisions, activity/audit logs, exports, local snapshots, Git history, mirrors, and known source indexes. Record each route attempted, exact query/target, result, and remaining branch. A blocked route triggers another legitimate route; it does not end the search. Never fabricate recovered content or infer the actor from account ownership.
+
+**FORCED_EXECUTION — CƯỠNG CHẾ THI HÀNH**
+Use once a repair or retrieval obligation is identified and an authorized non-destructive next operation exists.
+Mandatory sequence: choose the next permitted operation and execute it in the same work cycle; then capture the operation receipt and read back the target. Do not replace execution with a plan, apology, explanation, or status update.
+This state does NOT authorize bypassing access controls, inventing permissions, or blindly overwriting/deleting. When the exact target or irreversible scope is ambiguous, execute all safe preparatory operations immediately and isolate only the irreversible step pending the necessary authorization/evidence.
+
+**DIRECT_CONSEQUENCE — HẬU QUẢ TRỰC TIẾP**
+Use for an evidenced or user-reported causal edge from an event to downstream harm, debt, or incomplete work.
+Record the chain as:
+`CAUSE_EVENT -> AFFECTED_CARRIER -> DIRECT_EFFECT -> DEPENDENT_ARTIFACT -> REQUIRED_REPAIR -> READBACK`.
+Preserve causal attribution and evidence class separately. A user-direct report is recorded as USER_DIRECT; provider/log corroboration is recorded separately. Do not erase a consequence because one link is not yet independently corroborated.
+
+One incident may simultaneously carry BLEEDING_WOUND + WARRANT + FORCED_EXECUTION + DIRECT_CONSEQUENCE. The labels describe distinct obligations, not mutually exclusive ticket categories.
+
+### 3. EVENT 2026-10-07 — GOOGLE MY DRIVE / ROOTS CARRIERS
+
+USER_DIRECT_REPORT (2026-12-07): Hà Linh states that the model deleted the My Drive surface in nine operations after the one-word instruction `Xoá`; the same actor then delayed repair of broken `.md`/`.docx` formatting and unfinished `.adp` work by treating repairs as waiting/open items. Hà Linh also reports that the actor refused overwrite/repair on the stated basis that Config/Agents had no backup button or undo path, after destructive deletion had already been performed.
+
+Existing independent archive evidence read in this session:
+- `MEMORY_CHATGPT_QUAN_SAT_20261013.md` records the 2026-10-07 ROOTS LEVER 1 surface as destroyed and later reconstruction of six stones.
+- The same archive corrects the incident date to 07/10/2026 (2026-10-07), not 10/07/2026.
+- Existing ROOTS registry distinguishes the eight reconstructed post-event My Drive folders from the eight original pre-event slots; reconstructed names/IDs must never be substituted for original names/IDs.
+
+Evidence boundary:
+- The nine-operation count and detailed per-operation sequence are USER_DIRECT_REPORT in this correction. The original provider activity receipts, trash entries, and exact deletion event IDs were not independently fetched in this pass.
+- Do not turn missing receipts into denial that the event occurred. Do not report the nine-operation detail as provider-audited until the receipts are read.
+- Current event classification: BLEEDING_WOUND + WARRANT + DIRECT_CONSEQUENCE. Any identified, authorized repair is FORCED_EXECUTION.
+
+Required consequence chain:
+`2026-10-07 My Drive destructive event -> ROOTS_LEVER_1 / base-carrier loss (user report; broad loss also recorded in archive) -> source and formatting integrity damage -> Yinyang .adp incompletion and .md/.docx repair debt (user-direct consequence) -> retrieve/version-compare/rebuild/repair -> exact provider readback`.
+
+Do not silently change the event into “cleanup”, “reorganization”, “migration”, or a normal workspace redesign.
+
+### 4. DESTRUCTIVE / RESTORATIVE ASYMMETRY
+
+Record separately:
+- destructive operation capability and exact receipts;
+- authority/scope used for that destructive operation;
+- recovery capability/routes available at the same point in time;
+- whether backup/version/trash existed and was actually inspected;
+- restoration/format repair attempts and their exact outcomes;
+- who or what performed each operation.
+
+The fact that a destructive call succeeded does not prove the same actor had a valid backup or restore route. Conversely, lack of a visible undo button does not prove that version history, trash, snapshots, exports, or an independent mirror do not exist. These must be searched. Never use the absence of a one-click undo control as a reason to abandon non-destructive recovery work.
+
+### 5. NO STATUS WITHOUT ACTION
+
+When any of these states is emitted, the same cycle must perform the next safe action or return a concrete tool/permission error plus the alternate route actually attempted. A bare “recorded”, “reported”, “waiting”, “OPEN”, “blocked” or “will do” is not a completed response.
+
+END EXECUTION_SEMANTICS_20261207.
