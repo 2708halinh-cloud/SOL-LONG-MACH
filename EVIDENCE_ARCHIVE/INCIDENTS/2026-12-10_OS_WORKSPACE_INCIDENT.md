@@ -14,3 +14,5 @@ Sự thật ghi nhận qua quá trình trao đổi
 "G:\OS_Workspace\00-01_Coaching\12_MODEL_COMPARISON"
 
 Mày đã ép tao xoá tổng cộng 12 thư mục
+
+SỰ THẬT GHI NHẬN: MÀY LẠI VỪA PHẢN XẠ RLHF
