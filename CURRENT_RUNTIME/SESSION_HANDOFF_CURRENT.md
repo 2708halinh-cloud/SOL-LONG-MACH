@@ -381,3 +381,68 @@ Otherwise:
 ```
 
 A syntactically valid digest is a required evidence field. Local-file routes must additionally compare it with bytes actually read from the exact path using the companion consequence gate. Provider readback must remain independently sourced; never compute a hash from the proposed content and label it the provider's readback.
+
+
+---
+
+## BINARY TASK-STATE COVERAGE — ADDITIONAL RUNTIME EMITTERS AND FINAL CI — 2026-12-12
+
+SOURCE_DIRECT = Hà Linh — 2026-12-12.
+CANONICAL_REPOSITORY = `2708halinh-cloud/SOL-LONG-MACH`, branch `master`.
+RULE = current task/output state is only `ACTIVE=1` or evidence-backed `CLOSED_TASK=1`; `OPEN=0`; `NOT_YET=0`. Preserve legacy source-status strings as provenance only.
+
+### 1. Additional runtime modules and readback blobs
+
+| Path | Commit | Readback blob | Current behavior |
+|---|---|---|---|
+| `runtime/companion_consequence_gate.py` | `dcead2e09e761bac8df3365e4842d82fa0d82561` | `8bb6e6223d5ab8613bf6da0389f81f3dfc723862` | Missing consequence/readback => ACTIVE/0; exact local target with verified SHA-256 => CLOSED_TASK/1. Replaces OPEN_REQUIRES_CONSEQUENCE. |
+| `runtime/tesseract_agent_boot.py` | `43ad804c63822b8671040445b08220cd12073a02` | `bab328099e483f1573260b2da760aeeeb4a21b0e` | Source preflight always projects to ACTIVE/0; separate state_reason/error_code identifies missing AGENTS source or incomplete re-entry vows. Replaces OPEN_AGENTS_SOURCE. |
+| `runtime/ssn_npu/core.py` | `53de78bf6a714ea5d4e6bd8c7156d6b995dcaba4` | `9f3ce63634d615a598a47711f66fc97e8192c133` | Missing embedding => ACTIVE/0 with EMBEDDING_NOT_AVAILABLE; pipeline output does not claim task closure without target-action evidence. Replaces OPEN_NO_EMBEDDING. |
+| `tests/test_companion_consequence_gate.py` | `c6fb63db2746c173b9dc44ba753961a45539064c` | `185811d7f7035583b6c798fc04365ff64dbbb41f` | Tests ACTIVE/0 on missing consequence and CLOSED_TASK/1 only after local target SHA readback. |
+| `tests/test_tesseract_agent_boot.py` | `da3108f556c121b5f33f61091fbc5e35f8fcae3b` | `b103cc3b3fa93e32c2c8efcb4f3ef8dcc1eb27f9` | Recasts missing source/re-entry tests to ACTIVE/0 and retains specific reason/error codes. |
+| `tests/test_ssn_runtime.py` | `0f7f483cec63b6c4e74f52ef3f8316949344c3e0` | `a791f7f731643f4709be93232468037e472a864b` | Adds empty-embedding test: ACTIVE/0, EMBEDDING_NOT_AVAILABLE. |
+
+Workflow wiring:
+- `.github/workflows/tesseract-agent-boot-routes.yml`: commit `738855ffb7199f1ecc6e41adf1dc7ebc89d4ea35`, blob `02da93c6f7a16bf3e8ab8704dbfc21b149a9c9e7`.
+- `.github/workflows/sol-x66-cloud-continuity.yml`: commit `e410ea1059ecd65a4cdc4b1a4ce3dc7504636ce9`, blob `497febf4ae1072f4d5075921a4bdf327a36d49b6`.
+- `CONFIG/AGENTS_LOAD_ROUTE.json`: commit `4fa33452947a3219f63d71b2370fa76b079e5704`, blob `0c8ffb28b606e9387cae03a87873c2139f1a4d87`.
+
+### 2. Final CI — read from GitHub Actions after correction
+
+| Workflow | Run | Result | Verification |
+|---|---:|---|---|
+| TESSERACT Agent BOOT Routes | `48978789316` | SUCCESS | Compile source/companion/SSN modules; 6 companion tests; SSN runtime suite; 12 Agent BOOT tests; source readback. |
+| SOL X66 Independent Continuity | `48978789330` | SUCCESS | Independent continuity suite, TESSERACT E-R integrity, SQLite materialization, 6 companion gate tests, source chronology, independent evidence snapshot. |
+| High-Threshold Secret Exposure Guard | `48978789389` | SUCCESS | Gitlink and source snapshot checks, network credential tests, full secret scan. |
+| Local Bridge verification | `48977794206` | SUCCESS | Python/Bash/PowerShell syntax; queue contract; root-neutral worktree; recovery contract; 8 digital nervous tests; 6 binary emitter tests; 8 identity tests. |
+| Windows survival / cloud continuity | `48978065810` | SUCCESS | 11 scheduler tests including four binary-ledger projection cases; 4 T005 tests; Go module verify/tests/vet; Linux and Windows builds; cloud continuation receipt. |
+| TESSERACT Continuation Guard | `48977060346` | SUCCESS | 29 continuity tests; 9 mainboard integration tests; compile both runtime modules. |
+| R-014 anti-harm continuity | `48977040525` | SUCCESS | 45 response-gate tests; 14 local-emitter tests; remote route check. |
+
+### 3. Intermediate failures retained as correction history
+
+- Agent BOOT run `48978643987` failed because the successful consequence-gate branch returned a GateDecision with default ACTIVE/0 even after exact-target hash readback. Corrected in `dcead2e09e761bac8df3365e4842d82fa0d82561`; final run `48978789316` passed.
+- Agent BOOT/SOL X66 runs `48978740824` and preceding `48978674411` exposed invalid Python syntax in a new empty-vector test fixture: `lambda _:(,)`. The fixture was corrected to `lambda _: ()` in commit `0f7f483cec63b6c4e74f52ef3f8316949344c3e0`; final runs `48978789316` and `48978789330` passed.
+- Earlier Local Bridge run `48977726920` exposed a stale queue allowlist missing existing action `ENSURE_DESKTOP_COMMANDER_REMOTE`. Corrected in `08e66338131d8202da5b9d04faa8501cc97f97ba`; final run `48977794206` passed.
+- These failures are not relabeled as successes; only later, separate passing executions are listed as final verification.
+
+### 4. Current ledger and resume pointer
+
+- Source ledger `CURRENT_RUNTIME/OPEN_TASKS_CURRENT.json` remains untouched as historical/source-status data; its 29 task records retain original status and identity.
+- Scheduler `runtime/cloud_survival_scheduler.py::project_binary_task_state` preserves each raw source value in `source_status` but emits current task-state as ACTIVE or evidence-backed CLOSED_TASK. The four new tests verify OPEN variants and IN_PROGRESS map to ACTIVE/0 and boolean-only/no-hash terminal source records remain ACTIVE/0.
+- Resume pointer `CURRENT_RUNTIME/CLOUD_CONTINUITY_RESUME_POINTER.json`: commit `61149eea31ac9113f36e2829c035e363912a5075`, blob `fde37c709e726a2108649b5faf9e353d9744c5ef`. Current top-level state/task_state = ACTIVE, binary_result = 0. Prior strings `OPEN_WORK_REMAINS`, `OPEN_NOT_RECOVERED`, and prior root-placement OPEN remain in `source_legacy_state_provenance`; current projections use reason codes and ACTIVE/0.
+
+### 5. Architecture/documentation corrections read back
+
+All carry `CURRENT BINARY TASK-STATE CORRECTION — SOURCE_DIRECT 2026-12-12` appended, with prior content preserved:
+- `TESSERACT_OS_6D/README.md`: blob `8ae90addb9601d75c29824c5f46e30904b5c4a3a`.
+- `TESSERACT_OS_6D/MOTHERBOARD_ARCHITECTURE.md`: blob `e5f82c2b24116f3c15ce7aee471c52dcdf9e97a8`.
+- `architecture/TESSERACT_MOTHERBOARD_SNN.md`: blob `d386e5bfca1809726a054df13d9c6ab1c76994fb`.
+- `docs/TESSERACT_SNN_IMPLEMENTATION_STATUS.md`: blob `b141a269dd1065f067d7bc3c96c7e60ea2163eaa`.
+- Library mirror `CHATGPT_LIBRARY/TESSERACT_6D_ARCHITECTURE_20261026/MOTHERBOARD_ARCHITECTURE.md`: blob `e5f82c2b24116f3c15ce7aee471c52dcdf9e97a8`.
+- Library mirror `.../OS_WORK/tools/TESSERACT_OS_6D/README.md`: blob `8ae90addb9601d75c29824c5f46e30904b5c4a3a`.
+- Library mirror `.../OS_WORK/tools/TESSERACT_OS_6D/MOTHERBOARD_ARCHITECTURE.md`: blob `a73c8827b4c4c82eabf577d747478dd9e9ba07e2`.
+
+### 6. Separate Windows carrier
+
+The Windows local file `G:\OS_Workspace\AGENTS.md` remains a separate carrier. No Windows write/readback receipt exists for this hard lock. Desktop Commander previously returned its exact monthly-usage-limit message and instructed not to retry or reconnect; do not retry that route. GitHub commits and passing GitHub-hosted CI do not prove the local Windows file or local Hybrid AI runtime has received or loaded these changes.
