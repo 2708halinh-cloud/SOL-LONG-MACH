@@ -10,6 +10,7 @@ on:
       - 'LOCAL_BRIDGE/**'
       - 'runtime/digital_nervous_system.py'
       - 'tests/test_digital_nervous_system.py'
+      - 'tests/test_binary_task_state_emitters.py'
       - 'CONFIG/AGENTS_LOAD_ROUTE*.json'
       - 'CONFIG_SOL/ROOTS_PROVIDER_CARRIERS_CURRENT.json'
       - 'APP/TESSERACT_DESKTOP/src-tauri/src/main.rs'
@@ -46,6 +47,7 @@ jobs:
           python3 -m py_compile LOCAL_BRIDGE/thanos_snap_meta_tb.py
           python3 -m py_compile runtime/digital_nervous_system.py
           python3 -m unittest discover -s tests -p 'test_digital_nervous_system.py' -v
+          python3 -m unittest discover -s tests -p 'test_binary_task_state_emitters.py' -v
           python3 -m py_compile RECOVERY/recover_continuity.py
           python3 -m py_compile LOCAL_BRIDGE/runtime/ggdv-sensorimotor-motor-bridge/server/runtime_core.py
           python3 -m unittest LOCAL_BRIDGE.tests.test_repo_identity -v
