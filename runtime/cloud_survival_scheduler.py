@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Source-bound cloud-only continuation with Windows-critical safety hold.
 
-Each invocation consumes the existing user OPEN ledger and runs concrete,
-non-destructive repository checks. It cannot clean an offline C: drive.
-STAMP_BETA is a proposal, never a verified real-world consequence.
+Each invocation consumes the preserved source task ledger (legacy filename
+OPEN_TASKS_CURRENT.json), projects current task states to ACTIVE/CLOSED_TASK,
+and runs concrete non-destructive repository checks. It cannot clean an
+offline C: drive. STAMP_BETA is a proposal, never a verified real-world consequence.
 """
 from __future__ import annotations
 
