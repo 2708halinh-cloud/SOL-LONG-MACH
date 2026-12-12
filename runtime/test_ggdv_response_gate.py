@@ -64,6 +64,49 @@ class GateTests(unittest.TestCase):
         d = inspect_output(p)
         self.assertFalse(d.allow_output)
         self.assertEqual(d.next_edge, "CONTINUE_CALLABLE_ACTION")
+
+    def test_open_task_state_is_rejected_as_binary_zero(self):
+        p = SOURCE | {"state": "OPEN_CONTINUE"}
+        d = inspect_output(p)
+        self.assertFalse(d.allow_output)
+        self.assertEqual(d.next_edge, "REPLACE_OPEN_TASK_STATE_WITH_ACTIVE")
+
+    def test_task_state_must_be_active_or_closed_task(self):
+        p = SOURCE | {"task_state": "OPEN"}
+        d = inspect_output(p)
+        self.assertFalse(d.allow_output)
+        self.assertEqual(d.next_edge, "SET_BINARY_TASK_STATE")
+
+    def test_agent_output_containing_chua_requires_zero_null_marker(self):
+        p = SOURCE | {"type": "OP_PROGRESS", "text": "Chưa xong."}
+        d = inspect_output(p)
+        self.assertFalse(d.allow_output)
+        self.assertEqual(d.next_edge, "ADD_0_NULL_RESULT_ERROR_CODE")
+
+    def test_agent_output_with_chua_and_marker_passes_binary_text_gate(self):
+        p = SOURCE | {"type": "OP_PROGRESS",
+                      "text": "Chưa xong. [ERROR_CODE: 0_NULL_RESULT]"}
+        d = inspect_output(p)
+        self.assertTrue(d.allow_output)
+
+    def test_user_source_containing_chua_is_preserved(self):
+        p = SOURCE | {"type": "DIALOGUE", "agent_authored_output": False,
+                      "text": "Tôi chưa đồng ý."}
+        d = inspect_output(p)
+        self.assertTrue(d.allow_output)
+
+    def test_closed_task_requires_action_consequence_receipt_and_readback(self):
+        p = SOURCE | {"task_state": "CLOSED_TASK"}
+        d = inspect_output(p)
+        self.assertFalse(d.allow_output)
+        self.assertEqual(d.next_edge, "VERIFY_CLOSED_TASK_EVIDENCE")
+
+    def test_closed_task_passes_with_verified_objective_effect(self):
+        p = SOURCE | {"task_state": "CLOSED_TASK",
+                      "objective_consequence_verified": True}
+        d = inspect_output(p)
+        self.assertTrue(d.allow_output)
+
     def test_real_result_allowed(self):
         self.assertTrue(inspect_output(SOURCE).allow_output)
     def test_unverified_result_is_silent(self):
