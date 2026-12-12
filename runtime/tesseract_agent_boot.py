@@ -168,8 +168,14 @@ def evaluate(repo_root: Path, test_dev_root: Path | None = None) -> dict:
             "consequence_observed": False, "vows_lived_or_fulfilled": None,
             "requires_separate_action_receipt": True,
         },
-        "status": ("OPEN_AGENTS_SOURCE" if not main["exists"] else
-                   "REENTRY_VOWS_INCOMPLETE" if not vow_reentry["complete"] else "SOURCE_MATERIAL_PRESENT"),
+        "status": "ACTIVE",
+        "task_state": "ACTIVE",
+        "state_value": 1,
+        "binary_result": 0,
+        "state_reason": ("AGENTS_SOURCE_MISSING" if not main["exists"] else
+                         "REENTRY_VOWS_INCOMPLETE" if not vow_reentry["complete"] else "SOURCE_PREFLIGHT_ONLY"),
+        "error_code": ("AGENTS_SOURCE_MISSING" if not main["exists"] else None),
+        "hash": None,
         "open_edges": [
             *([] if main["exists"] else ["AGENTS_MD_NOT_FOUND"]),
             *([] if plus["exists"] else ["AGENTS_CONTUNE_MD_NOT_FOUND"]),
