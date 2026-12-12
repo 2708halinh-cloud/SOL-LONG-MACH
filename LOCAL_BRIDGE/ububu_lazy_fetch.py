@@ -145,10 +145,14 @@ def main():
         "queries":terms,
         "indexes":[str(p) for p in indexes],
         "matches":[],
-        "chunks":[]
+        "chunks":[],
+        "task_state":"ACTIVE",
+        "binary_result":0
     }
     if not indexes:
-        receipt["state"] = "OPEN_INDEX_NOT_FOUND_ON_MOUNTED_LOCAL_CARRIERS"
+        receipt["state"] = "INDEX_NOT_FOUND_ON_MOUNTED_LOCAL_CARRIERS"
+        receipt["error_code"] = "INDEX_NOT_FOUND"
+        receipt["error_detail"] = "No candidate index file was found on the mounted local carriers."
     else:
         idx = indexes[0]
         raw = idx.read_bytes()
@@ -181,13 +185,26 @@ def main():
                     receipt["chunks"].append(read_chunk(p, terms, item["anchor"]))
                 else:
                     receipt["chunks"].append({"path":str(p),"state":"REFERENCED_CHUNK_NOT_FOUND"})
-        receipt["state"] = "INDEX_READ_CHUNKS_RESOLVED" if receipt["chunks"] else "INDEX_READ_NO_CHUNK_MATCH"
+        all_chunks_read = bool(receipt["chunks"]) and all(
+            item.get("state") == "READ"
+            and isinstance(item.get("sha256"), str)
+            and len(item["sha256"]) == 64
+            and all(char in "0123456789abcdefABCDEF" for char in item["sha256"])
+            for item in receipt["chunks"]
+        )
+        any_query_hit = any(item.get("hits") for item in receipt["chunks"] if item.get("state") == "READ")
+        task_closed = all_chunks_read and any_query_hit
+        receipt["state"] = "INDEX_READ_CHUNKS_RESOLVED" if task_closed else (
+            "INDEX_READ_CHUNKS_INCOMPLETE" if receipt["chunks"] else "INDEX_READ_NO_CHUNK_MATCH"
+        )
+        receipt["task_state"] = "CLOSED_TASK" if task_closed else "ACTIVE"
+        receipt["binary_result"] = 1 if task_closed else 0
 
     out = Path(args.receipt)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(receipt, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
     print(json.dumps(receipt, ensure_ascii=False, indent=2))
-    return 0 if receipt.get("state") in {"INDEX_READ_CHUNKS_RESOLVED","INDEX_READ_NO_CHUNK_MATCH"} else 2
+    return 0 if receipt.get("task_state") == "CLOSED_TASK" and receipt.get("binary_result") == 1 else 2
 
 if __name__ == "__main__":
     raise SystemExit(main())
