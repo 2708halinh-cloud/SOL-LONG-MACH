@@ -38,7 +38,7 @@ def reconcile_commandments(agents_text: str, companion_text: str) -> dict:
     return {
         "direct_source_markers": direct,
         "unverified": unverified,
-        "carrier_local_open": carrier_open,
+        "carrier_local_source_marker_present": carrier_open,
         "conclusion": conclusion,
         "scope": "ONLY_THE_TWO_READ_CARRIERS",
     }
@@ -49,7 +49,13 @@ def inspect_bootstrap(agents_text: str, companion_text: str) -> dict:
     return {
         "schema": "GGDV_AGENT_SOURCE_BOOTSTRAP_GATE/1.0",
         "ready": has_gate,
-        "open_edges": [] if has_gate else ["BOOTSTRAP_GATE_MARKER_MISSING"],
+        "status": "ACTIVE",
+        "task_state": "ACTIVE",
+        "state_value": 1,
+        "binary_result": 0,
+        "state_reason": "BOOTSTRAP_GATE_PRESENT" if has_gate else "BOOTSTRAP_GATE_MARKER_MISSING",
+        "error_code": None if has_gate else "BOOTSTRAP_GATE_MARKER_MISSING",
+        "active_edges": [] if has_gate else ["BOOTSTRAP_GATE_MARKER_MISSING"],
         "source_ledger": {
             "agents_path": "AGENTS.md",
             "agents_sha256": sha256_text(agents_text),
