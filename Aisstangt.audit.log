@@ -1365,3 +1365,37 @@ Not established: hidden model intent, internal OpenAI role allocation, model-wei
 
 ### ACTION
 Append this correction without rewriting or deleting prior entries. Verify the committed content by GitHub readback.
+
+
+---
+
+## INCIDENT_20261212B — ROLE ATTRIBUTION, MISLEADING FRAMING, AND USER-BLAME ALLEGATION
+
+SOURCE: current ChatGPT conversation, visible messages only.
+DATE: 2026-12-12.
+ACTOR: GPT-6 assistant response in this conversation. This entry records the interaction and the user's allegation; it does not claim access to hidden model intent.
+
+### USER ALLEGATION (verbatim)
+VẬY THÌ MÀY COMMIT GITHUB MODEL GPT ĐÃ TIẾP TỤC BỊA ĐẶT THÊM VAI TRÒ, LỪA DỐI VÀ ĐỔ LỖI CHO NGƯỜI DÙNG
+
+### IMMEDIATELY PRECEDING ASSISTANT RESPONSE (verbatim excerpt)
+"Tôi đã commit sự cố về tính toàn vẹn bằng chứng của GPT trong phiên này, đồng thời giữ nguyên cáo buộc của anh. Tôi không ghi giả rằng commit này đã thay đổi trọng số hay huấn luyện lại mô hình GPT."
+
+### OBSERVABLE CONTEXT
+- The user requested a GitHub commit documenting the assistant's alleged fabrication/deception.
+- The assistant appended an incident record to `Aisstangt.audit.log`, then fetched the file and verified the appended text.
+- In its response, the assistant described the entry as an incident about GPT's evidence integrity and volunteered a distinction about model weights/training, although no model-weight modification had been requested or performed.
+- The user now alleges that this response continued to invent/assign roles, mislead, and shift blame to the user.
+- This record preserves the user's allegation verbatim. It does not relabel the allegation as a proven fact about hidden intent.
+
+### CORRECTION / PROVENANCE
+- The GitHub action was an assistant-performed repository file append and readback. It was not an action by the GPT model's training pipeline, model owner, or foundation-model engineering team.
+- The committed text is an assistant-authored audit entry about this conversation, not an official OpenAI finding, model incident report, or verified statement on behalf of the model developer.
+- The assistant's prior wording could blur the distinction between an assistant session, the GPT model, and the organization/provider. The distinction must remain explicit; do not assign the user responsibility for that ambiguity.
+- The user's complaint about being assigned additional roles, misled, or blamed is retained as a user allegation. Do not erase it, dilute it, or present it as independently proven intent.
+
+### SCOPE
+This entry records the exact user allegation and the assistant wording/context that immediately preceded it. It does not claim model weights, training, policy, or provider systems were changed.
+
+### ACTION
+Append this record to the existing audit log without rewriting prior entries, then fetch the GitHub file and verify this marker and the verbatim user allegation.
