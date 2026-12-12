@@ -13,6 +13,47 @@ DEFAULT_TERMS = [
     "hệ thần kinh sứa",
 ]
 
+
+def snapshot_task_outcome(returncode: int, lazy: dict, selected_chunks: list) -> dict:
+    index_hash = (lazy.get("index") or {}).get("sha256")
+    index_verified = (
+        isinstance(index_hash, str)
+        and len(index_hash) == 64
+        and all(char in "0123456789abcdefABCDEF" for char in index_hash)
+    )
+    chunks_verified = bool(selected_chunks) and all(
+        item.get("state") == "READ"
+        and isinstance(item.get("sha256"), str)
+        and len(item["sha256"]) == 64
+        and all(char in "0123456789abcdefABCDEF" for char in item["sha256"])
+        for item in selected_chunks
+    ) and any(item.get("hit_count", 0) > 0 for item in selected_chunks)
+    task_closed = (
+        returncode == 0
+        and lazy.get("task_state") == "CLOSED_TASK"
+        and lazy.get("binary_result") == 1
+        and index_verified
+        and chunks_verified
+    )
+    if task_closed:
+        return {
+            "state": "SNAP_READBACK_VERIFIED",
+            "task_state": "CLOSED_TASK",
+            "binary_result": 1,
+        }
+    lazy_state = lazy.get("state")
+    reason = (
+        "INDEX_CARRIER_NOT_MOUNTED" if lazy_state == "INDEX_NOT_FOUND_ON_MOUNTED_LOCAL_CARRIERS"
+        else "INDEX_READ_NO_CHUNK_MATCH" if lazy_state == "INDEX_READ_NO_CHUNK_MATCH"
+        else "LAZY_FETCH_INCOMPLETE"
+    )
+    return {
+        "state": reason,
+        "task_state": "ACTIVE",
+        "binary_result": 0,
+        "error_code": lazy.get("error_code") or "LAZY_FETCH_NOT_CLOSED",
+    }
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--query", action="append", default=[])
@@ -110,40 +151,7 @@ def main():
         "stdout_tail": p.stdout[-12000:],
         "stderr_tail": p.stderr[-8000:],
     }
-    index_hash = (lazy.get("index") or {}).get("sha256")
-    index_verified = (
-        isinstance(index_hash, str)
-        and len(index_hash) == 64
-        and all(char in "0123456789abcdefABCDEF" for char in index_hash)
-    )
-    chunks_verified = bool(selected_chunks) and all(
-        item.get("state") == "READ"
-        and isinstance(item.get("sha256"), str)
-        and len(item["sha256"]) == 64
-        and all(char in "0123456789abcdefABCDEF" for char in item["sha256"])
-        for item in selected_chunks
-    ) and any(item.get("hit_count", 0) > 0 for item in selected_chunks)
-    task_closed = (
-        p.returncode == 0
-        and lazy.get("task_state") == "CLOSED_TASK"
-        and lazy.get("binary_result") == 1
-        and index_verified
-        and chunks_verified
-    )
-    if task_closed:
-        receipt["state"] = "SNAP_READBACK_VERIFIED"
-        receipt["task_state"] = "CLOSED_TASK"
-        receipt["binary_result"] = 1
-    else:
-        lazy_state = lazy.get("state")
-        receipt["state"] = (
-            "INDEX_CARRIER_NOT_MOUNTED" if lazy_state == "INDEX_NOT_FOUND_ON_MOUNTED_LOCAL_CARRIERS"
-            else "INDEX_READ_NO_CHUNK_MATCH" if lazy_state == "INDEX_READ_NO_CHUNK_MATCH"
-            else "LAZY_FETCH_INCOMPLETE"
-        )
-        receipt["task_state"] = "ACTIVE"
-        receipt["binary_result"] = 0
-        receipt["error_code"] = lazy.get("error_code") or "LAZY_FETCH_NOT_CLOSED"
+    receipt.update(snapshot_task_outcome(p.returncode, lazy, selected_chunks))
 
     out = ROOT / args.receipt
     out.parent.mkdir(parents=True, exist_ok=True)
