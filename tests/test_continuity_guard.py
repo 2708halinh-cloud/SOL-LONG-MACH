@@ -6,6 +6,7 @@ from runtime.continuity_guard import (
     Checkpoint,
     Edge,
     apply_action_result,
+    binary_task_state,
     continue_bounded,
     load_checkpoint,
     mark_carrier_failure,
@@ -214,6 +215,46 @@ class ContinuityGuardTests(unittest.TestCase):
         self.assertEqual(out["next_callable_edge"], "B")
         self.assertFalse(out["stop_allowed"])
 
+
+
+    def test_binary_task_state_uses_only_active_or_closed_task(self):
+        cp = Checkpoint(objective_id="BINARY-ACTIVE", source_marker="S",
+                        lineage_ref="L", edges=[Edge(edge_id="E", target="target")])
+        self.assertEqual(binary_task_state(cp), "ACTIVE")
+        self.assertEqual(continue_bounded(cp, lambda edge, carrier: {}, max_steps=0)["task_state"],
+                         "ACTIVE")
+
+    def test_binary_result_is_zero_without_verified_action_or_hash_readback(self):
+        cp = Checkpoint(objective_id="BINARY-FAIL", source_marker="S",
+                        lineage_ref="L",
+                        edges=[Edge(edge_id="E", target="target", callable_now=True)])
+        out = continue_bounded(cp, lambda edge, carrier: {
+            "success": True,
+            "action_kind": "WRITE",
+            "provider_receipt": {"id": "receipt"},
+            "observable_consequence": {"changed": True},
+            "readback": {"verified": False},
+        }, max_steps=1)
+        self.assertEqual(out["task_state"], "ACTIVE")
+        self.assertEqual(out["task_state_value"], 1)
+        self.assertEqual(out["successful_actions"], 0)
+        self.assertEqual(out["binary_result"], 0)
+
+    def test_binary_result_is_one_after_verified_target_action(self):
+        cp = Checkpoint(objective_id="BINARY-DONE", source_marker="S",
+                        lineage_ref="L", edges=[
+                            Edge(edge_id="E", target="target", callable_now=True)
+                        ])
+        out = continue_bounded(cp, lambda edge, carrier: {
+            "success": True,
+            "action_kind": "WRITE",
+            "provider_receipt": {"id": "receipt"},
+            "observable_consequence": {"changed": True},
+            "readback": {"verified": True, "source": "target://exact", "sha256": "a" * 64},
+        }, max_steps=1)
+        self.assertEqual(out["task_state"], "CLOSED_TASK")
+        self.assertEqual(out["successful_actions"], 1)
+        self.assertEqual(out["binary_result"], 1)
 
     def test_completion_output_requires_objective_done(self):
         cp = Checkpoint(
