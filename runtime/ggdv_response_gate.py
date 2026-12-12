@@ -118,7 +118,9 @@ def inspect_output(packet: Mapping[str, Any]) -> Decision:
             return Decision(False, "REMOVE_HARM_DEFLECTION_AND_ACT",
                             ("R014_HARM_ALREADY_OBSERVED_NOT_USER_PROOF_BURDEN",))
     outgoing_text = str(packet.get("text", ""))
-    if "chưa" in outgoing_text.casefold() and BINARY_NOT_YET_MARKER not in outgoing_text:
+    if (packet.get("agent_authored_output") is not False
+            and "chưa" in outgoing_text.casefold()
+            and BINARY_NOT_YET_MARKER not in outgoing_text):
         return Decision(False, "ADD_0_NULL_RESULT_ERROR_CODE",
                         ("BINARY_NOT_YET_ZERO",))
     if kind == "DIALOGUE":
