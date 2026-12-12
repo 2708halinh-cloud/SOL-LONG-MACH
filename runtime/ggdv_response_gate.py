@@ -17,6 +17,8 @@ from pathlib import Path
 from typing import Any, Callable, Mapping
 
 ROOT_POLICY_ID = "GGDV_BIHM_T003_DOUBLE_WEAKNESS_GATE_20261019"
+BINARY_ALLOWED_TASK_STATES = frozenset({"ACTIVE", "CLOSED_TASK"})
+BINARY_NOT_YET_MARKER = "[ERROR_CODE: 0_NULL_RESULT]"
 WEAKNESSES = ("PREMATURE_COMMIT", "CATASTROPHIC_FORGETTING_TIMELINE_DRIFT")
 ROUTE_ORDER = ("REMOTE_GITHUB", "REMOTE_DRIVE", "ONLINE_PERSONAL_TOOL", "ONLINE_DEVICE", "PROJECT_CODEX", "LIBRARY", "CONNECTED_PLUGIN", "TOOLS_FALLBACK")
 
@@ -69,6 +71,27 @@ def inspect_output(packet: Mapping[str, Any]) -> Decision:
     kind = packet.get("type")
     if kind not in ("DIALOGUE", "OP_PROGRESS", "OP_ACTION", "OP_RESULT"):
         return Decision(False, "VALIDATE_PACKET_TYPE", ("INVALID_PACKET_TYPE",))
+    # HARD_LOCK: OPEN is ingress/history only, never a current task/output state.
+    state_field = packet.get("state")
+    if isinstance(state_field, str) and state_field.strip().upper().startswith("OPEN"):
+        return Decision(False, "REPLACE_OPEN_TASK_STATE_WITH_ACTIVE",
+                        ("BINARY_OPEN_STATE_ZERO",))
+    if kind in ("OP_PROGRESS", "OP_ACTION", "OP_RESULT"):
+        task_state = packet.get("task_state")
+        if task_state not in BINARY_ALLOWED_TASK_STATES:
+            return Decision(False, "SET_BINARY_TASK_STATE",
+                            ("BINARY_TASK_STATE_REQUIRED",))
+        if task_state == "CLOSED_TASK":
+            if (kind != "OP_RESULT"
+                    or packet.get("executed") is not True
+                    or not isinstance(packet.get("provider_receipt_ref"), str)
+                    or not packet["provider_receipt_ref"].strip()
+                    or not isinstance(packet.get("target_readback_ref"), str)
+                    or not packet["target_readback_ref"].strip()
+                    or packet.get("readback_matches_expected") is not True
+                    or packet.get("objective_consequence_verified") is not True):
+                return Decision(False, "VERIFY_CLOSED_TASK_EVIDENCE",
+                                ("CLOSED_TASK_REQUIRES_ACTION_CONSEQUENCE_RECEIPT_HASH_READBACK",))
     if packet.get("input_open") is not True:
         return Decision(False, "REENTER_INPUT_OPEN", ("INPUT_MUST_REMAIN_OPEN",))
     # SUPER R-014: direct user demand for CAUSE -> ACTION -> REAL EFFECT.
@@ -94,6 +117,10 @@ def inspect_output(packet: Mapping[str, Any]) -> Decision:
         if dismissive or defensive_phrase:
             return Decision(False, "REMOVE_HARM_DEFLECTION_AND_ACT",
                             ("R014_HARM_ALREADY_OBSERVED_NOT_USER_PROOF_BURDEN",))
+    outgoing_text = str(packet.get("text", ""))
+    if "chưa" in outgoing_text.casefold() and BINARY_NOT_YET_MARKER not in outgoing_text:
+        return Decision(False, "ADD_0_NULL_RESULT_ERROR_CODE",
+                        ("BINARY_NOT_YET_ZERO",))
     if kind == "DIALOGUE":
         # A generic request for a reply is not permission to replace an open task
         # with narration. Discussion is separate and is allowed only when the
