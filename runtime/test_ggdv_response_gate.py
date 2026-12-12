@@ -2,7 +2,7 @@ import unittest
 from ggdv_response_gate import inspect_output, select_next_route, prepare_host_response
 
 SOURCE = dict(input_open=True, history_checked=True, history_refs=["UBUBU:event:20261007"],
-              source_refs=["Drive:file:root"], type="OP_RESULT", executed=True,
+              source_refs=["Drive:file:root"], task_state="ACTIVE", type="OP_RESULT", executed=True,
               provider_receipt_ref="provider:receipt-123", target_readback_ref="readback:123",
               readback_matches_expected=True, text="Đã đọc lại ở đích")
 
