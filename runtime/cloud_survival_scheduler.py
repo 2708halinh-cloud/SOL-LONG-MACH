@@ -81,10 +81,48 @@ SUBAGENT_ROUTES = {
 }
 ORCHESTRATOR_N8N_ID="PF4LvfkI51NJjGZS"
 
+def project_binary_task_state(item):
+    """Project source bookkeeping status into the current binary task contract.
+
+    Raw source status is retained separately. A task closes only when the
+    source explicitly records completion and carries exact-target action,
+    consequence, provider receipt, verified readback and SHA-256 evidence.
+    """
+    source_status = str(item.get("status", "UNSPECIFIED"))
+    terminal_source = source_status.upper() in {"CLOSED", "CLOSED_TASK", "DONE", "COMPLETED"}
+    digest = item.get("readback_sha256") or item.get("target_sha256")
+    target = item.get("target_ref") or item.get("readback_target")
+    receipt = item.get("provider_receipt_ref") or item.get("receipt_ref")
+    consequence = item.get("consequence_ref")
+    verified = item.get("readback_verified") is True
+    digest_valid = (
+        isinstance(digest, str)
+        and len(digest) == 64
+        and all(char in "0123456789abcdefABCDEF" for char in digest)
+    )
+    closed = bool(
+        terminal_source and item.get("action_executed") is True
+        and verified and digest_valid
+        and isinstance(target, str) and target.strip()
+        and isinstance(receipt, str) and receipt.strip()
+        and isinstance(consequence, str) and consequence.strip()
+    )
+    return {
+        "source_status": source_status,
+        "status": "CLOSED_TASK" if closed else "ACTIVE",
+        "task_state": "CLOSED_TASK" if closed else "ACTIVE",
+        "task_state_value": 1,
+        "binary_result": 1 if closed else 0,
+        "readback_sha256": digest if closed else None,
+        "target_ref": target if closed else None,
+    }
+
+
 def reconcile_agent_tasks(ledger):
-    """Read all OPEN source IDs; emit per-item provider-facing routing state.
-    This is REAL routing material in a running GitHub Actions process, not proof
-    that any unauthenticated n8n draft Agent has executed a model turn.
+    """Read legacy source IDs and emit binary current task state.
+
+    The original ledger status is retained as source_status provenance; it is
+    never emitted as the current task-state field.
     """
     ids=[str(t["id"]) for t in ledger["tasks"]]
     if len(ids)!=len(set(ids)): raise ValueError("DUPLICATE_OPEN_TASK_ID")
@@ -97,7 +135,8 @@ def reconcile_agent_tasks(ledger):
     stale=set(allocated)-set(ids)
     if missing or stale:
         raise ValueError("OPEN_TASK_ROUTING_DIVERGENCE missing=%r stale=%r"%(sorted(missing),sorted(stale)))
-    return [{"task_id":item_id,"status":next(t["status"] for t in ledger["tasks"] if t["id"]==item_id),
+    return [{"task_id":item_id,
+             **project_binary_task_state(next(t for t in ledger["tasks"] if t["id"]==item_id)),
              "capability_offer":{"role":allocated[item_id][0],"n8n_agent_id":allocated[item_id][1],
                                  "n8n_runtime":"DRAFT_MISSING_MODEL_AND_CREDENTIAL"},
              "cloud_fallback":"GITHUB_ACTIONS_AND_CURRENT_PROVIDER_WHEN_CALLABLE",
@@ -260,7 +299,12 @@ def build(root,now,run_id,sha):
                    "host_os_disk_modified":False},
       "STAMP_OLD":{"ledger_source":SOURCE_LEDGER,
                    "source_task_count":len(ledger["tasks"]),
-                   "source_task_states":states,"source_fingerprints":sources,
+                   "source_status_provenance_counts":states,
+                   "current_task_state_counts":{
+                       "ACTIVE":sum(1 for item in ledger["tasks"] if project_binary_task_state(item)["task_state"]=="ACTIVE"),
+                       "CLOSED_TASK":sum(1 for item in ledger["tasks"] if project_binary_task_state(item)["task_state"]=="CLOSED_TASK")
+                   },
+                   "source_fingerprints":sources,
                    "prior_disk_observation":{"drive":"C:",
                       "prior_free_bytes":KNOWN_CRITICAL_C_SPACE_BYTES,
                       "prior_capacity_bytes":KNOWN_C_CAPACITY_BYTES,
@@ -281,7 +325,7 @@ def build(root,now,run_id,sha):
                     "host_heavy_tasks_allowed":False,
                     "blocked_host_actions":list(HEAVY_HOST_ACTIVITIES)},
       "STAMP_BETA":{"next_host_action":"OBSERVE_WINDOWS_UPDATE_COMPLETION_AND_MEASURE_C_BEFORE_MUTATING",
-                    "next_cloud_action":"RERUN_CLOUD_VALIDATIONS_AND_RECONCILE_OPEN_EDGES",
+                    "next_cloud_action":"RERUN_CLOUD_VALIDATIONS_AND_RECONCILE_ACTIVE_EDGES",
                     "independent_hostless_runner":"GITHUB_ACTIONS",
                     "pending_real_world_disk_recovery":True,
                     "pending_actual_vhdx_boot_verification":True,
