@@ -41,10 +41,29 @@ class GateTests(unittest.TestCase):
         p = SOURCE | {"type":"DIALOGUE", "operational_task_open":True,
                       "user_requested_reply":False}
         self.assertFalse(inspect_output(p).allow_output)
-    def test_user_requested_dialogue_preserved(self):
+
+    def test_generic_reply_request_does_not_replace_open_task(self):
         p = SOURCE | {"type":"DIALOGUE", "operational_task_open":True,
                       "user_requested_reply":True}
-        self.assertTrue(inspect_output(p).allow_output)
+        d = inspect_output(p)
+        self.assertFalse(d.allow_output)
+        self.assertEqual(d.next_edge, "CONTINUE_OPEN_TASK")
+
+    def test_explicit_discussion_allowed_only_after_action_scan(self):
+        p = SOURCE | {"type":"DIALOGUE", "operational_task_open":True,
+                      "user_requested_discussion":True,
+                      "callable_action_available":False}
+        d = inspect_output(p)
+        self.assertTrue(d.allow_output)
+        self.assertEqual(d.next_edge, "CONTINUE_USER_REQUESTED_DISCUSSION")
+
+    def test_explicit_discussion_does_not_override_callable_action(self):
+        p = SOURCE | {"type":"DIALOGUE", "operational_task_open":True,
+                      "user_requested_discussion":True,
+                      "callable_action_available":True}
+        d = inspect_output(p)
+        self.assertFalse(d.allow_output)
+        self.assertEqual(d.next_edge, "CONTINUE_CALLABLE_ACTION")
     def test_real_result_allowed(self):
         self.assertTrue(inspect_output(SOURCE).allow_output)
     def test_unverified_result_is_silent(self):
@@ -122,11 +141,13 @@ class GateTests(unittest.TestCase):
         self.assertFalse(prepare_host_response(p, emitted.append).allow_output)
         self.assertEqual(emitted, [])
 
-    def test_user_requested_result_remains_available(self):
+    def test_user_requested_reply_does_not_bypass_open_remediation_result_guard(self):
         p = SOURCE | dict(operational_task_open=True,
                           objective_consequence_verified=False,
                           user_requested_reply=True)
-        self.assertTrue(inspect_output(p).allow_output)
+        d = inspect_output(p)
+        self.assertFalse(d.allow_output)
+        self.assertEqual(d.next_edge, "CONTINUE_ACTUAL_REMEDIATION_NOT_REPORT")
 
     def test_causal_user_output_blocks_plans_apologies_and_open_status(self):
         for kind in ("DIALOGUE", "OP_PROGRESS", "OP_ACTION"):
