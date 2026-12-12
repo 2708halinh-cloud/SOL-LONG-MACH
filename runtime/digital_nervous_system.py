@@ -36,6 +36,8 @@ class MotorResult:
     receipt_ref: str | None = None
     consequence_ref: str | None = None
     error_code: str | None = None
+    target_ref: str | None = None
+    readback_sha256: str | None = None
 
 
 class SensoryNeuron:
@@ -144,7 +146,7 @@ class MotorNeuron:
         try:
             raw = executor(dict(action))
         except Exception as exc:
-            return MotorResult(False, "OPEN", error_code=f"EXECUTOR_{type(exc).__name__}")
+            return MotorResult(False, "ACTION_FAILED", error_code=f"EXECUTOR_{type(exc).__name__}")
         if not isinstance(raw, Mapping) or raw.get("executed") is not True:
             return MotorResult(False, "UNVERIFIED", error_code="EXECUTION_NOT_CONFIRMED")
 
@@ -158,6 +160,11 @@ class MotorNeuron:
             or readback.get("verified") is not True
             or readback.get("state_consistent") is not True
             or readback.get("consequence_ref") != consequence
+            or not isinstance(readback.get("target_ref") or readback.get("source"), str)
+            or not (readback.get("target_ref") or readback.get("source")).strip()
+            or not isinstance(readback.get("sha256"), str)
+            or len(readback.get("sha256")) != 64
+            or any(char not in "0123456789abcdefABCDEF" for char in readback.get("sha256"))
         ):
             return MotorResult(
                 False, "UNVERIFIED",
@@ -165,7 +172,11 @@ class MotorNeuron:
                 consequence_ref=consequence if isinstance(consequence, str) else None,
                 error_code="GATE2_READBACK_DENIED",
             )
-        return MotorResult(True, "VERIFIED", receipt, consequence)
+        return MotorResult(
+            True, "VERIFIED", receipt, consequence,
+            target_ref=readback.get("target_ref") or readback.get("source"),
+            readback_sha256=readback.get("sha256"),
+        )
 
 
 def run_cognitive_loop(
@@ -190,11 +201,15 @@ def run_cognitive_loop(
         action=action or {"kind": "generate_response", "strategy": strategy},
         executor=executor,
     )
-    state = "CYCLE_VERIFIED" if motor_result.success else "OPEN_MOTOR_READBACK"
+    state = "CYCLE_VERIFIED" if motor_result.success else "MOTOR_READBACK_FAILED"
+    task_state = "CLOSED_TASK" if motor_result.success and motor_result.readback_sha256 else "ACTIVE"
+    binary_result = 1 if task_state == "CLOSED_TASK" else 0
     return {
         "layers": ["SENSORY", "INTERNEURON", "MOTOR"],
         "sensory": signal,
         "interneuron": integrated,
         "motor": motor_result,
         "state": state,
+        "task_state": task_state,
+        "binary_result": binary_result,
     }
