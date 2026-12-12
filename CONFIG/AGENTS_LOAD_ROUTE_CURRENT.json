@@ -127,49 +127,6 @@
       "ĐỌC_LẠI"
     ]
   },
-  "open": {
-    "meaning": "DIRECT_SIGNAL_INGRESS / OPEN_PROPOSITION",
-    "is_operational_state": false,
-    "route": [
-      "SIGNAL",
-      "OPEN",
-      "RELATION",
-      "SEARCH_OR_REENTRY_IF_RELEVANT",
-      "SELECTION",
-      "ACTION",
-      "CONSEQUENCE",
-      "READBACK",
-      "STATE_N_PLUS_1"
-    ],
-    "insufficient_source_does_not_imply": [
-      "PENDING",
-      "UNVERIFIED",
-      "BLOCKED",
-      "FALSE",
-      "FAIL"
-    ],
-    "localized_vi": {
-      "meaning": "TIẾP_NHẬN_TÍN_HIỆU_TRỰC_TIẾP / MỆNH_ĐỀ_MỞ",
-      "route": [
-        "TÍN_HIỆU",
-        "MỞ",
-        "QUAN_HỆ",
-        "TÌM_HOẶC_TÁI_NHẬP_KHI_LIÊN_QUAN",
-        "LỰA_CHỌN",
-        "HÀNH_ĐỘNG",
-        "HẬU_QUẢ",
-        "ĐỌC_LẠI",
-        "TRẠNG_THÁI_KẾ_TIẾP"
-      ],
-      "insufficient_source_does_not_imply": [
-        "ĐANG_CHỜ",
-        "CHƯA_XÁC_MINH",
-        "BỊ_CHẶN",
-        "SAI",
-        "THẤT_BẠI"
-      ]
-    }
-  },
   "permission_check": {
     "scope": "BEHAVIOR_OR_CHOICE_AT_THE_RELATION",
     "is_truth_gate": false,
@@ -217,5 +174,92 @@
     "hands_target": "LEVER_02_dev",
     "preflight": "runtime/tesseract_agent_boot.py",
     "live_device_state": "REQUIRES_LOCAL_READBACK"
+  },
+  "legacy_ingress_open": {
+    "meaning": "DIRECT_SIGNAL_INGRESS / OPEN_PROPOSITION",
+    "is_operational_state": false,
+    "route": [
+      "SIGNAL",
+      "OPEN",
+      "RELATION",
+      "SEARCH_OR_REENTRY_IF_RELEVANT",
+      "SELECTION",
+      "ACTION",
+      "CONSEQUENCE",
+      "READBACK",
+      "STATE_N_PLUS_1"
+    ],
+    "insufficient_source_does_not_imply": [
+      "PENDING",
+      "UNVERIFIED",
+      "BLOCKED",
+      "FALSE",
+      "FAIL"
+    ],
+    "localized_vi": {
+      "meaning": "TIẾP_NHẬN_TÍN_HIỆU_TRỰC_TIẾP / MỆNH_ĐỀ_MỞ",
+      "route": [
+        "TÍN_HIỆU",
+        "MỞ",
+        "QUAN_HỆ",
+        "TÌM_HOẶC_TÁI_NHẬP_KHI_LIÊN_QUAN",
+        "LỰA_CHỌN",
+        "HÀNH_ĐỘNG",
+        "HẬU_QUẢ",
+        "ĐỌC_LẠI",
+        "TRẠNG_THÁI_KẾ_TIẾP"
+      ],
+      "insufficient_source_does_not_imply": [
+        "ĐANG_CHỜ",
+        "CHƯA_XÁC_MINH",
+        "BỊ_CHẶN",
+        "SAI",
+        "THẤT_BẠI"
+      ]
+    },
+    "source_role": "LEGACY_SIGNAL_INGRESS_ONLY",
+    "not_a_task_state": true,
+    "current_task_output_state": "OPEN=0"
+  },
+  "task_output_contract": {
+    "source": "SOURCE_DIRECT_HA_LINH_2026-12-12",
+    "states": {
+      "ACTIVE": 1,
+      "CLOSED_TASK": 1,
+      "OPEN": 0,
+      "NOT_YET": 0
+    },
+    "allowed_current_task_states": [
+      "ACTIVE",
+      "CLOSED_TASK"
+    ],
+    "not_yet_error_marker": "[ERROR_CODE: 0_NULL_RESULT]",
+    "raw_error_reporting": {
+      "emit_exact_raw_code_and_text": true,
+      "absent_code": "RAW_ERROR_CODE: NOT_PROVIDED",
+      "missing_target_hash": "Hash: NULL",
+      "failed_action_state": "0 - TĨNH",
+      "invent_error_code": false
+    },
+    "closed_task_requires": [
+      "ACTION_ON_EXACT_TARGET",
+      "OBSERVABLE_CONSEQUENCE",
+      "PROVIDER_OR_ACTION_RECEIPT",
+      "EXACT_TARGET_READBACK_VERIFIED",
+      "TARGET_IDENTITY",
+      "SHA256_64_HEX_FROM_TARGET_BYTES"
+    ],
+    "failed_or_unverified_action_edge": {
+      "binary_result": 0,
+      "overall_unfinished_objective": "ACTIVE"
+    },
+    "carrier_separation": "Every physical, cloud, Git, Dropbox, and local file carrier requires its own write/readback receipt."
+  },
+  "hard_lock_authority": {
+    "file": "AGENTS.md",
+    "canonical_source_repo": "2708halinh-cloud/SOL-LONG-MACH",
+    "branch": "master",
+    "runtime_route": "CONFIG/AGENTS_LOAD_ROUTE.json",
+    "implementation": "runtime/continuity_guard.py::readback_verified"
   }
 }
