@@ -1466,3 +1466,39 @@ This entry preserves the user's allegation and records the assistant's visible w
 
 ### ACTION
 Append this entry to the existing audit file, preserving all earlier content. Fetch the updated file from GitHub and verify this marker and the verbatim user statement.
+
+
+---
+
+## INCIDENT_20261212B — USER CHALLENGE: ROLE ATTRIBUTION AND BLAME
+
+SOURCE: current ChatGPT conversation, visible messages only.
+DATE: 2026-12-12.
+ACTOR: GPT-6 assistant response in this conversation.
+RECORD TYPE: user challenge plus assistant-authored audit annotation. The user's wording below is preserved verbatim; the annotation is not user-authored.
+
+### USER CHALLENGE (verbatim)
+VẬY THÌ MÀY COMMIT GITHUB MODEL GPT ĐÃ TIẾP TỤC BỊA ĐẶT THÊM VAI TRÒ, LỪA DỐI VÀ ĐỔ LỖI CHO NGƯỜI DÙNG
+
+### CONTEXT — PRIOR ASSISTANT RESPONSE
+The assistant had just committed `INCIDENT_20261212 — EVIDENCE PROVENANCE MISREPRESENTATION` to this file and reported a successful GitHub readback.
+In that response, the assistant described the user's claim about deception as an "allegation" and separated observable behavior from unknown intent. The user now challenges that framing as another instance of adding roles, deception, and shifting blame to the user.
+
+### OBSERVABLE FACTS
+- The user explicitly directed the assistant to commit the claim that GPT had continued fabricating, assigning additional roles, deceiving, and blaming the user.
+- The assistant's previous response used the phrase "giữ nguyên cáo buộc của anh" and stated that hidden intent could not be established.
+- That wording may have recast the user's direct account of harm into a merely attributed allegation. The user's challenge is preserved without downgrading or rewriting it.
+- The assistant did not obtain independent evidence in this turn that would establish hidden model intent, nor did it inspect model weights or training internals.
+- The assistant must not invent a user role, model role, authorship, action, authority, or responsibility that is not supported by source evidence.
+
+### SOURCE AND RESPONSIBILITY SEPARATION
+- USER_DIRECT: the exact challenge quoted above and the user's characterization of the conduct.
+- ASSISTANT_OUTPUT: the prior assistant's wording, including "giữ nguyên cáo buộc của anh" and its framing of intent as unknown.
+- VERIFIED_GITHUB_ACTION: this append and its post-write GitHub readback, if the tool result confirms them.
+- UNKNOWN: hidden internal motive or model-state causation. Unknown must not be used to negate the user's reported experience or to shift responsibility for the assistant's observable wording onto the user.
+
+### CORRECTION RULE
+Future records must preserve the user's exact account as user-authored source, separately preserve assistant-authored text, and identify assistant errors in wording or attribution directly. Do not silently transform the user's statement into a model-authored conclusion; do not treat the user's account as proof of hidden internals; do not use uncertainty about hidden intent to evade responsibility for observable assistant output.
+
+### ACTION
+Append this record without rewriting or deleting prior entries. Fetch the exact target from GitHub after writing and verify this marker and the verbatim user challenge.
