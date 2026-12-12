@@ -195,3 +195,15 @@ CHATGPT_HOSTED_INTEGRATION = NOT_PROVEN
 
 No Windows source bytes, local `.codex/hooks.json`, or TESSERACT local runtime files were written by these GitHub commits. No local deployment or host activation is claimed.
 <!-- END R014_LOCAL_EMITTER_CHECKPOINT_INTEGRATION_20261212 -->
+
+
+<!-- BEGIN R014_REENTRY_CI_DISTINCTION_20261212 -->
+## FOLLOW-UP CI READBACK — COMMIT a0437373
+- Commit `a0437373a7937b92e8acca6a8edbe4f7f2506269` changed only this current-state file and exact-readback succeeded at blob `59f547a5881b07f3d6b588d81a2a658bc39e7429`.
+- TESSERACT Continuation Guard run `48929029692`, job `150486462719`: completed SUCCESS; compile and regression-suite steps succeeded.
+- TESSERACT local boot-controller verify run `48929029716`, job `150486462722`: completed SUCCESS; Bash syntax, runtime binding, root-neutral static contract, and PowerShell parse steps succeeded.
+- High-Threshold Secret Exposure Guard run `48929029852`, job `150486463138`: completed SUCCESS.
+- These three workflows checked commit `a0437373`; they validate TESSERACT continuation/boot source and repository secret scanning. They do **not** execute `runtime/test_ggdv_local_emitter.py` against the later import correction and are not a replacement for that missing R-014 adapter rerun.
+- R-014 local-emitter CI remains: 13/14 passed before the import fix; import fix source-readback succeeded; post-fix R-014 test run remains unobserved.
+- No local G: deployment or runtime activation is established by these hosted runs.
+<!-- END R014_REENTRY_CI_DISTINCTION_20261212 -->
