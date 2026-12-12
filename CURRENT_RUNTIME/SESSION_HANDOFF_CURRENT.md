@@ -252,3 +252,74 @@ All listed targets were re-fetched after the update and the expected hard-lock m
 2. Apply `APPLY_BINARY_TRUTH_HARD_LOCK` before output.
 3. For every target, distinguish source bytes, action receipt, exact-target readback and provider hash.
 4. A single blocked carrier does not cancel remaining authorized carriers; never claim cross-carrier sync without independent readback.
+
+
+---
+
+## BINARY HARD LOCK — RUNTIME ENFORCEMENT AND CI READBACK — 2026-12-12
+
+SOURCE_DIRECT = Hà Linh — 2026-12-12.
+CANONICAL_REPO = `2708halinh-cloud/SOL-LONG-MACH`.
+BRANCH = `master`.
+SCOPE = Task/output state serialization, response-gate enforcement, local emitter checkpoint binding, regression coverage.
+
+### 1. Runtime source changes — exact commit and blob receipts
+
+| Path | Commit | Readback blob SHA | Verified behavior |
+|---|---|---|---|
+| `runtime/continuity_guard.py` | `807e975a08096ea78cd70585437738f278511483` | `6c367405e919cc167cec64a8dfbd8fc4b96470eb` | Adds `binary_task_state()`; emits `ACTIVE` or `CLOSED_TASK`; counts verified actions; returns `binary_result` 0/1. |
+| `runtime/tesseract_mainboard.py` | `4ef9f10036121b685dcd6567c1836320fa531cec` | `d0052a1bdafc653a847c99cf29a8c7a97ff60050` | Removes `OPEN_*` and `OBJECTIVE_DONE` values from task-state output; emits only `ACTIVE` / `CLOSED_TASK`, a reason field, state value and binary action result. |
+| `runtime/ggdv_response_gate.py` | `0a42058baf583ee4403640fd132addefef51ff37` | `f995e3c45f305dc93b935ff8c3f9e94af7d2dd2e` | Rejects `OPEN` task/output states; requires `ACTIVE` or evidence-backed `CLOSED_TASK`; requires `0_NULL_RESULT` on Agent-authored output containing “chưa”; preserves raw user source. |
+| `runtime/ggdv_local_emitter.py` | `280b7d844391b0beccf676ff4c091fcc6c4dc347` | `c2aaf0448c2cd1540e7ae3d6d12da03dceb2c35c` | Derives `task_state`, task-open, action availability and consequence state from the durable checkpoint; does not trust packet claims. |
+| `runtime/test_ggdv_response_gate.py` | `a862ac524f7b92fdd1d5fc1ed2cf6528302c1140` | `a37a792cc2ce9dc39e58ee8fb021ea5f0f41d282` | Regression coverage for invalid OPEN state, missing binary task state, not-yet marker, user-source preservation and CLOSED_TASK evidence. |
+| `runtime/test_ggdv_local_emitter.py` | `d50a79af86786a5957fc982d895c8e777be2eae2` | `c2b1ac457d06464e2d3bb1fc0e4ffff8f194b2c3` | Unifies `Checkpoint` import through `runtime.continuity_guard`; validates the same class object used by the emitter. |
+| `tests/test_continuity_guard.py` | `c791fa038d6b874350ef88eca921544e74ebfddb` | `32d4c01e63a158f7023811e961adeb4a15053890` | Tests binary task-state and verified-action result 0/1. |
+| `tests/test_tesseract_mainboard_integration.py` | `a3a05e78cb63c48942ee56c7da21a465d42666a3` | `28c08186cb11c9b2ed2e92584f8746cbd3fb087c` | Expects ACTIVE/CLOSED_TASK and checks binary result in mainboard integration. |
+| `.github/workflows/tesseract-os-continuation-guard.yml` | `afea0ba8433fc0200d18478a50d5e0f05b54b89e` | `e72e941e88e6d44d5e4692e42c279bbaf76575c7` | CI compiles both runtime modules and runs continuity + mainboard integration suites. |
+
+Every listed source path was fetched after its write; its current blob SHA is recorded above. Git blob SHA values are Git object identifiers, not claimed SHA-256 digests of the filesystem copy.
+
+### 2. CI results — completed and read from GitHub Actions
+
+**TESSERACT_OS Continuation Guard**
+- Workflow run: `48976368415`; job: `150638651438`.
+- Result: `SUCCESS`.
+- `runtime/continuity_guard.py` compile: PASS.
+- `runtime/tesseract_mainboard.py` compile: PASS.
+- Continuity guard regression suite: **28 tests, OK**.
+- Mainboard integration suite: **9 tests, OK**.
+- Workflow: https://github.com/2708halinh-cloud/SOL-LONG-MACH/actions/runs/48976368415
+
+**R-014 anti-harm continuity / response gate + local emitter**
+- Workflow run: `48976687497`; job: `150639675563`.
+- Result: `SUCCESS`.
+- Response-gate suite: **45 tests, OK**.
+- Local-emitter checkpoint-binding suite: **14 tests, OK**.
+- Remote route survives Windows-offline check: **PASS**.
+- Workflow: https://github.com/2708halinh-cloud/SOL-LONG-MACH/actions/runs/48976687497
+
+**High-Threshold Secret Exposure Guard**
+- Workflow run: `48976687505`.
+- Result: `SUCCESS`; source snapshot, gitlink checks and credential scan steps passed.
+- Workflow: https://github.com/2708halinh-cloud/SOL-LONG-MACH/actions/runs/48976687505
+
+### 3. Failure history preserved, not overwritten
+
+- R-014 run `48976317845`: response-gate suite had 1 failure out of 45. The exact failure was a progress test missing the explicit no-open-task/action-scan preconditions. Corrected in commit `3aa538a0155b716e287f4e1a6a48c6bc1c568333`; subsequent run `48976480292` passed the 45 response-gate tests but revealed 4 local-emitter failures.
+- R-014 run `48976480292`: local emitter exposed two separate issues: OP_RESULT did not receive task_state derived from the durable checkpoint, and the test imported `continuity_guard.Checkpoint` while the emitter checked `runtime.continuity_guard.Checkpoint`, causing Python class-identity mismatch. The emitter now injects the binary task state; the test imports the canonical package path. Both exact changes were read back. Final run `48976687497` passed all three R-014 workflow steps, including all 14 local-emitter tests.
+- These earlier failures remain evidence and are not relabeled as successes; final passing runs are distinct later executions.
+
+### 4. Runtime scope boundary
+
+PROVED:
+- GitHub canonical Python sources and tests were updated and fetched back.
+- GitHub-hosted CI compiled and ran the modified code.
+- Current task-state output from Tesseract mainboard is ACTIVE or CLOSED_TASK; binary result reflects whether a verified action occurred in the cycle.
+- The local emitter derives task state from the durable checkpoint and requires exact local evidence for OP_RESULT.
+
+NOT PROVED:
+- Windows `G:\OS_Workspace` bytes were not changed by these GitHub commits.
+- The local Hybrid AI `.codex` runtime or a ChatGPT-hosted runtime has not been shown to load these GitHub changes.
+- CI runs validate the repository-hosted test environment; they do not prove installation/deployment on the user's physical PC.
+
+The Windows write lane remains blocked by the actual Desktop Commander quota message recorded above. Do not retry that route while the provider message instructs not to retry/reconnect. Continue other independent carriers and retain exact-target readback requirements for each.
