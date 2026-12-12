@@ -85,6 +85,8 @@ class GateTests(unittest.TestCase):
 
     def test_agent_output_with_chua_and_marker_passes_binary_text_gate(self):
         p = SOURCE | {"type": "OP_PROGRESS",
+                      "operational_task_open": False,
+                      "callable_action_available": False,
                       "text": "Chưa xong. [ERROR_CODE: 0_NULL_RESULT]"}
         d = inspect_output(p)
         self.assertTrue(d.allow_output)
