@@ -272,13 +272,17 @@ class TesseractMotherboard:
                 )
 
     def _state(self, checkpoint: Checkpoint) -> str:
+        """Emit only the two current binary task states; never emit OPEN as state."""
+        return "CLOSED_TASK" if checkpoint.objective_done() else "ACTIVE"
+
+    def _state_reason(self, checkpoint: Checkpoint) -> str:
         if checkpoint.objective_done():
-            return "OBJECTIVE_DONE"
+            return "ALL_REQUIRED_EDGES_GROUNDED"
         if select_next_callable_edge(checkpoint) is not None:
-            return "OPEN_CONTINUE"
+            return "CALLABLE_EDGE_AVAILABLE"
         if checkpoint.user_dependencies():
-            return "OPEN_USER_INPUT_REQUIRED"
-        return "OPEN_ROUTE_DISCOVERY_REQUIRED"
+            return "USER_INPUT_DEPENDENCY_REMAINS"
+        return "ROUTE_DISCOVERY_REQUIRED"
 
     def _blackboard_readback(
         self,
@@ -349,8 +353,10 @@ class TesseractMotherboard:
             snn_spikes = []
 
         if not self._valid_refs(source_refs) or not self._valid_refs(history_refs):
-            state = "OPEN_SOURCE_REVIEW"
-            execution = {"steps": 0, "receipts": [], "objective_done": False}
+            state = "ACTIVE"
+            state_reason = "SOURCE_OR_HISTORY_ANCHOR_MISSING"
+            execution = {"steps": 0, "successful_actions": 0, "binary_result": 0,
+                         "receipts": [], "objective_done": False}
             save_checkpoint(self.checkpoint_path, checkpoint)
             self._blackboard_readback(checkpoint, state, source_refs or [],
                                       history_refs or [], affect, [])
@@ -359,11 +365,16 @@ class TesseractMotherboard:
                 "cycle": self._cycle,
                 "objective_id": checkpoint.objective_id,
                 "state": state,
-                "reason": "SOURCE_OR_HISTORY_ANCHOR_MISSING",
+                "state_value": 1,
+                "binary_result": 0,
+                "reason_code": state_reason,
                 "checkpoint_sha256": sha256(self.checkpoint_path.read_bytes()).hexdigest(),
             })
             return {
                 "state": state,
+                "state_value": 1,
+                "binary_result": 0,
+                "state_reason": state_reason,
                 "steps": 0,
                 "objective_done": False,
                 "completion_allowed": False,
@@ -378,6 +389,7 @@ class TesseractMotherboard:
         self._write_blocked_edges(checkpoint)
         execution = continue_bounded(checkpoint, self._executor, max_steps=max_steps)
         state = self._state(checkpoint)
+        state_reason = self._state_reason(checkpoint)
         save_checkpoint(self.checkpoint_path, checkpoint)
         self._blackboard_readback(
             checkpoint, state, source_refs, history_refs, affect,
@@ -393,6 +405,10 @@ class TesseractMotherboard:
             "source_refs": list(source_refs),
             "history_refs": list(history_refs),
             "state": state,
+            "state_value": 1,
+            "binary_result": execution.get("binary_result", 0),
+            "state_reason": state_reason,
+            "successful_actions": execution.get("successful_actions", 0),
             "steps": execution.get("steps", 0),
             "objective_done": checkpoint.objective_done(),
             "open_edges": [e.edge_id for e in checkpoint.unfinished_edges()],
@@ -403,6 +419,10 @@ class TesseractMotherboard:
         })
         return {
             "state": state,
+            "state_value": 1,
+            "binary_result": execution.get("binary_result", 0),
+            "state_reason": state_reason,
+            "successful_actions": execution.get("successful_actions", 0),
             "steps": execution.get("steps", 0),
             "objective_done": checkpoint.objective_done(),
             "completion_allowed": visible_output_allowed(checkpoint, output_kind="COMPLETION"),
