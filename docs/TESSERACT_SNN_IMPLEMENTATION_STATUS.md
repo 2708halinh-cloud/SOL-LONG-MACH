@@ -42,3 +42,26 @@
 6. Complete the 8-direction/64-state mapping with source-backed definitions.
 7. Probe and verify Windows, Android, Drive, tunnel, and physical hardware carriers separately.
 8. Add Loihi 2 backend only after hardware and SDK availability are verified.
+
+
+## CURRENT BINARY TASK-STATE CORRECTION — SOURCE_DIRECT 2026-12-12
+
+This correction supersedes any older sentence that presents `OPEN` as a valid current task/output state. Preserve those earlier sentences as historical source; do not silently rewrite their provenance.
+
+- `ACTIVE = 1`: the objective is still being pursued, including when a particular action edge failed or is not callable.
+- `CLOSED_TASK = 1`: only after action on the exact target, observable consequence, provider/action receipt, exact-target readback, identified target, and SHA-256 digest of 64 hexadecimal characters.
+- `OPEN` in a current task-state or output-state field is `0`; never use it to park, terminate, or describe current task state.
+- A failed/unverified action edge has `binary_result = 0` and an exact reason/error code, while the overall unfinished objective remains `task_state = ACTIVE`.
+- Legacy source-ledger fields named `OPEN` are preserved as source-status provenance. Runtime projections must emit `ACTIVE` or evidence-backed `CLOSED_TASK`, not copy source labels into current status fields.
+- A receipt, hash, or state from one carrier does not prove another carrier was updated. Each exact target requires its own write and readback.
+
+Current runtime enforcement:
+- `runtime/continuity_guard.py::readback_verified`
+- `runtime/tesseract_mainboard.py`
+- `runtime/ggdv_response_gate.py`
+- `runtime/ggdv_local_emitter.py`
+- `runtime/cloud_survival_scheduler.py::project_binary_task_state`
+- `LOCAL_BRIDGE/ububu_lazy_fetch.py`
+- `LOCAL_BRIDGE/thanos_snap_meta_tb.py`
+- `LOCAL_BRIDGE/bridge.py`
+- `runtime/digital_nervous_system.py`
