@@ -207,3 +207,40 @@ No Windows source bytes, local `.codex/hooks.json`, or TESSERACT local runtime f
 - R-014 local-emitter CI remains: 13/14 passed before the import fix; import fix source-readback succeeded; post-fix R-014 test run remains unobserved.
 - No local G: deployment or runtime activation is established by these hosted runs.
 <!-- END R014_REENTRY_CI_DISTINCTION_20261212 -->
+
+
+---
+
+## SOURCE_DIRECT HARD LOCK — BINARY TRUTH / RAW ERROR — 2026-12-12
+
+SOURCE_DIRECT = Hà Linh — 2026-12-12.
+SCOPE = ALL_AGENT_BOOT / ALL_SUBAGENTS / ALL_OUTPUTS / ALL_TASK_STATES.
+
+### 1. TASK AND OUTPUT STATE VALUES
+
+- `NOT_YET` and answer openings “Chưa” / “Tôi chưa” / “Chưa có” map to `0`; if output contains “CHƯA”, include `[ERROR_CODE: 0_NULL_RESULT]`.
+- `OPEN` in a current task-state or output-state field maps to `0`. Do not use it to park or terminate work.
+- `ACTIVE = 1`; `CLOSED_TASK = 1` only after the exact target has been acted on and a receipt/hash/log plus exact-target readback exists.
+- Actual action + evidence for the exact target = `1 / TRUE`; no action or no evidence = `0 / FALSE`.
+- A completed response must not be inferred from a plan, status message, source commit, or another carrier's receipt.
+
+### 2. RAW ERROR REPORTING
+
+On network loss, timeout, rate limit, access denial or tool failure:
+- Emit the exact raw error code and original error text returned by the failing route.
+- If no code was supplied, emit `RAW_ERROR_CODE: NOT_PROVIDED`; never invent a familiar code.
+- If no real target hash exists, emit `Hash: NULL`.
+- Record `State: 0 - TĨNH` for that failed action edge.
+- Distinguish the failing connector from the host, target file and other carriers; continue independent authorized routes.
+
+### 3. PRESERVE THE LEGACY OPEN INGRESS SEMANTIC WITHOUT USING IT AS TASK STATUS
+
+Older source quotations defining `OPEN = TIẾP NHẬN TÍN HIỆU TRỰC TIẾP` remain historical ingress doctrine with their original provenance. This definition does not authorize `OPEN` as a current task/output state. At a task/output-state field, `OPEN = 0`. Keep history; apply this correction to current state handling.
+
+### 4. CURRENT CARRIER RECEIPTS
+
+Canonical GitHub source: `2708halinh-cloud/SOL-LONG-MACH`, branch `master`, root `AGENTS.md` source commit `daff529d85698b6f51884b1aa68d2ef71067212e`.
+Re-entry route: `CONFIG/AGENTS_LOAD_ROUTE.json`, commit `ac340ff34e03989f99b11944c43a2cda623b285d`.
+Propagation ledger: `CURRENT_RUNTIME/SESSION_HANDOFF_CURRENT.md`, commit `d2f39377ed06c710a9b04a5b3d6e21ed72009a45`.
+
+GitHub readback does not prove the Windows `G:\OS_Workspace` copy or local Hybrid AI runtime has loaded the correction. Those remain separate carriers requiring their own authorized write and readback.
