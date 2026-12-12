@@ -70,9 +70,9 @@ Each face has independent state: VERIFIED_ACTIVE, PARTIAL, UNBOUND, UNREACHABLE,
 
 ## 4. Runtime state machine
 
-OBSERVE → LOAD_CURRENT_POINTER/CHECKPOINT → PLAN → GATE_1 → ROUTE → ACTION → CONSEQUENCE → RECEIPT → GATE_2_READBACK → JOURNAL_APPEND → REPORT → CONTINUE_OPEN_EDGES.
+OBSERVE → LOAD_CURRENT_POINTER/CHECKPOINT → PLAN → GATE_1 → ROUTE → ACTION → CONSEQUENCE → RECEIPT → GATE_2_READBACK → JOURNAL_APPEND → REPORT → CONTINUE_ACTIVE_EDGES.
 
-If an action fails, preserve failure evidence, keep the objective open, and try another authorized independent route when possible. A response boundary is not a task boundary. DONE requires evidence against the actual target's acceptance criteria.
+If an action fails, preserve failure evidence, keep the objective in `task_state=ACTIVE` with `binary_result=0` for the failed edge, and try another authorized independent route when possible. A response boundary is not a task boundary. DONE requires evidence against the actual target's acceptance criteria.
 
 ## 5. Affect, correction, and recurrence
 
