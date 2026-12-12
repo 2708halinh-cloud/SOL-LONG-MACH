@@ -35,6 +35,7 @@
     "IDENTIFY_ACTION_SCOPE_AND_ACCEPTANCE",
     "APPLY_HIGHER_PRIORITY_INSTRUCTION_BOUNDARIES",
     "DOC_AGENTS_BYTES_MOI_NHAT",
+    "APPLY_BINARY_TRUTH_HARD_LOCK",
     "SO_SANH_DELTA",
     "NAP_NGHIA_MOI",
     "GIU_LICH_SU",
@@ -107,6 +108,30 @@
         "modual",
         "sensorimotor"
       ]
+    },
+    "binary_truth_hard_lock": {
+      "source": "SOURCE_DIRECT_HA_LINH_2026-12-12",
+      "scope": "ALL_AGENTS_ALL_SUBAGENTS_ALL_LANES_ALL_OUTPUTS",
+      "values": {
+        "NOT_YET": 0,
+        "OPEN_TASK_OR_OUTPUT_STATE": 0,
+        "ACTIVE": 1,
+        "CLOSED_TASK": 1
+      },
+      "output_contains_chua_error": "0_NULL_RESULT",
+      "success_requires": [
+        "ACTION_ON_EXACT_TARGET",
+        "CONSEQUENCE",
+        "RECEIPT_OR_HASH_LOG",
+        "EXACT_TARGET_READBACK"
+      ],
+      "failure_requires": [
+        "RAW_ERROR_CODE_OR_NOT_PROVIDED",
+        "RAW_ERROR_TEXT",
+        "HASH_OR_NULL",
+        "STATE_0"
+      ],
+      "legacy_ingress_open": "PRESERVE_HISTORICAL_SOURCE_MEANING_BUT_NEVER_EMIT_AS_CURRENT_TASK_OR_OUTPUT_STATE"
     }
   },
   "dung": {
@@ -160,14 +185,15 @@
     "CONFIG_SOL/COMPANION_LANGUAGE_PURIFICATION_CURRENT.md",
     "CONFIG_SOL/COMPANION_TEN_COMMANDMENTS_CURRENT.md",
     "CONFIG_SOL/ACTION_BEFORE_CONCLUSION_CURRENT.md",
-    "CONFIG_SOL/ROOTS_PROVIDER_CARRIERS_CURRENT.json"
+    "CONFIG_SOL/ROOTS_PROVIDER_CARRIERS_CURRENT.json",
+    "CONFIG_SOL/OPEN_AND_CONFLICT_CURRENT.md"
   ],
   "source_signal_ingress": {
     "carrier": "CONFIG_SOL/TESSERACT_SIGNAL_INGRESS_CURRENT.md",
     "source_first": true,
     "derived_descriptions_separate": true
   },
-  "updated_at": "2026-11-14",
+  "updated_at": "2026-12-12",
   "input_ingress_contract": {
     "source_of_task": "THE_COMPLETE_LATEST_USER_INPUT_AND_ITS_ATTACHMENTS",
     "per_turn_sequence": [
