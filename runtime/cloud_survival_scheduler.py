@@ -48,7 +48,7 @@ CURRENT_SIGNALS=(
 
 
 # AISSTANGT MANAGE existing real n8n agent IDs; assignment != running.
-# All current IDs are literal canonical OPEN ledger IDs, not invented task instances.
+# All IDs are preserved source-ledger IDs, not invented task instances.
 SUBAGENT_ROUTES = {
  "SENSORY": {
   "agent_id":"DEYtBtOQseTBhVHS",
@@ -351,7 +351,7 @@ def main():
     os.replace(tmp,output)
     assert json.loads(output.read_text(encoding="utf-8"))==result
     print(json.dumps({"readback":True,
-                      "open_tasks_carried_forward":result["STAMP_LIVE"]["source_tasks_carried_forward"],
+                      "active_tasks_carried_forward":result["STAMP_LIVE"]["source_tasks_carried_forward"],
                       "new_user_signals_carried":len(result["STAMP_LIVE"]["supplementary_new_signals"]),
                       "cloud_actions":{k:v["passed"] for k,v in result["STAMP_LIVE"]["cloud_actions"].items()},
                       "windows_disk_cleanup_performed":False,
