@@ -54,13 +54,69 @@ class DigitalNervousSystemTests(unittest.TestCase):
                 "readback": {
                     "verified": True, "state_consistent": True,
                     "consequence_ref": "desktop://notifications/muted",
+                    "target_ref": "desktop://notifications",
+                    "sha256": "a" * 64,
                 },
             },
         )
         self.assertTrue(result.success)
         self.assertEqual(result.state, "VERIFIED")
 
-    def test_cognitive_loop_returns_all_three_layers_and_preserves_open_failure(self):
+
+    def test_motor_rejects_boolean_readback_without_target_hash(self):
+        result = self.motor.dispatch(
+            action={"kind": "mute_notifications"},
+            executor=lambda action: {
+                "executed": True,
+                "receipt_ref": "receipt://action/2",
+                "consequence_ref": "desktop://notifications/muted",
+                "readback": {
+                    "verified": True, "state_consistent": True,
+                    "consequence_ref": "desktop://notifications/muted",
+                    "target_ref": "desktop://notifications",
+                },
+            },
+        )
+        self.assertFalse(result.success)
+        self.assertEqual(result.state, "UNVERIFIED")
+        self.assertEqual(result.error_code, "GATE2_READBACK_DENIED")
+
+    def test_executor_exception_has_no_open_task_state(self):
+        result = self.motor.dispatch(
+            action={"kind": "mute_notifications"},
+            executor=lambda action: (_ for _ in ()).throw(TimeoutError("readback timeout")),
+        )
+        self.assertFalse(result.success)
+        self.assertEqual(result.state, "ACTION_FAILED")
+        self.assertTrue(result.error_code.startswith("EXECUTOR_"))
+
+    def test_cognitive_loop_closes_only_with_target_hash(self):
+        signal = self.sensory.receive(
+            modality="text", source_ref="chat://turn/4",
+            observed_at="2026-11-05T10:03:00+07:00", content="Run verified action",
+        )
+        out = run_cognitive_loop(
+            signal, self.interneuron, self.motor,
+            strategy="execute_and_verify", hypotheses={},
+            action={"kind": "write_target"},
+            executor=lambda action: {
+                "executed": True,
+                "receipt_ref": "receipt://action/4",
+                "consequence_ref": "target://updated",
+                "readback": {
+                    "verified": True, "state_consistent": True,
+                    "consequence_ref": "target://updated",
+                    "target_ref": "target://exact",
+                    "sha256": "f" * 64,
+                },
+            },
+        )
+        self.assertTrue(out["motor"].success)
+        self.assertEqual(out["task_state"], "CLOSED_TASK")
+        self.assertEqual(out["binary_result"], 1)
+        self.assertEqual(out["motor"].readback_sha256, "f" * 64)
+
+    def test_cognitive_loop_returns_all_three_layers_and_binary_failure(self):
         signal = self.sensory.receive(
             modality="text", source_ref="chat://turn/3",
             observed_at="2026-11-05T10:02:00+07:00", content="Please help",
@@ -72,7 +128,9 @@ class DigitalNervousSystemTests(unittest.TestCase):
         )
         self.assertEqual(out["layers"], ["SENSORY", "INTERNEURON", "MOTOR"])
         self.assertFalse(out["motor"].success)
-        self.assertEqual(out["state"], "OPEN_MOTOR_READBACK")
+        self.assertEqual(out["state"], "MOTOR_READBACK_FAILED")
+        self.assertEqual(out["task_state"], "ACTIVE")
+        self.assertEqual(out["binary_result"], 0)
 
 
 if __name__ == "__main__":
