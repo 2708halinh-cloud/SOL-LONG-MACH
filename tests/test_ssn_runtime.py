@@ -39,6 +39,16 @@ class SSNTests(unittest.TestCase):
         out=run_pipeline("lookup",lambda _:(1.,0.),net,{},RuntimePolicy(),now=10)
         self.assertEqual(out["backend"],"python_cpu_reference")
         self.assertEqual(out["results"][0]["status"],"PROPOSED")
+
+    def test_missing_embedding_returns_active_zero_not_open(self):
+        n=self.neuron(threshold=.5); net=SSNNetwork([n])
+        out=run_pipeline("lookup",lambda _:(,),net,{},RuntimePolicy(),now=10)
+        self.assertEqual(out["status"], "ACTIVE")
+        self.assertEqual(out["task_state"], "ACTIVE")
+        self.assertEqual(out["state_value"], 1)
+        self.assertEqual(out["binary_result"], 0)
+        self.assertEqual(out["error_code"], "EMBEDDING_NOT_AVAILABLE")
+
     def test_config_refuses_overclock(self):
         with self.assertRaises(ValueError): PipelineConfig(allow_overclock=True)
         with self.assertRaises(ValueError): PipelineConfig(memory_high_watermark=.99)
