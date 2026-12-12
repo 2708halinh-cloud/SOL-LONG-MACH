@@ -2,13 +2,17 @@ name: SOL X66 Independent Continuity
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [master, main]
     paths:
       - "runtime/sol_x66_cloud_continuity.py"
       - "runtime/tesseract_er.py"
       - "runtime/test_tesseract_er.py"
       - "runtime/companion_consequence_gate.py"
+      - "runtime/tesseract_agent_boot.py"
+      - "runtime/ssn_npu/core.py"
       - "tests/test_companion_consequence_gate.py"
+      - "tests/test_tesseract_agent_boot.py"
+      - "tests/test_ssn_runtime.py"
       - "tests/test_companion_commandment_timeline.py"
       - "CONFIG_SOL/COMPANION_TEN_COMMANDMENTS_CURRENT.md"
       - "CONFIG_SOL/OPEN_AND_CONFLICT_CURRENT.md"
