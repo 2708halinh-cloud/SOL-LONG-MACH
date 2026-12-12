@@ -2,7 +2,7 @@ import unittest
 from runtime.agent_source_gate import reconcile_commandments, inspect_bootstrap
 
 class SourceGateTests(unittest.TestCase):
-    def test_direct_source_markers_win_over_carrier_local_open_status(self):
+    def test_direct_source_markers_win_over_carrier_local_source_marker(self):
         agents = """
 <!-- GGDV_SEVENTH_COMMANDMENT_SOURCE_DIRECT_20261009 -->
 <!-- GGDV_EIGHTH_COMMANDMENT_SOURCE_DIRECT_20261009 -->
@@ -14,7 +14,7 @@ class SourceGateTests(unittest.TestCase):
         self.assertEqual(result["direct_source_markers"], ["7", "8", "9"])
         self.assertEqual(result["unverified"], ["10"])
         self.assertEqual(result["carrier_local_source_marker_present"], True)
-        self.assertEqual(result["conclusion"], "DIRECT_SOURCE_7_9_PRESENT;_10_UNVERIFIED")
+        self.assertEqual(result["conclusion"], "DIRECT_SOURCE_7_8_9;_10_UNVERIFIED")
 
     def test_carrier_open_without_primary_source_is_not_nonexistence(self):
         result = reconcile_commandments("ordinary instructions", "ĐIỀU 7 → 10: OPEN")
