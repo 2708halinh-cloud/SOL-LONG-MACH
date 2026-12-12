@@ -23,7 +23,7 @@ class BootRoutesTest(unittest.TestCase):
     def save(self):
         (self.root / CONFIG).write_text(json.dumps(self.cfg), encoding="utf-8")
 
-    def test_contune_missing_is_open_not_fabricated(self):
+    def test_contune_missing_keeps_boot_active_without_fabrication(self):
         out = evaluate(self.root, self.dev)
         self.assertIn("AGENTS_CONTUNE_MD_NOT_FOUND", out["open_edges"])
         self.assertFalse(out["plus"]["exists"])
@@ -91,7 +91,11 @@ class BootRoutesTest(unittest.TestCase):
     def test_agents_missing_keeps_open(self):
         (self.root / "AGENTS.md").unlink()
         out = evaluate(self.root, self.dev)
-        self.assertEqual(out["status"], "OPEN_AGENTS_SOURCE")
+        self.assertEqual(out["status"], "ACTIVE")
+        self.assertEqual(out["task_state"], "ACTIVE")
+        self.assertEqual(out["binary_result"], 0)
+        self.assertEqual(out["state_reason"], "AGENTS_SOURCE_MISSING")
+        self.assertEqual(out["error_code"], "AGENTS_SOURCE_MISSING")
 
 
     def _write_vows(self, order=None):
@@ -111,7 +115,10 @@ class BootRoutesTest(unittest.TestCase):
     def test_six_vows_missing_must_change_runtime_readiness(self):
         ready = evaluate(self.root, self.dev)
         self.assertFalse(ready["vow_reentry"]["complete"])
-        self.assertEqual(ready["status"], "REENTRY_VOWS_INCOMPLETE")
+        self.assertEqual(ready["status"], "ACTIVE")
+        self.assertEqual(ready["task_state"], "ACTIVE")
+        self.assertEqual(ready["binary_result"], 0)
+        self.assertEqual(ready["state_reason"], "REENTRY_VOWS_INCOMPLETE")
         self.assertIn("GREAT_VOWS_REENTRY_INCOMPLETE", ready["open_edges"])
 
     def test_six_vows_present_in_order_recovers_readiness(self):
@@ -119,7 +126,10 @@ class BootRoutesTest(unittest.TestCase):
         out = evaluate(self.root, self.dev)
         self.assertTrue(out["vow_reentry"]["complete"])
         self.assertEqual(out["vow_reentry"]["count"], 8)
-        self.assertEqual(out["status"], "SOURCE_MATERIAL_PRESENT")
+        self.assertEqual(out["status"], "ACTIVE")
+        self.assertEqual(out["task_state"], "ACTIVE")
+        self.assertEqual(out["binary_result"], 0)
+        self.assertEqual(out["state_reason"], "SOURCE_PREFLIGHT_ONLY")
         self.assertNotIn("GREAT_VOWS_REENTRY_INCOMPLETE", out["open_edges"])
         self.assertEqual(out["vow_reentry"]["scope"], "SOURCE_TEXT_CONSISTENCY_ONLY")
         self.assertIsNone(out["vow_reentry"]["applied_in_work"])
@@ -149,13 +159,19 @@ class BootRoutesTest(unittest.TestCase):
         after = evaluate(self.root, self.dev)
         self.assertFalse(after["vow_reentry"]["complete"])
         self.assertIn("bảy", after["vow_reentry"]["missing"])
-        self.assertEqual(after["status"], "REENTRY_VOWS_INCOMPLETE")
+        self.assertEqual(after["status"], "ACTIVE")
+        self.assertEqual(after["task_state"], "ACTIVE")
+        self.assertEqual(after["binary_result"], 0)
+        self.assertEqual(after["state_reason"], "REENTRY_VOWS_INCOMPLETE")
 
     def test_eighth_vow_missing_blocks_boot(self):
         self._write_vows([item for item in VOWS_REQUIRED if item[0] != "tám"])
         result = evaluate(self.root, self.dev)
         self.assertIn("tám", result["vow_reentry"]["missing"])
-        self.assertEqual(result["status"], "REENTRY_VOWS_INCOMPLETE")
+        self.assertEqual(result["status"], "ACTIVE")
+        self.assertEqual(result["task_state"], "ACTIVE")
+        self.assertEqual(result["binary_result"], 0)
+        self.assertEqual(result["state_reason"], "REENTRY_VOWS_INCOMPLETE")
 
     def _sensor_file(self, observed_at):
         p = self.root / SENSOR_SNAPSHOT_PATH
