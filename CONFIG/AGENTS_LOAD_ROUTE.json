@@ -131,7 +131,20 @@
         "HASH_OR_NULL",
         "STATE_0"
       ],
-      "legacy_ingress_open": "PRESERVE_HISTORICAL_SOURCE_MEANING_BUT_NEVER_EMIT_AS_CURRENT_TASK_OR_OUTPUT_STATE"
+      "legacy_ingress_open": "PRESERVE_HISTORICAL_SOURCE_MEANING_BUT_NEVER_EMIT_AS_CURRENT_TASK_OR_OUTPUT_STATE",
+      "hash_contract": {
+        "algorithm": "SHA-256",
+        "field": "readback.sha256",
+        "required_for": "CLOSED_TASK",
+        "exact_hex_length": 64,
+        "target_identity_required": [
+          "readback.source",
+          "readback.target_ref"
+        ],
+        "verified_flag_required": true,
+        "boolean_only_readback_closes_task": false,
+        "legacy_checkpoint_without_hash": "PRESERVE_HISTORY; REHASH_EXACT_TARGET_BEFORE_CLOSED_TASK"
+      }
     }
   },
   "dung": {
@@ -236,5 +249,11 @@
     "CURRENT_RUNTIME/TASK_RESUME_POINTER.json_AND_RELEVANT_OPEN_CHECKPOINT",
     "FETCH_ONLY_THE_RELEVANT_PRIMARY_SOURCE_AND_ITS_DEPENDENCIES",
     "ACT_AND_EXACT_TARGET_READBACK"
-  ]
+  ],
+  "runtime_enforcement": {
+    "continuity_guard": "runtime/continuity_guard.py::readback_verified",
+    "mainboard": "runtime/tesseract_mainboard.py",
+    "response_gate": "runtime/ggdv_response_gate.py",
+    "local_emitter": "runtime/ggdv_local_emitter.py"
+  }
 }
