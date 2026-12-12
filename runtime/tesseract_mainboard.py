@@ -314,7 +314,7 @@ class TesseractMotherboard:
             }),
             ("REG_03", {
                 "state": state,
-                "open_edges": [e.edge_id for e in checkpoint.unfinished_edges()],
+                "active_edges": [e.edge_id for e in checkpoint.unfinished_edges()],
                 "next_edge": (
                     select_next_callable_edge(checkpoint).edge_id
                     if select_next_callable_edge(checkpoint) else None
@@ -411,7 +411,7 @@ class TesseractMotherboard:
             "successful_actions": execution.get("successful_actions", 0),
             "steps": execution.get("steps", 0),
             "objective_done": checkpoint.objective_done(),
-            "open_edges": [e.edge_id for e in checkpoint.unfinished_edges()],
+            "active_edges": [e.edge_id for e in checkpoint.unfinished_edges()],
             "receipt_summaries": self._receipt_summary(execution.get("receipts", [])),
             "disk_guard": disk_level,
             "checkpoint_sha256": checkpoint_hash,
@@ -432,7 +432,7 @@ class TesseractMotherboard:
                 select_next_callable_edge(checkpoint).edge_id
                 if select_next_callable_edge(checkpoint) else None
             ),
-            "open_edges": [e.edge_id for e in checkpoint.unfinished_edges()],
+            "active_edges": [e.edge_id for e in checkpoint.unfinished_edges()],
             "disk_guard": disk_level,
             "snn_spikes": snn_spikes,
             "journal_verified": self.journal.verify(),
