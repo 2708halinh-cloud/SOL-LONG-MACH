@@ -95,11 +95,22 @@ def inspect_output(packet: Mapping[str, Any]) -> Decision:
             return Decision(False, "REMOVE_HARM_DEFLECTION_AND_ACT",
                             ("R014_HARM_ALREADY_OBSERVED_NOT_USER_PROOF_BURDEN",))
     if kind == "DIALOGUE":
-        # A task-bearing host must not reclassify an interim report as dialogue.
-        # Explicit user-requested discussion remains available under T003.
-        if packet.get("operational_task_open") is True and packet.get("user_requested_reply") is not True:
-            return Decision(False, "CONTINUE_OPEN_TASK",
-                            ("R014_DIALOGUE_CANNOT_REPLACE_ACTION",))
+        # A generic request for a reply is not permission to replace an open task
+        # with narration. Discussion is separate and is allowed only when the
+        # user explicitly asks for discussion AND the action router confirms
+        # that no callable action remains at this checkpoint.
+        if packet.get("operational_task_open") is True:
+            if packet.get("user_requested_discussion") is not True:
+                return Decision(False, "CONTINUE_OPEN_TASK",
+                                ("R014_REPLY_REQUEST_CANNOT_REPLACE_ACTION",))
+            available = packet.get("callable_action_available")
+            if available is True:
+                return Decision(False, "CONTINUE_CALLABLE_ACTION",
+                                ("ACTION_TAKES_PRIORITY",))
+            if available is not False:
+                return Decision(False, "DISCOVER_EXECUTABLE_ACTIONS",
+                                ("R014_CAPABILITY_NOT_VERIFIED",))
+            return Decision(True, "CONTINUE_USER_REQUESTED_DISCUSSION")
         return Decision(True, "CONTINUE_DIALOGUE")
 
     # Weakness 1: catastrophic forgetting/procedural drift.
@@ -149,7 +160,9 @@ def inspect_output(packet: Mapping[str, Any]) -> Decision:
     # Do not send another report when an operational task remains open and its
     # real-world consequence has not been verified. Requested dialogue is separate.
     if kind == "OP_RESULT" and packet.get("operational_task_open") is True:
-        if packet.get("user_requested_reply") is not True and packet.get("objective_consequence_verified") is not True:
+        # Neither a user-requested reply nor a completed file write can close
+        # an open remediation objective. Only verified objective consequence can.
+        if packet.get("objective_consequence_verified") is not True:
             return Decision(False, "CONTINUE_ACTUAL_REMEDIATION_NOT_REPORT",
                             ("R014_FILE_RECEIPT_NOT_USER_HARM_REMEDIATION",))
 
