@@ -5,6 +5,8 @@ on:
     paths:
       - "runtime/continuity_guard.py"
       - "runtime/tesseract_mainboard.py"
+      - "runtime/digital_nervous_system.py"
+      - "tests/test_digital_nervous_system.py"
       - "tests/test_continuity_guard.py"
       - "tests/test_tesseract_mainboard_integration.py"
       - "AGENTS.md"
@@ -31,6 +33,10 @@ jobs:
         run: python -m py_compile runtime/continuity_guard.py
       - name: Compile Tesseract mainboard binary state
         run: python -m py_compile runtime/tesseract_mainboard.py
+      - name: Compile digital nervous-system binary state
+        run: python -m py_compile runtime/digital_nervous_system.py
+      - name: Run digital nervous-system regression suite
+        run: python -m unittest discover -s tests -p 'test_digital_nervous_system.py' -v
       - name: Run continuity guard regression suite
         run: python -m unittest discover -s tests -p 'test_continuity_guard.py' -v
       - name: Run Tesseract mainboard integration suite
