@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from continuity_guard import Checkpoint, Edge, save_checkpoint
+from runtime.continuity_guard import Checkpoint, Edge, save_checkpoint
 from ggdv_local_emitter import (emit_from_packet, verify_local_evidence,
                                 _packet_with_checkpoint_facts)
 from ggdv_response_gate import inspect_output
