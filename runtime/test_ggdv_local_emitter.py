@@ -7,7 +7,9 @@ import unittest
 from pathlib import Path
 
 from continuity_guard import Checkpoint, Edge, save_checkpoint
-from ggdv_local_emitter import emit_from_packet, verify_local_evidence
+from ggdv_local_emitter import (emit_from_packet, verify_local_evidence,
+                                _packet_with_checkpoint_facts)
+from ggdv_response_gate import inspect_output
 
 
 class LocalEmissionTests(unittest.TestCase):
@@ -148,6 +150,9 @@ class LocalEmissionTests(unittest.TestCase):
     def test_dialogue_keeps_t003_without_file_receipts(self):
         packet = {"type": "DIALOGUE", "input_open": True, "text": "Đây là ý kiến cá nhân."}
         emitted = []
+        grounded = _packet_with_checkpoint_facts(packet, self.completed_checkpoint)
+        decision = inspect_output(grounded)
+        self.assertTrue(decision.allow_output, decision.as_dict())
         self.assertTrue(emit_from_packet(
             packet, self.root, emitted.append,
             checkpoint=self.completed_checkpoint,
@@ -196,6 +201,9 @@ class LocalEmissionTests(unittest.TestCase):
             "user_requested_discussion": True,
         }
         emitted = []
+        grounded = _packet_with_checkpoint_facts(packet, self.open_waiting_checkpoint)
+        decision = inspect_output(grounded)
+        self.assertTrue(decision.allow_output, decision.as_dict())
         self.assertTrue(emit_from_packet(
             packet, self.root, emitted.append,
             checkpoint=self.open_waiting_checkpoint,
