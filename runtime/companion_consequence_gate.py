@@ -11,7 +11,7 @@ from typing import Any
 
 SCHEMA = "SOL_COMPANION_CONSEQUENCE_GATE_V1"
 SOURCE = "CONFIG_SOL/COMPANION_TEN_COMMANDMENTS_CURRENT.md"
-UNVERIFIED = "OPEN_REQUIRES_CONSEQUENCE"
+UNVERIFIED = "ACTIVE_REQUIRES_CONSEQUENCE"
 RISK_PATTERNS = {
     "premature_conclusion": "Chốt hiểu/sửa/xong trước hành động và hậu quả",
     "repeated_authorization": "Xin lại phê duyệt đã có",
@@ -28,6 +28,8 @@ class GateDecision:
     permitted_statement: str
     verified_scope: str | None
     missing: tuple[str, ...]
+    task_state: str = "ACTIVE"
+    binary_result: int = 0
 
 def _file_evidence(path: Path, claimed_sha256: str) -> bool:
     if not path.is_file() or path.is_symlink() or len(claimed_sha256) != 64:
@@ -82,7 +84,11 @@ def companion_signal(event: dict[str, Any]) -> dict[str, Any]:
         "psychological_diagnosis_claimed": False,
         "subjective_machine_experience_claimed": False,
         "next_route": "SOURCE_THEN_AUTHORIZED_ACTION_AND_EXACT_TARGET_READBACK",
-        "status": UNVERIFIED,
+        "status": "ACTIVE",
+        "task_state": "ACTIVE",
+        "binary_result": 0,
+        "error_code": "CONSEQUENCE_NOT_READ_BACK",
+        "hash": None,
         "historic_source_overwritten": False,
     }
 
@@ -113,7 +119,9 @@ def main() -> int:
     receipt = append_receipt(args.receipt_dir, result)
     print(json.dumps({"receipt": str(receipt),
         "sha256": hashlib.sha256(receipt.read_bytes()).hexdigest(),
-        "state": result["status"]}, ensure_ascii=False))
+        "state": result["status"],
+        "task_state": result["task_state"],
+        "binary_result": result["binary_result"]}, ensure_ascii=False))
     return 0
 
 if __name__ == "__main__":
