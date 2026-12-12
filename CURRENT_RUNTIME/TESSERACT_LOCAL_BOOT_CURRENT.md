@@ -122,3 +122,42 @@ CONFIG = `CONFIG_SOL/TESSERACT_AGENT_BOOT_ROUTES_CURRENT.json`.
 - @TÁC NHÂN PLUS → exact `AGENTS_CONTUNE.md`; nếu chưa thấy thì `OPEN`, skill `tac-nhan-plus` chỉ là đường tiếp nối, không tự thay source file.
 - @TÁC NHÂN — TAY → plugin `tac-nhan-hands` → `ROOTS_LEVER_02 - DEV` / `LEVER_02_dev`, path WSL `/dev`, UNC `\\wsl.localhost\Ubuntu\dev`; kiểm tra metadata chỉ đọc.
 Bản đồ GitHub không xác nhận được máy Ubuntu đã nạp. Tuyến USB hiện hữu `terminal/tesseract_boot_controller.ps1` vẫn tách riêng và không được probe gọi.
+
+
+<!-- BEGIN R014_SOURCE_PATCH_READBACK_20261212 -->
+## R-014 — SOURCE PATCH / TEST READBACK / LOCAL DEPLOYMENT BOUNDARY
+OBSERVED_AT = 2026-12-12 (Asia/Ho_Chi_Minh)
+REPOSITORY = 2708halinh-cloud/SOL-LONG-MACH
+BRANCH = master
+
+### Source mutations performed
+- `runtime/ggdv_response_gate.py` was updated in place. New behavior: for an open operational task, generic `user_requested_reply` does not bypass action priority; explicit discussion requires `user_requested_discussion=true` AND an action scan proving `callable_action_available=false`. An open `OP_RESULT` cannot bypass unresolved remediation because a reply was requested.
+- `runtime/test_ggdv_response_gate.py` was updated in place with regression cases for generic reply requests, explicit discussion after action scan, and attempted OP_RESULT bypass.
+- `.github/workflows/r014-anti-harm-continuity.yml` was updated in place to run on both `main` and `master`.
+
+### Exact source receipts
+- Gate blob SHA: `99b7ee3e28a3ee4f66f72fbdbfdda39b57f9b85c`; source commit `0fb45af57e2d8aba3be8cab7f7520c39895d0214`.
+- Regression test blob SHA: `c1094eb147f84f071e3ec18ef85cd3c2314038b9`; source commit `320b09bf06b746b6dccb69bc702d8811d6e3c73e`.
+- Workflow blob SHA: `15a1d4eb4598f5fdcf353821b88f64177981ce86`; final source commit `3bf151b0ac28486608f036e29f9b333016072032`.
+- Each updated path was fetched again after its write; exact content equality and returned blob SHA were checked.
+- GitHub Actions run `48928358557`, job `150484251412`, on commit `3bf151b0ac28486608f036e29f9b333016072032`: completed SUCCESS. Job log confirms `py_compile` passed, `Ran 38 tests` / `OK`, and `R014_WINDOWS_INDEPENDENCE_GUARD=PASS`.
+- Run URL: https://github.com/2708halinh-cloud/SOL-LONG-MACH/actions/runs/48928358557
+
+### What this evidence does and does not prove
+- PROVED: three existing GitHub source files changed; their updated contents were read back; the repository-hosted CI executed the modified gate and all 38 regression tests passed.
+- NOT PROVED: that G: received these bytes; that Codex loaded the updated source; that the Hybrid AI `.codex/hooks.json` registered an R-014 hook; or that ChatGPT Windows/hosted output passed through this gate.
+- No local file under `G:\OS_Workspace\02_Mentoring\Hybrid AI\.codex\` was changed by these GitHub operations.
+- No file under `G:\OS_Workspace\04_Training\TESSERACT_OS\runtime\` was changed by these GitHub operations.
+- `G:\OS_Workspace\02_Mentoring\Hybrid AI\.codex\hooks\r014_behavior_gate.py` remains uninstalled; local `hooks.json` remains unmodified in this turn.
+- The patch package previously created in ChatGPT `/mnt/data` remains a session artifact and is not a deployment.
+
+### Current state and next edge
+SOURCE_PATCH = VERIFIED_ON_GITHUB
+SOURCE_REGRESSION = 38/38_PASS_ON_GITHUB_RUN
+LOCAL_HYBRID_AI_HOOK = NOT_INSTALLED
+LOCAL_TESSERACT_RUNTIME = NOT_UPDATED_OR_NOT_VERIFIED
+CHATGPT_HOSTED_INTEGRATION = NOT_PROVEN
+R014_LOCAL_DEPLOYMENT = OPEN / NOT_DONE
+
+Do not change this state to LOCAL_ACTIVE or DONE without a permitted local write, exact-target readback, and a runtime invocation showing that the intended host actually loaded the gate. Preserve the independent local-write route as the next unfinished edge; a GitHub source commit or hosted CI run cannot close it.
+<!-- END R014_SOURCE_PATCH_READBACK_20261212 -->
