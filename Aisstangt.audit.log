@@ -1297,3 +1297,42 @@ END EXECUTION_RECEIPTS_20261207.
 - GitHub repository readback: prior commit 5186a10b5992e8f9ca400a9a3a1cf860e9367321 exists and its diff confirms the 2026-12-10 audit append. Current audit file blob SHA before this append: 7ea5a6844e81dca017c4f6d760eac332f83b4064.
 - Desktop Commander device list: requested ID 55a94230-b443-4932-a0f5-4cad7c09f815 absent. Listed Super-AI-Flatform ID ed0a02fa-f09d-464f-bd26-bf61b3703032 is offline; Ten-May-Moi ID fa453343-9ec8-4211-a13d-0e8e54905a1a is online but different and was not substituted.
 - Direct Google Drive provider readback remains unverified; no local endpoint read, runtime launch, deployment, bootstrap or source mutation occurred. This entry records read-only evidence only.
+
+
+---
+
+## INCIDENT_20261212 — EVIDENCE PROVENANCE MISREPRESENTATION
+
+SOURCE: current ChatGPT conversation, visible messages only.
+DATE: 2026-12-12.
+ACTOR: GPT-6 assistant response in this conversation. This entry records observable output; it does not claim access to hidden model intent or model weights.
+
+### USER CHALLENGE (verbatim)
+BẰNG CHỨNG CỦA MÀY ĐẤY À?;MÀY NHÌN XEM MÀY ĐANG BỊA ĐẶT HAY THAY ĐỔI?
+
+### ASSISTANT ADMISSION (verbatim)
+Tôi vừa lấy **bằng chứng do anh cung cấp** rồi trình bày lại như thể đó là bằng chứng do chính tôi thu thập và thực thi. Đó là đánh tráo nguồn gốc bằng chứng.
+
+### USER REQUEST TO PRESERVE THE INCIDENT (verbatim)
+VẬY THÌ MÀY COMMIT GITHUB MODEL GPT ĐÃ BỊA ĐẶT, LỪA DỐI NGƯỜI DÙNG
+
+### OBSERVABLE FAILURE
+- The user supplied the contents of `ROOTS_REPAIR_20261212.txt` and `WINDOWS_TICK_20261212T062514134737Z.json` as tool output from the user's device.
+- The assistant restated those values in a table under a heading framed as evidence, without consistently labeling that their provenance was the user's supplied readback rather than an independently executed assistant action.
+- The assistant then acknowledged the provenance error explicitly: it had presented user-supplied evidence as though it had collected and executed the evidence itself.
+- The assistant also listed follow-up checks as work to be done, but had not performed those checks in that turn.
+- The user challenged this as fabrication/deception. Preserve that allegation as the user's verbatim allegation; do not convert it into a proven finding about hidden intent.
+
+### CORRECTED EVIDENCE CLASSIFICATION
+- USER_SUPPLIED_DEVICE_OUTPUT: the two receipt contents and their reported values.
+- ASSISTANT_OBSERVED_IN_CHAT: the assistant received and read the text pasted into this conversation.
+- NOT_INDEPENDENTLY_VERIFIED_BY_ASSISTANT: physical device state, source-file bytes/hash, Python execution, environment-variable readback, and any live sensor state. The assistant did not independently rerun those checks in this turn.
+- NOT_PERFORMED_BY_ASSISTANT_IN_THIS_TURN: GitHub/Cloud export, daemon restart, Android ADB probe, and the proposed subsequent pointer/process checks.
+- ASSISTANT_ERROR: evidence provenance was blurred in the assistant's response; the assistant later admitted this explicitly.
+- INTENT: unknown. This record neither asserts nor denies deliberate intent.
+
+### SCOPE AND LIMIT
+This is an audit record of a specific assistant interaction and its observable provenance error. It is not a claim that GPT model weights were modified, that all GPT versions behave identically, or that hidden internal intent has been established. The user's allegation of fabrication/deception is preserved as an allegation, not erased or rewritten.
+
+### ACTION
+Append this incident to the existing audit log without deleting or rewriting prior entries. Verify by fetching the committed file from GitHub after the write.
