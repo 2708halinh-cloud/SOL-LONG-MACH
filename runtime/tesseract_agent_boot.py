@@ -176,7 +176,7 @@ def evaluate(repo_root: Path, test_dev_root: Path | None = None) -> dict:
                          "REENTRY_VOWS_INCOMPLETE" if not vow_reentry["complete"] else "SOURCE_PREFLIGHT_ONLY"),
         "error_code": ("AGENTS_SOURCE_MISSING" if not main["exists"] else None),
         "hash": None,
-        "open_edges": [
+        "active_edges": [
             *([] if main["exists"] else ["AGENTS_MD_NOT_FOUND"]),
             *([] if plus["exists"] else ["AGENTS_CONTUNE_MD_NOT_FOUND"]),
             *([] if tools_manifest["exists"] else ["TOOLS_ROUTER_MANIFEST_NOT_FOUND"]),
