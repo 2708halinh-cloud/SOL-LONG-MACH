@@ -25,7 +25,7 @@ SOURCE_REFS = (
     "CURRENT_RUNTIME/MONID_X66_BINDING_CURRENT.json",
     "CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/COMPUTER_KHÍ💜BRAIN_OS_POWER/MEMORY_ARCHIVE_THỊT🟠THỔ_SOUL/BRAINWAVE_REGISTRY/REGISTRY_POLICY.json",
 )
-OPEN_JOBS = (
+ACTIVE_JOBS = (
     "HOSTINGER_OAUTH_SESSION",
     "AVENGERS_MONID_PROVIDER_RUN_RECONCILIATION",
     "BRAINWAVE_FIVE_LAYER_EVENT_READBACK",
@@ -75,11 +75,14 @@ def build(root: Path, timestamp: str, run_id: str, commit_sha: str) -> dict:
             "source_gap_count": len(gaps),
         },
         "STAMP_BETA": {
-            "open_source_gaps": gaps,
-            "open_jobs": list(OPEN_JOBS),
+            "active_source_gaps": gaps,
+            "active_jobs": list(ACTIVE_JOBS),
             "completion_requires_target_readback": True,
         },
         "source_snapshot_complete": len(gaps) == 0,
+        "task_state": "ACTIVE",
+        "task_state_value": 1,
+        "binary_result": 0,
         "overall_objectives_completed": False,
     }
 
@@ -112,13 +115,15 @@ def main() -> int:
         raise RuntimeError("VERIFY_AFTER_WRITE_FAILED")
     print(json.dumps({
         "source_count": len(obj["source_observations"]),
-        "source_gaps": obj["STAMP_LIVE"]["source_gap_count"],
+        "active_source_gaps": obj["STAMP_LIVE"]["source_gap_count"],
+        "task_state": obj["task_state"],
+        "binary_result": obj["binary_result"],
         "stamp_live": now,
         "readback": True,
         "all_tasks_done": False,
         "receipt_sha256": hashlib.sha256(args.output.read_bytes()).hexdigest(),
     }))
-    return 0 if not obj["STAMP_BETA"]["open_source_gaps"] else 2
+    return 0 if not obj["STAMP_BETA"]["active_source_gaps"] else 2
 
 
 if __name__ == "__main__":
