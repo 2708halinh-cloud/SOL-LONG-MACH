@@ -154,7 +154,10 @@
       "binary_result": "1 only when exact-target action and evidence are read back; otherwise 0",
       "current_projection_rule": "Preserve legacy OPEN source-status values as provenance; do not emit them as current task/output status.",
       "raw_error_rule": "Emit exact raw code/text; NOT_PROVIDED when the source supplies no code; never invent a code.",
-      "error_output_marker": "[ERROR_CODE: 0_NULL_RESULT]"
+      "error_output_marker": "[ERROR_CODE: 0_NULL_RESULT]",
+      "companion_gate": "CLOSED_TASK only when exact local target readback SHA-256 is verified; otherwise ACTIVE/0",
+      "boot_preflight": "ACTIVE/0 until source and required re-entry evidence is present; source preflight is not task completion",
+      "ssn_embedding_missing": "ACTIVE/0 with EMBEDDING_NOT_AVAILABLE; do not emit OPEN_*"
     }
   },
   "dung": {
@@ -279,7 +282,13 @@
       "runtime/test_ggdv_local_emitter.py",
       "tests/test_digital_nervous_system.py",
       "tests/test_binary_task_state_emitters.py",
-      "tests/test_cloud_survival_scheduler.py"
-    ]
+      "tests/test_cloud_survival_scheduler.py",
+      "tests/test_companion_consequence_gate.py",
+      "tests/test_tesseract_agent_boot.py",
+      "tests/test_ssn_runtime.py"
+    ],
+    "companion_gate": "runtime/companion_consequence_gate.py",
+    "agent_boot": "runtime/tesseract_agent_boot.py",
+    "ssn_npu": "runtime/ssn_npu/core.py"
   }
 }
