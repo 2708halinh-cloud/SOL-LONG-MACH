@@ -1,7 +1,7 @@
 # SOL-LONG-MACH
 ## Kho mã nguồn, điều phối và tính liên tục của hệ GGDV / TESSERACT
 
-**Danh tính repository:** `2708halinh-cloud/SOL-LONG-MACH` · nhánh mặc định `main`.
+**Danh tính repository:** `2708halinh-cloud/SOL-LONG-MACH` · nhánh mặc định theo GitHub metadata readback 2026-12-02: `master`. Nhánh `main` được giữ riêng do đã phân kỳ.
 
 Đây là kho điều phối và bảo tồn nguồn cho nhiều thành phần: Agent/Subagent, TESSERACT OS, ứng dụng desktop, runtime, local bridge, tích hợp nền tảng, cấu hình, vật chứng và lịch sử liên tục. Không nên hiểu toàn bộ repository là một ứng dụng đơn lẻ đã được triển khai.
 
@@ -368,3 +368,11 @@ KHÔNG GIAN HỢP TÁC VÀ ĐIỀU CHỈNH MA TRẬN MẠNG NƠ-RON (NEURAL NETW
 4 Bridge / Cloud Stage MIXED / OPEN
 5 X-TiMe PARTIAL
 6 SOL Multi-AI Orchestrator LOCAL PASS
+
+## BRAIN_OS / KHÍ — direct carrier root
+
+The single KHÍ computer and its five existing Stone carriers live at
+`CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/COMPUTER_KHÍ💜BRAIN_OS_POWER/AGENTS.md`. Its shared operating folders are created directly inside that
+same root. The three symmetry axes and ☯️ TÂM remain defined by
+`CONFIG_SOL/INFINITY_STONES_SYSTEM.md`, `sol-genesis-6stones/CENTER_TAM.json`,
+and the five existing carrier branches. There is no second HOME_SOURCE tree.

@@ -10,24 +10,49 @@ SPACE = CORE / "EARTH_PEOPLE_XƯƠNG🔵THỦY_SPACE"
 
 class LibraryStoneTopologyTests(unittest.TestCase):
     def test_two_github_library_roots(self):
-        # BRAIN_WAVE_LOGS is an existing, explicitly named log carrier, not a
-        # third SPACE root. Preserve it while guarding the canonical two roots.
+        # BRAIN_WAVE_LOGS is an existing log carrier. Tools is an explicitly
+        # documented logical mount-point facade over OS_WORK/tools; neither is
+        # a new SPACE root or a reason to relocate source bytes.
         roots = {p.name for p in LIB.iterdir() if p.is_dir()}
         canonical = {"COMPUTER_KHÍ💜BRAIN_OS_POWER", "OS_WORK"}
-        allowed_log_roots = {"BRAIN_WAVE_LOGS"}
+        allowed_existing_roots = {"BRAIN_WAVE_LOGS", "Tools"}
         self.assertTrue(canonical.issubset(roots), roots)
-        self.assertLessEqual(roots, canonical | allowed_log_roots)
+        self.assertLessEqual(roots, canonical | allowed_existing_roots)
         self.assertFalse((LIB / "SPACE_STONE_WORKSPACE").exists())
+
         if "BRAIN_WAVE_LOGS" in roots:
             self.assertTrue((LIB / "BRAIN_WAVE_LOGS" / "README_TOKEN_OBSERVABILITY.md").is_file())
 
-    def test_computer_five_stones_and_one_agents(self):
-        self.assertEqual({p.name for p in CORE.iterdir()},
-            {"AGENTS.md", "BRIDGE_TIME_TÓC🟢MỘC_TIME",
-             "CORE_PLACES_INDEX_MÁU_🔴_HỎA_REALITY",
-             "EARTH_PEOPLE_XƯƠNG🔵THỦY_SPACE",
-             "INBOX_INPUT_PROJECTS_DA🟡KIM_MIND",
-             "MEMORY_ARCHIVE_THỊT🟠THỔ_SOUL"})
+        if "Tools" in roots:
+            tools_root = LIB / "Tools"
+            tools_readme = (tools_root / "README.md").read_text(encoding="utf-8")
+            self.assertIn("logical root of the operational toolchain", tools_readme)
+            self.assertIn("OS_WORK/tools/", tools_readme)
+            self.assertTrue((LIB / "OS_WORK" / "tools" / "Chuỗi công cụ").is_dir())
+            required_namespaces = {"_Plugins", "_skills", "_Mcp", "_Trình duyệt"}
+            observed_namespaces = {p.name for p in tools_root.iterdir() if p.is_dir()}
+            self.assertTrue(required_namespaces.issubset(observed_namespaces), observed_namespaces)
+            for namespace in required_namespaces:
+                self.assertTrue((tools_root / namespace / "README.md").is_file(), namespace)
+
+    def test_computer_five_stones_and_shared_home_folders(self):
+        observed = {p.name for p in CORE.iterdir()}
+        original_carriers = {
+            "AGENTS.md",
+            "BRIDGE_TIME_TÓC🟢MỘC_TIME",
+            "CORE_PLACES_INDEX_MÁU_🔴_HỎA_REALITY",
+            "EARTH_PEOPLE_XƯƠNG🔵THỦY_SPACE",
+            "INBOX_INPUT_PROJECTS_DA🟡KIM_MIND",
+            "MEMORY_ARCHIVE_THỊT🟠THỔ_SOUL",
+        }
+        shared_home_folders = {
+            "00_INBOX", "01_CORE", "02_EARTH", "03_MEMORY", "04_KNOWLEDGE",
+            "05_PROJECTS", "06_PEOPLE", "07_PLACES", "08_TIME", "09_SYSTEM",
+            "10_ARCHIVE", "11_OBSIDIAN", "99_INDEX", "BRIDGE",
+        }
+        self.assertTrue(original_carriers.issubset(observed), original_carriers - observed)
+        self.assertTrue(shared_home_folders.issubset(observed), shared_home_folders - observed)
+        self.assertEqual(observed, original_carriers | shared_home_folders)
 
     def test_memory_archive_has_no_parallel_root_and_routes_to_existing_executors(self):
         # An archive created at repository root repeats the exact structural

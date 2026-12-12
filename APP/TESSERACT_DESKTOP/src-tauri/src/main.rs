@@ -608,7 +608,20 @@ fn local_resume_checkpoint(cwd: &Path, resume: &str) -> Result<String, String> {
 
 async fn fetch_remote_canonical(repo: &str, cwd: &Path) -> Result<String, String> {
     let client = reqwest::Client::new();
-    let base = format!("https://raw.githubusercontent.com/{repo}/main");
+    let metadata: serde_json::Value = client
+        .get(format!("https://api.github.com/repos/{repo}"))
+        .header("User-Agent", "TESSERACT-Desktop")
+        .send().await
+        .map_err(|e| format!("REMOTE_REPOSITORY_METADATA_FAILED:{repo}:{e}"))?
+        .error_for_status()
+        .map_err(|e| format!("REMOTE_REPOSITORY_METADATA_STATUS_FAILED:{repo}:{e}"))?
+        .json().await
+        .map_err(|e| format!("REMOTE_REPOSITORY_METADATA_JSON_FAILED:{repo}:{e}"))?;
+    let default_branch = metadata["default_branch"]
+        .as_str()
+        .filter(|v| !v.trim().is_empty())
+        .ok_or_else(|| format!("REMOTE_DEFAULT_BRANCH_MISSING:{repo}"))?;
+    let base = format!("https://raw.githubusercontent.com/{repo}/{default_branch}");
 
     let agents_text = client
         .get(format!("{base}/AGENTS.md"))
@@ -679,16 +692,16 @@ async fn load_agents_context(cwd: &Path) -> Result<String, String> {
         }
     }
 
-    if cfg!(target_os = "windows") {
-        candidates.push(PathBuf::from(r"G:\OS_Workspace\SOL-LONG-MACH\AGENTS.md"));
-        candidates.push(PathBuf::from(r"C:\Users\halin\GGDV_UNIFIED\SOL-LONG-MACH\AGENTS.md"));
-        // Historical checkout directory names remain valid local carriers.
-        candidates.push(PathBuf::from(r"G:\OS_Workspace\Open-ai-bot\AGENTS.md"));
-        candidates.push(PathBuf::from(r"C:\Users\halin\GGDV_UNIFIED\Open-ai-bot\AGENTS.md"));
+    if let Ok(root) = std::env::var("SOL_REPO_ROOT") {
+        if !root.trim().is_empty() {
+            candidates.push(PathBuf::from(root).join("AGENTS.md"));
+        }
     }
-    if let Some(parent) = cwd.parent() {
-        candidates.push(parent.join("SOL-LONG-MACH").join("AGENTS.md"));
-        candidates.push(parent.join("Open-ai-bot").join("AGENTS.md"));
+
+    // Resolve from the active workspace upward on Windows, Linux, WSL, macOS
+    // and containers. No machine-specific drive-letter path is canonical.
+    for ancestor in cwd.ancestors() {
+        candidates.push(ancestor.join("AGENTS.md"));
     }
 
     for agents_path in candidates.into_iter().filter(|p| p.is_file()) {
