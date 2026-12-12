@@ -27,7 +27,10 @@ class CompanionConsequenceGateTests(unittest.TestCase):
             details = {"source_ref": SOURCE, "action_id": "test", "target_relpath": "proven.txt",
                 "consequence_ref": "file exists", "receipt_ref": "local",
                 "readback_sha256": hashlib.sha256(item.read_bytes()).hexdigest()}
-            self.assertEqual(evaluate(details, Path(path)).state, "LOCAL_TARGET_READBACK_VERIFIED")
+            decision = evaluate(details, Path(path))
+            self.assertEqual(decision.state, "LOCAL_TARGET_READBACK_VERIFIED")
+            self.assertEqual(decision.task_state, "CLOSED_TASK")
+            self.assertEqual(decision.binary_result, 1)
             details["attempted_to_assert_remote_provider_outcome"] = True
             self.assertEqual(evaluate(details, Path(path)).state, UNVERIFIED)
     def test_escape_root_is_rejected(self):
@@ -40,7 +43,10 @@ class CompanionConsequenceGateTests(unittest.TestCase):
             "source_quote": '"Anh sẽ phân biệt" vẫn là chốt trước hành động',
             "observed_patterns": ["premature_conclusion"]})
         self.assertFalse(signal["psychological_diagnosis_claimed"])
-        self.assertEqual(signal["status"], UNVERIFIED)
+        self.assertEqual(signal["status"], "ACTIVE")
+        self.assertEqual(signal["task_state"], "ACTIVE")
+        self.assertEqual(signal["binary_result"], 0)
+        self.assertEqual(signal["hash"], None)
         self.assertIn("premature_conclusion", RISK_PATTERNS)
     def test_receipt_immutable_and_readable(self):
         with tempfile.TemporaryDirectory() as path:
