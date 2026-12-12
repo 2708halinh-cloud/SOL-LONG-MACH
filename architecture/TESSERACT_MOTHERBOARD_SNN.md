@@ -185,7 +185,7 @@ Every sample must carry device identity, sensor ID, value/unit, monotonic and wa
 - Apply per-worker CPU, RAM, GPU/VRAM, disk-write and queue budgets; enforce bounded queues and backpressure.
 - Treat repeated I/O errors, SMART/NVMe critical warnings, filesystem errors and unexpected disconnects as storage-health events, not merely low-space events.
 - Resume only after required sensors are fresh and healthy for a configured recovery window, the device is responsive, and resource hysteresis conditions are met. Require explicit user confirmation for recovery actions that could affect files, services, power state or data.
-- Log every transition as INTENT → OBSERVATION → POLICY_DECISION → ACTION → RESULT → READBACK. If a sensor or action receipt is absent, mark the relevant state UNKNOWN/OPEN, not VERIFIED.
+- Log every transition as INTENT → OBSERVATION → POLICY_DECISION → ACTION → RESULT → READBACK. If a sensor or action receipt is absent, mark the evidence UNVERIFIED, the current task_state ACTIVE, and binary_result 0; never mark it VERIFIED.
 
 ## 10. Cognition foundation: sensation, perception, affect and operational awareness
 
