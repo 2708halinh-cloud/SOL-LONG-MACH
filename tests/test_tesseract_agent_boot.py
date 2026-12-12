@@ -25,7 +25,7 @@ class BootRoutesTest(unittest.TestCase):
 
     def test_contune_missing_keeps_boot_active_without_fabrication(self):
         out = evaluate(self.root, self.dev)
-        self.assertIn("AGENTS_CONTUNE_MD_NOT_FOUND", out["open_edges"])
+        self.assertIn("AGENTS_CONTUNE_MD_NOT_FOUND", out["active_edges"])
         self.assertFalse(out["plus"]["exists"])
         self.assertFalse((self.root / "AGENTS_CONTUNE.md").exists())
 
@@ -36,7 +36,7 @@ class BootRoutesTest(unittest.TestCase):
         b = evaluate(self.root, self.dev)
         self.assertNotEqual(a["agent"]["sha256"], b["agent"]["sha256"])
         self.assertTrue(b["plus"]["exists"])
-        self.assertNotIn("AGENTS_CONTUNE_MD_NOT_FOUND", b["open_edges"])
+        self.assertNotIn("AGENTS_CONTUNE_MD_NOT_FOUND", b["active_edges"])
 
     def test_dev_is_metadata_only(self):
         before = (self.dev / "device0").read_bytes()
@@ -76,7 +76,7 @@ class BootRoutesTest(unittest.TestCase):
         self.assertTrue(a["tools_gateway"]["azure_devops"]["index"]["exists"])
         self.assertFalse(a["tools_gateway"]["azure_devops"]["executed"])
         self.assertFalse(a["tools_gateway"]["azure_devops"]["provider_connected"])
-        self.assertNotIn("AZURE_DEVOPS_TOOLSET_SOURCE_NOT_FOUND", a["open_edges"])
+        self.assertNotIn("AZURE_DEVOPS_TOOLSET_SOURCE_NOT_FOUND", a["active_edges"])
         manifest = self.root / self.cfg["tools_gateway"]["route_manifest"]
         manifest.write_text("TAY-NEW", encoding="utf-8")
         b = evaluate(self.root, self.dev)
@@ -119,7 +119,7 @@ class BootRoutesTest(unittest.TestCase):
         self.assertEqual(ready["task_state"], "ACTIVE")
         self.assertEqual(ready["binary_result"], 0)
         self.assertEqual(ready["state_reason"], "REENTRY_VOWS_INCOMPLETE")
-        self.assertIn("GREAT_VOWS_REENTRY_INCOMPLETE", ready["open_edges"])
+        self.assertIn("GREAT_VOWS_REENTRY_INCOMPLETE", ready["active_edges"])
 
     def test_six_vows_present_in_order_recovers_readiness(self):
         self._write_vows()
@@ -130,7 +130,7 @@ class BootRoutesTest(unittest.TestCase):
         self.assertEqual(out["task_state"], "ACTIVE")
         self.assertEqual(out["binary_result"], 0)
         self.assertEqual(out["state_reason"], "SOURCE_PREFLIGHT_ONLY")
-        self.assertNotIn("GREAT_VOWS_REENTRY_INCOMPLETE", out["open_edges"])
+        self.assertNotIn("GREAT_VOWS_REENTRY_INCOMPLETE", out["active_edges"])
         self.assertEqual(out["vow_reentry"]["scope"], "SOURCE_TEXT_CONSISTENCY_ONLY")
         self.assertIsNone(out["vow_reentry"]["applied_in_work"])
         self.assertFalse(out["execution_evidence"]["work_performed"])
