@@ -329,15 +329,23 @@ def mark_carrier_failure(edge: Edge, carrier: str, evidence: Any) -> None:
 
 
 def readback_verified(readback: Any) -> bool:
-    """Only an explicit positive, source-backed target check can close an edge.
+    """Only an explicit positive target readback with SHA-256 can close an edge.
 
-    This predicate checks the evidence contract; callers still must actually
-    perform readback on the real destination and retain the provider receipt.
+    A boolean flag or a source label alone is not a content identity. The
+    caller must provide the SHA-256 calculated from the exact target bytes and
+    identify that target. Provider-side execution/receipt remains a separate
+    required part of Edge.grounded_done().
     """
-    return (
-        isinstance(readback, dict)
-        and readback.get("verified") is True
-        and readback.get("verified") is not False
+    if not isinstance(readback, dict) or readback.get("verified") is not True:
+        return False
+    source = readback.get("source") or readback.get("target_ref")
+    digest = readback.get("sha256")
+    return bool(
+        isinstance(source, str)
+        and source.strip()
+        and isinstance(digest, str)
+        and len(digest) == 64
+        and all(char in "0123456789abcdefABCDEF" for char in digest)
     )
 
 
