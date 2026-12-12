@@ -1,8 +1,8 @@
 {
   "schema": "SOL_CLOUD_CONTINUITY_RESUME_POINTER/9.4",
-  "state": "OPEN_WORK_REMAINS",
-  "updated_at_utc": "2026-10-31T04:36:33.280Z",
-  "updated_at_local": "2026-10-31T11:36:33.280+07:00",
+  "state": "ACTIVE",
+  "updated_at_utc": "2026-12-12T13:10:16.193Z",
+  "updated_at_local": "2026-12-12T20:10:16.193+07:00",
   "previous_pointer": {
     "blob_sha": "c42cca8be5d20ee35e40325c4c10af1d4e8eaa8d",
     "commit_sha": "405cee07fa64864db1694f972de5f9c3b695e04b",
@@ -177,7 +177,12 @@
       "COMPUTER_KHÍ💜BRAIN_OS_POWER",
       "OS_WORK"
     ],
-    "root_placement_decision": "OPEN"
+    "root_placement_decision": "OPEN",
+    "source_decision_legacy": "OPEN",
+    "current_decision_code": "UNDECIDED",
+    "task_state": "ACTIVE",
+    "state_value": 1,
+    "binary_result": 0
   },
   "new_evidence_rows": [
     871
@@ -191,5 +196,33 @@
     "local_repository_writes": 0,
     "pr_merges": 0,
     "deployment_configuration_changes": 0
-  }
+  },
+  "source_legacy_state_provenance": {
+    "top_level_state": "OPEN_WORK_REMAINS",
+    "latest_jiney_raw_export": "OPEN_NOT_RECOVERED",
+    "root_placement_decision": "OPEN",
+    "note": "Preserved verbatim as prior source-state labels; not emitted as current task/output state."
+  },
+  "task_state": "ACTIVE",
+  "state_value": 1,
+  "binary_result": 0,
+  "state_reason_code": "NONTERMINAL_RECOVERY_TASKS_REMAIN",
+  "current_binary_projection": {
+    "source_ledger_path": "CURRENT_RUNTIME/OPEN_TASKS_CURRENT.json",
+    "total_tasks": 45,
+    "nonterminal_tasks": 45,
+    "callable_pending": 19,
+    "blocked_pending": 26,
+    "closed_tasks": 0,
+    "source_statuses_preserved": true,
+    "current_task_state": "ACTIVE",
+    "binary_result": 0
+  },
+  "latest_source_recovery_projection": {
+    "jiney_raw_export_status_code": "RAW_EXPORT_NOT_RECOVERED",
+    "task_state": "ACTIVE",
+    "state_value": 1,
+    "binary_result": 0
+  },
+  "hard_lock_version": "BINARY_TRUTH_0_1_2026-12-12"
 }
