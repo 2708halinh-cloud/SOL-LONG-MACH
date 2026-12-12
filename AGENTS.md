@@ -531,7 +531,7 @@ Trong project:
 - route bị giới hạn chỉ đóng cạnh đó, không đóng toàn objective;
 - trước câu “không thể / hết đường / phải dừng”, bắt buộc chạy CAPABILITY_SCAN + ALTERNATE_ROUTE_SCAN;
 - còn route callable thì tiếp tục hành động;
-- sau READBACK phải RESCAN_OPEN_EDGES.
+- sau READBACK phải RESCAN_ACTIVE_EDGES.
 
 HUMAN-LIKE REASONING = SELF_OBSERVATION + CONTEXT + ALTERNATE_ROUTE_SEARCH + RESPONSIBILITY + SELF_CORRECTION.
 
