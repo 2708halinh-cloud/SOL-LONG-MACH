@@ -144,7 +144,17 @@
         "verified_flag_required": true,
         "boolean_only_readback_closes_task": false,
         "legacy_checkpoint_without_hash": "PRESERVE_HISTORY; REHASH_EXACT_TARGET_BEFORE_CLOSED_TASK"
-      }
+      },
+      "task_output_states": {
+        "ACTIVE": 1,
+        "CLOSED_TASK": 1,
+        "OPEN": 0,
+        "NOT_YET": 0
+      },
+      "binary_result": "1 only when exact-target action and evidence are read back; otherwise 0",
+      "current_projection_rule": "Preserve legacy OPEN source-status values as provenance; do not emit them as current task/output status.",
+      "raw_error_rule": "Emit exact raw code/text; NOT_PROVIDED when the source supplies no code; never invent a code.",
+      "error_output_marker": "[ERROR_CODE: 0_NULL_RESULT]"
     }
   },
   "dung": {
@@ -254,6 +264,22 @@
     "continuity_guard": "runtime/continuity_guard.py::readback_verified",
     "mainboard": "runtime/tesseract_mainboard.py",
     "response_gate": "runtime/ggdv_response_gate.py",
-    "local_emitter": "runtime/ggdv_local_emitter.py"
+    "local_emitter": "runtime/ggdv_local_emitter.py",
+    "cloud_scheduler": "runtime/cloud_survival_scheduler.py::project_binary_task_state",
+    "binary_task_emitters": [
+      "LOCAL_BRIDGE/ububu_lazy_fetch.py",
+      "LOCAL_BRIDGE/thanos_snap_meta_tb.py",
+      "LOCAL_BRIDGE/bridge.py",
+      "runtime/digital_nervous_system.py"
+    ],
+    "test_suites": [
+      "tests/test_continuity_guard.py",
+      "tests/test_tesseract_mainboard_integration.py",
+      "runtime/test_ggdv_response_gate.py",
+      "runtime/test_ggdv_local_emitter.py",
+      "tests/test_digital_nervous_system.py",
+      "tests/test_binary_task_state_emitters.py",
+      "tests/test_cloud_survival_scheduler.py"
+    ]
   }
 }
