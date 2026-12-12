@@ -87,9 +87,21 @@ class ContinuityGuardTests(unittest.TestCase):
         apply_action_result(cp, "E", action_kind="WRITE",
                             provider_receipt={"id": "receipt"},
                             observable_consequence={"changed": True},
-                            readback={"verified": True, "source": "provider://target"})
+                            readback={"verified": True, "source": "provider://target", "sha256": "a" * 64})
         self.assertTrue(cp.objective_done())
         self.assertTrue(visible_output_allowed(cp, output_kind="COMPLETION"))
+
+
+    def test_verified_flag_without_target_hash_does_not_close_edge(self):
+        cp = Checkpoint(objective_id="T4-NO-HASH", source_marker="SOURCE",
+                        lineage_ref="LINEAGE", edges=[Edge(edge_id="E", target="local")])
+        apply_action_result(cp, "E", action_kind="WRITE",
+                            provider_receipt={"id": "receipt"},
+                            observable_consequence={"changed": True},
+                            readback={"verified": True, "source": "provider://target"})
+        self.assertFalse(cp.edges[0].grounded_done())
+        self.assertFalse(cp.objective_done())
+        self.assertEqual(binary_task_state(cp), "ACTIVE")
 
     def test_report_before_action_is_blocked(self):
         cp = self.make_cp()
@@ -138,7 +150,7 @@ class ContinuityGuardTests(unittest.TestCase):
             action_kind="WRITE",
             provider_receipt={"id": "r1"},
             observable_consequence={"changed": True},
-            readback={"verified": True},
+            readback={"verified": True, "source": "provider://target", "sha256": "b" * 64},
         )
         self.assertTrue(cp.edges[0].grounded_done())
         self.assertFalse(cp.objective_done())
@@ -160,7 +172,7 @@ class ContinuityGuardTests(unittest.TestCase):
             action_kind="WRITE",
             provider_receipt={"r": 1},
             observable_consequence={"ok": 1},
-            readback={"verified": True, "source": "fake-target-test"},
+            readback={"verified": True, "source": "fake-target-test", "sha256": "c" * 64},
         )
         self.assertFalse(cp.objective_done())
         self.assertEqual(select_next_callable_edge(cp).edge_id, "B")
@@ -182,7 +194,8 @@ class ContinuityGuardTests(unittest.TestCase):
                 "action_kind": "ACT",
                 "provider_receipt": {"edge": edge.edge_id},
                 "observable_consequence": {"edge": edge.edge_id, "done": True},
-                "readback": {"edge": edge.edge_id, "verified": True},
+                "readback": {"edge": edge.edge_id, "verified": True,
+                             "source": f"provider://{edge.edge_id}", "sha256": "d" * 64},
             }
 
         out = continue_bounded(cp, executor, max_steps=8)
@@ -372,7 +385,7 @@ class ContinuityGuardTests(unittest.TestCase):
                 "success": True, "action_kind": "WRITE",
                 "provider_receipt": {"id": "r2"},
                 "observable_consequence": {"written": True},
-                "readback": {"verified": True, "source": "fake-target-test"},
+                "readback": {"verified": True, "source": "fake-target-test", "sha256": "e" * 64},
             }
 
         output = continue_bounded(cp, executor, max_steps=5)
