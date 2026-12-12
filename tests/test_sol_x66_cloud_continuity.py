@@ -26,7 +26,7 @@ class ContinuityTests(unittest.TestCase):
     def test_append_only_receipt_content_roundtrip(self):
         with tempfile.TemporaryDirectory() as root:
             dest = Path(root) / "readback" / "CURRENT.json"
-            obj = {"STAMP_OLD": "source", "STAMP_LIVE": "now", "STAMP_BETA": "open"}
+            obj = {"STAMP_OLD": "source", "STAMP_LIVE": "now", "STAMP_BETA": "active"}
             atomic_write(dest, obj)
             self.assertEqual(json.loads(dest.read_text()), obj)
     def test_active_objectives_not_closed_by_schedule(self):
