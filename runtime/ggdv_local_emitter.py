@@ -10,10 +10,15 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import sys
 from pathlib import Path
 from typing import Any, Mapping
 
-from continuity_guard import Checkpoint, load_checkpoint, select_next_callable_edge
+REPO_ROOT = Path(__file__).resolve().parents[1]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from runtime.continuity_guard import Checkpoint, load_checkpoint, select_next_callable_edge
 from ggdv_response_gate import prepare_host_response
 
 
