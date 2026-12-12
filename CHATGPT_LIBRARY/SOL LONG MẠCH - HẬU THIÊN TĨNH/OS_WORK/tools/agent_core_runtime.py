@@ -287,6 +287,22 @@ class SmartTool(BaseModel):
         return self
 
 
+MUTATING_ACTIONS = frozenset({
+    "add", "append", "archive", "attach", "authorize", "cancel", "checkout",
+    "clone", "commit", "copy", "create", "delete", "deploy", "disable",
+    "edit", "enable", "execute", "grant", "install", "merge", "modify",
+    "mount", "move", "overwrite", "patch", "post", "publish", "push", "put",
+    "register", "release", "remove", "rename", "replace", "restore", "revoke",
+    "run", "send", "set", "shutdown", "start", "stop", "sync", "transfer",
+    "uninstall", "update", "upload", "write",
+})
+
+
+def _capability_action_tokens(value: str) -> set[str]:
+    """Extract action tokens from namespaced capability strings."""
+    return {part for part in re.split(r"[:./_-]+", value.casefold()) if part}
+
+
 class ToolRouter:
     """Only trusted source-code registrations, never guessed tool strings."""
     def __init__(self):
@@ -315,7 +331,8 @@ class ToolRouter:
         return sorted(choices, key=lambda t: (semver_key(t.version), t.release_date), reverse=True)
 
     def validate_tool_call(self, tool: SmartTool, arguments: dict, live: dict,
-                           approved_by_trusted_gate: bool = False) -> tuple[bool, str]:
+                           approved_by_trusted_gate: bool = False,
+                           operation: str | None = None) -> tuple[bool, str]:
         if tool not in self.registry.get(tool.group_key, []):
             return False, "UNREGISTERED_TOOL"
         if live.get("permission") != "granted" or live.get("callable") is not True or live.get("requires_approval"):
@@ -324,6 +341,10 @@ class ToolRouter:
             return False, "CAPABILITY_SCOPE_DENIED"
         if tool.risk == "HIGH" and not approved_by_trusted_gate:
             return False, "HITL_APPROVAL_REQUIRED"
+        requested_operations = (operation,) if operation is not None else tuple(tool.capabilities)
+        if any(_capability_action_tokens(item) & MUTATING_ACTIONS for item in requested_operations):
+            if not approved_by_trusted_gate:
+                return False, "CAUSAL_ACTION_GATE_REQUIRED"
         if not isinstance(arguments, dict):
             return False, "ARGUMENTS_MUST_BE_OBJECT"
         errors = sorted(Draft202012Validator(tool.argument_schema).iter_errors(arguments), key=lambda x: list(map(str, x.path)))
@@ -335,8 +356,9 @@ class ToolRouter:
         for field, value in arguments.items():
             if isinstance(value, str) and "\x00" in value:
                 return False, "NUL_BYTE_REJECTED:" + field
-        if "delete" in tool.capabilities and arguments.get("confirm") is not True:
-            return False, "DESTRUCTIVE_CONFIRMATION_MISSING"
+        if any("delete" in _capability_action_tokens(item) for item in requested_operations):
+            if arguments.get("confirm") is not True:
+                return False, "DESTRUCTIVE_CONFIRMATION_MISSING"
         return True, "VALID"
 
     def execute(self, group_key: str, operation: str, arguments: dict, live: dict,
@@ -345,7 +367,7 @@ class ToolRouter:
         """Explicit dispatcher; avoids repeating tools requiring approval or bogus outputs."""
         attempts = []
         for tool in self.candidates(group_key, operation, live):
-            ok, reason = self.validate_tool_call(tool, arguments, live, approved_by_trusted_gate)
+            ok, reason = self.validate_tool_call(tool, arguments, live, approved_by_trusted_gate, operation=operation)
             if not ok:
                 attempts.append({"tool_id": tool.content_id, "reason": reason})
                 continue
