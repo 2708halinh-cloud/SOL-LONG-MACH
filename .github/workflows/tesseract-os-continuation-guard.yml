@@ -4,7 +4,9 @@ on:
   push:
     paths:
       - "runtime/continuity_guard.py"
+      - "runtime/tesseract_mainboard.py"
       - "tests/test_continuity_guard.py"
+      - "tests/test_tesseract_mainboard_integration.py"
       - "AGENTS.md"
       - "CURRENT_RUNTIME/SOL_REENTRY_CURRENT.md"
       - "CURRENT_RUNTIME/TESSERACT_LOCAL_BOOT_CURRENT.md"
@@ -13,7 +15,9 @@ on:
   pull_request:
     paths:
       - "runtime/continuity_guard.py"
+      - "runtime/tesseract_mainboard.py"
       - "tests/test_continuity_guard.py"
+      - "tests/test_tesseract_mainboard_integration.py"
 
 jobs:
   continuation-guard:
@@ -25,5 +29,9 @@ jobs:
           python-version: "3.12"
       - name: Compile continuity guard
         run: python -m py_compile runtime/continuity_guard.py
-      - name: Run regression suite
+      - name: Compile Tesseract mainboard binary state
+        run: python -m py_compile runtime/tesseract_mainboard.py
+      - name: Run continuity guard regression suite
         run: python -m unittest discover -s tests -p 'test_continuity_guard.py' -v
+      - name: Run Tesseract mainboard integration suite
+        run: python -m unittest discover -s tests -p 'test_tesseract_mainboard_integration.py' -v
