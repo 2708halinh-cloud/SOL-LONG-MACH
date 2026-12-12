@@ -82,6 +82,8 @@ def _packet_with_checkpoint_facts(
     action_available = select_next_callable_edge(checkpoint) is not None
     grounded_packet = dict(packet)
     grounded_packet["objective_id"] = checkpoint.objective_id
+    grounded_packet["task_state"] = "ACTIVE" if task_open else "CLOSED_TASK"
+    grounded_packet["agent_authored_output"] = True
     grounded_packet["operational_task_open"] = task_open
     grounded_packet["callable_action_available"] = action_available
     grounded_packet["objective_consequence_verified"] = not task_open
