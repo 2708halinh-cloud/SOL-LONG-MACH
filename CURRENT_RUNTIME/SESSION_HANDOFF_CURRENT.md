@@ -341,3 +341,43 @@ URLs:
 Other related repositories checked in this pass:
 - `STUDIO_LOCAL`, `mcp-noi-bo-X-TiMe`, `HOME_SOL---B-ng-Ch-Huy-V-n-H-nh`, `B-LINH---LIVING-MEMORY`, `SOL-KONG-MACH`, and the URL-named x-time-web import repo returned no exact root or nested `AGENTS.md` matches in the connected GitHub code search.
 - This is a bounded code-search result, not proof those repositories have no differently named policy files, unindexed content, or local-only copies.
+
+
+## CLOSED_TASK HASH HARDENING — RUNTIME, ROUTE AND CI — 2026-12-12
+
+The user-defined contract says `CLOSED_TASK` is state 1 only when the exact target has been acted on and a Hash/evidence exists. The first runtime pass accepted `verified: true` without a target digest; this was tightened.
+
+### Source changes
+
+| Path | Commit | Readback blob SHA | Change |
+|---|---|---|---|
+| `runtime/continuity_guard.py` | `e26c228dd129acf53187f88590428e7943f83c17` | `56a54b5f0b7c3233f0ae0909874753e7f1cad471` | `readback_verified()` now requires `verified=true`, non-empty target source/target_ref, and a 64-character hexadecimal `sha256`. |
+| `tests/test_continuity_guard.py` | `0c7030bf849be5fc8eeb02993b3c0fe55b711280` | `5fbd7206d715a28461bb7f247948a0c366a02d6e` | Adds regression test proving boolean-only readback does not close; valid completion fixtures carry SHA-256. |
+| `runtime/test_ggdv_local_emitter.py` | `82bca3ef50a348f713d99920a6ef56a0d79df766` | `86796764fe0a79fef6ea4e59bacbc7ab6e34c8c6` | Local emitter's completed checkpoint fixture includes the target SHA-256 calculated from the test target bytes. |
+| `AGENTS.md` | `b9f218563edb48bf34b671c64bd066b88afd9664` | `907e5295ab1c417e3e90c4c08a223989a80a558f` | Adds explicit 64-hex SHA-256 / exact-target identity requirement for current CLOSED_TASK; legacy hashless checkpoints remain history. |
+| `CONFIG/AGENTS_LOAD_ROUTE.json` | `1153c432dbffd18a3c7ad49b550f897bf22726d8` | `2599070033b6f625f73107d2c0114697017c5eb1` | Makes SHA-256 format and target identity explicit in the load route and points at runtime enforcement modules. |
+
+### CI readback after SHA hardening
+
+- TESSERACT_OS Continuation Guard run `48977060346`: **SUCCESS**. Continuity guard: 29 tests, OK. Mainboard integration: 9 tests, OK. Both Python compile steps: PASS.
+- High-Threshold Secret Exposure Guard run `48977060365`: **SUCCESS**.
+- R-014 anti-harm run `48977040525`: **SUCCESS**. Response gate: 45 tests, OK. Local emitter: 14 tests, OK. Remote route survives Windows-offline check: PASS.
+
+Earlier runs `48976999841` and `48977027287` failed on old test fixtures that lacked the newly required hash. The final fixture updates are in commits `19d8006114a6b0345aff505a5b002f51bb903d22`, `82bca3ef50a348f713d99920a6ef56a0d79df766`, and `0c7030bf849be5fc8eeb02993b3c0fe55b711280`; the subsequent run `48977060346` passed. Preserve the failed runs as correction history; do not rewrite them as passes.
+
+### Current completion predicate
+
+```text
+CLOSED_TASK = 1 only if:
+  action_on_exact_target
+  AND observable_consequence
+  AND provider_receipt
+  AND readback.verified == true
+  AND readback.source OR readback.target_ref is non-empty
+  AND readback.sha256 matches 64 hexadecimal characters
+Otherwise:
+  task_state = ACTIVE
+  binary_result for the unsupported action edge = 0
+```
+
+A syntactically valid digest is a required evidence field. Local-file routes must additionally compare it with bytes actually read from the exact path using the companion consequence gate. Provider readback must remain independently sourced; never compute a hash from the proposed content and label it the provider's readback.
