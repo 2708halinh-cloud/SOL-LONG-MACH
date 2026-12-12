@@ -161,3 +161,37 @@ R014_LOCAL_DEPLOYMENT = OPEN / NOT_DONE
 
 Do not change this state to LOCAL_ACTIVE or DONE without a permitted local write, exact-target readback, and a runtime invocation showing that the intended host actually loaded the gate. Preserve the independent local-write route as the next unfinished edge; a GitHub source commit or hosted CI run cannot close it.
 <!-- END R014_SOURCE_PATCH_READBACK_20261212 -->
+
+
+<!-- BEGIN R014_LOCAL_EMITTER_CHECKPOINT_INTEGRATION_20261212 -->
+## R-014 — LOCAL EMITTER CHECKPOINT BINDING / CURRENT CI STATE
+OBSERVED_AT = 2026-12-12 (Asia/Ho_Chi_Minh)
+SCOPE = GitHub source branch master; not a Windows device receipt.
+
+### Source changes made in this continuation
+- `runtime/ggdv_local_emitter.py`: now requires a durable `Checkpoint` argument for `emit_from_packet`; derives `operational_task_open`, `callable_action_available`, and `objective_consequence_verified` from the checkpoint rather than trusting packet-supplied flags; rejects objective-ID mismatch; CLI now requires `--checkpoint` and loads the durable checkpoint before emission.
+- Exact source blob after import-path correction: `14bb1df3247331304c0e9755cb7d42cf10279233`; import uses repository-root package `runtime.continuity_guard`.
+- Initial integration commit: `9b2e1abf667fd6229315391189eff38cc1ccb97b`; subsequent CLI import correction commit: `000f08483d2e496a6d68f09eef342fc70ebac6ef`.
+- `runtime/test_ggdv_local_emitter.py`: replaced/expanded to 14 tests covering durable checkpoint binding, forged task flags, generic-dialogue bypass, explicit discussion versus callable action, objective mismatch, CLI checkpoint loading, and exact-byte evidence. Exact blob: `e2200f416d02fa811a4b13d1038c2ce101c7ebd0`; commit: `52323a251a7143892ed7228b4e6e42faf5904dc9`.
+- `.github/workflows/r014-anti-harm-continuity.yml`: now runs the local-emitter test file and tracks `runtime/continuity_guard.py` plus `runtime/destructive_gate.py` as trigger dependencies. Exact blob: `76c0e549fb8b95872868c3c21ff87fd8a8e058b9`; test-wiring commit: `d17d401cec3cb0afb4753cb843a54546f974c2de`; dependency-trigger commit: `75e5617cce36c41ae2fe785b3d180f6fb1505c1f`.
+- The three current source files were fetched again from `master`; exact readback matched the intended contents.
+
+### CI result — preserve failure, do not promote
+- Run `48928903826`, job `150486048146`, checked out commit `d17d401cec3cb0afb4753cb843a54546f974c2de`: overall FAILURE.
+- The original response-gate suite passed 38/38.
+- Local-emitter suite ran 14 tests: 13 passed, one failed in CLI invocation because direct script execution could not resolve package import `runtime` (ModuleNotFoundError).
+- Corrective import-path change was committed as `000f08483d2e496a6d68f09eef342fc70ebac6ef` and read back exactly.
+- Workflow dependency paths were then updated in commit `75e5617cce36c41ae2fe785b3d180f6fb1505c1f`, also read back exactly.
+- A new workflow run for those two later commits has NOT been returned by the GitHub run query at this readback. Therefore the import correction is source-verified but CI-unverified. Do not mark the 14-test integration suite PASS until a new run log proves it.
+
+### Exact scope boundary
+SOURCE_PATCH = VERIFIED_ON_GITHUB
+LOCAL_EMITTER_CHECKPOINT_BINDING = SOURCE_VERIFIED
+R014_BASE_GATE_TESTS = 38/38_PASS_ON_RUN_48928903826
+LOCAL_EMITTER_TESTS = 13_PASS_1_FAIL_ON_RUN_48928903826; IMPORT_FIX_COMMITTED; RE-RUN_NOT_OBSERVED
+LOCAL_G_HYBRID_AI_HOOK = NOT_INSTALLED_OR_VERIFIED
+LOCAL_TESSERACT_RUNTIME = NOT_UPDATED_OR_VERIFIED
+CHATGPT_HOSTED_INTEGRATION = NOT_PROVEN
+
+No Windows source bytes, local `.codex/hooks.json`, or TESSERACT local runtime files were written by these GitHub commits. No local deployment or host activation is claimed.
+<!-- END R014_LOCAL_EMITTER_CHECKPOINT_INTEGRATION_20261212 -->
