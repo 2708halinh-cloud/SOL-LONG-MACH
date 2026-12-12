@@ -219,7 +219,8 @@ def classify_open_ledger(root):
         for item in data["tasks"]:
             if not item.get("assigned_subagent") or not item.get("assigned_agent_id"):
                 raise ValueError("OPEN_TASK_WITHOUT_ASSIGNED_AGENT:"+str(item.get("id")))
-            if item.get("real_execution_status") == "COMPLETED":
+            if (item.get("real_execution_status") == "COMPLETED"
+                    and project_binary_task_state(item)["task_state"] != "CLOSED_TASK"):
                 raise ValueError("TASK_CLOSED_WITHOUT_VERIFIED_CONSEQUENCE:"+str(item.get("id")))
     appended=[s for s in CURRENT_SIGNALS if s["id"] not in present]
     return data,states,appended
