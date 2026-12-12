@@ -331,7 +331,7 @@ class ContinuityGuardTests(unittest.TestCase):
             cp, "A", action_kind="WRITE",
             provider_receipt={"commit": "sha"},
             observable_consequence={"changed": True},
-            readback={"verified": True, "source": "fake-target-test"},
+            readback={"verified": True, "source": "fake-target-test", "sha256": "f" * 64},
         )
         r014_register_known_error(
             cp, mechanism_id="OLD_REACTION",
