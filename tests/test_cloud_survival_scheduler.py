@@ -9,7 +9,7 @@ from runtime import cloud_survival_scheduler as survivor
 ROOT=Path(__file__).resolve().parents[1]
 
 class CloudSurvivalTests(unittest.TestCase):
-    def test_all_prior_open_tasks_are_still_present(self):
+    def test_all_prior_source_tasks_are_still_present(self):
         ledger,states,new=survivor.classify_open_ledger(ROOT)
         self.assertEqual(sum(states.values()),len(ledger["tasks"]))
         self.assertGreaterEqual(len(ledger["tasks"]),20)
@@ -49,6 +49,68 @@ class CloudSurvivalTests(unittest.TestCase):
             self.assertFalse(item["stamp_beta_is_realized"])
             self.assertEqual(item["capability_offer"]["n8n_runtime"],
                              "DRAFT_MISSING_MODEL_AND_CREDENTIAL")
+
+
+    def test_source_open_statuses_project_to_active_zero(self):
+        for source_status in (
+            "OPEN",
+            "OPEN_CARRIED",
+            "OPEN_CARRIED_NEEDS_FRESH_PROVIDER_READBACK",
+            "OPEN_CONTROLLED_SENSOR_STREAM_TEST_VERIFIED_PRODUCTION_STREAM_NOT_VERIFIED",
+            "IN_PROGRESS",
+        ):
+            projected = survivor.project_binary_task_state({
+                "id": "source-task",
+                "status": source_status,
+                "real_execution_status": "OPEN_NOT_PROVEN_COMPLETED",
+            })
+            self.assertEqual(projected["source_status"], source_status)
+            self.assertEqual(projected["status"], "ACTIVE")
+            self.assertEqual(projected["task_state"], "ACTIVE")
+            self.assertEqual(projected["task_state_value"], 1)
+            self.assertEqual(projected["binary_result"], 0)
+
+    def test_terminal_source_without_hash_and_receipt_stays_active(self):
+        projected = survivor.project_binary_task_state({
+            "id": "terminal-without-proof",
+            "status": "DONE",
+            "real_execution_status": "COMPLETED",
+            "action_executed": True,
+            "readback_verified": True,
+            "target_ref": "file://target",
+            "receipt_ref": "receipt://one",
+            "consequence_ref": "effect://one",
+        })
+        self.assertEqual(projected["task_state"], "ACTIVE")
+        self.assertEqual(projected["binary_result"], 0)
+
+    def test_closed_task_requires_exact_target_sha256(self):
+        item = {
+            "id": "verified-task",
+            "status": "DONE",
+            "real_execution_status": "COMPLETED",
+            "action_executed": True,
+            "readback_verified": True,
+            "target_ref": "file://target",
+            "receipt_ref": "receipt://one",
+            "consequence_ref": "effect://one",
+            "readback_sha256": "a" * 64,
+        }
+        projected = survivor.project_binary_task_state(item)
+        self.assertEqual(projected["task_state"], "CLOSED_TASK")
+        self.assertEqual(projected["binary_result"], 1)
+        self.assertEqual(projected["readback_sha256"], "a" * 64)
+
+    def test_reconcile_routes_keep_raw_status_separate_from_current_state(self):
+        ledger, _, _ = survivor.classify_open_ledger(ROOT)
+        routes = survivor.reconcile_agent_tasks(ledger)
+        self.assertEqual(len(routes), len(ledger["tasks"]))
+        for route in routes:
+            self.assertTrue(str(route["source_status"]).startswith("OPEN") or
+                            route["source_status"] == "IN_PROGRESS")
+            self.assertEqual(route["status"], "ACTIVE")
+            self.assertEqual(route["task_state"], "ACTIVE")
+            self.assertEqual(route["binary_result"], 0)
 
     def test_agent_route_rejects_missing_source_without_mutating_ledger(self):
         ledger,_,_=survivor.classify_open_ledger(ROOT)
