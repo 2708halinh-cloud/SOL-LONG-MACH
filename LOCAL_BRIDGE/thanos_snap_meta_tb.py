@@ -101,6 +101,8 @@ def main():
         "lazy_fetch": {
             "returncode": p.returncode,
             "state": lazy.get("state"),
+            "task_state": lazy.get("task_state", "ACTIVE"),
+            "binary_result": lazy.get("binary_result", 0),
             "index": lazy.get("index"),
             "match_count": len(lazy.get("matches", [])),
             "selected_chunks": selected_chunks,
@@ -108,12 +110,28 @@ def main():
         "stdout_tail": p.stdout[-12000:],
         "stderr_tail": p.stderr[-8000:],
     }
-    if p.returncode == 0:
-        receipt["state"] = "SNAP_READBACK_PASS"
-    elif lazy.get("state") == "OPEN_INDEX_NOT_FOUND_ON_MOUNTED_LOCAL_CARRIERS":
-        receipt["state"] = "OPEN_INDEX_CARRIER_NOT_MOUNTED"
+    task_closed = (
+        p.returncode == 0
+        and lazy.get("task_state") == "CLOSED_TASK"
+        and lazy.get("binary_result") == 1
+        and isinstance(lazy.get("index"), dict)
+        and isinstance(lazy["index"].get("sha256"), str)
+        and len(lazy["index"]["sha256"]) == 64
+    )
+    if task_closed:
+        receipt["state"] = "SNAP_READBACK_VERIFIED"
+        receipt["task_state"] = "CLOSED_TASK"
+        receipt["binary_result"] = 1
     else:
-        receipt["state"] = "OPEN_LAZY_FETCH_INCOMPLETE"
+        lazy_state = lazy.get("state")
+        receipt["state"] = (
+            "INDEX_CARRIER_NOT_MOUNTED" if lazy_state == "INDEX_NOT_FOUND_ON_MOUNTED_LOCAL_CARRIERS"
+            else "INDEX_READ_NO_CHUNK_MATCH" if lazy_state == "INDEX_READ_NO_CHUNK_MATCH"
+            else "LAZY_FETCH_INCOMPLETE"
+        )
+        receipt["task_state"] = "ACTIVE"
+        receipt["binary_result"] = 0
+        receipt["error_code"] = lazy.get("error_code") or "LAZY_FETCH_NOT_CLOSED"
 
     out = ROOT / args.receipt
     out.parent.mkdir(parents=True, exist_ok=True)
