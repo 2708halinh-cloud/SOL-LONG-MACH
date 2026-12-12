@@ -2168,3 +2168,30 @@ All 29 repository tasks remain nonterminal; all 45 cloud recovery rows remain pe
 4. Continue TESSERACT issuer-variable/runner-assignment provenance without rerunning CI `39153474587` absent a verified runner/workflow change.
 5. Refresh PR comparisons before branch actions; no merge/force-push. Keep MODUAL current and append delta unchanged unless a permitted write path passes safety checks.
 <!-- END VERIFIED_AUTOMATION_CONTINUATION_20261026T2150ICT -->
+
+
+## SOURCE_DIRECT ADDENDUM — BINARY TASK STATE / RAW ERROR HARD LOCK — 2026-12-12
+
+SOURCE_DIRECT: Hà Linh — 2026-12-12.
+AUTHORITY: `AGENTS.md` and `CONFIG/AGENTS_LOAD_ROUTE.json`.
+SCOPE: current task/output state, tool failure reports, action completion claims.
+
+### Current task/output states
+
+- `ACTIVE = 1`: the objective remains under execution or source/action/evidence work remains.
+- `CLOSED_TASK = 1`: only when an action has been performed on the exact target, its observable consequence is verified, a provider/action receipt exists, exact-target readback is verified, target identity is recorded, and the target SHA-256 is exactly 64 hexadecimal characters.
+- `OPEN = 0` and `NOT_YET = 0` when used as current task/output state. Do not emit OPEN as a task state or closure label.
+- A failed/unverified action edge has `binary_result = 0`; the overall unfinished objective remains `task_state = ACTIVE`.
+- Legacy source quotations using OPEN for signal ingress remain preserved with their provenance. They are not current task/output-state values.
+
+### Raw error reporting
+
+- Emit the exact raw error code and exact error text returned by the tool/OS.
+- If the source does not supply a code: `RAW_ERROR_CODE: NOT_PROVIDED`; never invent one.
+- If no target hash is available: `Hash: NULL`.
+- Record the failed action edge as `0 - TĨNH`; identify which route failed and continue independent authorized routes.
+- A receipt or hash from one carrier does not prove that another carrier changed.
+
+### Re-entry
+
+Fresh-read `AGENTS.md`, `CONFIG/AGENTS_LOAD_ROUTE.json`, and the current task/resume pointer before emitting task state. Runtime enforcement: `runtime/continuity_guard.py::readback_verified`, `runtime/tesseract_mainboard.py`, `runtime/ggdv_response_gate.py`, `runtime/cloud_survival_scheduler.py::project_binary_task_state`, Local Bridge emitters, companion consequence gate and SSN/NPU runtime.
