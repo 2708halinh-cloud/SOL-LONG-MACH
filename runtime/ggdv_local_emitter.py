@@ -13,6 +13,7 @@ import json
 from pathlib import Path
 from typing import Any, Mapping
 
+from continuity_guard import Checkpoint, load_checkpoint, select_next_callable_edge
 from ggdv_response_gate import prepare_host_response
 
 
@@ -63,9 +64,39 @@ def verify_local_evidence(packet: Mapping[str, Any], root: Path) -> bool:
         return False
 
 
-def emit_from_packet(packet: Mapping[str, Any], root: Path, emitter) -> bool:
+def _packet_with_checkpoint_facts(
+    packet: Mapping[str, Any], checkpoint: Checkpoint
+) -> dict[str, Any] | None:
+    """Derive task state from the durable host checkpoint, never from packet claims."""
+    if not isinstance(checkpoint, Checkpoint):
+        return None
+    declared_objective = packet.get("objective_id")
+    if declared_objective is not None and declared_objective != checkpoint.objective_id:
+        return None
+    task_open = not checkpoint.objective_done()
+    action_available = select_next_callable_edge(checkpoint) is not None
+    grounded_packet = dict(packet)
+    grounded_packet["objective_id"] = checkpoint.objective_id
+    grounded_packet["operational_task_open"] = task_open
+    grounded_packet["callable_action_available"] = action_available
+    grounded_packet["objective_consequence_verified"] = not task_open
+    return grounded_packet
+
+
+def emit_from_packet(
+    packet: Mapping[str, Any],
+    root: Path,
+    emitter,
+    *,
+    checkpoint: Checkpoint,
+) -> bool:
+    """Require a durable checkpoint and derive all action-priority facts from it."""
+    grounded_packet = _packet_with_checkpoint_facts(packet, checkpoint)
+    if grounded_packet is None:
+        return False
     decision = prepare_host_response(
-        packet, emitter, verify_evidence=lambda p: verify_local_evidence(p, root)
+        grounded_packet, emitter,
+        verify_evidence=lambda p: verify_local_evidence(p, root),
     )
     return decision.allow_output
 
@@ -74,11 +105,18 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Local verified T003/BIHM emission")
     parser.add_argument("--packet", type=Path, required=True)
     parser.add_argument("--receipts-root", type=Path, required=True)
+    parser.add_argument("--checkpoint", type=Path, required=True,
+                        help="durable TESSERACT checkpoint used to derive open/action state")
     args = parser.parse_args()
     packet = json.loads(args.packet.read_text(encoding="utf-8-sig"))
     if not isinstance(packet, dict):
         raise SystemExit(2)
-    if not emit_from_packet(packet, args.receipts_root, print):
+    checkpoint = load_checkpoint(args.checkpoint)
+    if checkpoint is None:
+        raise SystemExit(2)
+    if not emit_from_packet(
+        packet, args.receipts_root, print, checkpoint=checkpoint
+    ):
         raise SystemExit(2)
 
 
