@@ -42,7 +42,7 @@ class SSNTests(unittest.TestCase):
 
     def test_missing_embedding_returns_active_zero_not_open(self):
         n=self.neuron(threshold=.5); net=SSNNetwork([n])
-        out=run_pipeline("lookup",lambda _:(,),net,{},RuntimePolicy(),now=10)
+        out=run_pipeline("lookup",lambda _: (),net,{},RuntimePolicy(),now=10)
         self.assertEqual(out["status"], "ACTIVE")
         self.assertEqual(out["task_state"], "ACTIVE")
         self.assertEqual(out["state_value"], 1)
