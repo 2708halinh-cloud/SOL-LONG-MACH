@@ -323,3 +323,21 @@ NOT PROVED:
 - CI runs validate the repository-hosted test environment; they do not prove installation/deployment on the user's physical PC.
 
 The Windows write lane remains blocked by the actual Desktop Commander quota message recorded above. Do not retry that route while the provider message instructs not to retry/reconnect. Continue other independent carriers and retain exact-target readback requirements for each.
+
+
+## ADDITIONAL REPOSITORY ENTRYPOINTS — RAW ERROR / BINARY TRUTH — 2026-12-12
+
+A second inventory pass found two more active repository-root entrypoints. Both were appended (prior content preserved), fetched after write, and checked for the hard-lock marker, NOT_YET marker, CLOSED_TASK evidence rule, and OPEN=0 task-state rule.
+
+| Repository / file | Branch | Commit | Readback blob SHA |
+|---|---|---|---|
+| `2708halinh-cloud/x-time-web/AGENTS.md` | `master` | `19702932ba7406ba499d9753d143fd3201cb201c` | `69ae18174705a7edf5c4c24e9a8fd7b088ffd871` |
+| `2708halinh-cloud/Api/AGENTS.md` | `main` | `6029daa7f348a0fad94fbeed227725f09057a097` | `403998c9785eb9e4f2298882f140fb5e60c6dc53` |
+
+URLs:
+- https://github.com/2708halinh-cloud/x-time-web/blob/master/AGENTS.md
+- https://github.com/2708halinh-cloud/Api/blob/main/AGENTS.md
+
+Other related repositories checked in this pass:
+- `STUDIO_LOCAL`, `mcp-noi-bo-X-TiMe`, `HOME_SOL---B-ng-Ch-Huy-V-n-H-nh`, `B-LINH---LIVING-MEMORY`, `SOL-KONG-MACH`, and the URL-named x-time-web import repo returned no exact root or nested `AGENTS.md` matches in the connected GitHub code search.
+- This is a bounded code-search result, not proof those repositories have no differently named policy files, unindexed content, or local-only copies.
