@@ -5,6 +5,8 @@ on:
     paths:
       - "runtime/ggdv_response_gate.py"
       - "runtime/test_ggdv_response_gate.py"
+      - "runtime/ggdv_local_emitter.py"
+      - "runtime/test_ggdv_local_emitter.py"
       - ".github/workflows/r014-anti-harm-continuity.yml"
   schedule:
     - cron: "17 1 * * *"
@@ -24,6 +26,8 @@ jobs:
         run: python3 -m py_compile runtime/ggdv_response_gate.py
       - name: Test observed-harm and false-remediation guards
         run: python3 -m unittest discover -s runtime -p "test_ggdv_response_gate.py" -v
+      - name: Test local-host checkpoint binding
+        run: python3 -m unittest discover -s runtime -p "test_ggdv_local_emitter.py" -v
       - name: Verify remote route survives Windows-offline input
         run: |
           python3 - <<'PY'
