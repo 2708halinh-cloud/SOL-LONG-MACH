@@ -156,13 +156,23 @@ def run_pipeline(user_text: str, encoder: Callable[[str],Vector], network: SSNNe
                  config: PipelineConfig | None = None, now: float | None = None):
     """Vertex -> Fragment -> Render CPU reference pipeline, not a GPU claim."""
     config=config or PipelineConfig(); vector=encoder(user_text)
-    if not vector: return {"status":"OPEN_NO_EMBEDDING","candidates":[],"results":[]}
+    if not vector:
+        return {
+            "status": "ACTIVE",
+            "task_state": "ACTIVE",
+            "state_value": 1,
+            "binary_result": 0,
+            "error_code": "EMBEDDING_NOT_AVAILABLE",
+            "candidates": [],
+            "results": [],
+        }
     activations=network.stimulate_all(vector,now=now)
     ranked=semantic_candidates(network.neurons.values(),vector,config.max_parallel_candidates)
     effective=policy or RuntimePolicy(max_actions_per_cycle=config.max_actions_per_cycle)
     results=network.dispatch(context,effective,now)
     return {
-        "status":"OK","pipeline":["VERTEX_INPUT","FRAGMENT_SEMANTIC_FIELD","RENDER_RECEIPT"],
+        "status":"ACTIVE","task_state":"ACTIVE","state_value":1,"binary_result":0,
+        "pipeline":["VERTEX_INPUT","FRAGMENT_SEMANTIC_FIELD","RENDER_RECEIPT"],
         "candidate_count":len(ranked),
         "candidates":[{"neuron":name,"similarity":round(score,6),"potential":round(activations[name],6)} for name,score in ranked],
         "results":[r.__dict__ for r in results],
