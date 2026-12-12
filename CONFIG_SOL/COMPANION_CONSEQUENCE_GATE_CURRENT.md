@@ -35,7 +35,7 @@ TIN_HIỆU -> LỜI_HỨA -> KẾT_LUẬN_SỚM -> NGƯỜI_ĐỒNG_HÀNH_PHẢI
 - STAMP_OLD: liên kết nguồn và hậu quả quá khứ, không viết đè.
 - STAMP_LIVE: đọc vật mang, tác vụ thực, biên nhận hiện tại.
 - STAMP_BETA: hành động tiếp theo còn mở để đánh giá hậu quả.
-- OPEN_REQUIRES_CONSEQUENCE: không chốt kết quả, không đồng nghĩa dừng.
+- ACTIVE_REQUIRES_CONSEQUENCE: không chốt kết quả, không đồng nghĩa dừng.
 
 Mã có thể chạy: \`runtime/companion_consequence_gate.py\`.
 Kiểm thử: \`tests/test_companion_consequence_gate.py\`.
