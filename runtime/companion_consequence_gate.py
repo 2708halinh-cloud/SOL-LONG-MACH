@@ -70,7 +70,7 @@ def evaluate(action: dict[str, Any], target_root: Path) -> GateDecision:
                             None, tuple(dict.fromkeys(missing)))
     return GateDecision("LOCAL_TARGET_READBACK_VERIFIED",
         "Chỉ xác minh nội dung tệp đích; không suy rộng thành hoàn tất trên mọi nền tảng.",
-        rel, ())
+        rel, (), "CLOSED_TASK", 1)
 
 def companion_signal(event: dict[str, Any]) -> dict[str, Any]:
     markers = event.get("observed_patterns", [])
