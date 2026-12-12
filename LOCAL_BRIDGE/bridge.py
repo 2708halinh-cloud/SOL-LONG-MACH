@@ -7,7 +7,6 @@ QUEUE = ROOT / 'LOCAL_BRIDGE' / 'QUEUE_CURRENT.json'
 Q6_TRIGGER = ROOT / 'LOCAL_BRIDGE' / 'Q6_TRIGGER_CURRENT'
 STATE = ROOT / '.runtime' / 'LOCAL_BRIDGE_STATE.json'
 RECEIPTS = ROOT / '.runtime' / 'local_bridge_receipts'
-RECEIPTS.mkdir(parents=True, exist_ok=True)
 
 ALLOWED = {'BOOT_G', 'STATUS', 'RECOVER_CONTINUITY', 'RECOVER_AND_BOOT_G', 'UNIFY_CONTROL_PLANE', 'CONNECT_OS_WORKSPACE', 'ENSURE_SOL_RUNTIME', 'UBUBU_LAZY_FETCH', 'THANOS_SNAP_META_TB', 'TESSERACT_Q6_META_LAZY_FETCH', 'CONNECT_HOME_SOL', 'ENSURE_DESKTOP_COMMANDER_REMOTE'}
 
@@ -525,6 +524,7 @@ def execute(task):
     return receipt
 
 def persist_receipt(receipt):
+    RECEIPTS.mkdir(parents=True, exist_ok=True)
     p = RECEIPTS / f"{receipt['task_id']}.json"
     save_json(p, receipt)
     add = [str(p.relative_to(ROOT))]
