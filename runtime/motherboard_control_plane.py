@@ -150,7 +150,7 @@ class Blackboard:
     """Versioned transient shared state; rejects common credential-bearing fields."""
     version: int = 0
     registers: dict[str, Any] = field(default_factory=lambda: {
-        "REG_00": {}, "REG_01": {}, "REG_02": {}, "REG_03": {"open_edges": []}
+        "REG_00": {}, "REG_01": {}, "REG_02": {}, "REG_03": {"active_edges": []}
     })
     _FORBIDDEN_KEYS = {
         "token", "access_token", "refresh_token", "id_token", "auth_token",
