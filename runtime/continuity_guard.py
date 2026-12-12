@@ -89,6 +89,15 @@ class Checkpoint:
         return bool(required) and all(e.grounded_done() for e in required)
 
 
+def binary_task_state(cp: Checkpoint) -> str:
+    """Return only the two current task-state labels allowed by the hard lock.
+
+    Historical OPEN ingress/relation markers remain source data; they are not
+    emitted as current task/output state.
+    """
+    return "CLOSED_TASK" if cp.objective_done() else "ACTIVE"
+
+
 def to_dict(cp: Checkpoint) -> dict[str, Any]:
     return {
         "objective_id": cp.objective_id,
@@ -172,7 +181,7 @@ def r014_register_known_error(
 
 
 def r014_mechanism_allowed(cp: Checkpoint, mechanism_id: str | None) -> bool:
-    """No automatic re-entry for a retired mechanism; other routes remain OPEN."""
+    """No automatic re-entry for a retired mechanism; other callable routes remain available."""
     return mechanism_id is None or mechanism_id not in cp.r014_disabled_mechanisms
 
 
@@ -366,9 +375,10 @@ def continue_bounded(
     """Execute callable edges inside this runtime slice.
 
     The function never claims infinite background execution. If work remains after
-    max_steps, the durable checkpoint stays OPEN for immediate/re-entry continuation.
+    max_steps, the durable checkpoint stays ACTIVE for immediate/re-entry continuation.
     """
     steps = 0
+    successful_actions = 0
     receipts: list[dict[str, Any]] = []
     while steps < max_steps:
         edge = select_next_callable_edge(cp)
@@ -452,10 +462,16 @@ def continue_bounded(
             readback=result.get("readback"),
             last_consequence_ref=result.get("last_consequence_ref"),
         )
+        if edge.grounded_done():
+            successful_actions += 1
 
     return {
         "objective_id": cp.objective_id,
         "steps": steps,
+        "successful_actions": successful_actions,
+        "task_state": binary_task_state(cp),
+        "task_state_value": 1,
+        "binary_result": 1 if (successful_actions > 0 or cp.objective_done()) else 0,
         "objective_done": cp.objective_done(),
         "objective_unfinished": not cp.objective_done(),
         "next_callable_edge": (
@@ -472,7 +488,7 @@ def continue_bounded(
 
 __all__ = [
     "Edge", "Checkpoint", "save_checkpoint", "load_checkpoint",
-    "select_next_callable_edge", "user_token", "visible_output_allowed",
+    "binary_task_state", "select_next_callable_edge", "user_token", "visible_output_allowed",
     "stop_allowed", "mark_carrier_failure", "apply_action_result",
     "r014_register_known_error", "r014_mechanism_allowed",
     "r014_pre_response_gate", "r014_observe_recurrence",
