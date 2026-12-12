@@ -110,13 +110,25 @@ def main():
         "stdout_tail": p.stdout[-12000:],
         "stderr_tail": p.stderr[-8000:],
     }
+    index_hash = (lazy.get("index") or {}).get("sha256")
+    index_verified = (
+        isinstance(index_hash, str)
+        and len(index_hash) == 64
+        and all(char in "0123456789abcdefABCDEF" for char in index_hash)
+    )
+    chunks_verified = bool(selected_chunks) and all(
+        item.get("state") == "READ"
+        and isinstance(item.get("sha256"), str)
+        and len(item["sha256"]) == 64
+        and all(char in "0123456789abcdefABCDEF" for char in item["sha256"])
+        for item in selected_chunks
+    ) and any(item.get("hit_count", 0) > 0 for item in selected_chunks)
     task_closed = (
         p.returncode == 0
         and lazy.get("task_state") == "CLOSED_TASK"
         and lazy.get("binary_result") == 1
-        and isinstance(lazy.get("index"), dict)
-        and isinstance(lazy["index"].get("sha256"), str)
-        and len(lazy["index"]["sha256"]) == 64
+        and index_verified
+        and chunks_verified
     )
     if task_closed:
         receipt["state"] = "SNAP_READBACK_VERIFIED"
