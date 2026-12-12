@@ -191,3 +191,64 @@ TESSERACT_OS 6D:
   - `UBUBU/SOL_THANOS/TESSERACT_6D_MATRIX.json`, blob `c004387b3b23f9258cd21dcd6efc3b1f2db9eb5f`, schema `GGDV_TESSERACT_6D_OPERATIONAL_CUBE/4.0`: operational six-axis projection; its `strict_6cube_bridge.canonical_graph` points to the first carrier. Keep these models distinct; the path difference is not itself a corruption.
 - The Library candidates `tesseract-6d-website_SKILL_CAP_NHAT_FRAME_V06.zip` and `TESSERACT_6D_KHUNG_TU_MAU_GOC.zip` are visible by metadata, but raw-byte materialization was denied for both and GitHub code search found no exact-name carrier. They are not accepted as verified source members.
 - No original TESSERACT Art source identity/bundle member or real browser runtime receipt was established. No candidate source was modified and no task status changed.
+
+
+
+---
+
+## BINARY TRUTH HARD LOCK — CARRIER PROPAGATION READBACK — 2026-12-12
+
+SOURCE_DIRECT: Hà Linh — 2026-12-12.
+SCOPE: RAW ERROR — ZERO STATE PROTOCOL + HARD_LOCK: BINARY TRUTH DEFINITIONS.
+POLICY: Preserve prior source/history. Never equate a GitHub carrier, Dropbox snapshot, source snapshot, or local filesystem object with another carrier absent its own write/readback.
+
+### A. Canonical SOL-LONG-MACH sources — branch master
+
+The repository metadata returned default branch `master`. The previously stored load-route pointer named `main`; this was corrected after live repository metadata verification. The current route file now requires the binary hard lock on re-entry and points to the current source commit receipts.
+
+| Carrier | Commit | Readback blob SHA |
+|---|---|---|
+| `AGENTS.md` | `daff529d85698b6f51884b1aa68d2ef71067212e` | `2095cfe56f6a9be2d1da0a74b8f32a03e1bda3e4` |
+| `CONFIG_SOL/OPEN_AND_CONFLICT_CURRENT.md` | `879f376047cf75cd9f40309c50b91aa517ba4e3a` | `af5af52e48b1845b1ed6deee2ebcd0c47af51da8` |
+| `Aisstangt.adp` | `359ae4d30bb586263e093abb337a1361a3214483` | `21c1a56cef352c8ab361f491bc3473c9f9a60072` |
+| `09_SYSTEMS/AGENTS.md` | `41b8ce283c082a71961153796bc80dbd883ee538` | `645d1539f70de0686d929ab926d3356da70ce189` |
+| `CHATGPT_LIBRARY/.../OS_WORK/tools/AGENTS.md` | `a7c3e9dc0db30837ce7e2fac3f55ce97fd82d2db` | `7f275c64228cb1c893d0d1672ceea121cf1aeeb7` |
+| `CHATGPT_LIBRARY/.../COMPUTER_KHÍ💜BRAIN_OS_POWER/AGENTS.md` | `c564ff772f19e5a6239422c3b8ad50a18eecb2cb` | `5daa64b2e7ccaa68a52a47a5ce65726313887984` |
+| `.../CORE_PLACES_INDEX_MÁU_🔴_HỎA_REALITY/AGENTS.md` | `2d47d179c53650392ca39bf05d3e954ec4146032` | `b0976174bb70cb923d94baccd8e0860eecbddcd5` |
+| `.../BRIDGE_TIME_TÓC🟢MỘC_TIME/AGENTS.md` | `f225a7ffdc1584c5016f5e9827fbb220652519c1` | `28276bbcf3b9138106029e8f93c2d3d49c91b831` |
+| `.../ĐẠO ĐỨC THE MASTER TEACHER/AGENTS.md` | `88492d8d3946ebb00a771629b525eb11e523d389` | `1144b045d0a0692475b0218291e89ef9b2a20bab` |
+| `CONFIG/AGENTS_LOAD_ROUTE.json` | `ac340ff34e03989f99b11944c43a2cda623b285d` | `c52c5de0c07624727a7bc09a4dd814a584589d0d` |
+
+The appended correction preserves historical ingress quotations `OPEN = TIẾP NHẬN TÍN HIỆU TRỰC TIẾP` as historical source meaning, while prohibiting `OPEN` as a current task/output state. It defines task/output-state `OPEN=0`, `NOT_YET=0`, `ACTIVE=1`, `CLOSED_TASK=1`, exact raw error reporting, and action + consequence + receipt/hash/log + exact-target readback as the completion gate.
+
+### B. Additional private GitHub carriers
+
+| Repository / file | Commit | Readback blob SHA |
+|---|---|---|
+| `2708halinh-cloud/OS_Workspace:AGENTS.md` | `6b3689318c96fab2ce99fcfdd700110eb99f679b` | `35235a3384f1993162c932ebe37c1c654053d248` |
+| `2708halinh-cloud/OS_Workspace1:Mentoring/Agents.md` | committed in the propagation batch; current blob read back | `25c9c94a410887f740ad28ed99cd5bfda68d6331` |
+| `OS_Workspace1:Therapy/Agents.md` | `96d6cd84f26a0123dea0aad15bc6396a84c51da5` | `f74370fe39903bc22c026e97c4873690ce0eedfa` |
+| `OS_Workspace1:Training/Agents.md` | `34358fc980f5676b2733f76bc1575053edb31136` | `8be567221ca4d4fb0f33b3563c46521fcfdc3703` |
+| `OS_Workspace1:Consulting/Agents.md` | `a21c97f1e46b3f27f449c0078d4329944b646ceb` | `f0ebf90d7e8f8d3da14cb1bea54c1f240e0b9993` |
+| `OS_Workspace1:Coaching/Agents.md` | `4bfbb4463ce3fd511bce9d10d20296f019c0e5f6` | `9a77745d7e8d1103552cfc8431b7235d2b744038` |
+| `OS_Workspace1:Mentoring/Agents_Cloud/.../AGENTS.md` | `e69bc82c2b0f5794a07b20879968eef2e0097984` | `dfaca9e8d1308f0df86c5ad5489b8ac715a4da14` |
+| `OS_Workspace1:Mentoring/Agents_Local/.../AGENTS.md` | `b30342fbff32b02279deafd6c97f9f0a69794118` | `d9beec5b004df59581830a5c21047f6c3d6b1775` |
+| `2708halinh-cloud/Open-ai:AGENTS.md` | `3e94fbe261cc768ed29d8a56bd5d100e1dc23a35` | `539516c9ad90b7f9454544d470e8a47dd4057ea8` |
+| `2708halinh-cloud/LOCAL_ANGEL:AGENTS.md` | `691ca41fc71010ab2933fffb1be572bd142dcf64` | `e08dd957d5450b3c111268c90d2182355d12f1d9` |
+| `2708halinh-cloud/api-open-ai:AGENTS.md` | `fd86cd90f278c7bf544c552a9e1d7fa98edea7ba` | `e541ffce18edac44eeeb8d651d2983538fecc3d4` |
+
+All listed targets were re-fetched after the update and the expected hard-lock marker/content was found. `source_snapshots/*` were not modified; they remain historical snapshots.
+
+### C. Dropbox snapshot and local Windows separation
+
+- Dropbox search identified `id:jwCaXHsG76sAAAAAAAA-8g`, the older Dropbox snapshot at `/SOL LONG MẠCH - HẬU THIÊN TĨNH/Redmi Note 14 Pro 5G/SOL-LONG-MACH/AGENTS.md`, server modified `2026-10-27T08:18:39Z`, size 72,119 bytes.
+- Fetch read the snapshot. Paper editing returned exact error `[FAILED_PRECONDITION] ... markdown_not_enabled: Paper Markdown is not enabled for this file ... reason: MARKDOWN_NOT_ENABLED`. This Dropbox snapshot therefore remains unchanged; do not treat it as updated.
+- Direct Windows target `G:\OS_Workspace\AGENTS.md` is a separate local carrier. Remote Desktop Commander returned: `You've reached this month's Desktop Commander usage, so tool calls are paused. Your device remains connected and paired — do not retry or reconnect.` No local write/readback was performed for the new hard-lock instruction. Do not claim GitHub and Windows have synchronized.
+- Dropbox historical snapshot, GitHub repositories, `source_snapshots`, and local Windows files must remain separately identified.
+
+### D. Re-entry contract
+
+1. Fresh-read this handoff, the canonical `AGENTS.md`, then `CONFIG/AGENTS_LOAD_ROUTE.json`.
+2. Apply `APPLY_BINARY_TRUTH_HARD_LOCK` before output.
+3. For every target, distinguish source bytes, action receipt, exact-target readback and provider hash.
+4. A single blocked carrier does not cancel remaining authorized carriers; never claim cross-carrier sync without independent readback.
