@@ -2,7 +2,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from runtime.sol_x66_cloud_continuity import build, fingerprint, atomic_write, OPEN_JOBS, SCHEMA
+from runtime.sol_x66_cloud_continuity import build, fingerprint, atomic_write, ACTIVE_JOBS, SCHEMA
 
 class ContinuityTests(unittest.TestCase):
     def test_missing_source_is_not_success(self):
@@ -11,7 +11,9 @@ class ContinuityTests(unittest.TestCase):
             self.assertEqual(result["schema"], SCHEMA)
             self.assertFalse(result["source_snapshot_complete"])
             self.assertFalse(result["overall_objectives_completed"])
-            self.assertTrue(result["STAMP_BETA"]["open_source_gaps"])
+            self.assertEqual(result["task_state"], "ACTIVE")
+            self.assertEqual(result["binary_result"], 0)
+            self.assertTrue(result["STAMP_BETA"]["active_source_gaps"])
             self.assertEqual(len(result["source_observations"]), 10)
     def test_evidence_reads_bytes_and_hashes(self):
         with tempfile.TemporaryDirectory() as root:
@@ -27,9 +29,9 @@ class ContinuityTests(unittest.TestCase):
             obj = {"STAMP_OLD": "source", "STAMP_LIVE": "now", "STAMP_BETA": "open"}
             atomic_write(dest, obj)
             self.assertEqual(json.loads(dest.read_text()), obj)
-    def test_open_objectives_not_closed_by_schedule(self):
-        self.assertIn("TESSERACT_6D_WEB_PUBLICATION", OPEN_JOBS)
-        self.assertIn("TIME_STONE_MISSING_MESSAGE_PROVENANCE", OPEN_JOBS)
+    def test_active_objectives_not_closed_by_schedule(self):
+        self.assertIn("TESSERACT_6D_WEB_PUBLICATION", ACTIVE_JOBS)
+        self.assertIn("TIME_STONE_MISSING_MESSAGE_PROVENANCE", ACTIVE_JOBS)
 
 if __name__ == "__main__":
     unittest.main()
