@@ -47,7 +47,8 @@ class LocalEmissionTests(unittest.TestCase):
                 action_kind="WRITE",
                 provider_receipt={"receipt_id": "receipt-1"},
                 observable_consequence={"changed": True},
-                readback={"verified": True},
+                readback={"verified": True, "source": "local://target",
+                          "sha256": hashlib.sha256(self.target.read_bytes()).hexdigest()},
                 done=True,
             )],
         )
