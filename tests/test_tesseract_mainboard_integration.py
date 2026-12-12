@@ -81,7 +81,7 @@ class TesseractMainboardIntegrationTests(unittest.TestCase):
             disk_sample={"total_bytes": 100, "free_bytes": 20, "sample_fresh": True},
             max_steps=1,
         )
-        self.assertEqual(out["state"], "OPEN_CONTINUE")
+        self.assertEqual(out["state"], "ACTIVE")
         self.assertEqual(out["steps"], 1)
         self.assertFalse(out["objective_done"])
         self.assertFalse(out["completion_allowed"])
@@ -111,7 +111,9 @@ class TesseractMainboardIntegrationTests(unittest.TestCase):
             max_steps=4,
         )
         self.assertEqual(self.calls, ["cpu1", "cpu2"])
-        self.assertEqual(out["state"], "OBJECTIVE_DONE")
+        self.assertEqual(out["state"], "CLOSED_TASK")
+        self.assertEqual(out["state_value"], 1)
+        self.assertEqual(out["binary_result"], 1)
         self.assertTrue(out["completion_allowed"])
 
     def test_gate1_denial_preserves_open_task_and_does_not_call_provider(self):
@@ -128,7 +130,8 @@ class TesseractMainboardIntegrationTests(unittest.TestCase):
             disk_sample={"total_bytes": 100, "free_bytes": 20, "sample_fresh": True},
             max_steps=4,
         )
-        self.assertEqual(out["state"], "OPEN_ROUTE_DISCOVERY_REQUIRED")
+        self.assertEqual(out["state"], "ACTIVE")
+        self.assertEqual(out["binary_result"], 0)
         self.assertFalse(out["objective_done"])
         self.assertTrue(cp.edges[0].evidence["carrier_failures"])
 
@@ -151,7 +154,7 @@ class TesseractMainboardIntegrationTests(unittest.TestCase):
             disk_sample={"total_bytes": 100, "free_bytes": 20, "sample_fresh": True},
             max_steps=2,
         )
-        self.assertEqual(out["state"], "OPEN_ROUTE_DISCOVERY_REQUIRED")
+        self.assertEqual(out["state"], "ACTIVE")
         self.assertFalse(out["objective_done"])
         self.assertFalse(cp.edges[0].grounded_done())
 
@@ -178,7 +181,7 @@ class TesseractMainboardIntegrationTests(unittest.TestCase):
             max_steps=4,
         )
         self.assertEqual(self.calls, ["READ"])
-        self.assertEqual(out["state"], "OPEN_ROUTE_DISCOVERY_REQUIRED")
+        self.assertEqual(out["state"], "ACTIVE")
         self.assertTrue(cp.edges[0].evidence["resource_guard_blocked"])
         self.assertTrue(cp.edges[1].grounded_done())
 
@@ -202,7 +205,7 @@ class TesseractMainboardIntegrationTests(unittest.TestCase):
             history_refs=["sha256:" + "1" * 64],
             disk_sample={"total_bytes": 100, "free_bytes": 20, "sample_fresh": True},
         )
-        self.assertEqual(out["state"], "OPEN_SOURCE_REVIEW")
+        self.assertEqual(out["state"], "ACTIVE")
         self.assertFalse(out["objective_done"])
         self.assertIsNotNone(load_checkpoint(self.checkpoint_path))
 
@@ -271,7 +274,7 @@ class TesseractMainboardIntegrationTests(unittest.TestCase):
             history_refs=["sha256:" + "3" * 64],
             disk_sample={"total_bytes": 100, "free_bytes": 20, "sample_fresh": True},
         )
-        self.assertEqual(out["state"], "OBJECTIVE_DONE")
+        self.assertEqual(out["state"], "CLOSED_TASK")
         self.assertTrue(out["completion_allowed"])
 
     def test_companion_gate_rejects_mismatched_target_hash(self):
@@ -308,7 +311,7 @@ class TesseractMainboardIntegrationTests(unittest.TestCase):
             disk_sample={"total_bytes": 100, "free_bytes": 20, "sample_fresh": True},
         )
         self.assertFalse(out["objective_done"])
-        self.assertEqual(out["state"], "OPEN_ROUTE_DISCOVERY_REQUIRED")
+        self.assertEqual(out["state"], "ACTIVE")
         self.assertFalse(cp.edges[0].grounded_done())
 
 
