@@ -198,12 +198,26 @@ def connect_os_workspace(receipt):
             item['children'] = [x.name for x in sorted(path.iterdir(), key=lambda z: z.name)[:100]]
         receipt['os_workspace_probe'][name] = item
 
-    if p.returncode == 0 and receipt['os_workspace_probe']['binding']['exists'] and receipt['os_workspace_probe']['workspace']['exists']:
-        receipt['os_workspace_state'] = 'CONNECTED_READBACK_PASS'
+    binding = receipt['os_workspace_probe']['binding']
+    workspace = receipt['os_workspace_probe']['workspace']
+    target_hashes_valid = all(
+        item.get('exists') is True
+        and isinstance(item.get('sha256'), str)
+        and len(item['sha256']) == 64
+        and all(char in '0123456789abcdefABCDEF' for char in item['sha256'])
+        for item in (binding, workspace)
+    )
+    if p.returncode == 0 and target_hashes_valid:
+        receipt['os_workspace_state'] = 'CONNECTED_READBACK_VERIFIED'
+        receipt['os_workspace_task_state'] = 'CLOSED_TASK'
+        receipt['os_workspace_binary_result'] = 1
         receipt['host_data_preserved'] = True
         return 0
 
-    receipt['os_workspace_state'] = 'OPEN_READBACK_INCOMPLETE'
+    receipt['os_workspace_state'] = 'READBACK_INCOMPLETE'
+    receipt['os_workspace_task_state'] = 'ACTIVE'
+    receipt['os_workspace_binary_result'] = 0
+    receipt['os_workspace_error_code'] = 'TARGET_HASH_OR_CONNECTOR_READBACK_MISSING'
     return p.returncode if p.returncode != 0 else 9
 
 
@@ -312,7 +326,10 @@ def connect_home_sol(receipt, task):
 
     before = _probe_home_sol(endpoint, receipt, 'before')
     if before == 0:
-        receipt['home_sol_state'] = 'CONNECTED_READBACK_PASS'
+        receipt['home_sol_state'] = 'CONNECTED_READBACK_VERIFIED'
+        receipt['home_sol_task_state'] = 'CLOSED_TASK'
+        receipt['home_sol_binary_result'] = 1
+        receipt['home_sol_target_sha256'] = receipt.get('before_body_sha256')
         receipt['started_server'] = False
         return 0
 
@@ -340,17 +357,26 @@ def connect_home_sol(receipt, task):
     receipt['started_server'] = p.returncode == 0
     if p.returncode != 0:
         receipt['home_sol_state'] = 'SERVER_START_FAILED'
+        receipt['home_sol_task_state'] = 'ACTIVE'
+        receipt['home_sol_binary_result'] = 0
+        receipt['home_sol_error_code'] = 'SERVER_START_FAILED'
         return p.returncode
 
     for attempt in range(1, 21):
         time.sleep(0.5)
         rc = _probe_home_sol(endpoint, receipt, f'after_{attempt:02d}')
         if rc == 0:
-            receipt['home_sol_state'] = 'CONNECTED_READBACK_PASS'
+            receipt['home_sol_state'] = 'CONNECTED_READBACK_VERIFIED'
+            receipt['home_sol_task_state'] = 'CLOSED_TASK'
+            receipt['home_sol_binary_result'] = 1
+            receipt['home_sol_target_sha256'] = receipt.get(f'after_{attempt:02d}_body_sha256')
             receipt['readback_attempt'] = attempt
             return 0
 
-    receipt['home_sol_state'] = 'OPEN_READBACK_INCOMPLETE'
+    receipt['home_sol_state'] = 'READBACK_INCOMPLETE'
+    receipt['home_sol_task_state'] = 'ACTIVE'
+    receipt['home_sol_binary_result'] = 0
+    receipt['home_sol_error_code'] = 'LOOPBACK_READBACK_NOT_VERIFIED'
     return 33
 
 
