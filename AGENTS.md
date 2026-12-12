@@ -1308,3 +1308,17 @@ Các đoạn lịch sử ghi `OPEN = TIẾP NHẬN TÍN HIỆU TRỰC TIẾP` đ
 ### 4. CONTINUATION
 
 Khi một nhánh bị lỗi, chỉ nhánh đó nhận kết quả `0`; quét và thực thi các nhánh độc lập còn callable. Sau mỗi lần ghi phải đọc lại đúng vật mang, lưu receipt và hash; không đánh đồng GitHub, mirror, source snapshot và filesystem local.
+
+
+## BINARY TRUTH ADDENDUM — SHA-256 REQUIRED FOR CLOSED_TASK — 2026-12-12
+
+To make “CLOSED_TASK = 1 (đã xong và có Hash)” executable rather than descriptive:
+
+- A current `CLOSED_TASK` requires a source-backed exact-target readback with `verified: true`.
+- The readback must identify the target using a non-empty `source` or `target_ref`.
+- It must include `sha256` as exactly 64 hexadecimal characters, computed from the bytes read at that exact target.
+- A boolean `verified: true`, a receipt ID, or a path string without a target SHA-256 does not close the task.
+- If any item is absent, the task remains `ACTIVE = 1`; the action evidence/result for that attempted edge is `0`. Do not fabricate the digest.
+- Legacy checkpoint records without a target SHA-256 remain preserved as history but are not promoted to current `CLOSED_TASK` until re-read and re-hashed.
+
+The runtime implementation is `runtime/continuity_guard.py::readback_verified`, with regression proof in `tests/test_continuity_guard.py::test_verified_flag_without_target_hash_does_not_close_edge`.
