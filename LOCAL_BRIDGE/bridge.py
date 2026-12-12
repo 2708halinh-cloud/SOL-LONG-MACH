@@ -161,6 +161,8 @@ def unify_control_plane(receipt):
 
 
 def connect_os_workspace(receipt):
+    receipt['os_workspace_task_state'] = 'ACTIVE'
+    receipt['os_workspace_binary_result'] = 0
     temp_script = r'C:\Users\halin\AppData\Local\Temp\ggdv_connect_os_workspace.ps1'
     fr = _write_windows_temp_from_github(
         '2708halinh-cloud/.vscode',
@@ -318,6 +320,8 @@ def _probe_home_sol(endpoint, receipt, label):
 
 
 def connect_home_sol(receipt, task):
+    receipt['home_sol_task_state'] = 'ACTIVE'
+    receipt['home_sol_binary_result'] = 0
     endpoint = task.get('endpoint') or 'http://127.0.0.1:8765/sandbox/sol'
     receipt['endpoint'] = endpoint
     if not endpoint.startswith('http://127.0.0.1:8765/'):
@@ -433,6 +437,11 @@ def ububu_lazy_fetch(receipt):
     rp = ROOT / '.runtime' / 'UBUBU_LAZY_FETCH_CURRENT.json'
     if rp.exists():
         receipt['ububu_lazy_fetch_state'] = load_json(rp)
+        lazy = receipt['ububu_lazy_fetch_state']
+        receipt['ububu_task_state'] = lazy.get('task_state', 'ACTIVE')
+        receipt['ububu_binary_result'] = lazy.get('binary_result', 0)
+        if action_state := lazy.get('state'):
+            receipt['ububu_result_state'] = action_state
     return p.returncode
 
 
@@ -456,6 +465,9 @@ def thanos_snap_meta_tb(receipt, task):
     rp = ROOT / '.runtime' / 'THANOS_SNAP_META_TB_CURRENT.json'
     if rp.exists():
         receipt['thanos_snap_state'] = load_json(rp)
+        snap = receipt['thanos_snap_state']
+        receipt['thanos_task_state'] = snap.get('task_state', 'ACTIVE')
+        receipt['thanos_binary_result'] = snap.get('binary_result', 0)
     return p.returncode
 
 def execute(task):
@@ -488,6 +500,26 @@ def execute(task):
         rc = ububu_lazy_fetch(receipt)
     elif action in {'THANOS_SNAP_META_TB', 'TESSERACT_Q6_META_LAZY_FETCH'}:
         rc = thanos_snap_meta_tb(receipt, task)
+    # Default to an active, unclosed task. Only an action-specific exact-target
+    # receipt/readback may promote it to CLOSED_TASK.
+    receipt.setdefault('task_state', 'ACTIVE')
+    receipt.setdefault('binary_result', 0)
+    if action == 'CONNECT_OS_WORKSPACE':
+        receipt['task_state'] = receipt.get('os_workspace_task_state', 'ACTIVE')
+        receipt['binary_result'] = receipt.get('os_workspace_binary_result', 0)
+    elif action == 'CONNECT_HOME_SOL':
+        receipt['task_state'] = receipt.get('home_sol_task_state', 'ACTIVE')
+        receipt['binary_result'] = receipt.get('home_sol_binary_result', 0)
+    elif action == 'UBUBU_LAZY_FETCH':
+        receipt['task_state'] = receipt.get('ububu_task_state', 'ACTIVE')
+        receipt['binary_result'] = receipt.get('ububu_binary_result', 0)
+    elif action in {'THANOS_SNAP_META_TB', 'TESSERACT_Q6_META_LAZY_FETCH'}:
+        receipt['task_state'] = receipt.get('thanos_task_state', 'ACTIVE')
+        receipt['binary_result'] = receipt.get('thanos_binary_result', 0)
+    if rc != 0:
+        receipt['binary_result'] = 0
+        if receipt['task_state'] != 'CLOSED_TASK':
+            receipt['task_state'] = 'ACTIVE'
     receipt['returncode'] = rc
     receipt['finished_at'] = time.time()
     return receipt
