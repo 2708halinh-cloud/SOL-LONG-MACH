@@ -59,6 +59,7 @@ jobs:
           [void][scriptblock]::Create((Get-Content 'LOCAL_BRIDGE/bootstrap_once.ps1' -Raw))
           [void][scriptblock]::Create((Get-Content 'LOCAL_BRIDGE/install_from_windows.ps1' -Raw))
           [void][scriptblock]::Create((Get-Content 'LOCAL_BRIDGE/runtime/ggdv-sensorimotor-motor-bridge/scripts/autostart-sol.ps1' -Raw))
+          [void][scriptblock]::Create((Get-Content 'LOCAL_BRIDGE/setup-codex-local-mcp.ps1' -Raw))
       - name: Queue contract
         run: |
           python3 - <<'PY'
