@@ -66,9 +66,13 @@ if (-not (Test-Path -LiteralPath $configPath -PathType Leaf)) {
     throw "CODEX_CONFIG_FILE_NOT_FOUND_AFTER_ADD"
 }
 $configHash = (Get-FileHash -LiteralPath $configPath -Algorithm SHA256).Hash.ToLowerInvariant()
-$listHash = [Convert]::ToHexString(
-    [Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($after))
-).ToLowerInvariant()
+$sha256 = [Security.Cryptography.SHA256]::Create()
+try {
+    $listBytes = [Text.Encoding]::UTF8.GetBytes($after)
+    $listHash = ([BitConverter]::ToString($sha256.ComputeHash($listBytes))).Replace("-", "").ToLowerInvariant()
+} finally {
+    $sha256.Dispose()
+}
 
 $receiptDirectory = Join-Path $env:LOCALAPPDATA "GGDV\pc-access"
 New-Item -ItemType Directory -Path $receiptDirectory -Force | Out-Null
