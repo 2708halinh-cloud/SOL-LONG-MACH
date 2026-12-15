@@ -1,0 +1,14 @@
+{
+  "name": "search_workspace",
+  "description": "Tìm kiếm tài liệu trong workspace theo phạm vi được khai báo. Provider chưa xác thực trả AUTH_UNBOUND.",
+  "parameters": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["query", "scope"],
+    "properties": {
+      "query": { "type": "string", "minLength": 2 },
+      "scope": { "type": "string", "enum": ["drive", "mail", "chat"] },
+      "limit": { "type": "integer", "minimum": 1, "maximum": 40 }
+    }
+  }
+}

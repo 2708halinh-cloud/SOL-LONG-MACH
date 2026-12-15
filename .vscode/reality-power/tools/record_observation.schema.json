@@ -1,0 +1,19 @@
+{
+  "name": "record_observation",
+  "description": "Ghi một quan sát thành sự kiện append-only, kèm content hash và readback.",
+  "parameters": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["event_type", "payload"],
+    "properties": {
+      "event_type": {
+        "type": "string",
+        "enum": ["OBSERVATION_RECORDED", "SIMULATION_RECORDED", "CONVERSATION_CAPTURED"]
+      },
+      "payload": { "type": "object" },
+      "source_ref": { "type": "string" },
+      "event_time": { "type": "string", "format": "date-time" },
+      "provider_receipt": { "type": "string" }
+    }
+  }
+}

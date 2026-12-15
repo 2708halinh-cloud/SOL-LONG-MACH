@@ -1,0 +1,19 @@
+{
+  "schema": "SOL_AGENT_PLUGIN_TEMPLATE/1.0",
+  "name": "sol-reality-power-agent",
+  "entrypoint": "src/server.mjs",
+  "tools": ["search_workspace", "record_observation"],
+  "security": {
+    "default": "READ_ONLY_PLUS_APPEND_ONLY_LEDGER",
+    "destructive_actions": "DENY",
+    "secret_storage": "OS_SECURE_STORE_ONLY",
+    "truth_gate": "R-000"
+  },
+  "providers": {
+    "local_workspace": "CALLABLE",
+    "google_drive": "UNBOUND_UNTIL_PROVIDER_RECEIPT",
+    "mail": "AUTH_UNBOUND",
+    "chat": "AUTH_UNBOUND",
+    "firecrawl": "NOT_CONNECTED"
+  }
+}
