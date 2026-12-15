@@ -2,9 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import os from "node:os";
 import path from "node:path";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, rm } from "node:fs/promises";
 import { ContentAddressedStore } from "../src/content-addressed-store.mjs";
-import { EventStore } from "../src/event-store.mjs";
+import { EventStore, classifyStamp } from "../src/event-store.mjs";
 import { PowerCore } from "../src/power-core.mjs";
 import { RealityGate } from "../src/reality-gate.mjs";
 import { TemporalRAG } from "../src/temporal-rag.mjs";
@@ -43,6 +43,15 @@ test("event store appends chained, verifiable events and replays index projectio
   }
 });
 
+test("time stamp classes preserve OLD, LIVE and BETA semantics", () => {
+  const observedAt = "2026-12-15T10:00:00.000Z";
+  assert.equal(classifyStamp({eventTime:"2026-12-14T10:00:00.000Z",observedAt,providerReceipt:"receipt",readback:"PASS"}),"STAMP_OLD");
+  assert.equal(classifyStamp({eventTime:observedAt,observedAt,providerReceipt:"receipt",readback:"PASS"}),"STAMP_LIVE");
+  assert.equal(classifyStamp({eventTime:"2026-12-16T10:00:00.000Z",observedAt,futureScenario:true}),"STAMP_BETA");
+  assert.equal(classifyStamp({eventTime:"2026-12-16T10:00:00.000Z",observedAt,futureScenario:false}),"FUTURE_UNCLASSIFIED");
+  assert.equal(classifyStamp({eventTime:observedAt,observedAt,providerReceipt:"receipt"}),"CURRENT_UNVERIFIED");
+});
+
 test("PowerCore blocks destructive operations and permits append-only actions", () => {
   const power = new PowerCore();
   assert.equal(power.authorize("search_workspace").allowed, true);
@@ -76,6 +85,7 @@ test("TemporalRAG filters events by timestamp and marks lexical-only fallback", 
   });
   const result = rag.search("PowerCore", { from: "2025-12-31T00:00:00.000Z", to: "2026-01-02T00:00:00.000Z" });
   assert.equal(result.results.length, 1);
+  assert.equal(result.results[0].stamp, "STAMP_OLD");
   assert.equal(result.embedding_state, "NOT_BOUND_NO_EMBEDDINGS_CLAIMED");
 });
 

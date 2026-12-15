@@ -1,6 +1,6 @@
 {
   "name": "record_observation",
-  "description": "Ghi một quan sát thành sự kiện append-only, kèm content hash và readback.",
+  "description": "Ghi một quan sát thành sự kiện append-only, kèm content hash, provider receipt và readback.",
   "parameters": {
     "type": "object",
     "additionalProperties": false,
@@ -13,7 +13,9 @@
       "payload": { "type": "object" },
       "source_ref": { "type": "string" },
       "event_time": { "type": "string", "format": "date-time" },
-      "provider_receipt": { "type": "string" }
+      "provider_receipt": { "type": "string" },
+      "readback": { "type": "string", "enum": ["PASS", "FAIL"] },
+      "future_scenario": { "type": "boolean" }
     }
   }
 }

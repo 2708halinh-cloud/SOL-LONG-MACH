@@ -1,6 +1,7 @@
 import http from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { readFile } from "node:fs/promises";
 import { ContentAddressedStore } from "./content-addressed-store.mjs";
 import { EventStore } from "./event-store.mjs";
 import { PowerCore } from "./power-core.mjs";
@@ -11,10 +12,13 @@ import { WorkspaceSearch } from "./workspace-search.mjs";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const appRoot = path.resolve(here, "..");
 const dataRoot = path.join(appRoot, "data");
-const config = JSON.parse(await (await import("node:fs/promises")).readFile(path.join(appRoot, "agent.config.json"), "utf8"));
+const config = JSON.parse(await readFile(path.join(appRoot, "agent.config.json"), "utf8"));
 const cas = new ContentAddressedStore(path.join(dataRoot, "cas"));
 const events = new EventStore({ filePath: path.join(dataRoot, "events", "events.jsonl"), cas, actorId: config.agent_id });
-const power = new PowerCore(config.limits);
+const power = new PowerCore({
+  maxPayloadBytes: config.limits.max_event_payload_bytes,
+  maxEventsPerMinute: config.limits.max_events_per_minute
+});
 const reality = new RealityGate();
 const temporal = new TemporalRAG();
 const workspace = new WorkspaceSearch({
@@ -48,7 +52,9 @@ const tools = [{
       payload: { type: "object" },
       source_ref: { type: "string" },
       event_time: { type: "string", format: "date-time" },
-      provider_receipt: { type: "string" }
+      provider_receipt: { type: "string" },
+      readback: { type: "string", enum: ["PASS", "FAIL"] },
+      future_scenario: { type: "boolean" }
     }
   }
 }];
@@ -111,7 +117,9 @@ const server = http.createServer(async (request, response) => {
           payload: payload.payload,
           sourceRef: payload.source_ref || null,
           eventTime: payload.event_time || null,
-          providerReceipt: payload.provider_receipt || null
+          providerReceipt: payload.provider_receipt || null,
+          readback: payload.readback || null,
+          futureScenario: payload.future_scenario === true
         });
         return json(response, 201, { event, action_gate: auth });
       }

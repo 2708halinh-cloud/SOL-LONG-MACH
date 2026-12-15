@@ -73,7 +73,7 @@ export class EventStore {
     return events;
   }
 
-  async append({ type, payload, sourceRef = null, eventTime = null, providerReceipt = null, futureScenario = false }) {
+  async append({ type, payload, sourceRef = null, eventTime = null, providerReceipt = null, readback = null, futureScenario = false }) {
     if (!ALLOWED_EVENT_TYPES.has(type)) throw new Error("Event type is not allowed: " + type);
     const payloadBytes = Buffer.from(stableStringify(payload ?? {}), "utf8");
     const payloadRef = await this.cas.put(payloadBytes);
@@ -86,6 +86,7 @@ export class EventStore {
         eventTime: effectiveEventTime,
         observedAt,
         providerReceipt,
+        readback,
         futureScenario
       });
       const body = {
@@ -97,6 +98,7 @@ export class EventStore {
         event_time: effectiveEventTime,
         observed_at: observedAt,
         provider_receipt: providerReceipt,
+        readback,
         stamp,
         payload_ref: payloadRef,
         previous_event_hash: previous
@@ -128,12 +130,12 @@ export class EventStore {
   }
 }
 
-export function classifyStamp({ eventTime, observedAt, providerReceipt, futureScenario }) {
+export function classifyStamp({ eventTime, observedAt, providerReceipt, readback, futureScenario }) {
   const eventMs = Date.parse(eventTime);
   const observedMs = Date.parse(observedAt);
   if (!Number.isFinite(eventMs) || !Number.isFinite(observedMs)) return "TIME_UNRESOLVED";
   if (eventMs > observedMs) return futureScenario ? "STAMP_BETA" : "FUTURE_UNCLASSIFIED";
-  if (providerReceipt) return "STAMP_LIVE";
   if (eventMs < observedMs) return "STAMP_OLD";
+  if (providerReceipt && readback === "PASS") return "STAMP_LIVE";
   return "CURRENT_UNVERIFIED";
 }
