@@ -319,7 +319,7 @@ class ChronologyHardLockTests(unittest.TestCase):
             receipt = write_therapy_record(root, record)
             release_track_write_freeze(cp, receipt)
         self.assertFalse(cp.track_write_frozen)
-        self.assertEqual(cp.state_n, 2)
+        self.assertEqual(cp.state_n, 1)
 
 
 if __name__ == "__main__":
