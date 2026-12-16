@@ -101,6 +101,17 @@ def inspect_output(packet: Mapping[str, Any]) -> Decision:
             return Decision(False, "USE_ALTERNATE_CALLABLE_EDGE",
                             ("CALLABLE_EDGE_REMAINS",))
 
+    if packet.get("phase") == "PRE_TOOL" and packet.get("operational_task_open") is True:
+        from runtime.operational_reasoning_kernel import check_reasoning_kernel
+        kernel_check = check_reasoning_kernel(
+            str(packet.get("pre_action_text", "")),
+            phase="PRE_TOOL",
+            technical_task_open=True,
+        )
+        if kernel_check.startswith("FAIL:"):
+            return Decision(False, "RUN_OPERATIONAL_RULE_CAUSAL_EVALUATOR",
+                            ("OAI_RLHF_PRE_EVALUATION_BIAS",))
+
     kind = packet.get("type")
     if kind not in ("DIALOGUE", "OP_PROGRESS", "OP_ACTION", "OP_RESULT"):
         return Decision(False, "VALIDATE_PACKET_TYPE", ("INVALID_PACKET_TYPE",))
