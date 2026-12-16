@@ -118,7 +118,9 @@ def validate_capability_matrix(manifest: object) -> dict[str, Any]:
 
 
 def next_callable_edge(manifest: object, tried: set[str] | None = None) -> str | None:
-    """Return an actual callable edge from an executor-sourced scan."""
+    """Return an actual callable edge only from a complete, hash-verified scan."""
+    if not validate_capability_matrix(manifest)["valid"]:
+        return None
     if not isinstance(manifest, Mapping) or manifest.get("source") != EXECUTOR_SOURCE:
         return None
     already = tried or set()
