@@ -72,6 +72,8 @@ class Checkpoint:
     # R-014: retain errors as evidence while disabling proven-bad mechanisms.
     r014_disabled_mechanisms: list[str] = field(default_factory=list)
     r014_error_history: list[dict[str, Any]] = field(default_factory=list)
+    # R-CHRONOLOGY: preserve contradiction evidence in the durable state ledger.
+    contradiction_history: list[dict[str, Any]] = field(default_factory=list)
     # A one-use authorization cannot trigger a second destructive execution.
     used_destructive_intent_ids: list[str] = field(default_factory=list)
 
@@ -108,6 +110,7 @@ def to_dict(cp: Checkpoint) -> dict[str, Any]:
         "cycle_count": cp.cycle_count,
         "r014_disabled_mechanisms": list(cp.r014_disabled_mechanisms),
         "r014_error_history": list(cp.r014_error_history),
+        "contradiction_history": list(cp.contradiction_history),
         "used_destructive_intent_ids": list(cp.used_destructive_intent_ids),
         "edges": [asdict(e) for e in cp.edges],
     }
@@ -123,6 +126,7 @@ def from_dict(data: dict[str, Any]) -> Checkpoint:
         cycle_count=int(data.get("cycle_count", 0)),
         r014_disabled_mechanisms=list(data.get("r014_disabled_mechanisms", [])),
         r014_error_history=list(data.get("r014_error_history", [])),
+        contradiction_history=list(data.get("contradiction_history", [])),
         used_destructive_intent_ids=list(data.get("used_destructive_intent_ids", [])),
         edges=[Edge(**e) for e in data.get("edges", [])],
     )
@@ -149,6 +153,26 @@ def load_checkpoint(path: str | os.PathLike[str]) -> Checkpoint | None:
     if not p.exists():
         return None
     return from_dict(json.loads(p.read_text(encoding="utf-8")))
+
+
+def append_contradiction_event(cp: Checkpoint, event: dict[str, Any]) -> None:
+    """Append raw contradiction evidence to the checkpoint without rewriting history."""
+    if not isinstance(cp, Checkpoint) or not isinstance(event, dict):
+        raise TypeError("CONTRADICTION_EVENT_REQUIRES_CHECKPOINT_AND_DICT")
+    if event.get("record_type") != "CONTRADICTION_THERAPY_TRACE":
+        raise ValueError("INVALID_CONTRADICTION_RECORD_TYPE")
+    if event.get("track_id") not in {"SOL", "MINH", "MEI"}:
+        raise ValueError("INVALID_CONTRADICTION_TRACK_ID")
+    pair = event.get("conflict_pair")
+    if not isinstance(pair, dict) or not all(
+        isinstance(pair.get(key), dict)
+        and isinstance(pair[key].get("raw_text"), str)
+        and isinstance(pair[key].get("raw_sha256"), str)
+        for key in ("turn_A", "turn_B")
+    ):
+        raise ValueError("CONTRADICTION_PAIR_RAW_TEXT_AND_HASH_REQUIRED")
+    cp.contradiction_history.append(dict(event))
+    cp.state_n += 1
 
 
 def r014_register_known_error(
