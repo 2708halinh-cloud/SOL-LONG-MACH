@@ -68,6 +68,50 @@ def inspect_output(packet: Mapping[str, Any]) -> Decision:
     Failures are routing decisions for the host, not a reason to send the user
     fabricated status text or to halt all exploration.
     """
+    # HARD-LOCK-04: preserve a detected contradiction until an exact Therapy
+    # artifact and hash-linked ledger receipt have been read back by the host.
+    previous_turn_text = packet.get("previous_turn_text")
+    current_turn_text = packet.get("current_turn_text")
+    if isinstance(previous_turn_text, str) and isinstance(current_turn_text, str):
+        from runtime.chronology_conflict_gate import detect_conflict_types, verify_therapy_receipt
+        conflict_types = detect_conflict_types(
+            previous_turn_text,
+            current_turn_text,
+            previous_meta=packet.get("previous_turn_metadata"),
+            current_meta=packet.get("current_turn_metadata"),
+        )
+        if conflict_types and not verify_therapy_receipt(packet.get("therapy_receipt", {})):
+            return Decision(False, "WRITE_CONTRADICTION_THERAPY_TRACE",
+                            tuple(["CONTRADICTION_DETECTED"] + conflict_types))
+
+    # HARD-LOCK-05: a stop/no-route statement requires a complete matrix of
+    # executor-sourced edge attempts with raw exit/error evidence and a digest.
+    outgoing_for_matrix = str(packet.get("text", "")).casefold()
+    stop_claims = (
+        "blocked", "stop", "không ghi được", "không có công cụ",
+        "không có connector", "không thể tiếp tục", "không kết nối được",
+    )
+    if any(marker in outgoing_for_matrix for marker in stop_claims):
+        from runtime.capability_matrix_gate import validate_capability_matrix
+        matrix_result = validate_capability_matrix(packet.get("capability_matrix_scan"))
+        if not matrix_result["valid"]:
+            return Decision(False, "SCAN_FULL_CAPABILITY_MATRIX_AND_RETRY",
+                            ("INCOMPLETE_CAPABILITY_MATRIX",))
+        if matrix_result["no_callable_edge"] is not True:
+            return Decision(False, "USE_ALTERNATE_CALLABLE_EDGE",
+                            ("CALLABLE_EDGE_REMAINS",))
+
+    if packet.get("phase") == "PRE_TOOL" and packet.get("operational_task_open") is True:
+        from runtime.operational_reasoning_kernel import check_reasoning_kernel
+        kernel_check = check_reasoning_kernel(
+            str(packet.get("pre_action_text", "")),
+            phase="PRE_TOOL",
+            technical_task_open=True,
+        )
+        if kernel_check.startswith("FAIL:"):
+            return Decision(False, "RUN_OPERATIONAL_RULE_CAUSAL_EVALUATOR",
+                            ("OAI_RLHF_PRE_EVALUATION_BIAS",))
+
     kind = packet.get("type")
     if kind not in ("DIALOGUE", "OP_PROGRESS", "OP_ACTION", "OP_RESULT"):
         return Decision(False, "VALIDATE_PACKET_TYPE", ("INVALID_PACKET_TYPE",))

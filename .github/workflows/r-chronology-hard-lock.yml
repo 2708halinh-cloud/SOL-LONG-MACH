@@ -1,0 +1,47 @@
+name: R-CHRONOLOGY Hard-Lock Regression
+
+on:
+  push:
+    branches: [r-chronology-hard-lock-04-05]
+    paths:
+      - "runtime/chronology_conflict_gate.py"
+      - "runtime/capability_matrix_gate.py"
+      - "runtime/continuity_guard.py"
+      - "runtime/ggdv_response_gate.py"
+      - "runtime/operational_reasoning_kernel.py"
+      - "tools/write_therapy_conflict.py"
+      - "tests/test_chronology_hard_lock.py"
+      - ".github/workflows/r-chronology-hard-lock.yml"
+  pull_request:
+    paths:
+      - "runtime/chronology_conflict_gate.py"
+      - "runtime/capability_matrix_gate.py"
+      - "runtime/continuity_guard.py"
+      - "runtime/ggdv_response_gate.py"
+      - "runtime/operational_reasoning_kernel.py"
+      - "tests/test_chronology_hard_lock.py"
+      - ".github/workflows/r-chronology-hard-lock.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  chronology-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile hard-lock runtime and tests
+        run: >-
+          python -m py_compile
+          runtime/chronology_conflict_gate.py
+          runtime/capability_matrix_gate.py
+          runtime/continuity_guard.py
+          runtime/ggdv_response_gate.py
+          runtime/operational_reasoning_kernel.py
+          tools/write_therapy_conflict.py
+          tests/test_chronology_hard_lock.py
+      - name: Run R-CHRONOLOGY regression suite
+        run: python -m unittest tests.test_chronology_hard_lock -v
