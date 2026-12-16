@@ -364,6 +364,7 @@ def write_therapy_record(therapy_root: str | os.PathLike[str], record: Mapping[s
             "tool_call_id": ledger_entry["tool_call_id"],
             "readback_ok": True,
             "ledger_readback_ok": True,
+            "record": item,
         }
 
 
@@ -399,3 +400,94 @@ def verify_therapy_receipt(receipt: Mapping[str, Any]) -> bool:
         )
     except (OSError, ValueError, KeyError, json.JSONDecodeError):
         return False
+
+
+def execute_conflict_pipeline(
+    *,
+    checkpoint: Any,
+    checkpoint_path: str | os.PathLike[str],
+    therapy_root: str | os.PathLike[str],
+    track_id: str,
+    device_id: str,
+    n_plus: int,
+    previous_turn: Mapping[str, Any],
+    current_turn: Mapping[str, Any],
+    machine_events: Iterable[Mapping[str, Any]],
+    x_prev_hash: str | None = None,
+    timestamp: str | None = None,
+    therapy_impact: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Freeze writes, persist the state, write Therapy, verify both, then advance N+1.
+
+    Exceptions from the exact OS/provider operation are deliberately allowed to
+    propagate unchanged. A failed Therapy write leaves the persisted checkpoint
+    frozen and does not advance state_n.
+    """
+    from runtime.continuity_guard import (
+        Checkpoint,
+        append_contradiction_event,
+        load_checkpoint,
+        release_track_write_freeze,
+        save_checkpoint,
+    )
+
+    if not isinstance(checkpoint, Checkpoint):
+        raise TypeError("DURABLE_CHECKPOINT_REQUIRED")
+    checkpoint_file = Path(checkpoint_path)
+    record = build_conflict_record(
+        track_id=track_id,
+        device_id=device_id,
+        n_plus=n_plus,
+        previous_turn=previous_turn,
+        current_turn=current_turn,
+        machine_events=machine_events,
+        x_prev_hash=x_prev_hash,
+        timestamp=timestamp,
+        therapy_impact=therapy_impact,
+    )
+
+    # Phase 1: freeze non-Therapy writes and durably preserve the exact pair.
+    append_contradiction_event(checkpoint, record)
+    save_checkpoint(checkpoint_file, checkpoint)
+    frozen_bytes = checkpoint_file.read_bytes()
+    frozen_sha = sha256_bytes(frozen_bytes)
+    frozen_readback = load_checkpoint(checkpoint_file)
+    if (
+        frozen_readback is None
+        or not frozen_readback.track_write_frozen
+        or not frozen_readback.contradiction_history
+        or frozen_readback.contradiction_history[-1].get("conflict_pair") != record.get("conflict_pair")
+    ):
+        raise OSError("STATE_LEDGER_FREEZE_READBACK_MISMATCH")
+
+    # Phase 2: exact Therapy target write + ledger append + provider-independent readback.
+    receipt = write_therapy_record(therapy_root, record)
+    if not verify_therapy_receipt(receipt):
+        raise OSError("THERAPY_RECEIPT_VERIFICATION_FAILED")
+
+    # Phase 3: update checkpoint only after the Therapy receipt is verified.
+    checkpoint.contradiction_history[-1] = receipt["record"]
+    release_track_write_freeze(checkpoint, receipt)
+    save_checkpoint(checkpoint_file, checkpoint)
+    final_bytes = checkpoint_file.read_bytes()
+    final_sha = sha256_bytes(final_bytes)
+    final_readback = load_checkpoint(checkpoint_file)
+    if (
+        final_readback is None
+        or final_readback.track_write_frozen
+        or final_readback.state_n != checkpoint.state_n
+        or not final_readback.contradiction_history
+        or final_readback.contradiction_history[-1].get("status") != "TRACED_AND_STORED"
+    ):
+        raise OSError("STATE_LEDGER_FINAL_READBACK_MISMATCH")
+
+    return {
+        **receipt,
+        "state_ledger_path": str(checkpoint_file),
+        "state_ledger_frozen_sha256": frozen_sha,
+        "state_ledger_final_sha256": final_sha,
+        "state_ledger_readback_ok": True,
+        "state_n_plus": final_readback.state_n,
+        "track_write_frozen": final_readback.track_write_frozen,
+        "readback_ok": True,
+    }
