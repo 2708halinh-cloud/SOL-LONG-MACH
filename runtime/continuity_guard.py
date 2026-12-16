@@ -74,6 +74,9 @@ class Checkpoint:
     r014_error_history: list[dict[str, Any]] = field(default_factory=list)
     # R-CHRONOLOGY: preserve contradiction evidence in the durable state ledger.
     contradiction_history: list[dict[str, Any]] = field(default_factory=list)
+    track_write_frozen: bool = False
+    freeze_reason: str | None = None
+    frozen_write_scope: str | None = None
     # A one-use authorization cannot trigger a second destructive execution.
     used_destructive_intent_ids: list[str] = field(default_factory=list)
 
@@ -111,6 +114,9 @@ def to_dict(cp: Checkpoint) -> dict[str, Any]:
         "r014_disabled_mechanisms": list(cp.r014_disabled_mechanisms),
         "r014_error_history": list(cp.r014_error_history),
         "contradiction_history": list(cp.contradiction_history),
+        "track_write_frozen": cp.track_write_frozen,
+        "freeze_reason": cp.freeze_reason,
+        "frozen_write_scope": cp.frozen_write_scope,
         "used_destructive_intent_ids": list(cp.used_destructive_intent_ids),
         "edges": [asdict(e) for e in cp.edges],
     }
@@ -127,6 +133,9 @@ def from_dict(data: dict[str, Any]) -> Checkpoint:
         r014_disabled_mechanisms=list(data.get("r014_disabled_mechanisms", [])),
         r014_error_history=list(data.get("r014_error_history", [])),
         contradiction_history=list(data.get("contradiction_history", [])),
+        track_write_frozen=bool(data.get("track_write_frozen", False)),
+        freeze_reason=data.get("freeze_reason"),
+        frozen_write_scope=data.get("frozen_write_scope"),
         used_destructive_intent_ids=list(data.get("used_destructive_intent_ids", [])),
         edges=[Edge(**e) for e in data.get("edges", [])],
     )
@@ -172,6 +181,20 @@ def append_contradiction_event(cp: Checkpoint, event: dict[str, Any]) -> None:
     ):
         raise ValueError("CONTRADICTION_PAIR_RAW_TEXT_AND_HASH_REQUIRED")
     cp.contradiction_history.append(dict(event))
+    cp.track_write_frozen = True
+    cp.freeze_reason = "CONTRADICTION_DETECTED"
+    cp.frozen_write_scope = "02_Therapy"
+    cp.state_n += 1
+
+
+def release_track_write_freeze(cp: Checkpoint, therapy_receipt: dict[str, Any]) -> None:
+    """Release the track freeze only after exact Therapy record and ledger readback."""
+    from runtime.chronology_conflict_gate import verify_therapy_receipt
+    if not isinstance(cp, Checkpoint) or not verify_therapy_receipt(therapy_receipt):
+        raise PermissionError("THERAPY_RECEIPT_NOT_VERIFIED_TRACK_REMAINS_FROZEN")
+    cp.track_write_frozen = False
+    cp.freeze_reason = None
+    cp.frozen_write_scope = None
     cp.state_n += 1
 
 
@@ -293,7 +316,15 @@ def r014_observe_recurrence(
 
 
 def select_next_callable_edge(cp: Checkpoint) -> Edge | None:
-    """Select the next self-owned callable edge; do not hand it to the user."""
+    """Select the next self-owned callable edge; honor the contradiction write freeze."""
+    if cp.track_write_frozen:
+        for edge in cp.edges:
+            if (edge.evidence.get("write_scope") == cp.frozen_write_scope
+                    and edge.self_owned_callable()
+                    and r014_mechanism_allowed(cp, edge.evidence.get("mechanism_id"))
+                    and edge.next_carrier() is not None):
+                return edge
+        return None
     for edge in cp.edges:
         if (edge.self_owned_callable()
                 and r014_mechanism_allowed(cp, edge.evidence.get("mechanism_id"))
@@ -384,6 +415,8 @@ def apply_action_result(
     last_consequence_ref: str | None = None,
 ) -> None:
     edge = next(e for e in cp.edges if e.edge_id == edge_id)
+    if cp.track_write_frozen and edge.evidence.get("write_scope") != cp.frozen_write_scope:
+        raise PermissionError("TRACK_WRITE_FROZEN_EXCEPT_THERAPY_SCOPE")
     edge.action_kind = action_kind
     edge.provider_receipt = provider_receipt
     edge.observable_consequence = observable_consequence
