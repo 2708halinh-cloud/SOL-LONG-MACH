@@ -262,7 +262,7 @@ def _validated_ledger_chain(stream) -> str | None:
         unsigned.pop("entry_sha256", None)
         canonical = (
             json.dumps(unsigned, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
-            + "\\n"
+            + "\n"
         ).encode("utf-8")
         if sha256_bytes(canonical) != supplied_hash:
             raise OSError(f"THERAPY_LEDGER_ENTRY_HASH_MISMATCH:{index}")
@@ -376,7 +376,7 @@ def verify_therapy_receipt(receipt: Mapping[str, Any]) -> bool:
     ledger = Path(str(receipt.get("ledger_path", "")))
     if "02_therapy" not in {part.casefold() for part in artifact.parts}:
         return False
-    if ledger.name != "therapy_ledger.jsonl" or ledger.parent != artifact.parents[1]:
+    if ledger.name != "therapy_ledger.jsonl" or len(artifact.parents) < 3 or ledger.parent != artifact.parents[2]:
         return False
     try:
         raw = artifact.read_bytes()
