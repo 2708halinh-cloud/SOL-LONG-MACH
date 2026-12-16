@@ -217,7 +217,7 @@ def build_conflict_record(
         "root_cause_category": category,
         "root_cause_evidence": root_evidence,
         "therapy_impact": dict(therapy_impact or {}),
-        "status": "TRACED_AND_STORED",
+        "status": "BLOCKED_HARD",
     }
 
 
@@ -245,14 +245,29 @@ def _ledger_lock(ledger_path: Path):
                 fcntl.flock(stream.fileno(), fcntl.LOCK_UN)
 
 
-def _last_ledger_hash(stream) -> str | None:
+def _validated_ledger_chain(stream) -> str | None:
+    """Validate every existing ledger entry and return the last verified link."""
     stream.seek(0)
     lines = [line for line in stream.read().splitlines() if line.strip()]
-    if not lines:
-        return None
-    last = json.loads(lines[-1].decode("utf-8"))
-    value = last.get("entry_sha256")
-    return value if isinstance(value, str) and re.fullmatch(r"[0-9a-f]{64}", value) else None
+    expected_prev = None
+    for index, line in enumerate(lines):
+        row = json.loads(line.decode("utf-8"))
+        supplied_prev = row.get("prev_hash")
+        if supplied_prev != expected_prev:
+            raise OSError(f"THERAPY_LEDGER_PREV_HASH_MISMATCH:{index}")
+        supplied_hash = row.get("entry_sha256")
+        if not isinstance(supplied_hash, str) or not re.fullmatch(r"[0-9a-f]{64}", supplied_hash):
+            raise OSError(f"THERAPY_LEDGER_ENTRY_HASH_MISSING:{index}")
+        unsigned = dict(row)
+        unsigned.pop("entry_sha256", None)
+        canonical = (
+            json.dumps(unsigned, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+            + "\\n"
+        ).encode("utf-8")
+        if sha256_bytes(canonical) != supplied_hash:
+            raise OSError(f"THERAPY_LEDGER_ENTRY_HASH_MISMATCH:{index}")
+        expected_prev = supplied_hash
+    return expected_prev
 
 
 def write_therapy_record(therapy_root: str | os.PathLike[str], record: Mapping[str, Any]) -> dict[str, Any]:
@@ -288,11 +303,17 @@ def write_therapy_record(therapy_root: str | os.PathLike[str], record: Mapping[s
     )
     target = root / relative_record
     target.parent.mkdir(parents=True, exist_ok=True)
+    resolved_target_parent = target.parent.resolve(strict=True)
+    if resolved_target_parent != root and root not in resolved_target_parent.parents:
+        raise OSError("THERAPY_TARGET_ESCAPES_AUTHORIZED_ROOT")
+    if target.exists() or target.is_symlink():
+        raise FileExistsError(str(target))
     ledger = root / "therapy_ledger.jsonl"
 
     with _ledger_lock(ledger) as stream:
-        prev_hash = _last_ledger_hash(stream)
+        prev_hash = _validated_ledger_chain(stream)
         item["x_prev_hash"] = prev_hash
+        item["status"] = "TRACED_AND_STORED"
         payload = (json.dumps(item, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode("utf-8")
         digest = sha256_bytes(payload)
 
@@ -354,6 +375,8 @@ def verify_therapy_receipt(receipt: Mapping[str, Any]) -> bool:
     artifact = Path(str(receipt.get("artifact_path", "")))
     ledger = Path(str(receipt.get("ledger_path", "")))
     if "02_therapy" not in {part.casefold() for part in artifact.parts}:
+        return False
+    if ledger.name != "therapy_ledger.jsonl" or ledger.parent != artifact.parents[1]:
         return False
     try:
         raw = artifact.read_bytes()
