@@ -9,6 +9,7 @@ on:
       - "runtime/continuity_guard.py"
       - "runtime/ggdv_response_gate.py"
       - "runtime/operational_reasoning_kernel.py"
+      - "tools/write_therapy_conflict.py"
       - "tests/test_chronology_hard_lock.py"
       - ".github/workflows/r-chronology-hard-lock.yml"
   pull_request:
@@ -40,6 +41,7 @@ jobs:
           runtime/continuity_guard.py
           runtime/ggdv_response_gate.py
           runtime/operational_reasoning_kernel.py
+          tools/write_therapy_conflict.py
           tests/test_chronology_hard_lock.py
       - name: Run R-CHRONOLOGY regression suite
         run: python -m unittest tests.test_chronology_hard_lock -v
