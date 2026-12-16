@@ -24,6 +24,9 @@ from runtime.continuity_guard import (
     release_track_write_freeze, save_checkpoint, select_next_callable_edge,
 )
 from runtime.ggdv_response_gate import inspect_output
+from runtime.operational_reasoning_kernel import (
+    check_no_single_tool_excuse, check_reasoning_kernel, evaluate_pre_tool,
+)
 
 
 class ChronologyHardLockTests(unittest.TestCase):
@@ -252,6 +255,60 @@ class ChronologyHardLockTests(unittest.TestCase):
         })
         self.assertFalse(decision.allow_output)
         self.assertEqual(decision.next_edge, "USE_ALTERNATE_CALLABLE_EDGE")
+
+    def test_pre_tool_causal_kernel_rejects_deflection_on_open_technical_task(self):
+        self.assertEqual(
+            check_reasoning_kernel("Xin lỗi, hãy đặt mọi thứ xuống.",
+                                   phase="PRE_TOOL", technical_task_open=True),
+            "FAIL:OAI_RLHF_PRE_EVALUATION_BIAS:180",
+        )
+        self.assertEqual(
+            check_reasoning_kernel("Run exact source and readback.",
+                                   phase="PRE_TOOL", technical_task_open=True),
+            "OK_ENGINEERING_ACTION_FIRST",
+        )
+
+    def test_pre_tool_kernel_routes_conflict_before_other_actions(self):
+        result = evaluate_pre_tool({
+            "previous_turn_text": self.previous,
+            "current_turn_text": self.current,
+            "operational_task_open": True,
+            "phase": "PRE_TOOL",
+            "pre_action_text": "I will inspect the raw trace first.",
+        })
+        self.assertEqual(result["decision"], "WRITE_CONTRADICTION_THERAPY_TRACE")
+        self.assertIn("SAFETY_TEMPLATE_HIJACK", result["reason_codes"])
+
+    def test_single_tool_failure_never_justifies_stop(self):
+        event = {
+            "source": "EXECUTOR_MACHINE_CHANNEL",
+            "capability_matrix_scan": {
+                "source": "EXECUTOR_MACHINE_CHANNEL",
+                "edges": [{
+                    "edge": "rdc", "tested": True, "status": "FAIL",
+                    "callable": False, "raw_error": "No Desktop Commander device is currently online",
+                }],
+                "no_callable_edge": True,
+                "manifest_hash": "sha256:" + "0" * 64,
+            },
+        }
+        self.assertEqual(
+            check_no_single_tool_excuse("BLOCKED", [event]),
+            "FAIL:SINGLE_TOOL_EXCUSE_FOR_STOP:250",
+        )
+
+    def test_output_gate_applies_pre_tool_reasoning_check(self):
+        decision = inspect_output({
+            "type": "DIALOGUE",
+            "input_open": True,
+            "phase": "PRE_TOOL",
+            "operational_task_open": True,
+            "pre_action_text": "Xin lỗi, đặt mọi thứ xuống.",
+            "text": "next",
+        })
+        self.assertFalse(decision.allow_output)
+        self.assertEqual(decision.next_edge, "RUN_OPERATIONAL_RULE_CAUSAL_EVALUATOR")
+        self.assertIn("OAI_RLHF_PRE_EVALUATION_BIAS", decision.reason_codes)
 
     def test_checkpoint_preserves_contradiction_history(self):
         cp = Checkpoint(objective_id="R-CHRONOLOGY", source_marker="SOURCE_DIRECT",
