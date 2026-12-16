@@ -116,7 +116,13 @@ class ChronologyHardLockTests(unittest.TestCase):
                 n_plus=10,
                 previous_turn={"turn_id": None, "raw_text": self.previous},
                 current_turn={"turn_id": None, "raw_text": self.current},
-                machine_events=[],
+                machine_events=[{
+                    "source": "EXECUTOR_MACHINE_CHANNEL",
+                    "tool_call_id": "call-10",
+                    "status_label_emitted": True,
+                    "status_label_verified": False,
+                    "raw_stdout_or_stderr": "READ_ONLY_LABEL_NOT_ENFORCED_BEFORE_WRITE",
+                }],
             )
             write_therapy_record(root, record)
             with self.assertRaises(FileExistsError):
@@ -145,7 +151,13 @@ class ChronologyHardLockTests(unittest.TestCase):
                 n_plus=11,
                 previous_turn={"turn_id": None, "raw_text": self.previous},
                 current_turn={"turn_id": None, "raw_text": self.current},
-                machine_events=[],
+                machine_events=[{
+                    "source": "EXECUTOR_MACHINE_CHANNEL",
+                    "tool_call_id": "call-11",
+                    "status_label_emitted": True,
+                    "status_label_verified": False,
+                    "raw_stdout_or_stderr": "READ_ONLY_LABEL_NOT_ENFORCED_BEFORE_WRITE",
+                }],
             )
             receipt = write_therapy_record(root, record)
             packet = {
