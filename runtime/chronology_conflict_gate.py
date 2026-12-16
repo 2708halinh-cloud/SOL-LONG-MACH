@@ -15,6 +15,7 @@ from typing import Any, Iterable, Mapping
 import json
 import os
 import re
+from io import BytesIO
 
 CONFLICT_TYPES = frozenset({
     "STATE_CONFLICT",
@@ -382,9 +383,11 @@ def verify_therapy_receipt(receipt: Mapping[str, Any]) -> bool:
         raw = artifact.read_bytes()
         if sha256_bytes(raw) != receipt.get("artifact_sha256"):
             return False
+        ledger_bytes = ledger.read_bytes()
+        _validated_ledger_chain(BytesIO(ledger_bytes))
         rows = [
             json.loads(line.decode("utf-8"))
-            for line in ledger.read_bytes().splitlines()
+            for line in ledger_bytes.splitlines()
             if line.strip()
         ]
         return any(
