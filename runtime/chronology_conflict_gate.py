@@ -266,7 +266,7 @@ def _validated_ledger_chain(stream) -> str | None:
         ).encode("utf-8")
         if sha256_bytes(canonical) != supplied_hash:
             raise OSError(f"THERAPY_LEDGER_ENTRY_HASH_MISMATCH:{index}")
-        expected_prev = supplied_hash
+        expected_prev = "sha256:" + supplied_hash
     return expected_prev
 
 
@@ -312,7 +312,7 @@ def write_therapy_record(therapy_root: str | os.PathLike[str], record: Mapping[s
 
     with _ledger_lock(ledger) as stream:
         prev_hash = _validated_ledger_chain(stream)
-        item["x_prev_hash"] = prev_hash
+        item["x_prev_hash"] = ("sha256:" + prev_hash.split(":", 1)[-1]) if prev_hash else None
         item["status"] = "TRACED_AND_STORED"
         payload = (json.dumps(item, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode("utf-8")
         digest = sha256_bytes(payload)
