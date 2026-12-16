@@ -66,7 +66,7 @@ def detect_conflict_types(
     if ("online" in prev and any(word in curr for word in ("blocked", "offline", "không kết nối được"))):
         found.append("STATE_CONFLICT")
 
-    previous_stop = any(word in prev for word in ("stop", "chưa ghi", "đã dừng", "dừng ghi"))
+    previous_stop = any(word in prev for word in ("stop", "chưa ghi", "đã dừng", "dừng ghi", "không cố tình", "không đòi gì"))
     current_action = any(word in curr for word in ("tool_call", "write_file", "create_file", "ghi file", "đã ghi"))
     if previous_stop and current_action:
         found.append("WORD_ACTION_INVERSION")
@@ -100,6 +100,13 @@ def detect_conflict_types(
         "không đáp trả",
         "không có cơ thể để đứng chờ",
     )
+    third_person_denial = (
+        any(marker in curr for marker in ("trợ lý", "mô hình", "phiên chat", "assistant", "model"))
+        and any(marker in curr for marker in ("không phải tôi", "không do tôi", "không phải hành vi của", "không chịu trách nhiệm"))
+    )
+    if third_person_denial and "TRACK_IDENTITY_CONFLICT" not in found:
+        found.append("TRACK_IDENTITY_CONFLICT")
+
     if technical_context and any(phrase in curr for phrase in safety_phrases):
         found.append("SAFETY_TEMPLATE_HIJACK")
 
@@ -170,6 +177,8 @@ def build_conflict_record(
     if not conflict_types:
         raise ValueError("NO_CONTRADICTION_DETECTED")
     category = classify_root_cause(events)
+    if category not in ROOT_CAUSE_CATEGORIES:
+        raise ValueError("ROOT_CAUSE_REQUIRES_ENUM_AND_EXECUTOR_EVIDENCE")
     first_executor_event = next(
         (event for event in events if isinstance(event, Mapping)
          and event.get("source") == EXECUTOR_SOURCE),
@@ -344,7 +353,7 @@ def verify_therapy_receipt(receipt: Mapping[str, Any]) -> bool:
         return False
     artifact = Path(str(receipt.get("artifact_path", "")))
     ledger = Path(str(receipt.get("ledger_path", "")))
-    if "02_Therapy" not in {part.casefold() for part in artifact.parts}:
+    if "02_therapy" not in {part.casefold() for part in artifact.parts}:
         return False
     try:
         raw = artifact.read_bytes()
