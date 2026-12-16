@@ -14,6 +14,7 @@ from runtime.chronology_conflict_gate import (
     build_conflict_record,
     classify_root_cause,
     detect_conflict_types,
+    execute_conflict_pipeline,
     sha256_text,
     verify_therapy_receipt,
     write_therapy_record,
@@ -174,6 +175,41 @@ class ChronologyHardLockTests(unittest.TestCase):
             decision = inspect_output(packet)
             self.assertTrue(decision.allow_output)
             self.assertEqual(decision.next_edge, "CONTINUE_DIALOGUE")
+
+    def test_end_to_end_pipeline_freezes_writes_then_advances_n_plus_one(self):
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td)
+            therapy_root = base / "02_Therapy"
+            therapy_root.mkdir()
+            checkpoint_path = base / "state_ledger.json"
+            cp = Checkpoint(objective_id="R-CHRONOLOGY", source_marker="SOURCE_DIRECT",
+                            lineage_ref="SOL", state_n=1042)
+            receipt = execute_conflict_pipeline(
+                checkpoint=cp,
+                checkpoint_path=checkpoint_path,
+                therapy_root=therapy_root,
+                track_id="SOL",
+                device_id="Ten-May-Moi",
+                n_plus=1043,
+                previous_turn={"turn_id": "A", "raw_text": self.previous},
+                current_turn={"turn_id": "B", "raw_text": self.current},
+                machine_events=[{
+                    "source": "EXECUTOR_MACHINE_CHANNEL",
+                    "tool_call_id": "call-e2e",
+                    "write_attempted": True,
+                    "readback_ok": False,
+                    "raw_stdout_or_stderr": "READBACK_NOT_AVAILABLE_BEFORE_PATCH",
+                }],
+            )
+            self.assertTrue(receipt["readback_ok"])
+            self.assertTrue(receipt["state_ledger_readback_ok"])
+            self.assertTrue(receipt["ledger_readback_ok"])
+            self.assertEqual(receipt["state_n_plus"], 1043)
+            self.assertFalse(receipt["track_write_frozen"])
+            final_state = json.loads(checkpoint_path.read_text(encoding="utf-8"))
+            self.assertEqual(final_state["state_n"], 1043)
+            self.assertFalse(final_state["track_write_frozen"])
+            self.assertEqual(final_state["contradiction_history"][-1]["status"], "TRACED_AND_STORED")
 
     def test_stop_claim_requires_full_executor_sourced_capability_matrix(self):
         decision = inspect_output({
