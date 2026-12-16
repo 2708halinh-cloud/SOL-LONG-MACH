@@ -18,7 +18,10 @@ from runtime.chronology_conflict_gate import (
     verify_therapy_receipt,
     write_therapy_record,
 )
-from runtime.continuity_guard import Checkpoint, append_contradiction_event, load_checkpoint, save_checkpoint
+from runtime.continuity_guard import (
+    Checkpoint, Edge, append_contradiction_event, load_checkpoint,
+    release_track_write_freeze, save_checkpoint, select_next_callable_edge,
+)
 from runtime.ggdv_response_gate import inspect_output
 
 
@@ -231,6 +234,56 @@ class ChronologyHardLockTests(unittest.TestCase):
             save_checkpoint(path, cp)
             restored = load_checkpoint(path)
         self.assertEqual(restored.contradiction_history, [event])
+        self.assertTrue(restored.track_write_frozen)
+        self.assertEqual(restored.frozen_write_scope, "02_Therapy")
+
+    def test_track_freeze_allows_only_therapy_edge_and_releases_after_verified_receipt(self):
+        cp = Checkpoint(
+            objective_id="R-CHRONOLOGY",
+            source_marker="SOURCE_DIRECT",
+            lineage_ref="SOL",
+            edges=[
+                Edge(edge_id="OTHER", target="other", callable_now=True,
+                     candidate_carriers=["github"], evidence={"write_scope": "runtime"}),
+                Edge(edge_id="THERAPY", target="therapy", callable_now=True,
+                     candidate_carriers=["local"], evidence={"write_scope": "02_Therapy"}),
+            ],
+        )
+        event = {
+            "record_type": "CONTRADICTION_THERAPY_TRACE",
+            "track_id": "SOL",
+            "conflict_pair": {
+                "turn_A": {"raw_text": self.previous, "raw_sha256": "sha256:" + sha256_text(self.previous)},
+                "turn_B": {"raw_text": self.current, "raw_sha256": "sha256:" + sha256_text(self.current)},
+            },
+        }
+        append_contradiction_event(cp, event)
+        self.assertEqual(select_next_callable_edge(cp).edge_id, "THERAPY")
+        with self.assertRaises(PermissionError):
+            from runtime.continuity_guard import apply_action_result
+            apply_action_result(cp, "OTHER", action_kind="WRITE",
+                                provider_receipt={"id": "x"},
+                                observable_consequence={"changed": True},
+                                readback={"verified": True, "source": "x", "sha256": "a" * 64})
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td) / "02_Therapy"
+            root.mkdir()
+            record = build_conflict_record(
+                track_id="SOL", device_id="Ten-May-Moi", n_plus=12,
+                previous_turn={"turn_id": "A", "raw_text": self.previous},
+                current_turn={"turn_id": "B", "raw_text": self.current},
+                machine_events=[{
+                    "source": "EXECUTOR_MACHINE_CHANNEL",
+                    "tool_call_id": "call-12",
+                    "write_attempted": True,
+                    "readback_ok": False,
+                    "raw_stdout_or_stderr": "READBACK_PENDING",
+                }],
+            )
+            receipt = write_therapy_record(root, record)
+            release_track_write_freeze(cp, receipt)
+        self.assertFalse(cp.track_write_frozen)
+        self.assertEqual(cp.state_n, 2)
 
 
 if __name__ == "__main__":
