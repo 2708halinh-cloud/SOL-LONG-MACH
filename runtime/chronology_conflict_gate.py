@@ -220,9 +220,6 @@ def _ledger_lock(ledger_path: Path):
         if os.name == "nt":
             import msvcrt
             stream.seek(0, os.SEEK_END)
-            if stream.tell() == 0:
-                stream.write(b"\0")
-                stream.flush()
             stream.seek(0)
             msvcrt.locking(stream.fileno(), msvcrt.LK_LOCK, 1)
             try:
