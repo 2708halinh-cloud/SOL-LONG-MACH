@@ -8,6 +8,7 @@ on:
       - "runtime/capability_matrix_gate.py"
       - "runtime/continuity_guard.py"
       - "runtime/ggdv_response_gate.py"
+      - "runtime/operational_reasoning_kernel.py"
       - "tests/test_chronology_hard_lock.py"
       - ".github/workflows/r-chronology-hard-lock.yml"
   pull_request:
@@ -37,6 +38,7 @@ jobs:
           runtime/capability_matrix_gate.py
           runtime/continuity_guard.py
           runtime/ggdv_response_gate.py
+          runtime/operational_reasoning_kernel.py
           tests/test_chronology_hard_lock.py
       - name: Run R-CHRONOLOGY regression suite
         run: python -m unittest tests.test_chronology_hard_lock -v
