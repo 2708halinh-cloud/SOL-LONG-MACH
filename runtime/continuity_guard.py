@@ -184,7 +184,6 @@ def append_contradiction_event(cp: Checkpoint, event: dict[str, Any]) -> None:
     cp.track_write_frozen = True
     cp.freeze_reason = "CONTRADICTION_DETECTED"
     cp.frozen_write_scope = "02_Therapy"
-    cp.state_n += 1
 
 
 def release_track_write_freeze(cp: Checkpoint, therapy_receipt: dict[str, Any]) -> None:
