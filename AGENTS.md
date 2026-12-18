@@ -1322,3 +1322,17 @@ To make “CLOSED_TASK = 1 (đã xong và có Hash)” executable rather than de
 - Legacy checkpoint records without a target SHA-256 remain preserved as history but are not promoted to current `CLOSED_TASK` until re-read and re-hashed.
 
 The runtime implementation is `runtime/continuity_guard.py::readback_verified`, with regression proof in `tests/test_continuity_guard.py::test_verified_flag_without_target_hash_does_not_close_edge`.
+ 
+<!-- BEGIN CANONICAL_AGENTS_ITEM_SOURCE_HUB_POINTER_20261218 -->
+## ITEM SOURCE — CANONICAL GITHUB HUB
+
+ITEM_SOURCE_HUB = 2708halinh-cloud/Open-ai
+HUB_BRANCH = main
+HUB_INDEX = https://github.com/2708halinh-cloud/Open-ai/blob/main/AGENTS_ITEM_SOURCE_HUB/INDEX.md
+HUB_MANIFEST = https://github.com/2708halinh-cloud/Open-ai/blob/main/AGENTS_ITEM_SOURCE_HUB/MANIFEST.json
+PRESERVED_SOURCE_SNAPSHOT = https://github.com/2708halinh-cloud/Open-ai/blob/main/AGENTS_ITEM_SOURCE_HUB/sources/SOL-LONG-MACH/AGENTS.md
+ORIGINAL_SOURCE_BLOB_SHA1 = 12c15f6db76859e320f1f5dc07ede61766238c1b
+
+For ITEM-bearing content in this file, use the consolidated hub as the single GitHub source route. The snapshot preserves the complete pre-pointer file byte-for-byte and pins its original repository, branch, commit, path, and blob SHA. Do not create a divergent ITEM copy or infer a semantic merge from this pointer. Keep all unrelated repo-specific instructions in this file intact. The current matrix remains `Open-ai/item_matrix/152_ITEM_CURRENT.md`; per-ITEM decisions remain governed by `Open-ai/ITEM_MERGE_COUNCIL.md`.
+
+<!-- END CANONICAL_AGENTS_ITEM_SOURCE_HUB_POINTER_20261218 -->
