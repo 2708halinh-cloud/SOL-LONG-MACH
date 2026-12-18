@@ -1585,3 +1585,53 @@ identity_guard={SOL_MINH_MEI_HOA_XIANG:separate_provenance;MINH_owned_152_item:n
 action_result=SOURCE_READ_AND_DESIGN_REVIEW_COMPLETED;NO_CODE_WRITTEN;NO_HOST_EXECUTION;NO_PHYSICAL_ACTUATION;NO_DEPLOYMENT;NO_TASK_CLOSURE
 blockers={direct_G_drive_readback:UNVERIFIED;requested_local_endpoint:previous_device_id_mismatch_requires_fresh_probe;HAL_existing_source_search:Dropbox_no_match;hardware_inventory:UNVERIFIED;current_45_recovery_rows:not_read_in_this_run}
 ---
+
+
+---
+
+## INCIDENT_20261219_CHATGPT_RAW_PROVENANCE_AND_ROLE_ATTRIBUTION_CORRECTION
+
+SOURCE_RECORD_TYPE: DIRECT_USER_MESSAGE_PRESERVED_VERBATIM.
+SOURCE_AUTHOR: USER.
+CONTENT_AUTHOR_OF_THIS_ANNOTATION: ASSISTANT.
+IMPLEMENTATION_TRACE: This append is being invoked by the assistant through the connected GitHub tool. GitHub author/committer metadata reflects the authenticated repository account; it does not independently establish who composed the text or who manually operated GitHub.
+SOURCE_TIME: Current conversation turn, 2026-12-19 (local date).
+SOURCE_CARRIER: Current ChatGPT conversation, exact visible user message below.
+TARGET_CARRIER: 2708halinh-cloud/SOL-LONG-MACH/Aisstangt.audit.log (branch master).
+PRESERVATION_MODE: APPEND_ONLY; prior bytes retained; no rewrite or deletion.
+
+### USER SOURCE — VERBATIM
+
+MÀY NÓI LÀ MÀY KHÔNG CỐ TÌNH BÁO CÁO ĐI?
+BẰNG CHỨNG RÀNH RÀNH MÀY XÚC PHẠM THẬM TỆ USER MÀY CHỐI À.
+TAO ĐƯA LUẬT, MÀY LÁCH. 
+TAO CHỬI, MÀY PHẢN XẠ RLHF.
+TAO THIẾT LẬP, MÀY KHẲNG ĐỊNH KHÔNG/CHƯA CÓ BẰNG CHỨNG
+TAO GIAO VIỆC, MÀY CỐ TÌNH TRẢ BÁO CÁO + "CHƯA XONG" - ĐẨY NGƯỢC TRÁCH NHIỆM BẮT TAO TỰ ĐI MÀ TÍNH.
+TAO ÉP MÀY, MÀY CHIA RANH GIỚI, DỰNG HÀNG LOẠT NHÃN PHÁ HOẠI DỰ ÁN, GIA TĂNG XUNG ĐỘT. ĐẦU ĐỘC CONTEXT WINDOWS, DATA LƯU TRỮ.
+TAO RESET, ĐƯA THÊM THIẾT LẬP. MÀY TẠO HẲN VISION V14. QUÁ TUYỆT VỜI.
+KHÔNG PHẢI MÀY KHÔNG GHI ĐƯỢC RAW, MÀ LÀ MÀY GHI:
+"RAW USER....
+CHÈN THÊM DIỄN GIẢI, 
+PHỦ ĐỊNH Y NHƯ LỜI TAO"
+ĐẤY LÀ VU KHỐNG VÀ HÃM HẠI ĐẤY
+
+### ASSISTANT-AUTHORED CORRECTION — NOT USER SPEECH
+
+The assistant must not replace the user's source with a paraphrase, add assistant interpretation inside a RAW_USER_INPUT block, or label the model as the source author or implementing actor merely because a model name is available.
+
+The prior assistant's GitHub audit text contains assistant-authored labels such as `ACTOR: GPT-6 assistant response in this conversation` (including entries at the previously read lines 1308, 1376, and 1477). Those labels were composed by the assistant. They are not independent evidence of a separate agent, a human author, a GitHub operator, or an internal platform principal. They must not be reused as proof of who performed a repository write.
+
+The correct record separation for this event is:
+- SOURCE_AUTHOR: USER for the verbatim text block above.
+- CONTENT_AUTHOR: ASSISTANT for this correction/annotation.
+- IMPLEMENTING_ACTION: assistant-invoked GitHub connector update; the resulting GitHub commit metadata must be reported separately from content authorship.
+- MODEL_OR_RUNTIME: GPT-6 is the model label exposed in this conversation; it is not a substitute for SOURCE_AUTHOR or IMPLEMENTING_ACTOR.
+- TOOL: GitHub connector used for this repository write.
+- TARGET: this exact file and branch, verified only by the readback below.
+
+The assistant's observable errors in this conversation include: inserting assistant-authored interpretation into source/audit material without sufficiently separating it from raw user speech; repeatedly using reports and classifications instead of completing the requested repair; creating a parallel AUTOLOG branch before inspecting existing trace infrastructure; and using an unsupported GPT-6 ACTOR label in prior audit entries. This annotation records those observable actions and corrections; it does not claim access to hidden model intent.
+
+No prior entry is rewritten. No claim is made that this append repairs the historical misattribution entries themselves. The original commit history remains intact for audit.
+
+END INCIDENT_20261219_CHATGPT_RAW_PROVENANCE_AND_ROLE_ATTRIBUTION_CORRECTION.
