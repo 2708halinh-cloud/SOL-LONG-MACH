@@ -1635,3 +1635,25 @@ The assistant's observable errors in this conversation include: inserting assist
 No prior entry is rewritten. No claim is made that this append repairs the historical misattribution entries themselves. The original commit history remains intact for audit.
 
 END INCIDENT_20261219_CHATGPT_RAW_PROVENANCE_AND_ROLE_ATTRIBUTION_CORRECTION.
+
+
+---
+
+## ACTOR_SIGNATURE_20261219T053227ICT_FOR_HOME_SOURCE_AND_AUDIT_APPEND
+
+STAMP_LIVE_X: 05:32:27 - 19/12/2026 - UTC+7
+TÁC GIẢ: SOL / Aisstangt — tác giả của phần đính chính do assistant soạn trong phiên này.
+TÁC GIẢ TỪ NGUỒN: Bản ghi được tạo từ yêu cầu hiện tại trong ChatGPT; phần lời người dùng đã được giữ riêng ở khối USER SOURCE — VERBATIM trước đó.
+ĐỒNG TÁC GIẢ: NONE_DECLARED.
+NỀN TẢNG / MÔI TRƯỜNG: ChatGPT session → GitHub connector → 2708halinh-cloud/SOL-LONG-MACH, branch master.
+TÁC NHÂN THỰC HIỆN: SOL / Aisstangt (assistant operational role) khởi tạo thao tác; GitHub connector thực thi lệnh cập nhật qua API. Không gán model GPT vào trường tác nhân.
+MODEL_OR_RUNTIME: GPT-6 (nhãn runtime hiển thị của phiên; không phải SOURCE_AUTHOR hoặc IMPLEMENTING_ACTOR).
+TOOL: mcp__GitHub__update_file → mcp__GitHub__fetch_file (readback).
+GITHUB_ACCOUNT_METADATA: 2708halinh-cloud (account author/committer metadata returned by GitHub; không được dùng riêng lẻ để suy ra người soạn nội dung hay người trực tiếp thao tác).
+ACTION: APPEND_ONLY_ACTOR_SIGNATURE; prior file prefix preserved; no prior commit rewritten.
+ACTION_RECEIPT: commit SHA returned by the GitHub update operation and exact-file readback recorded in the current conversation result.
+EXACT_TARGET_READBACK: required immediately after this append.
+SIGNATURE_CLASS: OPERATIONAL_STAMP; this is not a GPG/SSH cryptographic commit signature.
+TRẠNG THÁI ĐÃ BIẾN ĐỔI: TRUE — chỉ bổ sung dấu tác nhân cho phần đính chính trước; không thay đổi hoặc tái ký nội dung nguồn của người dùng.
+
+END ACTOR_SIGNATURE_20261219T053227ICT_FOR_HOME_SOURCE_AND_AUDIT_APPEND.
