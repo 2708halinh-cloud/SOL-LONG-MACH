@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / (
     "CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/"
-    "OS_WORK/tools/_Plugins/power_capability_router.py"
+    "OS_WORK/tools/Chuỗi công cụ/_Plugins/Power_Router_V2/power_capability_router.py"
 )
 spec = importlib.util.spec_from_file_location("power_capability_router_v2", SOURCE)
 router = importlib.util.module_from_spec(spec)
@@ -67,10 +67,37 @@ class PowerCapabilityRouterTests(unittest.TestCase):
     def test_router_label_is_legitimate_alias(self):
         self.check_route("bộ định tuyến công cụ", "call-tools")
 
+    def test_route_discovery_does_not_require_a_personal_device(self):
+        result = router.route("Github sửa repository", ROOT)
+        self.assertFalse(result["execution_device"]["required_for_route_discovery"])
+        self.assertFalse(result["execution_device"]["personal_device_used"])
+        self.assertEqual(result["required_carriers"], ["INDEPENDENT_PROVIDER"])
+        self.assertFalse(result["personal_device_required"])
+        candidate = next(x for x in result["candidates"] if x["capability_id"] == "github")
+        self.assertEqual(candidate["required_carrier"], "INDEPENDENT_PROVIDER")
+        self.assertFalse(candidate["personal_device_required"])
+
+    def test_android_requirement_is_scoped_to_android_intent(self):
+        result = router.route("@XIAOMI GHI CHÚ", ROOT)
+        candidate = next(x for x in result["candidates"] if x["capability_id"] == "xiaomi-notes-android-intent")
+        self.assertEqual(candidate["required_carrier"], "AUTHORIZED_ANDROID_DEVICE")
+        self.assertFalse(candidate["personal_device_required"])
+        self.assertFalse(result["execution_device"]["required_for_route_discovery"])
+
+    def test_windows_requirement_is_scoped_to_windows_intent(self):
+        result = router.route("Remote Desktop Connection RDP", ROOT)
+        candidate = next(x for x in result["candidates"] if x["capability_id"] == "remote-desktop-connection-windows")
+        self.assertEqual(candidate["required_carrier"], "AUTHORIZED_WINDOWS_HOST")
+        self.assertFalse(candidate["personal_device_required"])
+        self.assertFalse(result["execution_device"]["required_for_route_discovery"])
+
     def test_unknown_keeps_concrete_discovery(self):
         item = router.route("Lập danh mục các hiện tượng thiên văn chưa có bộ gọi phù hợp", ROOT)
         self.assertEqual(item["candidates"], [])
         self.assertEqual(item["next_action"], "DISCOVER_SKILLS_AND_PROVIDER_CAPABILITIES")
+        self.assertFalse(item["execution_device"]["required_for_route_discovery"])
+        self.assertEqual(item["required_carriers"], [])
+        self.assertFalse(item["personal_device_required"])
         self.assertEqual(item["return_to"], "_Plugins")
         self.assertEqual(item["never_terminal_label_only"], "OPEN_REQUIRES_NEXT_ACTION")
 
@@ -78,8 +105,8 @@ class PowerCapabilityRouterTests(unittest.TestCase):
         # GitHub-only manifest and return pointer may not exist in personal Library.
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            target = root / router.ROOT_REL / "_Plugins"
-            target.mkdir(parents=True)
+            target = root / router.ROOT_REL / router.REGISTRY
+            target.parent.mkdir(parents=True)
             current = SOURCE.parent
             shutil.copy2(current / "POWER_CAPABILITY_ROUTES_V2.json", target)
             output = router.route("GGDV Template Creator", root)
