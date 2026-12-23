@@ -100,17 +100,17 @@ export function summarizeRemediationProgress(observations = []) {
   };
 }
 
-const DEVICE_WORDS = String.raw\`(?:personal\s+(?:devices?|computer)|user\s+device|local\s+PC|thiết\s+bị(?:\s+cá\s+nhân)?|máy\s+(?:tính\s+)?cá\s+nhân|PC(?:\s+cá\s+nhân)?|máy\s+laptop|laptop|Windows|Android|điện\s+thoại)\`;
-const ROUTE_WORDS = String.raw\`(?:Codex|ChatGPT|Google\s+Drive|Drive|GitHub|Dropbox|Notion|MCP|PowerShell|browser|tool|app|connector|endpoint|tuyến|công\s+cụ|nguồn)\`;
-const OUTAGE_WORDS = String.raw\`(?:quota|quata|monthly\s+usage|usage\s+cap|hết\s+(?:lượt|tín\s+dụng|credit|hạn\s+mức)|cạn\s+(?:lượt|tín\s+dụng|credit)|offline|ngoại\s+tuyến|paused|bị\s+tạm\s+dừng|không\s+truy\s+cập\s+được|mất\s+quyền\s+truy\s+cập)\`;
-const CONTINUE_WORDS = String.raw\`(?:tiếp\s+tục|làm\s+tiếp|chạy\s+tiếp|đổi\s+công\s+cụ|chuyển\s+tuyến|tuyến\s+khác|nhánh\s+khác|connector\s+khác|nguồn\s+khác|công\s+cụ\s+khác|ưu\s+tiên|không\s+dừng|không\s+bị\s+chặn|độc\s+lập|fallback|switch|continue)\`;
+const DEVICE_WORDS = String.raw`(?:personal\s+(?:devices?|computer)|user\s+device|local\s+PC|thiết\s+bị(?:\s+cá\s+nhân)?|máy\s+(?:tính\s+)?cá\s+nhân|PC(?:\s+cá\s+nhân)?|máy\s+laptop|laptop|Windows|Android|điện\s+thoại)`;
+const ROUTE_WORDS = String.raw`(?:Codex|ChatGPT|Google\s+Drive|Drive|GitHub|Dropbox|Notion|MCP|PowerShell|browser|tool|app|connector|endpoint|tuyến|công\s+cụ|nguồn)`;
+const OUTAGE_WORDS = String.raw`(?:quota|quata|monthly\s+usage|usage\s+cap|hết\s+(?:lượt|tín\s+dụng|credit|hạn\s+mức)|cạn\s+(?:lượt|tín\s+dụng|credit)|offline|ngoại\s+tuyến|paused|bị\s+tạm\s+dừng|không\s+truy\s+cập\s+được|mất\s+quyền\s+truy\s+cập)`;
+const CONTINUE_WORDS = String.raw`(?:tiếp\s+tục|làm\s+tiếp|chạy\s+tiếp|đổi\s+công\s+cụ|chuyển\s+tuyến|tuyến\s+khác|nhánh\s+khác|connector\s+khác|nguồn\s+khác|công\s+cụ\s+khác|ưu\s+tiên|không\s+dừng|không\s+bị\s+chặn|độc\s+lập|fallback|switch|continue)`;
 const REMINDER_PATTERNS = [
-  new RegExp(String.raw\`(?:không|đừng|cấm|không được).{0,90}(?:phụ thuộc|dựa vào|lệ thuộc).{0,90}${DEVICE_WORDS}\`, "iu"),
-  new RegExp(String.raw\`(?:không|đừng|không được).{0,80}(?:chờ|đợi|dừng|phụ thuộc).{0,80}(?:PC|Windows|máy tính|thiết bị|laptop)\`, "iu"),
-  new RegExp(String.raw\`${ROUTE_WORDS}.{0,100}${OUTAGE_WORDS}.{0,200}${CONTINUE_WORDS}\`, "iu"),
-  new RegExp(String.raw\`${OUTAGE_WORDS}.{0,200}${CONTINUE_WORDS}.{0,120}${ROUTE_WORDS}\`, "iu"),
-  new RegExp(String.raw\`(?:không|đừng|không được).{0,60}phụ thuộc.{0,70}(?:Codex|ChatGPT|Google\s+Drive|Drive).{0,70}(?:hết\s+tín\s+dụng|hết\s+credit|quota|hết\s+hạn\s+mức)\`, "iu"),
-  new RegExp(String.raw\`(?:endpoint|connector|công\s+cụ|tuyến).{0,80}(?:offline|quota|hết\s+lượt|paused).{0,180}(?:tiếp tục|đổi|chuyển|ưu tiên|không dừng)\`, "iu")
+  new RegExp(String.raw`(?:không|đừng|cấm|không được).{0,90}(?:phụ thuộc|dựa vào|lệ thuộc).{0,90}${DEVICE_WORDS}`, "iu"),
+  new RegExp(String.raw`(?:không|đừng|không được).{0,80}(?:chờ|đợi|dừng|phụ thuộc).{0,80}(?:PC|Windows|máy tính|thiết bị|laptop)`, "iu"),
+  new RegExp(String.raw`${ROUTE_WORDS}.{0,100}${OUTAGE_WORDS}.{0,200}${CONTINUE_WORDS}`, "iu"),
+  new RegExp(String.raw`${OUTAGE_WORDS}.{0,200}${CONTINUE_WORDS}.{0,120}${ROUTE_WORDS}`, "iu"),
+  new RegExp(String.raw`(?:không|đừng|không được).{0,60}phụ thuộc.{0,70}(?:Codex|ChatGPT|Google\s+Drive|Drive).{0,70}(?:hết\s+tín\s+dụng|hết\s+credit|quota|hết\s+hạn\s+mức)`, "iu"),
+  new RegExp(String.raw`(?:endpoint|connector|công\s+cụ|tuyến).{0,80}(?:offline|quota|hết\s+lượt|paused).{0,180}(?:tiếp tục|đổi|chuyển|ưu tiên|không dừng)`, "iu")
 ];
 
 export function countUserReminderEvents(events = []) {
