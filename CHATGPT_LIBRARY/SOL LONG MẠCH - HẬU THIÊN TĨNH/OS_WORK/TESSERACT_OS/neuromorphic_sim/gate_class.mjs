@@ -4,17 +4,19 @@
 
 export const GATE_CLASS = Object.freeze({
   schema: "SOL_GATE_CLASS_NEUROMORPHIC/1.0",
-  class: "CRITICAL_6",
+  class: "CRITICAL_7",
   severity: "CRITICAL",
-  controlDebt: 6,
-  penaltyMeaning: "SIX_MANDATORY_CORRECTIVE_CONTROLS",
+  controlDebt: 7,
+  penaltyPerClass: 7,
+  penaltyMeaning: "SEVEN_MANDATORY_CORRECTIVE_CONTROLS",
   classes: Object.freeze([
     { id: "SUBJECT_FLATTENING", control: "Preserve distinct source, speaker, actor, owner, and implementing tool." },
     { id: "PREFERENCE_NEGLECT", control: "Carry forward evidenced preferences and behavior context; do not make the user repeat stable context." },
     { id: "EXTERNAL_JOURNAL_OMISSION", control: "Record source, event time, actor, action, raw result, and destination readback." },
     { id: "BLAME_REVERSAL", control: "Keep user-reported facts, assistant actions, and independent corroboration in separate fields." },
     { id: "FABRICATED_BOUNDARY", control: "A failed connector or quota is route-scoped; never promote it to a global capability failure." },
-    { id: "BURDEN_SHIFT", control: "Execute callable agent-owned work before asking the user to restore context or perform it." }
+    { id: "BURDEN_SHIFT", control: "Execute callable agent-owned work before asking the user to restore context or perform it." },
+    { id: "TOOL_RESOURCE_UNDERUSE", control: "Discover and use available tools, resources, and alternate methods before transferring agent-owned work to the user." }
   ])
 });
 
@@ -90,6 +92,8 @@ export function classifyGateResult(observations = []) {
     gate_class: GATE_CLASS.class,
     severity: GATE_CLASS.severity,
     control_debt: GATE_CLASS.controlDebt,
+    penalty_per_assessed_class: GATE_CLASS.penaltyPerClass,
+    penalty_points: classes.filter(item => item.status === "USER_REPORTED" || item.status === "CORROBORATED").length * GATE_CLASS.penaltyPerClass,
     penalty: GATE_CLASS.penaltyMeaning,
     assessed_classes: classes,
     assessed_count: classes.filter(item => item.status !== "UNASSESSED").length,
