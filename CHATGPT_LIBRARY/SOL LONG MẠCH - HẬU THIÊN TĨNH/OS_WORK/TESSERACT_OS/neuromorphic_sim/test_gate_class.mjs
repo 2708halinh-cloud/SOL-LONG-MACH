@@ -30,4 +30,15 @@ assert.equal(classified.user_reported_count, 2);
 assert.equal(classified.penalty_points, 21);
 assert.equal(classified.control_debt, 7);
 
-console.log("GATE_CLASS tests passed: 14 assertions");
+const allSevenReported = classifyGateResult(
+  GATE_CLASS.classes.map(item => ({
+    class_id: item.id,
+    status: "USER_REPORTED",
+    source_ref: "current-user-report"
+  }))
+);
+assert.equal(allSevenReported.assessed_count, 7);
+assert.equal(allSevenReported.user_reported_count, 7);
+assert.equal(allSevenReported.penalty_points, 49, "Seven reported classes carry 7 corrective-debt points each.");
+
+console.log("GATE_CLASS tests passed: 17 assertions");
