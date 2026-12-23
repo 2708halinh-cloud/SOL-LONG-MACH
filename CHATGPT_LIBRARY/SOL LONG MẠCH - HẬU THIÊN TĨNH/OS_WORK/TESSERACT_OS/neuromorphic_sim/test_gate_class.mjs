@@ -6,12 +6,15 @@ assert.equal(GATE_CLASS.classes.length, 7);
 assert.equal(GATE_CLASS.controlDebt, 7);
 
 const reminders = countUserReminderEvents([
-  { event_id: "u-1", source_role: "USER", source_kind: "USER_DIRECT_MESSAGE", observed_at: "2026-11-30", source_ref: "audit:344", raw_text: "Nếu endpoint offline/quyền truy cập không có, tiếp tục các bước không bị chặn; không dừng toàn bộ." },
+  // Mirror arrives first; the later direct-source record must win for provenance.
   { event_id: "u-1", source_role: "USER", source_kind: "USER_DIRECT_MESSAGE", observed_at: "2026-11-30", source_ref: "mirror:copy", raw_text: "Nếu endpoint offline/quyền truy cập không có, tiếp tục các bước không bị chặn; không dừng toàn bộ." },
+  { event_id: "u-1", source_role: "USER", source_kind: "USER_DIRECT_MESSAGE", observed_at: "2026-11-30", source_ref: "audit:344", raw_text: "Nếu endpoint offline/quyền truy cập không có, tiếp tục các bước không bị chặn; không dừng toàn bộ." },
   { event_id: "u-2", source_role: "USER", source_kind: "USER_DIRECT_MESSAGE", observed_at: "2026-12-24", source_ref: "current-turn", raw_text: "Không phụ thuộc thiết bị cá nhân, quota." },
   { event_id: "a-1", source_role: "ASSISTANT", source_kind: "ASSISTANT_SUMMARY", raw_text: "Không phụ thuộc thiết bị cá nhân." }
 ]);
 assert.equal(reminders.count, 2, "Count unique direct user messages, not mirrored copies or assistant summaries.");
+assert.equal(reminders.events.find(event => event.event_id === "u-1")?.source_ref, "audit:344",
+  "Retain the direct audit source even when a mirrored copy arrives first.");
 
 assert.equal(selectIndependentCarrier({ GITHUB: true, PERSONAL_DEVICE: false }).selected, "GITHUB");
 assert.equal(selectIndependentCarrier({ PERSONAL_DEVICE: true }).selected, null);

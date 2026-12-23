@@ -42,12 +42,21 @@ export function countUserReminderEvents(events = []) {
       continue;
     }
     // One user message is one event, regardless of how many copies appear in files.
-    unique.set(event.event_id, {
+    const candidate = {
       event_id: event.event_id,
       observed_at: event.observed_at ?? null,
       source_ref: event.source_ref ?? null,
       raw_text: event.raw_text
-    });
+    };
+    const prior = unique.get(event.event_id);
+    const sourceRank = (sourceRef) => {
+      if (typeof sourceRef !== "string" || !sourceRef.trim()) return 0;
+      return /^mirror:/iu.test(sourceRef.trim()) ? 0 : 1;
+    };
+    // Keep the direct source over mirrored copies, independent of arrival order.
+    if (!prior || sourceRank(candidate.source_ref) > sourceRank(prior.source_ref)) {
+      unique.set(event.event_id, candidate);
+    }
   }
   return {
     count: unique.size,
