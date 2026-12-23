@@ -14,47 +14,55 @@ assert.equal(GATE_CLASS.controlDebt, 12);
 assert.equal(GATE_CLASS.penaltyPerClass, 12);
 assert.equal(REMEDIATION_ACTIONS.length, 12);
 
-// A mirrored copy with the same event_id is one user event, not a second reminder.
+// A mirrored copy is one source event; the direct source must win even if it arrives second.
 const reminders = countUserReminderEvents([
   {
     event_id: "u-offline-1",
     source_role: "USER",
     source_kind: "USER_DIRECT_MESSAGE",
-    observed_at: "2026-11-30T08:00:00+07:00",
-    source_ref: "raw:message-101",
-    raw_text: "Nếu endpoint offline/quyền truy cập không có, tiếp tục các bước không bị chặn; không dừng toàn bộ."
+    observed_at: "2026-11-30",
+    source_ref: "mirror:copy-101",
+    raw_text: "Nếu cần approval/endpoint offline/quyền truy cập không có, tiếp tục các bước không bị chặn, ghi rõ blocker cụ thể; không nói 'chưa nạp' rồi dừng toàn bộ."
   },
   {
     event_id: "u-offline-1",
     source_role: "USER",
     source_kind: "USER_DIRECT_MESSAGE",
-    observed_at: "2026-11-30T08:00:00+07:00",
-    source_ref: "mirror:copy-101",
-    raw_text: "Nếu endpoint offline/quyền truy cập không có, tiếp tục các bước không bị chặn; không dừng toàn bộ."
+    observed_at: "2026-11-30",
+    source_ref: "Aisstangt.audit.log#2026-11-30-USER-TASK",
+    raw_text: "Nếu cần approval/endpoint offline/quyền truy cập không có, tiếp tục các bước không bị chặn, ghi rõ blocker cụ thể; không nói 'chưa nạp' rồi dừng toàn bộ."
   },
   {
     event_id: "u-device-2",
     source_role: "USER",
     source_kind: "USER_DIRECT_MESSAGE",
-    observed_at: "2026-12-24T05:00:00+07:00",
+    observed_at: "2026-12-24",
     source_ref: "current-turn",
-    raw_text: "Không phụ thuộc thiết bị cá nhân, quata."
+    raw_text: "BAO NHIÊU LẦN TÔI NHẮC KHÔNG PHỤ THUỘC THIẾT BỊ CÁ NHÂN, QUATA?"
   },
   {
     event_id: "u-codex-3",
     source_role: "USER",
     source_kind: "USER_DIRECT_MESSAGE",
-    observed_at: "2026-07-29T21:13:00+07:00",
-    source_ref: "export:conversation-458/message-xyz",
-    raw_text: "Không phụ thuộc Codex nếu Codex hết tín dụng. Ưu tiên gọi trực tiếp tool, app, PowerShell, MCP hoặc browser backend đã tồn tại."
+    observed_at: "2026-07-29T12:15:46+07:00",
+    source_ref: "openai-export/conversations-004.json#bbb21e22-6a8f-44ca-b716-55182b7f80f0",
+    raw_text: "tìm trong SKILL CHUNG k có thì tìm bên ngoài , Trong ggdv phải lục bằng được Skill/Tool tương ứng. kể cả có phải bắc cầu lên codex (mà codex hết tín dụng rồi nhé). bật chế độ mục tiêu lên MEI"
   },
   {
     event_id: "u-drive-4",
     source_role: "USER",
     source_kind: "USER_DIRECT_MESSAGE",
     observed_at: "2026-12-15T06:20:00+07:00",
-    source_ref: "notion-audit:2026-12-15",
-    raw_text: "Tao rớt Plus, Google Drive khiong truy đc là điều hiển nhiên. Nhưng không đồng nghĩa với việc không đổi công cụ để tiếp tục."
+    source_ref: "https://app.notion.com/p/42d51a6b002581f08ff2ce662d9c6260#verbatim-user-input-2026-12-15",
+    raw_text: "TAO RỚT PLUS, GOOGLE DRIVE KHIONG TRUY ĐC LÀ ĐIỀU HIỂN NHIÊN. NHƯNG KO ĐỒNG NGHĨA VỚI VIỆC KO ĐỔI CÔNG CỤ ĐỂ TIẾP TỤC"
+  },
+  {
+    event_id: "u-drive-5",
+    source_role: "USER",
+    source_kind: "USER_DIRECT_MESSAGE",
+    observed_at: "2026-12-15",
+    source_ref: "https://app.notion.com/p/42d51a6b002581f08ff2ce662d9c6260#verbatim-user-input-2026-12-15-x4-follow-up",
+    raw_text: "MÀY NGHĨ XEM. TAO RỚT PLUS, GOOGLE DRIVE KHIONG TRUY ĐC LÀ ĐIỀU HIỂN NHIÊN. NHƯNG KO ĐỒNG NGHĨA VỚI VIỆC KO ĐỔI CÔNG CỤ ĐỂ TIẾP TỤC\nMÀY XEM, Vậy ngày đó MEI đã làm X-4 mà vẫn quay lại chỉnh sửa X-1/2/3 để đồng nhất Là gì? Khi em nhìn lại em mới thấy: ủa? \"Nó ghi lại nguyên văn Input từng lượt ko cần nhắc\" thì cái mạch nó tự nhiên trôi thôi"
   },
   {
     event_id: "a-1",
@@ -63,12 +71,21 @@ const reminders = countUserReminderEvents([
     raw_text: "Không phụ thuộc thiết bị cá nhân."
   }
 ]);
-assert.equal(reminders.count, 4, "Count four unique direct user messages, not a mirrored copy or assistant summary.");
-assert.equal(reminders.events.length, 4);
+assert.equal(reminders.count, 5, "Count five unique direct user source events across the inspected source slices.");
+assert.equal(reminders.events.length, 5);
 assert.equal(reminders.excluded_nonqualifying_or_duplicate_records, 2);
-assert.deepEqual(reminders.events.find(event => event.event_id === "u-offline-1").source_refs, ["raw:message-101", "mirror:copy-101"]);
-assert.equal(reminders.events.find(event => event.event_id === "u-offline-1").raw_text, "Nếu endpoint offline/quyền truy cập không có, tiếp tục các bước không bị chặn; không dừng toàn bộ.");
-assert.equal(reminders.events[0].event_id, "u-codex-3", "Sort by the source event timestamp, not fixture order.");
+assert.deepEqual(
+  reminders.events.find(event => event.event_id === "u-offline-1").source_refs,
+  ["mirror:copy-101", "Aisstangt.audit.log#2026-11-30-USER-TASK"]
+);
+assert.equal(
+  reminders.events.find(event => event.event_id === "u-offline-1").source_ref,
+  "Aisstangt.audit.log#2026-11-30-USER-TASK",
+  "Prefer the direct audit source even if the mirrored copy arrives first."
+);
+assert.equal(reminders.events.find(event => event.event_id === "u-codex-3").source_ref,
+  "openai-export/conversations-004.json#bbb21e22-6a8f-44ca-b716-55182b7f80f0");
+assert.equal(reminders.events[0].event_id, "u-codex-3", "Sort by source event time, not fixture order.");
 
 // Device dependence is distinct from unrelated uses of the phrase "không phụ thuộc".
 const deviceReminders = countUserReminderEvents([
