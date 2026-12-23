@@ -13,6 +13,15 @@ const reminders = countUserReminderEvents([
 ]);
 assert.equal(reminders.count, 2, "Count unique direct user messages, not mirrored copies or assistant summaries.");
 
+const deviceReminders = countUserReminderEvents([
+  { event_id: "device-1", source_role: "USER", source_kind: "USER_DIRECT_MESSAGE", raw_text: "Không phụ thuộc thiết bị cá nhân." },
+  { event_id: "device-2", source_role: "USER", source_kind: "USER_DIRECT_MESSAGE", raw_text: "Đừng để công việc phụ thuộc vào PC cá nhân." },
+  { event_id: "device-3", source_role: "USER", source_kind: "USER_DIRECT_MESSAGE", raw_text: "Không dựa vào máy tính cá nhân." },
+  { event_id: "device-4", source_role: "USER", source_kind: "USER_DIRECT_MESSAGE", raw_text: "Không phụ thuộc việc kết luận có làm Lãnh đạo hài lòng." },
+  { event_id: "device-5", source_role: "ASSISTANT", source_kind: "ASSISTANT_SUMMARY", raw_text: "Không phụ thuộc thiết bị cá nhân." }
+]);
+assert.equal(deviceReminders.count, 3, "Count device-dependency reminders, not unrelated independence statements or assistant summaries.");
+assert.equal(deviceReminders.events.length, 3);
 assert.equal(selectIndependentCarrier({ GITHUB: true, PERSONAL_DEVICE: false }).selected, "GITHUB");
 assert.equal(selectIndependentCarrier({ PERSONAL_DEVICE: true }).selected, null);
 assert.equal(selectIndependentCarrier({ PERSONAL_DEVICE: true }, { personal_device_required: true, personal_device_authorized: true }).selected, "PERSONAL_DEVICE");
