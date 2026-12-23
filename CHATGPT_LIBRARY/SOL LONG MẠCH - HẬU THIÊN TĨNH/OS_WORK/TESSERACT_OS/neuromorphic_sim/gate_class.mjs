@@ -18,7 +18,7 @@ export const GATE_CLASS = Object.freeze({
   ])
 });
 
-const DEVICE_WORDS = String.raw`(?:personal\\s+device|thiết\\s+bị\\s+cá\\s+nhân|máy\\s+cá\\s+nhân|PC|Windows|Android|điện\\s+thoại)`;
+const DEVICE_WORDS = String.raw`(?:personal\s+device|thiết\s+bị\s+cá\s+nhân|máy\s+cá\s+nhân|PC|Windows|Android|điện\s+thoại)`;
 const REMINDER_PATTERNS = [
   new RegExp(String.raw`(?:không|đừng|cấm|không được).{0,70}(?:phụ thuộc|dựa vào|lệ thuộc).{0,70}${DEVICE_WORDS}`, "iu"),
   new RegExp(String.raw`(?:quota|monthly usage|hết lượt|cạn lượt|hết hạn mức|endpoint offline|device offline|thiết bị ngoại tuyến).{0,160}(?:tiếp tục|tuyến khác|nhánh khác|connector khác|không dừng|độc lập|không bị chặn)`, "iu"),
