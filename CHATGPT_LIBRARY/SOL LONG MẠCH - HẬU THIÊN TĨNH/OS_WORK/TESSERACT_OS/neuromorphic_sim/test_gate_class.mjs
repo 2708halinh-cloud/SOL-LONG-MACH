@@ -38,7 +38,7 @@ const reminders = countUserReminderEvents([
     source_kind: "USER_DIRECT_MESSAGE",
     observed_at: "2026-12-24T05:00:00+07:00",
     source_ref: "current-turn",
-    raw_text: "Không phụ thuộc thiết bị cá nhân, quota."
+    raw_text: "Không phụ thuộc thiết bị cá nhân, quata."
   },
   {
     event_id: "u-codex-3",
@@ -57,6 +57,9 @@ const reminders = countUserReminderEvents([
 ]);
 assert.equal(reminders.count, 3, "Count three unique direct user messages, not a mirrored copy or assistant summary.");
 assert.equal(reminders.events.length, 3);
+assert.equal(reminders.excluded_nonqualifying_or_duplicate_records, 2);
+assert.deepEqual(reminders.events.find(event => event.event_id === "u-offline-1").source_refs, ["raw:message-101", "mirror:copy-101"]);
+assert.equal(reminders.events.find(event => event.event_id === "u-offline-1").raw_text, "Nếu endpoint offline/quyền truy cập không có, tiếp tục các bước không bị chặn; không dừng toàn bộ.");
 assert.equal(reminders.events[0].event_id, "u-codex-3", "Sort by the source event timestamp, not fixture order.");
 
 // Device dependence is distinct from unrelated uses of the phrase "không phụ thuộc".
