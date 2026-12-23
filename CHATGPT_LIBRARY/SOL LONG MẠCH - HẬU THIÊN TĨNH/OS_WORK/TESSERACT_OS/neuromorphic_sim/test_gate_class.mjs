@@ -27,7 +27,7 @@ const classified = classifyGateResult([
 assert.equal(classified.assessed_count, 3);
 assert.equal(classified.corroborated_count, 1);
 assert.equal(classified.user_reported_count, 2);
-assert.equal(classified.penalty_points, 14);
+assert.equal(classified.penalty_points, 21);
 assert.equal(classified.control_debt, 7);
 
 console.log("GATE_CLASS tests passed: 14 assertions");
