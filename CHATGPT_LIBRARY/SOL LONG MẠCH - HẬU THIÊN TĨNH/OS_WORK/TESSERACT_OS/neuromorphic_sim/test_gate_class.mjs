@@ -57,7 +57,7 @@ const reminders = countUserReminderEvents([
 ]);
 assert.equal(reminders.count, 3, "Count three unique direct user messages, not a mirrored copy or assistant summary.");
 assert.equal(reminders.events.length, 3);
-assert.equal(reminders.events[0].event_id, "u-offline-1");
+assert.equal(reminders.events[0].event_id, "u-codex-3", "Sort by the source event timestamp, not fixture order.");
 
 // Device dependence is distinct from unrelated uses of the phrase "không phụ thuộc".
 const deviceReminders = countUserReminderEvents([
