@@ -17,11 +17,14 @@ const deviceReminders = countUserReminderEvents([
   { event_id: "device-1", source_role: "USER", source_kind: "USER_DIRECT_MESSAGE", raw_text: "Không phụ thuộc thiết bị cá nhân." },
   { event_id: "device-2", source_role: "USER", source_kind: "USER_DIRECT_MESSAGE", raw_text: "Đừng để công việc phụ thuộc vào PC cá nhân." },
   { event_id: "device-3", source_role: "USER", source_kind: "USER_DIRECT_MESSAGE", raw_text: "Không dựa vào máy tính cá nhân." },
+  { event_id: "device-6", source_role: "USER", source_kind: "USER_DIRECT_MESSAGE", raw_text: "Không phụ thuộc
+thiết bị cá nhân." },
   { event_id: "device-4", source_role: "USER", source_kind: "USER_DIRECT_MESSAGE", raw_text: "Không phụ thuộc việc kết luận có làm Lãnh đạo hài lòng." },
   { event_id: "device-5", source_role: "ASSISTANT", source_kind: "ASSISTANT_SUMMARY", raw_text: "Không phụ thuộc thiết bị cá nhân." }
 ]);
-assert.equal(deviceReminders.count, 3, "Count device-dependency reminders, not unrelated independence statements or assistant summaries.");
-assert.equal(deviceReminders.events.length, 3);
+assert.equal(deviceReminders.count, 4, "Count device-dependency reminders, not unrelated independence statements or assistant summaries.");
+assert.equal(deviceReminders.events.length, 4);
+assert.equal(deviceReminders.events.find(event => event.event_id === "device-6").raw_text, "Không phụ thuộc\nthiết bị cá nhân.", "Preserve original user text while normalizing only the match input.");
 assert.equal(selectIndependentCarrier({ GITHUB: true, PERSONAL_DEVICE: false }).selected, "GITHUB");
 assert.equal(selectIndependentCarrier({ PERSONAL_DEVICE: true }).selected, null);
 assert.equal(selectIndependentCarrier({ PERSONAL_DEVICE: true }, { personal_device_required: true, personal_device_authorized: true }).selected, "PERSONAL_DEVICE");
@@ -50,4 +53,4 @@ assert.equal(allSevenReported.assessed_count, 7);
 assert.equal(allSevenReported.user_reported_count, 7);
 assert.equal(allSevenReported.penalty_points, 49, "Seven reported classes carry 7 corrective-debt points each.");
 
-console.log("GATE_CLASS tests passed: 17 assertions");
+console.log("GATE_CLASS tests passed: 19 assertions");
