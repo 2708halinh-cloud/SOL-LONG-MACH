@@ -128,10 +128,19 @@ export function countUserReminderEvents(events = []) {
       continue;
     }
     // One user message is one event, regardless of how many copies appear in files.
+    const existing = unique.get(event.event_id);
+    if (existing) {
+      if (event.source_ref && !existing.source_refs.includes(event.source_ref)) {
+        existing.source_refs.push(event.source_ref);
+      }
+      excluded += 1;
+      continue;
+    }
     unique.set(event.event_id, {
       event_id: event.event_id,
       observed_at: event.observed_at ?? null,
       source_ref: event.source_ref ?? null,
+      source_refs: event.source_ref ? [event.source_ref] : [],
       raw_text: event.raw_text
     });
   }
