@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import tempfile
 import shutil
 import unittest
@@ -23,7 +24,14 @@ class PowerCapabilityRouterTests(unittest.TestCase):
         self.assertIn(target, [x["capability_id"] for x in result["candidates"]])
         self.assertEqual(result["entrypoint"], "_Plugins")
         self.assertEqual(result["return_to"], "_Plugins")
-        self.assertTrue(result["cycle_closed_by_metadata"])
+        tools_root = ROOT / router.ROOT_REL
+        registry = json.loads((tools_root / router.REGISTRY).read_text(encoding="utf-8"))
+        expected_back_edge = (
+            (tools_root / router.LEGACY).is_file()
+            and (tools_root / registry["prior_router"]).is_file()
+        )
+        self.assertEqual(result["cycle_closed_by_metadata"], expected_back_edge)
+        self.assertEqual(result["back_edge_observed_in_checkout"], expected_back_edge)
         self.assertFalse(result["action_executed"])
         self.assertIsNone(result["provider_receipt"])
         self.assertIsNone(result["readback"])
@@ -105,10 +113,13 @@ class PowerCapabilityRouterTests(unittest.TestCase):
         # GitHub-only manifest and return pointer may not exist in personal Library.
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            target = root / router.ROOT_REL / router.REGISTRY
+            tools_root = root / router.ROOT_REL
+            target = tools_root / router.REGISTRY
             target.parent.mkdir(parents=True)
             current = SOURCE.parent
             shutil.copy2(current / "POWER_CAPABILITY_ROUTES_V2.json", target)
+            shutil.copy2(ROOT / router.ROOT_REL / router.SKILL_POLICY,
+                         tools_root / router.SKILL_POLICY)
             output = router.route("GGDV Template Creator", root)
             self.assertEqual(output["candidates"][0]["capability_id"], "ggdv-template-creator")
             self.assertEqual(output["return_to"], "_Plugins")
