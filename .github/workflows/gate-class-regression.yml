@@ -1,0 +1,21 @@
+name: GATE_CLASS regression
+on:
+  push:
+    paths:
+      - "CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/OS_WORK/TESSERACT_OS/neuromorphic_sim/**"
+      - ".github/workflows/gate-class-regression.yml"
+  pull_request:
+    paths:
+      - "CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/OS_WORK/TESSERACT_OS/neuromorphic_sim/**"
+      - ".github/workflows/gate-class-regression.yml"
+jobs:
+  gate-class-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Execute GATE_CLASS assertions
+        working-directory: "CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/OS_WORK/TESSERACT_OS/neuromorphic_sim"
+        run: node test_gate_class.mjs
