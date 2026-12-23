@@ -133,6 +133,15 @@ export function countUserReminderEvents(events = []) {
       if (event.source_ref && !existing.source_refs.includes(event.source_ref)) {
         existing.source_refs.push(event.source_ref);
       }
+      const isMirror = (sourceRef) => /^mirror:/iu.test(sourceRef ?? "");
+      if (
+        event.source_ref &&
+        !isMirror(event.source_ref) &&
+        (!existing.source_ref || isMirror(existing.source_ref))
+      ) {
+        // A direct source remains primary even when its mirror arrived first.
+        existing.source_ref = event.source_ref;
+      }
       excluded += 1;
       continue;
     }
