@@ -28,4 +28,4 @@ assert.equal(classified.corroborated_count, 1);
 assert.equal(classified.user_reported_count, 1);
 assert.equal(classified.control_debt, 6);
 
-console.log("GATE_CLASS tests passed: 11 assertions");
+console.log("GATE_CLASS tests passed: 12 assertions");
