@@ -1,6 +1,6 @@
 {
   "schema": "SOL_POWER_CAPABILITY_ROUTER/2.0",
-  "date": "2026-10-16",
+  "date": "2026-12-24",
   "root": "CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/OS_WORK/tools",
   "entrypoint": "_Plugins",
   "prior_router": "_Plugins/POWER_ROUTER_CURRENT.json",
@@ -33,7 +33,11 @@
     "live_provider_validation": "REQUIRED_AT_ACTION_TIME",
     "unified_sol_boot_tag": "@Sol Long Mạch",
     "chatgpt_at_mention_registration": "NOT_AUTOMATIC_FROM_REPOSITORY",
-    "inactive_aliases_not_selected": true
+    "inactive_aliases_not_selected": true,
+    "route_discovery_device_independent": true,
+    "personal_device_is_task_scoped": true,
+    "endpoint_offline_fallback": "CONTINUE_INDEPENDENT_AVAILABLE_CAPABILITIES",
+    "device_identity_rule": "A personal device is never a global prerequisite; exact hardware requirements belong to the selected capability only."
   },
   "capabilities": [
     {
@@ -249,7 +253,9 @@
         "CSV is missing permanently from a Windows traceback",
         "Tunnel is reachable from this connector without active login",
         "Desktop Commander is the sole local route"
-      ]
+      ],
+      "required_carrier": "AUTHORIZED_WINDOWS_HOST",
+      "personal_device_required": false
     },
     {
       "id": "remote-desktop-connection-windows",
@@ -271,7 +277,9 @@
       "force_active": true,
       "rdp_connection_verified": false,
       "next": "RESOLVE_COMPUTER_DNS_THEN_PROBE_TCP_3389; IF_FAIL_SELECT_VSCODE_TUNNEL_OR_GITHUB_SELFHOSTED; NEVER_ASSUME_GATEWAY_IS_PC",
-      "state": "TOOL_SOURCE_MATERIALIZED_RDP_REMOTE_CONNECTION_UNAVAILABLE_FROM_REDMI_20261017"
+      "state": "TOOL_SOURCE_MATERIALIZED_RDP_REMOTE_CONNECTION_UNAVAILABLE_FROM_REDMI_20261017",
+      "required_carrier": "AUTHORIZED_WINDOWS_HOST",
+      "personal_device_required": false
     },
     {
       "id": "system-router-policy",
@@ -287,7 +295,9 @@
       "group": "tools",
       "entry": "Chuỗi công cụ/_Dụng cụ/Network_Policy/system_router.py",
       "kind": "LOCAL_ROUTER",
-      "next": "EVALUATE_SEVERITY_WARN_BLOCK_AND_VERIFY_ACTUAL_WINDOWS_HOST_ENFORCER"
+      "next": "EVALUATE_SEVERITY_WARN_BLOCK_AND_VERIFY_ACTUAL_WINDOWS_HOST_ENFORCER",
+      "required_carrier": "AUTHORIZED_WINDOWS_HOST",
+      "personal_device_required": false
     },
     {
       "id": "space-stone-unified",
@@ -324,7 +334,9 @@
       "kind": "LOCAL_BOOT_GATE",
       "next": "VERIFY_CONNECTED_PROVIDER_AND_DISPATCH_TO_POWER_ROUTER",
       "state": "SOURCE_ROUTER_READY; CHATGPT_NATIVE_AT_MENTION_UNREGISTERED",
-      "force_active": true
+      "force_active": true,
+      "required_carrier": "AUTHORIZED_RUNTIME_ENVIRONMENT",
+      "personal_device_required": false
     },
     {
       "id": "sol-cu-nho-open-legacy",
@@ -369,9 +381,11 @@
       "entry": "Chuỗi công cụ/_MCPs/Google_Cloud_SOL/google_cloud_mcp.py",
       "tool": "gcp_usage_analyse",
       "next": "CALL_GCP_USAGE_ANALYSE_WITH_USER_METRICS_NO_PROVIDER_REQUESTS",
-      "state": "SOURCE_PATCHED_REQUIRES_REDMi_RUNTIME_PROOF",
+      "state": "SOURCE_PATCHED_OFFLINE_DIAGNOSTIC_NO_PERSONAL_DEVICE_REQUIRED",
       "requires_google_auth": false,
-      "policy": "NO_CLOUD_CALLS_NO_RETRIES_NO_SECRETS_NO_COST_ASSUMPTIONS"
+      "policy": "NO_CLOUD_CALLS_NO_RETRIES_NO_SECRETS_NO_COST_ASSUMPTIONS",
+      "required_carrier": "INDEPENDENT_PROVIDER_OR_CALLABLE_PYTHON",
+      "personal_device_required": false
     },
     {
       "id": "xiaomi-notes-android-intent",
@@ -383,8 +397,10 @@
       "group": "tools",
       "entry": "Chuỗi công cụ/_Dụng cụ/Xiaomi_Notes/xiaomi_notes_tool.py",
       "kind": "ANDROID_APP_INTENT",
-      "next": "SEND_TEXT_TO_NOTES_UI_ON_AUTHORIZED_REDMi; VERIFY_SAVE_SEPARATELY",
-      "state": "REAL_INTENT_ACCEPTED_USER_UI_CONFIRMATION"
+      "next": "SEND_TEXT_TO_AN_AUTHORIZED_ANDROID_DEVICE; VERIFY_SAVE_SEPARATELY",
+      "state": "REAL_INTENT_ACCEPTED_USER_UI_CONFIRMATION",
+      "required_carrier": "AUTHORIZED_ANDROID_DEVICE",
+      "personal_device_required": false
     },
     {
       "id": "registry-editor-five-stones",
@@ -397,7 +413,9 @@
       "entry": "Chuỗi công cụ/_Sổ_đăng_ký/WINDOWS_REGISTRY_EDITOR_CURRENT.json",
       "kind": "WINDOWS_REGISTRY_UI_SOURCE_TO_SOL_FIVE_STONE_MAPPING",
       "next": "RESOLVE_HIVE_TO_SOL_BRANCH; NEVER_ASSUME_WINDOWS_REGISTRY_EDIT",
-      "state": "MAPPING_SOURCE_CONFIRMED"
+      "state": "MAPPING_SOURCE_CONFIRMED",
+      "required_carrier": "AUTHORIZED_WINDOWS_HOST",
+      "personal_device_required": false
     },
     {
       "id": "hostinger-dns-rdp-binding",
@@ -441,14 +459,16 @@
       "group": "tools",
       "entry": "Chuỗi công cụ/_Plugins/Power_Router_V2/agent_diagnostics.py",
       "kind": "LOCAL_DIAGNOSTIC_TOOL",
-      "next": "REDMI_TERMUX_PREFLIGHT_THEN_DIAGNOSE_OR_ARITHMETIC_READ_ONLY; REPAIR_NEEDS_SEPARATE_AUTHORIZED_ACTION_AND_EXACT_TARGET_READBACK",
-      "state": "GITHUB_SOURCE_PRESENT_REDMi_TERMUX_EVAL_PASS_NO_PROVIDER_DEPLOYMENT",
+      "next": "SELECT_AVAILABLE_DIAGNOSTIC_RUNTIME_THEN_DIAGNOSE; REPAIR_NEEDS_SEPARATE_AUTHORIZED_ACTION_AND_EXACT_TARGET_READBACK",
+      "state": "SOURCE_PRESENT_HISTORICAL_REDMi_TERMUX_EVAL_ONLY_CURRENT_RUNTIME_NOT_TESTED",
       "evaluated_cases": 40,
       "test_source": "Chuỗi công cụ/_Plugins/Power_Router_V2/test_agent_diagnostics.py",
       "no_external_provider_calls": true,
       "no_secrets_in_source": true,
       "default_dry_run": true,
-      "approval_for_mutation": true
+      "approval_for_mutation": true,
+      "required_carrier": "INDEPENDENT_DIAGNOSTIC_RUNTIME",
+      "personal_device_required": false
     },
     {
       "id": "sol-win11-hyperv-gate",
@@ -466,7 +486,9 @@
       "state": "SOURCE_ONLY_HYPOTHESIS_NEEDS_LIVE_READBACK",
       "target_host": "DESKTOP-86ITNQ4",
       "execution_policy": "REDMI_NOTE_14_PRO_TERMUX_ONLY_UNCHANGED",
-      "diagnostics": "Chuỗi công cụ/_Plugins/Power_Router_V2/windows_readonly_probe.ps1"
+      "diagnostics": "Chuỗi công cụ/_Plugins/Power_Router_V2/windows_readonly_probe.ps1",
+      "required_carrier": "AUTHORIZED_WINDOWS_HOST",
+      "personal_device_required": false
     },
     {
       "id": "google-cloud-api-constellation-hypothesis",
