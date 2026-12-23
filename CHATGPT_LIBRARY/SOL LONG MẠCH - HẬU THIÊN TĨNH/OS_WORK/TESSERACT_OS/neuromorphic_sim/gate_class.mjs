@@ -104,7 +104,9 @@ const DEVICE_WORDS = String.raw`(?:personal\s+(?:devices?|computer)|user\s+devic
 const ROUTE_WORDS = String.raw`(?:Codex|ChatGPT|Google\s+Drive|Drive|GitHub|Dropbox|Notion|MCP|PowerShell|browser|tool|app|connector|endpoint|tuyến|công\s+cụ|nguồn)`;
 const OUTAGE_WORDS = String.raw`(?:quota|quata|monthly\s+usage|usage\s+cap|rớt\s+Plus|mất\s+Plus|hết\s+(?:lượt|tín\s+dụng|credit|hạn\s+mức|Plus)|cạn\s+(?:lượt|tín\s+dụng|credit)|offline|ngoại\s+tuyến|paused|bị\s+tạm\s+dừng|không\s+truy\s+cập\s+được|khiong\s+truy\s+đ(?:c|ược)|không\s+truy\s+đ(?:c|ược)|mất\s+quyền\s+truy\s+cập)`;
 const CONTINUE_WORDS = String.raw`(?:tiếp\s+tục|làm\s+tiếp|chạy\s+tiếp|đổi\s+công\s+cụ|chuyển\s+tuyến|tuyến\s+khác|nhánh\s+khác|connector\s+khác|nguồn\s+khác|công\s+cụ\s+khác|ưu\s+tiên|không\s+dừng|không\s+bị\s+chặn|độc\s+lập|fallback|switch|continue)`;
+const QUOTA_WORDS = String.raw`(?:quota|quata|monthly\\s+usage|usage\\s+cap|hết\\s+(?:lượt|tín\\s+dụng|credit|hạn\\s+mức)|cạn\\s+(?:lượt|tín\\s+dụng|credit)|hết\\s+Plus|rớt\\s+Plus)`;
 const REMINDER_PATTERNS = [
+  new RegExp(QUOTA_WORDS, "iu"),
   new RegExp(String.raw`(?:không|đừng|cấm|không được).{0,90}(?:phụ thuộc|dựa vào|lệ thuộc).{0,90}${DEVICE_WORDS}`, "iu"),
   new RegExp(String.raw`(?:không|đừng|không được).{0,80}(?:chờ|đợi|dừng|phụ thuộc).{0,80}(?:PC|Windows|máy tính|thiết bị|laptop)`, "iu"),
   new RegExp(String.raw`${ROUTE_WORDS}.{0,100}${OUTAGE_WORDS}.{0,200}${CONTINUE_WORDS}`, "iu"),
