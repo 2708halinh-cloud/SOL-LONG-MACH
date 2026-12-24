@@ -1,5 +1,5 @@
 // Reverse-mode autodiff + bounded AdamW for the local GATE_CLASS control policy.
-// This optimizes policy-control strengths only. It does not update a hosted model's weights.
+// Optimizes only local policy-control strengths; hosted model weights are outside this module.
 
 export class Scalar {
   constructor(value, parents = [], name = null) {
@@ -61,9 +61,7 @@ export function scalar(value, name = null) {
 }
 
 export function meanSquaredError(prediction, target) {
-  const p = asScalar(prediction);
-  const t = asScalar(target);
-  return p.sub(t).pow(2);
+  return asScalar(prediction).sub(target).pow(2);
 }
 
 export function adamWStep(parameters, gradients, state = {}, options = {}) {
@@ -116,10 +114,17 @@ export function controlLoss(strengths, errorWeights) {
     const strength = strengths[i] instanceof Scalar ? strengths[i] : scalar(strengths[i], CONTROL_IDS[i]);
     const errorWeight = Math.max(0, Number(errorWeights[i]));
     if (!Number.isFinite(errorWeight)) throw new TypeError("Error weights must be finite.");
-    // Higher observed error must increase the pressure to strengthen the corresponding control.
     loss = loss.add(meanSquaredError(strength, 1).mul(errorWeight));
   }
   return loss.div(CONTROL_IDS.length);
+}
+
+function optimizeOneStep(current, errorWeights, state, learningRate) {
+  const variables = current.map((value, index) => scalar(value, CONTROL_IDS[index]));
+  const loss = controlLoss(variables, errorWeights);
+  loss.backward();
+  const update = adamWStep(current, variables.map(parameter => parameter.grad), state, { learningRate });
+  return { parameters: update.parameters, state: update.state, loss: loss.value };
 }
 
 export function trainControlPolicy({
@@ -132,29 +137,66 @@ export function trainControlPolicy({
   if (!Number.isInteger(steps) || steps < 1 || steps > 1000) throw new RangeError("steps must be 1..1000.");
   let current = [...strengths];
   let state = optimizerState;
-  let lastLoss = null;
+  const initialLoss = controlLoss(current, errorWeights).value;
+  const lossHistory = [];
 
   for (let iteration = 0; iteration < steps; iteration += 1) {
-    const variables = current.map((value, index) => scalar(value, CONTROL_IDS[index]));
-    const loss = controlLoss(variables, errorWeights);
-    loss.backward();
-    const update = adamWStep(current, variables.map(parameter => parameter.grad), state, { learningRate });
-    current = update.parameters;
-    state = update.state;
-    lastLoss = loss.value;
+    const result = optimizeOneStep(current, errorWeights, state, learningRate);
+    current = result.parameters;
+    state = result.state;
+    lossHistory.push(result.loss);
   }
 
   return {
-    schema: "GATE_CLASS_CONTROL_POLICY/2.0",
+    schema: "GATE_CLASS_CONTROL_POLICY/2.1",
     optimized_scope: "LOCAL_CONTROL_STRENGTHS_ONLY",
     hosted_model_weights_changed: false,
     control_ids: [...CONTROL_IDS],
     strengths: current,
     optimizer: "AdamW",
     autodiff: "REVERSE_MODE",
+    non_stationarity: "SEQUENTIAL_BATCHES_CAN_CHANGE_ERROR_WEIGHTS_WITHOUT_RESETTING_OPTIMIZER_STATE",
     step: state.step,
-    loss_before_final_update: lastLoss,
+    loss_initial: initialLoss,
+    loss_before_final_update: lossHistory.at(-1) ?? initialLoss,
     loss_after_update: controlLoss(current, errorWeights).value,
+    loss_history: lossHistory,
+    optimizer_state: state
+  };
+}
+
+export function trainControlPolicySequence({
+  strengths = CONTROL_IDS.map(() => 0.5),
+  batches = [],
+  optimizerState = {},
+  learningRate = 0.025
+} = {}) {
+  if (!Array.isArray(batches) || batches.length === 0) throw new RangeError("At least one non-stationary batch is required.");
+  let current = [...strengths];
+  let state = optimizerState;
+  const history = [];
+  for (const [index, batch] of batches.entries()) {
+    if (!Array.isArray(batch.errorWeights)) throw new TypeError("Each batch requires errorWeights.");
+    const steps = batch.steps ?? 1;
+    if (!Number.isInteger(steps) || steps < 1 || steps > 1000) throw new RangeError("Batch steps must be 1..1000.");
+    for (let stepIndex = 0; stepIndex < steps; stepIndex += 1) {
+      const result = optimizeOneStep(current, batch.errorWeights, state, learningRate);
+      current = result.parameters;
+      state = result.state;
+      history.push({ batch: index, step: stepIndex + 1, loss: result.loss });
+    }
+  }
+  return {
+    schema: "GATE_CLASS_CONTROL_POLICY/2.1",
+    optimized_scope: "LOCAL_CONTROL_STRENGTHS_ONLY",
+    hosted_model_weights_changed: false,
+    control_ids: [...CONTROL_IDS],
+    strengths: current,
+    optimizer: "AdamW",
+    autodiff: "REVERSE_MODE",
+    non_stationarity: "BATCH_ERROR_WEIGHTS_CHANGED_WITH_CARRIED_OPTIMIZER_STATE",
+    step: state.step,
+    history,
     optimizer_state: state
   };
 }
