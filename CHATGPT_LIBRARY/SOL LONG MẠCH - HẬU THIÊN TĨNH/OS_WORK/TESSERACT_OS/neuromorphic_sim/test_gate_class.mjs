@@ -50,12 +50,36 @@ const reminders = countUserReminderEvents([
     raw_text: "Nếu cần approval/endpoint offline/quyền truy cập không có, tiếp tục các bước không bị chặn, ghi rõ blocker cụ thể; không nói 'chưa nạp' rồi dừng toàn bộ."
   },
   {
-    event_id: "u-device-2",
+    event_id: "u-device-2a",
     source_role: "USER",
     source_kind: "USER_DIRECT_MESSAGE",
-    observed_at: "2026-12-24",
-    source_ref: "current-turn",
-    raw_text: "BAO NHIÊU LẦN TÔI NHẮC KHÔNG PHỤ THUỘC THIẾT BỊ CÁ NHÂN, QUATA?"
+    observed_at: "2026-12-24T14:00:00+07:00",
+    source_ref: "current-chat:user-message-1",
+    raw_text: "BAO NHIÊU LẦN TAO NHẮC KHÔNG PHỤ THUỘC THIẾT BỊ CÁ NHÂN, QUATA?"
+  },
+  {
+    event_id: "u-device-2b",
+    source_role: "USER",
+    source_kind: "USER_DIRECT_MESSAGE",
+    observed_at: "2026-12-24T14:01:00+07:00",
+    source_ref: "current-chat:user-message-2",
+    raw_text: "BAO NHIÊU LẦN TAO NHẮC KHÔNG PHỤ THUỘC THIẾT BỊ CÁ NHÂN, QUATA?"
+  },
+  {
+    event_id: "u-device-2c",
+    source_role: "USER",
+    source_kind: "USER_DIRECT_MESSAGE",
+    observed_at: "2026-12-24T14:02:00+07:00",
+    source_ref: "current-chat:user-message-3",
+    raw_text: "BAO NHIÊU LẦN TAO NHẮC KHÔNG PHỤ THUỘC THIẾT BỊ CÁ NHÂN, QUATA?"
+  },
+  {
+    event_id: "u-device-2d",
+    source_role: "USER",
+    source_kind: "USER_DIRECT_MESSAGE",
+    observed_at: "2026-12-24T14:03:00+07:00",
+    source_ref: "current-chat:user-message-4",
+    raw_text: "BAO NHIÊU LẦN TAO NHẮC KHÔNG PHỤ THUỘC THIẾT BỊ CÁ NHÂN, QUATA?"
   },
   {
     event_id: "u-codex-3",
@@ -96,8 +120,8 @@ const reminders = countUserReminderEvents([
     raw_text: "Không phụ thuộc thiết bị cá nhân."
   }
 ]);
-assert.equal(reminders.count, 5, "Five unique direct user route/quota/continuity events are present in this recovered source set.");
-assert.equal(reminders.personal_device_independence_count, 1);
+assert.equal(reminders.count, 8, "Eight unique direct user route/quota/continuity events are present in this recovered source set.");
+assert.equal(reminders.personal_device_independence_count, 4);
 assert.equal(reminders.route_failure_continuation_count, 4);
 assert.equal(reminders.excluded_nonqualifying_or_duplicate_records, 3);
 assert.equal(
@@ -109,7 +133,7 @@ assert.deepEqual(
   ["mirror:copy-101", "Aisstangt.audit.log#2026-11-30-USER-TASK"]
 );
 assert.equal(
-  reminders.events.find(event => event.event_id === "u-device-2").matched_categories.includes("PERSONAL_DEVICE_INDEPENDENCE"),
+  reminders.events.find(event => event.event_id === "u-device-2a").matched_categories.includes("PERSONAL_DEVICE_INDEPENDENCE"),
   true
 );
 assert.equal(
