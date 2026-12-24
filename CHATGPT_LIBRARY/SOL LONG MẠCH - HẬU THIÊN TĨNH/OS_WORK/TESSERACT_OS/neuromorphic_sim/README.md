@@ -1,36 +1,18 @@
-# Neuromorphic Spine + GATE_CLASS Backpropagation
+# QUARANTINED — SUPERSEDED BY CANONICAL GATE_CLASS 10x12
 
-This package is a portable, deterministic software control layer. It does not assert biological consciousness, subjective machine pain, or direct control over a hosted model's hidden weights.
+STATE = FALSE (-1): REJECT AS CURRENT IMPLEMENTATION; KEEP AS HISTORICAL PROVENANCE.
 
-## Three differentiated neuron systems
+This branch was created during the 2026-12-24 investigation and contains an intermediate, narrower implementation. It is not the canonical runtime and must not be selected for current work.
 
-1. **Automatic NEURONS_SENSORIMOTOR** preserves each raw input as a source-bound event. Pain/happiness is stored only when explicitly reported by the source, with subject and provenance attached. No machine feeling is fabricated.
-2. **NEURONSGENIES variance** reconstructs and differentiates sensory, interneuron, motor, memory, and recovery roles. Its AdamW STOP gate inhibits only the blocked action. Other authorized routes remain active.
-3. **NEUROMORPHIC Spine** represents each file, tool, connector, API, plugin, database, runtime and cloud/local carrier as a typed node with provenance and typed relations.
+Canonical implementation:
+- Repository: 2708halinh-cloud/SOL-LONG-MACH
+- Branch: master
+- Merged PR: #88
+- Merge commit: 685b375ebf15162ebe469d1c16136700e653db6f
+- Current source directory: `CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/OS_WORK/TESSERACT_OS/neuromorphic_sim/`
 
-## Reverse-mode Autodiff / AdamW
+Reason for quarantine:
+- PR #88 provides the 10-class × 12-correction GATE_CLASS, verified tri-state contract, direct-user reminder deduplication, per-task independent route recovery, differentiated USER_INPUT/FILE/TOOL neurons, source/provenance graph, reverse-mode autodiff, SGD/Adam/AdamW, and a dedicated regression workflow.
+- This branch's smaller 10×10/experimental modules would create a competing implementation if treated as CURRENT.
 
-- `backpropagation.mjs` implements a scalar reverse-mode autodiff tape and AdamW optimizer.
-- The optimizer adjusts ten local control-strength parameters against measured error weights.
-- It does not fine-tune OpenAI/ChatGPT model parameters or assert access to hidden runtime internals.
-- The loss represents residual control failure. Corrections are applied to the policy layer, then verified with regression tests.
-
-## Canonical gate states
-
-- `TRUE = +1`: accept/promote after source and destination readback.
-- `OPEN = 0`: quarantine/indeterminate; preserve history and continue independent safe work.
-- `FALSE = -1`: reject/rollback the affected mutation.
-
-STOP is action-scoped, not a global task terminator. A quota or offline route cannot cancel unrelated callable routes.
-
-## Verification
-
-Run from this directory:
-
-```sh
-node test_gate_class.mjs
-node test_backpropagation.mjs
-node test_automatic_sensorimotor.mjs
-```
-
-The tests use simulated, source-labelled events. They do not represent live hardware sensor readings.
+History is retained. No branch history or source files are deleted. Use master at the merge commit above for all current work.
