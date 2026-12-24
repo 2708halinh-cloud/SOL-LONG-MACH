@@ -403,5 +403,22 @@ class ReverseModeTests(unittest.TestCase):
         self.assertEqual(result.action,"EXECUTE:GITHUB")
 
 
+    def test_full_live_tool_and_file_inventory_loads_expected_graph(self):
+        from pathlib import Path
+        from runtime.neurons.inventory import load_neuromorphic_inventory
+        root=Path(__file__).resolve().parents[1]
+        manifest=root/"runtime"/"neurons"/"inventory"/"MANIFEST_20261224.json"
+        graph=load_neuromorphic_inventory(manifest)
+        tool_nodes=[n for n in graph.neurons.values() if n.kind=="TOOL"]
+        file_nodes=[n for n in graph.neurons.values() if n.kind=="FILE"]
+        namespace_nodes=[n for n in graph.neurons.values() if n.kind in {"MCP","PLUGIN","LOCAL_RUNTIME"}]
+        self.assertEqual(len(tool_nodes),1528)
+        self.assertEqual(len(namespace_nodes),40)
+        self.assertEqual(len(file_nodes),15)
+        self.assertEqual(len(graph.neurons),1583)
+        self.assertEqual(sum(len(edges) for edges in graph.edges.values()),1528)
+        self.assertTrue(all(n.state==GateState.OPEN for n in tool_nodes))
+
+
 if __name__ == "__main__":
     unittest.main()
