@@ -184,8 +184,8 @@ const ROUTE_RECOVERY_PATTERNS = [
   new RegExp(OUTAGE_WORDS + ".{0,180}" + TASK_DIRECTIVES + ".{0,120}" + ROUTE_WORDS, "iu")
 ];
 const JOURNAL_PATTERNS = [
-  /(?:ghi|lưu|append|record|capture).{0,90}(?:nhật\\s+ký|ledger|log)/iu,
-  /(?:nhật\\s+ký|ledger|log).{0,100}(?:đầy đủ|theo sát|mỗi lượt|mỗi lần|trực tiếp|bên ngoài|liên tục)/iu
+  /(?:ghi|lưu|append|record|capture).{0,90}(?:nhật\s+ký|ledger|log)/iu,
+  /(?:nhật\s+ký|ledger|log).{0,100}(?:đầy đủ|theo sát|mỗi lượt|mỗi lần|trực tiếp|bên ngoài|liên tục)/iu
 ];
 
 function sourceRank(sourceRef) {
