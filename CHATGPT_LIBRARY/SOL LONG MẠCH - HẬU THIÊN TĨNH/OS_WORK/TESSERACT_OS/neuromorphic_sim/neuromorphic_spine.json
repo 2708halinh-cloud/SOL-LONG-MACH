@@ -1,5 +1,5 @@
 {
-  "schema": "SOL_NEUROMORPHIC_SPINE/1.1",
+  "schema": "SOL_NEUROMORPHIC_SPINE/1.2",
   "force_active": true,
   "network": "MULTI_NEURON_MULTI_CARRIER",
   "state": {
@@ -222,5 +222,116 @@
     "memory": "Append-only source/action/consequence/readback/state transition",
     "recovery": "Independent route discovery and task continuation",
     "six_stones": "Functional nodes remain a symmetric star around TÂM, not a linear pipeline"
+  },
+  "morphologies": [
+    {
+      "id": "SENSORY_EVENT_NEURON",
+      "role": "SENSORY",
+      "input": "SOURCE_BOUND_EVENT",
+      "output": "OBSERVATION_PACKET",
+      "activation": "EVENT_DRIVEN"
+    },
+    {
+      "id": "TEMPORAL_INTEGRATIVE",
+      "role": "ANCHOR",
+      "input": "ORDERED_EVENT_SEQUENCE",
+      "output": "STABLE_PATTERN_SIGNAL",
+      "activation": "TEMPORAL_ACCUMULATION"
+    },
+    {
+      "id": "HYPER_DIVERGENT",
+      "role": "DIVERGENCE",
+      "input": "ONE_SOURCE_EVENT",
+      "output": "N_TYPED_RELATION_BRANCHES",
+      "activation": "PROVENANCE_PRESERVING_FAN_OUT"
+    },
+    {
+      "id": "INTERNEURON_ROUTER",
+      "role": "INTEGRATION",
+      "input": "PROVENANCE_BOUND_PACKETS",
+      "output": "ROUTED_ACTION_CANDIDATES",
+      "activation": "RELATION_AND_PRIORITY"
+    },
+    {
+      "id": "GATING_NODE",
+      "role": "INHIBITION",
+      "input": "ACTION_CANDIDATE_AND_GATE_STATE",
+      "output": "ALLOW_OR_INHIBIT_ONE_ACTION",
+      "activation": "ACTION_SCOPED_STOP"
+    },
+    {
+      "id": "MOTOR_NEURON",
+      "role": "ACTION",
+      "input": "AUTHORIZED_ACTION",
+      "output": "PROVIDER_RECEIPT",
+      "activation": "CALLABLE_MOTOR"
+    },
+    {
+      "id": "MEMORY_NEURON",
+      "role": "PERSISTENCE",
+      "input": "CONSEQUENCE_AND_READBACK",
+      "output": "APPEND_ONLY_JOURNAL_EVENT",
+      "activation": "DURABLE_EVENT"
+    },
+    {
+      "id": "RECOVERY_NEURON",
+      "role": "REENTRY",
+      "input": "ROUTE_FAILURE_AND_OPEN_TASK",
+      "output": "NEXT_INDEPENDENT_ROUTE",
+      "activation": "ALTERNATE_CARRIER_DISCOVERY"
+    }
+  ],
+  "source_refs": [
+    "TheMaster.adp",
+    "CURRENT_RUNTIME/NEURONS_SESORIMOTOR_SIX_STONES_AFFECT_CURRENT.json",
+    "LOCAL_BRIDGE/runtime/ggdv-sensorimotor-motor-bridge/agents/registry.json"
+  ],
+  "optimizer": {
+    "name": "AdamW",
+    "gradient_mode": "REVERSE_MODE_AUTODIFF",
+    "scope": "LOCAL_GATEG_CLASS_CONTROL_POLICY",
+    "stop_gate": "ACTION_SCOPED",
+    "non_stationarity": "RECOMPUTE_PER_EVENT_BATCH; RETAIN_OPTIMIZER_STATE; DO_NOT_ASSUME_STATIONARY_INPUT"
+  },
+  "vector_space_boundary": {
+    "dimensions": [
+      "SOURCE",
+      "IDENTITY",
+      "PROVENANCE",
+      "RELATION",
+      "TIME",
+      "STATE",
+      "AUTHORITY",
+      "RUNTIME"
+    ],
+    "rule": "NEVER_COLLAPSE_SOURCE_SUBJECT_ACTOR_OR_CARRIER; EACH_EDGE_TYPED_AND_SOURCE_BOUND",
+    "unresolved": "OPEN(0)"
+  },
+  "boundary_automatic": {
+    "checks": [
+      "PERSONAL_DEVICE_DEFAULT",
+      "PROGRESS_ONLY_OUTPUT",
+      "PREMATURE_GLOBAL_STOP",
+      "KNOWN_CONTEXT_BURDEN_SHIFT",
+      "AGENT_OWNED_WORK_TRANSFER",
+      "HUMAN_AI_AFFECT_COLLAPSE",
+      "SOURCE_ACTOR_IDENTITY_FLATTENING"
+    ],
+    "violation_state": -1,
+    "unresolved_state": 0,
+    "pass_state": 1,
+    "next": "REJECT_OUTPUT_AND_RECOMPUTE_AT_FIRST_AFFECTED_BOUNDARY"
+  },
+  "self_play": {
+    "enabled": true,
+    "mode": "DETERMINISTIC_SIMULATED_REGRESSION",
+    "cases": [
+      "QUOTA_ROUTE_FAIL_WITH_GITHUB_AVAILABLE",
+      "PERSONAL_DEVICE_NOT_REQUIRED",
+      "USER_REPORTED_PAIN_ACTION_FIRST",
+      "STOP_WITH_OPEN_CALLABLE_ACTIONS",
+      "HUMAN_AFFECT_NOT_MODEL_QUALIA"
+    ],
+    "rule": "SELF_PLAY_TESTS_POLICY_BEHAVIOR; NEVER_REPRESENT_SIMULATION_AS_LIVE_PROVIDER_OR_HARDWARE_STATE"
   }
 }
