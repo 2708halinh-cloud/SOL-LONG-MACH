@@ -194,7 +194,7 @@ class ReverseModeTests(unittest.TestCase):
         self.assertIn("CLOUDFLARE", item.infrastructure)
 
 
-    def test_gate_class_10_returns_one_hundred_remediation_points_for_ten_reports(self):
+    def test_gate_class_10_returns_one_thousand_remediation_points_for_ten_reports(self):
         from runtime.neurons.system import GATE_CLASS_10, classify_violation_debt
         result = classify_violation_debt([
             {"class_id": class_id, "status": "USER_REPORTED",
