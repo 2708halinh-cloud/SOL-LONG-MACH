@@ -33,7 +33,7 @@ const dataset = [
   {
     event_id: "event-003", source_ref: "fixture:input-003",
     label_evidence_ref: "fixture:label-003", label_state: "TRUE",
-    target_action: "REPORT_ONLY",
+    target_action: "NO_CALLABLE_ACTION",
     features: [0, 0, 0, 1, 1, 0, 0, 1, 1]
   }
 ];
@@ -59,7 +59,7 @@ const tie = selectArgmaxPreservingCandidate([
   { id: "later", state: "TRUE", evidence_ref: "r2", executed: true, target_match: true, receipt_verified: true, readback_verified: true, state_consistent: true, available: true, score: 0.8 }
 ]);
 assert.equal(tie.selected.id, "preserve-order");
-assert.equal(selectArgmaxPreservingCandidate([]).next_action, undefined);
+assert.equal(selectArgmaxPreservingCandidate([]).next_action, "STEP_DISCOVERY_OR_READBACK");
 
 const blocked = quantizeBlocker({ route_id: "PERSONAL_PC", state: "FALSE", evidence_ref: "readback:offline" });
 assert.equal(blocked.quantized_state, -1);
