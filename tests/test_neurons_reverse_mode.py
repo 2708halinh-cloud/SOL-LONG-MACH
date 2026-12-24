@@ -194,5 +194,54 @@ class ReverseModeTests(unittest.TestCase):
         self.assertIn("CLOUDFLARE", item.infrastructure)
 
 
+    def test_gate_class_10_returns_one_hundred_remediation_points_for_ten_reports(self):
+        from runtime.neurons.system import GATE_CLASS_10, classify_violation_debt
+        result = classify_violation_debt([
+            {"class_id": class_id, "status": "USER_REPORTED",
+             "source_ref": "current-chat-user-report"}
+            for class_id, _ in GATE_CLASS_10
+        ])
+        self.assertEqual(result["assessed_count"], 10)
+        self.assertEqual(result["user_reported_count"], 10)
+        self.assertEqual(result["corroborated_count"], 0)
+        self.assertEqual(result["remediation_debt_points"], 100)
+        self.assertEqual(
+            result["meaning"],
+            "CORRECTIVE_WORK_UNITS_NOT_A_MONETARY_FINE_OR_PHYSICAL_PUNISHMENT",
+        )
+
+    def test_gate_class_deduplicates_and_promotes_corroborated_status(self):
+        from runtime.neurons.system import classify_violation_debt
+        result = classify_violation_debt([
+            {"class_id": "BURDEN_SHIFT", "status": "USER_REPORTED", "source_ref": "user"},
+            {"class_id": "BURDEN_SHIFT", "status": "CORROBORATED", "source_ref": "readback"},
+            {"class_id": "BURDEN_SHIFT", "status": "USER_REPORTED", "source_ref": "duplicate"},
+        ])
+        self.assertEqual(result["assessed_count"], 1)
+        self.assertEqual(result["corroborated_count"], 1)
+        self.assertEqual(result["user_reported_count"], 0)
+        self.assertEqual(result["remediation_debt_points"], 10)
+        self.assertEqual(
+            next(x for x in result["classes"] if x["class_id"] == "BURDEN_SHIFT")["source_ref"],
+            "readback",
+        )
+
+    def test_legacy_sources_remain_open_until_recovery_and_dependencies_verified(self):
+        from runtime.neurons.system import evaluate_legacy_disposition
+        held = evaluate_legacy_disposition(
+            recovery_copy_verified=False,
+            dependency_scan_verified=False,
+            exact_source_readback=True,
+        )
+        self.assertEqual(held.state, GateState.OPEN)
+        self.assertEqual(held.action, "PRESERVE_AND_SCAN_DEPENDENCIES")
+        ready = evaluate_legacy_disposition(
+            recovery_copy_verified=True,
+            dependency_scan_verified=True,
+            exact_source_readback=True,
+        )
+        self.assertEqual(ready.state, GateState.TRUE)
+
+
 if __name__ == "__main__":
     unittest.main()

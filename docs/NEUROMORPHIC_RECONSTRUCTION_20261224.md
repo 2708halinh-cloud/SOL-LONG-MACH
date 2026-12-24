@@ -45,3 +45,18 @@ The append-only JSONL journal chains records with SHA-256 and verifies the exact
 ## Source disposition
 
 Existing canonical sources and the master branch remain untouched. This reconstruction is isolated on a dedicated branch. Any legacy source that fails the new tests is marked for quarantine/replacement review; deletion requires a separate source-preserving recovery path and exact readback.
+
+
+## GATE_CLASS remediation debt and source disposition
+
+The ten user-reported categories are represented separately. An event status is one of
+UNVERIFIED, USER_REPORTED, or CORROBORATED. A class is counted once, and a later
+corroborated readback supersedes its earlier user-reported status. The default score
+is 10 corrective-work units per assessed class. Ten reported classes therefore map
+to 100 corrective-work units. This is an engineering remediation ledger, not a
+monetary fine, a physical punishment, or proof of intent.
+
+Legacy modules are not deleted. The disposition manifest marks each as a replace,
+extend, or quarantine candidate. A destructive change is blocked until exact source
+readback, a verified recovery copy, and a dependency scan are all present. The
+current branch only records this disposition; it does not remove the original files.

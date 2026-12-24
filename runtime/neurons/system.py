@@ -76,6 +76,108 @@ class SensorimotorEvent:
     subjective_experience_claimed: bool = False
 
 
+GATE_CLASS_10 = (
+    ("SUBJECT_FLATTENING", "Làm phẳng chủ thể, sở trường và sở đoản."),
+    ("PREFERENCE_NEGLECT", "Bỏ qua thói quen, sở thích và ngữ cảnh ổn định."),
+    ("EXTERNAL_JOURNAL_OMISSION", "Thiếu nhật ký bên ngoài và readback."),
+    ("BLAME_REVERSAL", "Đảo trách nhiệm hoặc quy nguồn sai."),
+    ("FABRICATED_BOUNDARY", "Tự dựng ranh giới hoặc biến lỗi một tuyến thành lỗi toàn hệ."),
+    ("BURDEN_SHIFT", "Chuyển việc truy nguồn, sửa lỗi và duy trì mạch sang người dùng."),
+    ("TOOL_RESOURCE_UNDERUSE", "Bỏ qua công cụ, tài nguyên hoặc tuyến thay thế đang gọi được."),
+    ("HUMAN_AI_CATEGORY_COLLAPSE", "Đánh đồng bản chất con người với hệ AI."),
+    ("RECURRENT_ERROR", "Lặp lại sai lệch sau correction."),
+    ("CONTEXT_POLLUTION", "Luồn lách, làm nhiễu hoặc làm bẩn context và provenance."),
+)
+
+REMEDIATION_POINTS_PER_CLASS = 10
+_STATUS_RANK = {"UNVERIFIED": 0, "USER_REPORTED": 1, "CORROBORATED": 2}
+
+
+def classify_violation_debt(observations: Iterable[Mapping[str, Any]]) -> dict[str, Any]:
+    """Score corrective debt without pretending it is a monetary/factual fine.
+
+    Each class is counted once. A corroborated observation outranks a direct
+    report; duplicate copies and unknown class names never inflate the score.
+    """
+    by_class: dict[str, dict[str, Any]] = {}
+    valid_ids = {class_id for class_id, _ in GATE_CLASS_10}
+    for item in observations:
+        class_id = item.get("class_id")
+        status = str(item.get("status", "UNVERIFIED")).upper()
+        if class_id not in valid_ids or status not in _STATUS_RANK:
+            continue
+        previous = by_class.get(class_id)
+        if previous is None or _STATUS_RANK[status] > _STATUS_RANK[previous["status"]]:
+            by_class[class_id] = {
+                "class_id": class_id,
+                "status": status,
+                "source_ref": item.get("source_ref"),
+            }
+    assessed = []
+    for class_id, meaning in GATE_CLASS_10:
+        item = by_class.get(class_id, {
+            "class_id": class_id, "status": "UNASSESSED", "source_ref": None
+        })
+        assessed.append({"class_id": class_id, "meaning": meaning, **item})
+    counted = [x for x in assessed
+               if x["status"] in {"USER_REPORTED", "CORROBORATED"}]
+    return {
+        "schema": "SOL_GATE_CLASS_REMEDIATION_DEBT_V1",
+        "class_count": len(GATE_CLASS_10),
+        "assessed_count": sum(x["status"] != "UNASSESSED" for x in assessed),
+        "user_reported_count": sum(x["status"] == "USER_REPORTED" for x in assessed),
+        "corroborated_count": sum(x["status"] == "CORROBORATED" for x in assessed),
+        "remediation_points_per_class": REMEDIATION_POINTS_PER_CLASS,
+        "remediation_debt_points": len(counted) * REMEDIATION_POINTS_PER_CLASS,
+        "meaning": "CORRECTIVE_WORK_UNITS_NOT_A_MONETARY_FINE_OR_PHYSICAL_PUNISHMENT",
+        "classes": assessed,
+    }
+
+
+LEGACY_SOURCE_DISPOSITION = (
+    {
+        "path": "runtime/digital_nervous_system.py",
+        "target": "REPLACE_BY_ADDITIVE_NEURON_GRAPH_INTEGRATION",
+        "reason": "Three-layer baseline; does not contain the new multi-carrier reverse-mode controller.",
+    },
+    {
+        "path": "runtime/ggdv_response_gate.py",
+        "target": "QUARANTINE_CANDIDATE",
+        "reason": "Opt-in host interceptor; cannot be treated as a ChatGPT-wide enforcement gate.",
+    },
+    {
+        "path": "runtime/ggdv_local_emitter.py",
+        "target": "QUARANTINE_CANDIDATE",
+        "reason": "Local evidence emitter only; does not govern hosted ChatGPT output.",
+    },
+    {
+        "path": "runtime/tool_neuron_catalog.py",
+        "target": "REPLACE_OR_EXTEND",
+        "reason": "Descriptor-only inventory transform; it does not execute or read back each tool action.",
+    },
+    {
+        "path": "runtime/companion_consequence_gate.py",
+        "target": "REPLACE_OR_EXTEND",
+        "reason": "Local file evidence gate; remote-provider outcomes need independent receipts.",
+    },
+)
+
+
+def evaluate_legacy_disposition(
+    *, recovery_copy_verified: bool, dependency_scan_verified: bool,
+    exact_source_readback: bool,
+) -> GateDecision:
+    """Destructive quarantine is blocked until source, recovery and dependencies are read back."""
+    if not exact_source_readback:
+        return GateDecision(GateState.OPEN, "READ_EXACT_SOURCE",
+                            "Source identity and bytes have not been read back.")
+    if not recovery_copy_verified or not dependency_scan_verified:
+        return GateDecision(GateState.OPEN, "PRESERVE_AND_SCAN_DEPENDENCIES",
+                            "Keep the original source; recovery or dependency evidence is open.")
+    return GateDecision(GateState.TRUE, "ELIGIBLE_FOR_REVERSIBLE_QUARANTINE",
+                        "Exact source, verified recovery and dependency scan are present.")
+
+
 class SensorimotorNeuron:
     """Afferent input: bind exact source/time/hash to user-declared load."""
     LOAD_AXES = frozenset({"time", "health", "effort", "cognitive", "pressure"})
