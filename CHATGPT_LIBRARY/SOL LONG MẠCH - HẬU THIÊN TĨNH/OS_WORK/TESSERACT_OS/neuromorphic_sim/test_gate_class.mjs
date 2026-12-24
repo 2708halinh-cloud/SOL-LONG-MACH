@@ -39,7 +39,7 @@ const reminders = countUserReminderEvents([
     source_kind: "USER_DIRECT_MESSAGE",
     observed_at: "2026-11-30",
     source_ref: "mirror:copy-101",
-    raw_text: "Nếu cần approval/endpoint offline/quyền truy cập không có, tiếp tục các bước không bị chặn, ghi rõ blocker cụ thể; không nói 'chưa nạp' rồi dừng toàn bộ."
+    raw_text: "Mỗi lần chạy, không chỉ kiểm tra/ghi nhật ký dừng: chủ động tìm và tiếp tục xử lý tác vụ còn dang dở có liên quan đến người dùng, ưu tiên truy xuất và nạp các nguồn TESSERACT_OS, GGDV/THE MASTER TEACHER, HOME_SOURCE và các đường dẫn thiết bị đã nêu trong ngữ cảnh. OODA: Observe—xác định yêu cầu còn chưa thực hiện và trạng thái nguồn/công cụ; Orient—ưu tiên tác vụ bị ngắt, bảo toàn provenance và không trộn dữ liệu SOL/MINH/MEI/HOÀ/XIANG; Decide—chọn connector/tool có sẵn phù hợp, truy cập thiết bị Super-AI-Flatform (link_id link_6b00a717ee40819186d9ccdf845222a5; device id 55a94230-b443-4932-a0f5-4cad7c09f815) hoặc các nguồn đã xác thực; Act—thực hiện bước tiếp theo thật sự, đọc/nạp nội dung khi quyền và công cụ cho phép, kiểm tra readback. Ưu tiên đường dẫn đã biết: G:\\OS_Workspace\\TESSERACT_OS\\04_RUNTIME\\STATE\\AI_HANDOFF_LEDGER.jsonl, ACTIVE_PRESENCE.json, DEVICE_SOFTWARE_LEDGER_20261123.json/.csv; G:\\OS_Workspace\\TESSERACT_OS\\01_SOURCE_INDEX; workspace G:\\OS_Workspace có cấu trúc SOL CU NHỎ.EXE sáu trụ; SPACE_STONE; 04_Training\\TESSERACT_OS; W:\\Máy tính khác\\MÁY TÍNH CỦA SOL\\anh; D:\\.Assistant\\UBUBU_LOCAL_RAW_ARCHIVE_20261006_EXTRACTED. Không coi tên folder là xác minh nội dung. Không chạy lại merge đã COMMITTED (EVT-20261123-0002, 3,028 items). Không sửa/xóa nguồn; append nhật ký chỉ khi phát sinh bằng chứng mới, không trùng. Nếu cần approval/endpoint offline/quyền truy cập không có, tiếp tục các bước không bị chặn, ghi rõ blocker cụ thể; không nói 'chưa nạp' rồi dừng toàn bộ. Mỗi lần chạy báo kết quả ngắn gọn: tác vụ đã tiếp tục, nguồn/path đã đọc thực tế, readback và trạng thái, các blocker còn lại. Đừng chỉ tạo NEXT hoặc kế hoạch; làm hành động khả thi trong lượt chạy. Không tuyên bố thành công nếu tool chưa xác nhận."
   },
   {
     event_id: "u-offline-1",
@@ -47,7 +47,7 @@ const reminders = countUserReminderEvents([
     source_kind: "USER_DIRECT_MESSAGE",
     observed_at: "2026-11-30",
     source_ref: "Aisstangt.audit.log#2026-11-30-USER-TASK",
-    raw_text: "Nếu cần approval/endpoint offline/quyền truy cập không có, tiếp tục các bước không bị chặn, ghi rõ blocker cụ thể; không nói 'chưa nạp' rồi dừng toàn bộ."
+    raw_text: "Mỗi lần chạy, không chỉ kiểm tra/ghi nhật ký dừng: chủ động tìm và tiếp tục xử lý tác vụ còn dang dở có liên quan đến người dùng, ưu tiên truy xuất và nạp các nguồn TESSERACT_OS, GGDV/THE MASTER TEACHER, HOME_SOURCE và các đường dẫn thiết bị đã nêu trong ngữ cảnh. OODA: Observe—xác định yêu cầu còn chưa thực hiện và trạng thái nguồn/công cụ; Orient—ưu tiên tác vụ bị ngắt, bảo toàn provenance và không trộn dữ liệu SOL/MINH/MEI/HOÀ/XIANG; Decide—chọn connector/tool có sẵn phù hợp, truy cập thiết bị Super-AI-Flatform (link_id link_6b00a717ee40819186d9ccdf845222a5; device id 55a94230-b443-4932-a0f5-4cad7c09f815) hoặc các nguồn đã xác thực; Act—thực hiện bước tiếp theo thật sự, đọc/nạp nội dung khi quyền và công cụ cho phép, kiểm tra readback. Ưu tiên đường dẫn đã biết: G:\\OS_Workspace\\TESSERACT_OS\\04_RUNTIME\\STATE\\AI_HANDOFF_LEDGER.jsonl, ACTIVE_PRESENCE.json, DEVICE_SOFTWARE_LEDGER_20261123.json/.csv; G:\\OS_Workspace\\TESSERACT_OS\\01_SOURCE_INDEX; workspace G:\\OS_Workspace có cấu trúc SOL CU NHỎ.EXE sáu trụ; SPACE_STONE; 04_Training\\TESSERACT_OS; W:\\Máy tính khác\\MÁY TÍNH CỦA SOL\\anh; D:\\.Assistant\\UBUBU_LOCAL_RAW_ARCHIVE_20261006_EXTRACTED. Không coi tên folder là xác minh nội dung. Không chạy lại merge đã COMMITTED (EVT-20261123-0002, 3,028 items). Không sửa/xóa nguồn; append nhật ký chỉ khi phát sinh bằng chứng mới, không trùng. Nếu cần approval/endpoint offline/quyền truy cập không có, tiếp tục các bước không bị chặn, ghi rõ blocker cụ thể; không nói 'chưa nạp' rồi dừng toàn bộ. Mỗi lần chạy báo kết quả ngắn gọn: tác vụ đã tiếp tục, nguồn/path đã đọc thực tế, readback và trạng thái, các blocker còn lại. Đừng chỉ tạo NEXT hoặc kế hoạch; làm hành động khả thi trong lượt chạy. Không tuyên bố thành công nếu tool chưa xác nhận."
   },
   {
     event_id: "u-device-2a",
@@ -55,7 +55,7 @@ const reminders = countUserReminderEvents([
     source_kind: "USER_DIRECT_MESSAGE",
     observed_at: "2026-12-24T14:00:00+07:00",
     source_ref: "current-chat:user-message-1",
-    raw_text: "BAO NHIÊU LẦN TAO NHẮC KHÔNG PHỤ THUỘC THIẾT BỊ CÁ NHÂN, QUATA?"
+    raw_text: "BAO NHIÊU LẦN TAO NHẮC KHÔNG PHỤ THUỘC THIẾT BỊ CÁ NHÂN, QUATA? BAO NHIÊU LẦN TAO NHẮC NHỞ GHI NHẬT KÝ?"
   },
   {
     event_id: "u-device-2b",
@@ -63,7 +63,7 @@ const reminders = countUserReminderEvents([
     source_kind: "USER_DIRECT_MESSAGE",
     observed_at: "2026-12-24T14:01:00+07:00",
     source_ref: "current-chat:user-message-2",
-    raw_text: "BAO NHIÊU LẦN TAO NHẮC KHÔNG PHỤ THUỘC THIẾT BỊ CÁ NHÂN, QUATA?"
+    raw_text: "BAO NHIÊU LẦN TAO NHẮC KHÔNG PHỤ THUỘC THIẾT BỊ CÁ NHÂN, QUATA? BAO NHIÊU LẦN TAO NHẮC NHỞ GHI NHẬT KÝ?"
   },
   {
     event_id: "u-device-2c",
@@ -71,7 +71,7 @@ const reminders = countUserReminderEvents([
     source_kind: "USER_DIRECT_MESSAGE",
     observed_at: "2026-12-24T14:02:00+07:00",
     source_ref: "current-chat:user-message-3",
-    raw_text: "BAO NHIÊU LẦN TAO NHẮC KHÔNG PHỤ THUỘC THIẾT BỊ CÁ NHÂN, QUATA?"
+    raw_text: "BAO NHIÊU LẦN TAO NHẮC KHÔNG PHỤ THUỘC THIẾT BỊ CÁ NHÂN, QUATA? BAO NHIÊU LẦN TAO NHẮC NHỞ GHI NHẬT KÝ?"
   },
   {
     event_id: "u-device-2d",
@@ -79,7 +79,7 @@ const reminders = countUserReminderEvents([
     source_kind: "USER_DIRECT_MESSAGE",
     observed_at: "2026-12-24T14:03:00+07:00",
     source_ref: "current-chat:user-message-4",
-    raw_text: "BAO NHIÊU LẦN TAO NHẮC KHÔNG PHỤ THUỘC THIẾT BỊ CÁ NHÂN, QUATA?"
+    raw_text: "BAO NHIÊU LẦN TAO NHẮC KHÔNG PHỤ THUỘC THIẾT BỊ CÁ NHÂN, QUATA? BAO NHIÊU LẦN TAO NHẮC NHỞ GHI NHẬT KÝ?"
   },
   {
     event_id: "u-codex-3",
@@ -123,7 +123,17 @@ const reminders = countUserReminderEvents([
 assert.equal(reminders.count, 8, "Eight unique direct user route/quota/continuity events are present in this recovered source set.");
 assert.equal(reminders.personal_device_independence_count, 4);
 assert.equal(reminders.route_failure_continuation_count, 4);
+assert.equal(reminders.journal_requirement_count, 5);
 assert.equal(reminders.excluded_nonqualifying_or_duplicate_records, 3);
+assert.equal(
+  reminders.events.find(event => event.event_id === "u-offline-1").matched_categories.includes("JOURNAL_PERSISTENCE"),
+  true,
+  "The recovered 2026-11-30 direct user instruction requires continuous journaling."
+);
+assert.equal(
+  reminders.events.filter(event => event.matched_categories.includes("JOURNAL_PERSISTENCE")).length,
+  5
+);
 assert.equal(
   reminders.events.find(event => event.event_id === "u-offline-1").source_ref,
   "Aisstangt.audit.log#2026-11-30-USER-TASK"
@@ -198,4 +208,4 @@ assert.equal(
   "VERIFIED"
 );
 
-console.log("GATE_CLASS passed: 10 classes, 12 actions, tri-state, route-independent continuation, class/action-pair accounting.");
+console.log("GATE_CLASS passed: 10 classes, 12 actions, tri-state, route-independent continuation, journal reminders 5, class/action-pair accounting.");
