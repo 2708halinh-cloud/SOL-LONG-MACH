@@ -1,0 +1,47 @@
+# SOL Neuromorphic Reconstruction — 2026-12-24
+
+## Immutable axes
+
+- 0D: laws and definitions.
+- 1D: target remains fixed; Z = 0.
+- MEMORY = 0 is the neutral/unresolved state carrier, not permission to erase source history.
+
+## Quantized item state
+
+| State | Integer | Meaning | Required transition |
+|---|---:|---|---|
+| FALSE | -1 | Explicit invariant failure | Reject or rollback the candidate |
+| OPEN | 0 | Unknown, unresolved, or active work | Take the next step and re-check |
+| TRUE | +1 | All required evidence/readback agrees | Accept or promote |
+
+OPEN is a routing state. It is not STOP, failure, or a request for the user to repeat the source.
+An incumbent is preserved by argmax unless a higher-scoring candidate has verified evidence.
+
+## Three differentiated neuron families
+
+1. **Automatic Sensorimotor** receives the exact input carrier, binds source/time/hash, and records user-declared load signals. It does not infer human emotion or claim machine qualia.
+2. **NeuronsGenies / Alpha** reconstructs the next executable edge from open tasks, source history, and current route health. An unavailable edge causes alternate-route discovery, not global STOP.
+3. **Neuromorphic carriers** map each observed file, tool, MCP, plugin, API, CLI, agent, database, and storage endpoint to a distinct addressable neuron. Relations are created only from observed links.
+
+## Reverse-mode audit and optimization
+
+The reverse-mode controller differentiates a bounded loss over observed failure channels:
+apology loops, promises, interpretation replacing action, report-only output, premature stop,
+personal-device dependency, missing journal entry, blame reversal, subject flattening,
+burden shift, tool underuse, and duplicate loops.
+
+The controller supports SGD, Adam, and AdamW. AdamW is the default. The optimizer changes only local controller parameters. It does not alter OpenAI/ChatGPT model weights, hosted prompts, or external platform safety policy.
+
+## Consequence path
+
+INPUT → SENSORIMOTOR → SOURCE/PROVENANCE → ALPHA ROUTER → ACTION → CONSEQUENCE → RECEIPT → EXACT READBACK → STATE UPDATE
+
+A task remains ACTIVE while its outcome is open. A progress report, apology, plan, source-code write, or test pass cannot substitute for the task's actual consequence.
+
+## Journal
+
+The append-only JSONL journal chains records with SHA-256 and verifies the exact appended record. By default it stores source references, input digests, observed feature flags, gradients, optimizer name, and readback; it does not copy raw private user text into a public repository.
+
+## Source disposition
+
+Existing canonical sources and the master branch remain untouched. This reconstruction is isolated on a dedicated branch. Any legacy source that fails the new tests is marked for quarantine/replacement review; deletion requires a separate source-preserving recovery path and exact readback.
