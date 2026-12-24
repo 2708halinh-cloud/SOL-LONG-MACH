@@ -1,6 +1,23 @@
+# CURRENT CORRECTION — ROUTE DISCOVERY DOES NOT DEPEND ON A PERSONAL DEVICE
+**SOURCE_DIRECT — Hà Linh, 2026-12-24. Supersedes the global-stop behavior of the historical device-only block below.**
+
+- `PERSONAL_DEVICE_REQUIRED=FALSE` for general route discovery, source inventory, GitHub operations, Dropbox/OneDrive reads, Library search and other connected-provider work.
+- A device is a task-scoped carrier only when the selected action itself needs that hardware: Android UI work may require an authorized Android device; Windows registry, local filesystem or RDP work may require the exact authorized Windows host. These requirements must be declared by the selected capability as `required_carrier`, never imposed before capability selection.
+- `ROUTE_DISCOVERY_DEVICE_INDEPENDENT=TRUE`. Load the registry, rank skills and expose callable alternate providers before checking whether an exact local carrier is needed.
+- If one endpoint is offline, quota-limited or lacks permission, isolate that one edge and continue every independent authorized branch. Do not convert a route-scoped failure into `FALLBACK_DEVICE=NONE` or a global task stop.
+- A listed connector is not proof of live authentication. Recheck its schema/session when called. A source file or route declaration is not proof of execution. Require the provider's raw result and exact-target readback for mutations.
+- This correction changes current routing precedence. The 2026-10-17 Redmi-only block below remains preserved as historical provenance (`STAMP_OLD`); it is not the current global routing rule.
+
+## CURRENT ROUTE CONTRACT
+`INPUT → SOURCE/PROVENANCE → CAPABILITY_SELECTION → TASK_SCOPED_CARRIER_CHECK → AUTHORIZED_ACTION → RAW_PROVIDER_RESULT → EXACT_TARGET_READBACK → NEXT_INDEPENDENT_EDGE`
+
+If no capability is callable, record the precise missing dependency and continue other unrelated work. Never request a personal device merely because it is the device a previous run happened to use.
+
+---
+
 # POWER ROUTER — T007 / OPEN
 
-## DEVICE-ONLY EXECUTION GATE — REDMI NOTE 14 PRO / 2026-10-17
+## STAMP_OLD — DEVICE-ONLY EXECUTION GATE — REDMI NOTE 14 PRO / 2026-10-17
 
 **Lời người dùng trực tiếp (2026-10-17):** Thiết bị thực thi duy nhất là Redmi Note 14 Pro với Termux/Linux; làm việc tại root bộ nhớ dùng chung. Khi Remote Desktop Commander không nối được, KHÔNG được chuyển sang bất kỳ máy khác, bao gồm container/sandbox/localhost do nền tảng cung cấp.
 

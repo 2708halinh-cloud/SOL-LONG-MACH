@@ -15,50 +15,8 @@ LEGACY = "Chuỗi công cụ/_Plugins/Legacy_Plugins/power_router.py"
 SKILL_POLICY = "SKILL_PRIORITY_POLICY_CURRENT.json"
 
 
-def enforce_redmi_device() -> dict:
-    """Fail closed: execution is allowed only from Redmi Note 14 Pro Termux
-    with the process working in the root of Android shared storage or below it.
-    This is a local guard, not hardware attestation or ChatGPT host control.
-    """
-    import os
-    import subprocess
-
-    termux_prefix = "/data/data/com.termux/files/usr"
-    if os.environ.get("PREFIX") != termux_prefix:
-        raise RuntimeError("EXECUTION_DEVICE_BLOCKED: TERMUX_PREFIX_REQUIRED")
-    getprop = Path("/system/bin/getprop")
-    if not getprop.is_file():
-        raise RuntimeError("EXECUTION_DEVICE_BLOCKED: ANDROID_GETPROP_MISSING")
-    models = []
-    for key in ("ro.product.marketname", "ro.product.model", "ro.product.vendor.model"):
-        try:
-            result = subprocess.run(
-                [str(getprop), key], capture_output=True, text=True,
-                timeout=3, check=False,
-            )
-        except (OSError, subprocess.TimeoutExpired) as exc:
-            raise RuntimeError("EXECUTION_DEVICE_BLOCKED: DEVICE_IDENTITY_UNREADABLE") from exc
-        if result.returncode == 0:
-            models.append(result.stdout.strip())
-    if not any("redmi note 14 pro" in normalize(model) for model in models):
-        raise RuntimeError("EXECUTION_DEVICE_BLOCKED: REDMI_NOTE_14_PRO_REQUIRED")
-    shared = Path("/storage/emulated/0")
-    if not shared.is_dir():
-        raise RuntimeError("EXECUTION_DEVICE_BLOCKED: SHARED_STORAGE_UNAVAILABLE")
-    working = Path.cwd().resolve()
-    shared_root = shared.resolve()
-    if not working.is_relative_to(shared_root):
-        raise RuntimeError("EXECUTION_DEVICE_BLOCKED: WORKDIR_MUST_BE_SHARED_STORAGE_ROOT")
-    return {
-        "device_class": "Redmi Note 14 Pro",
-        "runtime": "Termux/Linux",
-        "shared_storage_root": str(shared_root),
-        "working_directory": str(working),
-        "local_preflight_passed": True,
-        "security_note": "Local configuration guard, not cryptographic hardware attestation",
-    }
-
-
+# Route discovery is deliberately independent of any personal device.
+# Individual capability actions declare their own carrier requirements in the registry.
 WINDOWS_HYPERV_GATE_PROFILE = "Chuỗi công cụ/_Plugins/Power_Router_V2/SOL_WIN11_HYPERV_GATE.json"
 
 def inspect_windows_hyperv_gate(tools_root: Path, *, now=None) -> dict:
@@ -162,7 +120,6 @@ def load(repo_root: Path):
 def route(task: str, repo_root: Path) -> dict:
     if not isinstance(task, str) or not task.strip():
         raise ValueError("TASK_REQUIRED")
-    verified_device = enforce_redmi_device()
     repo, tools, info, legacy, back_verified = load(repo_root)
     policy_path = tools / SKILL_POLICY
     policy = json.loads(policy_path.read_text(encoding="utf-8"))
@@ -200,6 +157,8 @@ def route(task: str, repo_root: Path) -> dict:
             "category_portal": portal, "portal_found_in_carrier": portal_exists,
             "kind": cap["kind"],
             "source_or_tool_ref": cap["entry"], "next_probe": cap["next"],
+            "required_carrier": cap.get("required_carrier", "INDEPENDENT_PROVIDER"),
+            "personal_device_required": cap.get("personal_device_required") is True,
             "provider_callable_verified_this_run": False,
             **({"route_state": cap["state"],
                 "authorization_requirement": cap["authorization"],
@@ -221,6 +180,8 @@ def route(task: str, repo_root: Path) -> dict:
                 choice["score"] = 10000
                 choice["tag_selected"] = True
     choices.sort(key=lambda x: (x["user_skill_priority_tier"], -x["score"], x["capability_id"]))
+    required_carriers = sorted({choice["required_carrier"] for choice in choices})
+    personal_device_required = any(choice["personal_device_required"] for choice in choices)
     parent_route = legacy.route(task, repo) if back_verified else None
     if not choices:
         next_edge = "DISCOVER_SKILLS_AND_PROVIDER_CAPABILITIES"
@@ -233,7 +194,14 @@ def route(task: str, repo_root: Path) -> dict:
     return {
         "schema": "SOL_POWER_ROUTER_DECISION/2.0",
         "input": task,
-        "execution_device": verified_device,
+        "execution_device": {
+            "required_for_route_discovery": False,
+            "probe_performed": False,
+            "personal_device_used": False,
+            "reason": "DEVICE_INDEPENDENT_ROUTE_DISCOVERY",
+        },
+        "required_carriers": required_carriers,
+        "personal_device_required": personal_device_required,
         "windows_target_route": windows_gate,
         "entrypoint": "_Plugins",
         "candidates": choices,
