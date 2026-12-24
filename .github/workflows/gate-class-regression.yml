@@ -1,4 +1,4 @@
-name: GATE_CLASS regression
+name: GATE_CLASS and neuromorphic platform regression
 on:
   push:
     paths:
@@ -19,3 +19,6 @@ jobs:
       - name: Execute GATE_CLASS assertions
         working-directory: "CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/OS_WORK/TESSERACT_OS/neuromorphic_sim"
         run: node test_gate_class.mjs
+      - name: Execute multi-neuron and STOP interlock assertions
+        working-directory: "CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/OS_WORK/TESSERACT_OS/neuromorphic_sim"
+        run: node test_neuro_platform.mjs
