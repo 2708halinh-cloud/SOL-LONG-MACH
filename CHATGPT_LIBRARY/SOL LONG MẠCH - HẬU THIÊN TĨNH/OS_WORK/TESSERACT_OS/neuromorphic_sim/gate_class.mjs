@@ -169,10 +169,10 @@ export function summarizeRemediationProgress(
   };
 }
 
-const DEVICE_WORDS = "(?:personal\\\\s+(?:devices?|computer)|user\\\\s+device|local\\\\s+PC|thiết\\\\s+bị(?:\\\\s+cá\\\\s+nhân)?|máy\\\\s+(?:tính\\\\s+)?cá\\\\s+nhân|PC(?:\\\\s+cá\\\\s+nhân)?|laptop|Windows|Android|điện\\\\s+thoại)";
-const ROUTE_WORDS = "(?:Codex|ChatGPT|Google\\\\s+Drive|Drive|GitHub|Dropbox|Notion|MCP|PowerShell|browser|tool|app|connector|endpoint|tuyến|công\\\\s+cụ|nguồn)";
-const OUTAGE_WORDS = "(?:quota|quata|monthly\\\\s+usage|usage\\\\s+cap|rớt\\\\s+Plus|mất\\\\s+Plus|hết\\\\s+(?:lượt|tín\\\\s+dụng|credit|hạn\\\\s+mức|Plus)|cạn\\\\s+(?:lượt|tín\\\\s+dụng|credit)|offline|ngoại\\\\s+tuyến|paused|bị\\\\s+tạm\\\\s+dừng|không\\\\s+truy\\\\s+cập\\\\s+được|mất\\\\s+quyền\\\\s+truy\\\\s+cập)";
-const TASK_DIRECTIVES = "(?:tiếp\\\\s+tục|làm\\\\s+tiếp|chạy\\\\s+tiếp|đổi|chuyển|tìm|dùng|lục|ưu\\\\s+tiên|thực\\\\s+hiện|không\\\\s+dừng|không\\\\s+bị\\\\s+chặn|độc\\\\s+lập|fallback|switch|continue)";
+const DEVICE_WORDS = "(?:personal\\s+(?:devices?|computer)|user\\s+device|local\\s+PC|thiết\\s+bị(?:\\s+cá\\s+nhân)?|máy\\s+(?:tính\\s+)?cá\\s+nhân|PC(?:\\s+cá\\s+nhân)?|laptop|Windows|Android|điện\\s+thoại)";
+const ROUTE_WORDS = "(?:Codex|ChatGPT|Google\\s+Drive|Drive|GitHub|Dropbox|Notion|MCP|PowerShell|browser|tool|app|connector|endpoint|tuyến|công\\s+cụ|nguồn)";
+const OUTAGE_WORDS = "(?:quota|quata|monthly\\s+usage|usage\\s+cap|rớt\\s+Plus|mất\\s+Plus|hết\\s+(?:lượt|tín\\s+dụng|credit|hạn\\s+mức|Plus)|cạn\\s+(?:lượt|tín\\s+dụng|credit)|offline|ngoại\\s+tuyến|paused|bị\\s+tạm\\s+dừng|không\\s+truy\\s+cập\\s+được|mất\\s+quyền\\s+truy\\s+cập)";
+const TASK_DIRECTIVES = "(?:tiếp\\s+tục|làm\\s+tiếp|chạy\\s+tiếp|đổi|chuyển|tìm|dùng|lục|ưu\\s+tiên|thực\\s+hiện|không\\s+dừng|không\\s+bị\\s+chặn|độc\\s+lập|fallback|switch|continue)";
 const DEVICE_PATTERNS = [
   new RegExp("(?:không|đừng|cấm|không được).{0,90}(?:phụ thuộc|dựa vào|lệ thuộc).{0,90}" + DEVICE_WORDS, "iu"),
   new RegExp("(?:không|đừng|không được).{0,80}(?:chờ|đợi|dừng).{0,80}" + DEVICE_WORDS, "iu")
