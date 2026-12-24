@@ -213,14 +213,15 @@ class ReverseModeTests(unittest.TestCase):
     def test_gate_class_deduplicates_and_promotes_corroborated_status(self):
         from runtime.neurons.system import classify_violation_debt
         result = classify_violation_debt([
-            {"class_id": "BURDEN_SHIFT", "status": "USER_REPORTED", "source_ref": "user"},
-            {"class_id": "BURDEN_SHIFT", "status": "CORROBORATED", "source_ref": "readback"},
-            {"class_id": "BURDEN_SHIFT", "status": "USER_REPORTED", "source_ref": "duplicate"},
+            {"class_id": "BURDEN_SHIFT", "status": "USER_REPORTED", "occurrence_id": "same-event", "source_ref": "user"},
+            {"class_id": "BURDEN_SHIFT", "status": "CORROBORATED", "occurrence_id": "same-event", "source_ref": "readback"},
+            {"class_id": "BURDEN_SHIFT", "status": "USER_REPORTED", "occurrence_id": "same-event", "source_ref": "mirror-copy"},
         ])
         self.assertEqual(result["assessed_count"], 1)
         self.assertEqual(result["corroborated_count"], 1)
         self.assertEqual(result["user_reported_count"], 0)
         self.assertEqual(result["remediation_debt_points"], 100)
+        self.assertEqual(result["distinct_occurrence_count"], 1)
         self.assertEqual(
             next(x for x in result["classes"] if x["class_id"] == "BURDEN_SHIFT")["source_ref"],
             "readback",
