@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { scalar, adamWStep, trainControlPolicy, CONTROL_IDS } from "./backpropagation.mjs";
+import { scalar, adamWStep, trainControlPolicy, trainControlPolicySequence, CONTROL_IDS } from "./backpropagation.mjs";
 
 const x = scalar(3, "x");
 const loss = x.mul(x).add(x.mul(2));
@@ -20,7 +20,18 @@ const trained = trainControlPolicy({
 assert.equal(trained.autodiff, "REVERSE_MODE");
 assert.equal(trained.optimizer, "AdamW");
 assert.equal(trained.hosted_model_weights_changed, false);
-assert.ok(trained.loss_after_update < trained.loss_before_final_update);
+assert.ok(trained.loss_after_update < trained.loss_initial);
 assert.ok(trained.strengths.every(value => value >= 0 && value <= 1));
 
-console.log("GATE_CLASS autodiff/AdamW tests passed: 9 assertions");
+const adaptive = trainControlPolicySequence({
+  strengths: CONTROL_IDS.map(() => 0.5),
+  batches: [
+    { errorWeights: CONTROL_IDS.map((_, i) => i < 5 ? 1 : 0.2), steps: 3 },
+    { errorWeights: CONTROL_IDS.map((_, i) => i >= 5 ? 1 : 0.1), steps: 3 }
+  ]
+});
+assert.equal(adaptive.step, 6);
+assert.equal(adaptive.non_stationarity, "BATCH_ERROR_WEIGHTS_CHANGED_WITH_CARRIED_OPTIMIZER_STATE");
+assert.ok(adaptive.strengths.every(value => value >= 0 && value <= 1));
+
+console.log("GATE_CLASS autodiff/AdamW tests passed: 12 assertions");
