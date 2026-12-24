@@ -185,7 +185,9 @@ const ROUTE_RECOVERY_PATTERNS = [
 ];
 const JOURNAL_PATTERNS = [
   /(?:ghi|lưu|append|record|capture).{0,90}(?:nhật\s+ký|ledger|log)/iu,
-  /(?:nhật\s+ký|ledger|log).{0,100}(?:đầy đủ|theo sát|mỗi lượt|mỗi lần|trực tiếp|bên ngoài|liên tục)/iu
+  /(?:nhật\s+ký|ledger|log).{0,100}(?:đầy đủ|theo sát|mỗi lượt|mỗi lần|trực tiếp|bên ngoài|liên tục)/iu,
+  /(?:ghi lại nguyên văn|nguyên văn).{0,160}(?:input|đầu vào).{0,120}(?:từng lượt|mỗi lượt|không cần nhắc)/iu,
+  /append[-\s]+only.{0,160}(?:audit(?:\s+file)?|ledger|nhật\s+ký)/iu
 ];
 
 function sourceRank(sourceRef) {
