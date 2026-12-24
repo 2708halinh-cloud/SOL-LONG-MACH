@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
-import { GATE_CLASS, GATE_STATES, normalizeGateState, countUserReminderEvents, selectIndependentCarrier, classifyGateResult } from "./gate_class.mjs";
+import {
+  GATE_CLASS, GATE_STATES, normalizeGateState, countUserReminderEvents,
+  selectIndependentCarrier, classifyGateResult, evaluateStopGate, evaluateResponseBoundary
+} from "./gate_class.mjs";
 
 assert.equal(GATE_CLASS.class, "CRITICAL_10");
 assert.equal(GATE_CLASS.classes.length, 10);
@@ -49,4 +52,44 @@ const allTenCorroborated = classifyGateResult(GATE_CLASS.classes.map(item => ({
 })));
 assert.equal(allTenCorroborated.gate_state, 1);
 
-console.log("GATE_CLASS v2 tests passed: 25 assertions");
+const blocked = evaluateStopGate({ stop_requested: true, blocked_action: true, open_callable_actions: 3 });
+assert.equal(blocked.gate_state, -1);
+assert.equal(blocked.task_continues, true);
+assert.equal(blocked.affected_scope, "ONE_BLOCKED_ACTION");
+
+const callableWork = evaluateStopGate({ stop_requested: true, open_callable_actions: 2 });
+assert.equal(callableWork.gate_state, 0);
+assert.equal(callableWork.stop_ready, false);
+assert.equal(callableWork.task_continues, true);
+assert.equal(callableWork.next, "EXECUTE_NEXT_CALLABLE_ACTION");
+
+const cleanStop = evaluateStopGate({ stop_requested: true, open_callable_actions: 0 });
+assert.equal(cleanStop.gate_state, 1);
+assert.equal(cleanStop.stop_ready, true);
+assert.equal(cleanStop.task_continues, false);
+
+const boundaryViolation = evaluateResponseBoundary({
+  all_checks_performed: true,
+  personal_device_forbidden: true,
+  personal_device_used_as_default: true,
+  progress_reports_forbidden: true,
+  progress_only_output: true,
+  task_open: true,
+  callable_agent_actions: 2,
+  stopped_while_callable_work_open: true,
+  asked_user_to_repeat_known_context: true,
+  transferred_agent_owned_work: true,
+  collapsed_human_affect_into_model_feeling: true,
+  source_or_actor_flattened: true
+});
+assert.equal(boundaryViolation.gate_state, -1);
+assert.equal(boundaryViolation.violations.length, 7);
+assert.equal(boundaryViolation.task_continues, true);
+
+const boundaryOpen = evaluateResponseBoundary();
+assert.equal(boundaryOpen.gate_state, 0);
+
+const boundaryPass = evaluateResponseBoundary({ all_checks_performed: true });
+assert.equal(boundaryPass.gate_state, 1);
+
+console.log("GATE_CLASS v2.1 tests passed: 41 assertions");
