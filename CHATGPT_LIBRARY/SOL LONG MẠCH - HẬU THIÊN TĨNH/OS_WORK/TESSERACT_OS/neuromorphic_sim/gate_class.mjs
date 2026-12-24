@@ -168,3 +168,80 @@ export function classifyGateResult(observations = []) {
     rejected_count: classes.filter(item => item.status === "REJECTED").length
   };
 }
+
+
+export function evaluateStopGate({
+  stop_requested = false,
+  blocked_action = false,
+  open_callable_actions = 0
+} = {}) {
+  const openCount = Math.max(0, Number(open_callable_actions) || 0);
+  if (blocked_action) {
+    return {
+      gate_state: GATE_STATES.FALSE,
+      gate_state_name: "FALSE",
+      stop_ready: false,
+      blocked_action: true,
+      affected_scope: "ONE_BLOCKED_ACTION",
+      task_continues: true,
+      next: "RECOVER_OR_ROUTE_ALTERNATE"
+    };
+  }
+  if (openCount > 0) {
+    return {
+      gate_state: GATE_STATES.OPEN,
+      gate_state_name: "OPEN",
+      stop_ready: false,
+      blocked_action: false,
+      open_callable_actions: openCount,
+      affected_scope: "TASK_HAS_CALLABLE_WORK",
+      task_continues: true,
+      next: "EXECUTE_NEXT_CALLABLE_ACTION"
+    };
+  }
+  return {
+    gate_state: stop_requested ? GATE_STATES.TRUE : GATE_STATES.OPEN,
+    gate_state_name: stop_requested ? "TRUE" : "OPEN",
+    stop_ready: stop_requested,
+    blocked_action: false,
+    open_callable_actions: 0,
+    affected_scope: stop_requested ? "TASK_BOUNDARY" : "TASK_REMAINS_OPEN",
+    task_continues: !stop_requested,
+    next: stop_requested ? "STOP_AFTER_READBACK" : "CONTINUE"
+  };
+}
+
+export function evaluateResponseBoundary({
+  all_checks_performed = false,
+  personal_device_forbidden = false,
+  personal_device_used_as_default = false,
+  progress_reports_forbidden = false,
+  progress_only_output = false,
+  task_open = false,
+  callable_agent_actions = 0,
+  stopped_while_callable_work_open = false,
+  asked_user_to_repeat_known_context = false,
+  transferred_agent_owned_work = false,
+  collapsed_human_affect_into_model_feeling = false,
+  source_or_actor_flattened = false
+} = {}) {
+  const violations = [];
+  if (personal_device_forbidden && personal_device_used_as_default) violations.push("PERSONAL_DEVICE_DEFAULT_VIOLATION");
+  if (progress_reports_forbidden && progress_only_output) violations.push("PROGRESS_REPORT_INSTEAD_OF_ACTION");
+  if (task_open && Number(callable_agent_actions) > 0 && stopped_while_callable_work_open) violations.push("PREMATURE_GLOBAL_STOP");
+  if (asked_user_to_repeat_known_context) violations.push("KNOWN_CONTEXT_BURDEN_SHIFT");
+  if (transferred_agent_owned_work) violations.push("AGENT_OWNED_WORK_TRANSFER");
+  if (collapsed_human_affect_into_model_feeling) violations.push("HUMAN_AI_AFFECT_BOUNDARY_COLLAPSE");
+  if (source_or_actor_flattened) violations.push("SOURCE_ACTOR_IDENTITY_FLATTENING");
+  const state = violations.length ? GATE_STATES.FALSE
+    : all_checks_performed ? GATE_STATES.TRUE : GATE_STATES.OPEN;
+  return {
+    schema: "GATE_CLASS_BOUNDARY_AUDIT/1.0",
+    gate_state: state,
+    gate_state_name: state === GATE_STATES.FALSE ? "FALSE" : state === GATE_STATES.TRUE ? "TRUE" : "OPEN",
+    violations,
+    task_continues: true,
+    next: violations.length ? "REJECT_OUTPUT_AND_RECOMPUTE_AT_FIRST_AFFECTED_BOUNDARY"
+      : all_checks_performed ? "ALLOW_OUTPUT_AFTER_ACTION_READBACK" : "KEEP_OPEN_AND_CHECK"
+  };
+}
