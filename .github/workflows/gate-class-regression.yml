@@ -1,4 +1,4 @@
-name: GATE_CLASS and neuromorphic platform regression
+name: GATE_CLASS, autodiff and neuromorphic platform regression
 on:
   push:
     paths:
@@ -19,6 +19,9 @@ jobs:
       - name: Execute GATE_CLASS assertions
         working-directory: "CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/OS_WORK/TESSERACT_OS/neuromorphic_sim"
         run: node test_gate_class.mjs
-      - name: Execute multi-neuron and STOP interlock assertions
+      - name: Execute sensorimotor and multi-neuron assertions
         working-directory: "CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/OS_WORK/TESSERACT_OS/neuromorphic_sim"
         run: node test_neuro_platform.mjs
+      - name: Execute reverse-mode autodiff and SGD/Adam/AdamW assertions
+        working-directory: "CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/OS_WORK/TESSERACT_OS/neuromorphic_sim"
+        run: node test_autodiff_optimizers.mjs
