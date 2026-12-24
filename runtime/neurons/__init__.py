@@ -1,5 +1,6 @@
 """Neuromorphic multi-neuron control plane for SOL-LONG-MACH."""
 from .autodiff import Value
+from .inventory import load_neuromorphic_inventory
 from .system import (
     AlphaBuilderNeuron, AppendOnlyJournal, AuditGateReverseMode,
     GATE_CLASS_10, LEGACY_SOURCE_DISPOSITION, classify_violation_debt,
@@ -13,7 +14,7 @@ __all__ = [
     "Value", "AlphaBuilderNeuron", "AppendOnlyJournal",
     "AuditGateReverseMode", "GATE_CLASS_10", "LEGACY_SOURCE_DISPOSITION",
     "classify_violation_debt", "evaluate_legacy_disposition",
-    "normalize_gate_state", "serialize_gate_state",
+    "normalize_gate_state", "serialize_gate_state", "load_neuromorphic_inventory",
     "MEMORY_NEUTRAL_STATE", "LAW_AXIS_0D", "GOAL_AXIS_1D", "Z_GOAL_INVARIANT",
     "CanonicalItem", "CarrierNeuron",
     "GateDecision", "GateState", "NeuromorphicGraph",

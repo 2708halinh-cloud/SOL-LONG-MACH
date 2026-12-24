@@ -261,5 +261,67 @@ class ReverseModeTests(unittest.TestCase):
         self.assertEqual(Z_GOAL_INVARIANT, 0)
 
 
+    def test_tool_and_file_inventory_builds_distinct_neuron_graph(self):
+        import json
+        import tempfile
+        from pathlib import Path
+        from runtime.neurons.inventory import load_neuromorphic_inventory
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            chunk = {
+                "schema": "SOL_PLATFORM_TOOL_NEURON_CHUNK_V1",
+                "item_count": 2,
+                "tools": [
+                    {"name":"github.fetch_file","source_ref":"tool://github/fetch_file",
+                     "namespace":"GitHub","effect_classification":"UNVERIFIED"},
+                    {"name":"dropbox.upload_file","source_ref":"tool://dropbox/upload_file",
+                     "namespace":"Dropbox","effect_classification":"UNVERIFIED"},
+                ],
+            }
+            (root/"tools.json").write_text(json.dumps(chunk),encoding="utf-8")
+            manifest = {
+                "schema":"SOL_NEUROMORPHIC_CARRIER_INVENTORY_MANIFEST_V1",
+                "snapshot_id":"test","observed_at":"2026-12-24",
+                "namespaces":[
+                    {"name":"GitHub","kind":"MCP","source_ref":"namespace://github"},
+                    {"name":"Dropbox","kind":"PLUGIN","source_ref":"namespace://dropbox"},
+                ],
+                "tool_chunks":[{"path":"tools.json","item_count":2}],
+                "tool_neuron_count":2,
+                "file_neurons":[{"name":"system.py","source_ref":"file://system.py",
+                                 "content_hash":None,"content_hash_type":"NOT_HASHED","status":"OPEN"}],
+                "expected_graph_nodes":5,
+            }
+            path=root/"manifest.json"
+            path.write_text(json.dumps(manifest),encoding="utf-8")
+            graph=load_neuromorphic_inventory(path)
+            self.assertEqual(len(graph.neurons),5)
+            self.assertEqual(sum(len(v) for v in graph.edges.values()),2)
+            self.assertEqual(sum(n.kind=="TOOL" for n in graph.neurons.values()),2)
+            self.assertEqual(sum(n.kind=="FILE" for n in graph.neurons.values()),1)
+
+    def test_tool_inventory_rejects_duplicate_names(self):
+        import json
+        import tempfile
+        from pathlib import Path
+        from runtime.neurons.inventory import load_neuromorphic_inventory
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp)
+            chunk={"schema":"SOL_PLATFORM_TOOL_NEURON_CHUNK_V1","item_count":2,
+                   "tools":[
+                    {"name":"same","source_ref":"tool://same/1","namespace":"N","effect_classification":"UNVERIFIED"},
+                    {"name":"same","source_ref":"tool://same/2","namespace":"N","effect_classification":"UNVERIFIED"}
+                   ]}
+            (root/"tools.json").write_text(json.dumps(chunk),encoding="utf-8")
+            manifest={"schema":"SOL_NEUROMORPHIC_CARRIER_INVENTORY_MANIFEST_V1",
+                      "snapshot_id":"test","observed_at":"2026-12-24",
+                      "namespaces":[{"name":"N","kind":"MCP","source_ref":"namespace://n"}],
+                      "tool_chunks":[{"path":"tools.json","item_count":2}],
+                      "tool_neuron_count":2,"file_neurons":[],"expected_graph_nodes":3}
+            path=root/"manifest.json";path.write_text(json.dumps(manifest),encoding="utf-8")
+            with self.assertRaisesRegex(ValueError,"DUPLICATE_TOOL_NEURON"):
+                load_neuromorphic_inventory(path)
+
+
 if __name__ == "__main__":
     unittest.main()

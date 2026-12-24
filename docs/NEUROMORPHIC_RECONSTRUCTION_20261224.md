@@ -64,3 +64,12 @@ Legacy modules are not deleted. The disposition manifest marks each as a replace
 extend, or quarantine candidate. A destructive change is blocked until exact source
 readback, a verified recovery copy, and a dependency scan are all present. The
 current branch only records this disposition; it does not remove the original files.
+
+
+## Current session carrier inventory
+
+The snapshot under runtime/neurons/inventory records every tool exposed in the
+current ChatGPT session as a distinct descriptor-only neuron, groups each by its
+observed namespace neuron, and records selected source/test/spec/journal files as
+file neurons. Tool effects and permissions remain UNVERIFIED until a schema and
+an execution/readback prove them. Inventory creation does not execute tools.
