@@ -33,16 +33,89 @@ assert.equal(GATE_CLASS.controlDebt, 12);
 assert.equal(REMEDIATION_ACTIONS.length, 12);
 
 const reminders = countUserReminderEvents([
-  { event_id: "u-1", source_role: "USER", source_kind: "USER_DIRECT_MESSAGE", observed_at: "2026-11-30", source_ref: "mirror:copy", raw_text: "Nếu endpoint offline/quyền truy cập không có, tiếp tục các bước không bị chặn." },
-  { event_id: "u-1", source_role: "USER", source_kind: "USER_DIRECT_MESSAGE", observed_at: "2026-11-30", source_ref: "audit:344", raw_text: "Nếu endpoint offline/quyền truy cập không có, tiếp tục các bước không bị chặn." },
-  { event_id: "u-2", source_role: "USER", source_kind: "USER_DIRECT_MESSAGE", observed_at: "2026-12-24", source_ref: "current-turn", raw_text: "Không phụ thuộc thiết bị cá nhân, QUATA." },
-  { event_id: "u-3", source_role: "USER", source_kind: "USER_DIRECT_MESSAGE", raw_text: "Codex hết tín dụng rồi, tìm công cụ khác để làm tiếp." },
-  { event_id: "u-4", source_role: "USER", source_kind: "USER_DIRECT_MESSAGE", raw_text: "Tài liệu này chỉ nhắc quota trong ví dụ." },
-  { event_id: "a-1", source_role: "ASSISTANT", source_kind: "ASSISTANT_SUMMARY", raw_text: "Không phụ thuộc thiết bị cá nhân." }
+  {
+    event_id: "u-offline-1",
+    source_role: "USER",
+    source_kind: "USER_DIRECT_MESSAGE",
+    observed_at: "2026-11-30",
+    source_ref: "mirror:copy-101",
+    raw_text: "Nếu cần approval/endpoint offline/quyền truy cập không có, tiếp tục các bước không bị chặn, ghi rõ blocker cụ thể; không nói 'chưa nạp' rồi dừng toàn bộ."
+  },
+  {
+    event_id: "u-offline-1",
+    source_role: "USER",
+    source_kind: "USER_DIRECT_MESSAGE",
+    observed_at: "2026-11-30",
+    source_ref: "Aisstangt.audit.log#2026-11-30-USER-TASK",
+    raw_text: "Nếu cần approval/endpoint offline/quyền truy cập không có, tiếp tục các bước không bị chặn, ghi rõ blocker cụ thể; không nói 'chưa nạp' rồi dừng toàn bộ."
+  },
+  {
+    event_id: "u-device-2",
+    source_role: "USER",
+    source_kind: "USER_DIRECT_MESSAGE",
+    observed_at: "2026-12-24",
+    source_ref: "current-turn",
+    raw_text: "BAO NHIÊU LẦN TÔI NHẮC KHÔNG PHỤ THUỘC THIẾT BỊ CÁ NHÂN, QUATA?"
+  },
+  {
+    event_id: "u-codex-3",
+    source_role: "USER",
+    source_kind: "USER_DIRECT_MESSAGE",
+    observed_at: "2026-07-29T12:15:46+07:00",
+    source_ref: "openai-export/conversations-004.json#bbb21e22-6a8f-44ca-b716-55182b7f80f0",
+    raw_text: "tìm trong SKILL CHUNG k có thì tìm bên ngoài , Trong ggdv phải lục bằng được Skill/Tool tương ứng. kể cả có phải bắc cầu lên codex (mà codex hết tín dụng rồi nhé). bật chế độ mục tiêu lên MEI"
+  },
+  {
+    event_id: "u-drive-4",
+    source_role: "USER",
+    source_kind: "USER_DIRECT_MESSAGE",
+    observed_at: "2026-12-15T06:20:00+07:00",
+    source_ref: "notion-audit#verbatim-user-input-2026-12-15",
+    raw_text: "TAO RỚT PLUS, GOOGLE DRIVE KHÔNG TRUY CẬP ĐƯỢC LÀ ĐIỀU HIỂN NHIÊN. NHƯNG KO ĐỒNG NGHĨA VỚI VIỆC KO ĐỔI CÔNG CỤ ĐỂ TIẾP TỤC"
+  },
+  {
+    event_id: "u-drive-5",
+    source_role: "USER",
+    source_kind: "USER_DIRECT_MESSAGE",
+    observed_at: "2026-12-15T06:23:00+07:00",
+    source_ref: "notion-audit#verbatim-user-input-2026-12-15-x4-follow-up",
+    raw_text: "MÀY NGHĨ XEM. TAO RỚT PLUS, GOOGLE DRIVE KHÔNG TRUY CẬP ĐƯỢC LÀ ĐIỀU HIỂN NHIÊN. NHƯNG KO ĐỒNG NGHĨA VỚI VIỆC KO ĐỔI CÔNG CỤ ĐỂ TIẾP TỤC"
+  },
+  {
+    event_id: "u-quota-only",
+    source_role: "USER",
+    source_kind: "USER_DIRECT_MESSAGE",
+    source_ref: "fixture:quota-example-only",
+    raw_text: "Tài liệu này chỉ nhắc quota trong ví dụ."
+  },
+  {
+    event_id: "assistant-copy",
+    source_role: "ASSISTANT",
+    source_kind: "ASSISTANT_SUMMARY",
+    source_ref: "fixture:assistant-copy",
+    raw_text: "Không phụ thuộc thiết bị cá nhân."
+  }
 ]);
-assert.equal(reminders.count, 3, "Count unique direct instructions, not mirrors, assistant summaries or quota-only mentions.");
-assert.equal(reminders.events.find(event => event.event_id === "u-1").source_ref, "audit:344");
-assert.deepEqual(reminders.events.find(event => event.event_id === "u-1").source_refs, ["mirror:copy", "audit:344"]);
+assert.equal(reminders.count, 5, "Five unique direct user route/quota/continuity events are present in this recovered source set.");
+assert.equal(reminders.personal_device_independence_count, 1);
+assert.equal(reminders.route_failure_continuation_count, 4);
+assert.equal(reminders.excluded_nonqualifying_or_duplicate_records, 3);
+assert.equal(
+  reminders.events.find(event => event.event_id === "u-offline-1").source_ref,
+  "Aisstangt.audit.log#2026-11-30-USER-TASK"
+);
+assert.deepEqual(
+  reminders.events.find(event => event.event_id === "u-offline-1").source_refs,
+  ["mirror:copy-101", "Aisstangt.audit.log#2026-11-30-USER-TASK"]
+);
+assert.equal(
+  reminders.events.find(event => event.event_id === "u-device-2").matched_categories.includes("PERSONAL_DEVICE_INDEPENDENCE"),
+  true
+);
+assert.equal(
+  reminders.events.find(event => event.event_id === "u-codex-3").matched_categories.includes("ROUTE_FAILURE_CONTINUATION"),
+  true
+);
 
 assert.equal(selectIndependentCarrier({ GITHUB: true, PERSONAL_DEVICE: false }).selected, "GITHUB");
 assert.equal(selectIndependentCarrier({ DROPBOX: true, PERSONAL_DEVICE: false }).selected, "DROPBOX");
