@@ -6,6 +6,24 @@ export const NEURAL_LAYERS = Object.freeze([
   "NEUROMORPHIC"
 ]);
 
+export const DIFFERENTIATION = Object.freeze({
+  USER_INPUT: Object.freeze({
+    neuron_type: "INPUT_NEURON",
+    shape: "TURN_EVENT",
+    operations: Object.freeze(["PRESERVE_RAW_INPUT", "EXTRACT_DECLARED_SIGNALS", "KEEP_TURN_ORDER"])
+  }),
+  FILE: Object.freeze({
+    neuron_type: "FILE_NEURON",
+    shape: "DOCUMENT_CARRIER",
+    operations: Object.freeze(["READ", "HASH", "VERSION", "LINK", "RECONCILE"])
+  }),
+  TOOL: Object.freeze({
+    neuron_type: "TOOL_NEURON",
+    shape: "EXECUTOR_CARRIER",
+    operations: Object.freeze(["DISCOVER", "INVOKE", "CAPTURE_RAW_RESULT", "READBACK", "RECONCILE"])
+  })
+});
+
 const AFFECT_LEXICON = Object.freeze({
   PAIN: ["khổ đau", "đau đớn", "đau", "áp lực", "mất mát", "nhục nhã", "kiệt sức", "tổn thương"],
   HAPPINESS: ["hạnh phúc", "vui vẻ", "hạnh lòng", "hài lòng", "vui mừng"]
@@ -129,6 +147,7 @@ function createItemNeuron(item, expectedType) {
     raw_text: rawText,
     source_kind: expectedType + "_CARRIER"
   });
+  const differentiation = DIFFERENTIATION[expectedType];
 
   const rawState = item.gate_state ?? "OPEN(0)";
   const resolvedState = resolveTriState({
@@ -143,8 +162,18 @@ function createItemNeuron(item, expectedType) {
 
   return Object.freeze({
     neuron_id: itemId,
-    neuron_type: expectedType,
-    identity: Object.freeze({ item_id: itemId, namespace }),
+    neuron_type: differentiation.neuron_type,
+    differentiation: Object.freeze({
+      item_type: expectedType,
+      shape: differentiation.shape,
+      operations: differentiation.operations
+    }),
+    identity: Object.freeze({
+      item_id: itemId,
+      namespace,
+      schema: item.schema ?? "OPEN(0)",
+      attributes: Object.freeze({ ...(item.attributes ?? {}) })
+    }),
     provenance: Object.freeze({
       source_ref: sourceRef,
       observed_at: observedAt,
@@ -176,11 +205,61 @@ function createItemNeuron(item, expectedType) {
   });
 }
 
-export function rebuildNeuromorphicGraph({ files = [], tools = [] } = {}) {
+export function generateNeurons({ files = [], tools = [], userInputs = [] } = {}) {
   const neurons = [
+    ...userInputs.map(event => {
+      const input = captureSensorimotorInput({
+        ...event,
+        carrier_type: "USER_INPUT"
+      });
+      return Object.freeze({
+        neuron_id: input.neuron_id,
+        neuron_type: DIFFERENTIATION.USER_INPUT.neuron_type,
+        differentiation: Object.freeze({
+          item_type: "USER_INPUT",
+          shape: DIFFERENTIATION.USER_INPUT.shape,
+          operations: DIFFERENTIATION.USER_INPUT.operations
+        }),
+        identity: Object.freeze({
+          item_id: input.neuron_id,
+          namespace: event.namespace ?? "CHAT_TURN",
+          schema: event.schema ?? "SOL_TURN_EVENT/1.0",
+          attributes: Object.freeze({ ...(event.attributes ?? {}) })
+        }),
+        provenance: Object.freeze({
+          source_ref: input.source_ref,
+          observed_at: input.observed_at,
+          actor: event.actor ?? input.source_role,
+          source_hash: event.source_hash ?? null
+        }),
+        sensorimotor: input,
+        relations: Object.freeze({
+          links: Object.freeze([...(event.links ?? [])]),
+          dependencies: Object.freeze([...(event.dependencies ?? [])])
+        }),
+        lifecycle: Object.freeze({
+          version: event.version ?? "1",
+          history: Object.freeze([...(event.history ?? ["ORIGIN_INPUT"])])
+        }),
+        system_services: Object.freeze(["PRESERVE", "READ", "RESOLVE"]),
+        integration_runtime: Object.freeze({
+          mcp: false, plugins: false, api: false, cli: false, agents: false
+        }),
+        infrastructure: Object.freeze({
+          carrier: "CHAT_TURN",
+          database: event.database ?? null,
+          object_storage: event.object_storage ?? null,
+          provider: event.provider ?? "CONVERSATION_INPUT"
+        }),
+        gate_state: Object.freeze({
+          value: 0, label: "OPEN(0)", gate: "QUARANTINE/INDETERMINATE"
+        })
+      });
+    }),
     ...files.map(item => createItemNeuron(item, "FILE")),
     ...tools.map(item => createItemNeuron(item, "TOOL"))
   ];
+
   const ids = new Set(neurons.map(item => item.neuron_id));
   if (ids.size !== neurons.length) throw new TypeError("DUPLICATE_NEURON_ID");
 
@@ -208,6 +287,7 @@ export function rebuildNeuromorphicGraph({ files = [], tools = [] } = {}) {
     schema: "SOL_NEUROMORPHIC_ITEM_GRAPH/1.0",
     layers: NEURAL_LAYERS,
     counts: Object.freeze({
+      user_inputs: userInputs.length,
       files: files.length,
       tools: tools.length,
       neurons: neurons.length,
@@ -218,6 +298,8 @@ export function rebuildNeuromorphicGraph({ files = [], tools = [] } = {}) {
     relations: Object.freeze(relations)
   });
 }
+
+export const rebuildNeuromorphicGraph = generateNeurons;
 
 export function gateStopDecision(tasks = []) {
   const normalized = tasks.map(task => ({
