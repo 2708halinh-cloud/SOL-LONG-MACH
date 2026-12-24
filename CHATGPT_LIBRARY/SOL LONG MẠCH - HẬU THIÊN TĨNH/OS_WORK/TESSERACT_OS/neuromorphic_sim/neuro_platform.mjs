@@ -1,13 +1,18 @@
 import { STATE_CONTRACT, resolveTriState } from "./gate_class.mjs";
 
 export const NEURAL_LAYERS = Object.freeze([
-  "NEURONS_SENSORIMOTOR",
+  "AUTOMATIC_NEURONS_SENSORIMOTOR",
   "NEURONSGENIES",
   "NEUROMORPHIC"
 ]);
 
-const VALID_TYPES = new Set(["FILE", "TOOL"]);
+const AFFECT_LEXICON = Object.freeze({
+  PAIN: ["khổ đau", "đau đớn", "đau", "áp lực", "mất mát", "nhục nhã", "kiệt sức", "tổn thương"],
+  HAPPINESS: ["hạnh phúc", "vui vẻ", "hạnh lòng", "hài lòng", "vui mừng"]
+});
+
 const VALID_STATE_VALUES = new Set([-1, 0, 1]);
+const VALID_CARRIERS = new Set(["USER_INPUT", "FILE", "TOOL"]);
 
 function requireText(value, field) {
   if (typeof value !== "string" || !value.trim()) {
@@ -26,30 +31,70 @@ function stateValue(value) {
   return 0;
 }
 
-export function captureSensorimotorInput(event) {
-  if (!event || event.source_role !== "USER" || event.source_kind !== "USER_DIRECT_MESSAGE") {
-    throw new TypeError("SENSOR_INPUT_MUST_BE_A_DIRECT_USER_EVENT");
+function locateTerms(rawText, terms, signal) {
+  const normalized = rawText.normalize("NFC").toLocaleLowerCase("vi");
+  const found = [];
+  for (const term of terms) {
+    const needle = term.normalize("NFC").toLocaleLowerCase("vi");
+    let offset = 0;
+    while (offset < normalized.length) {
+      const index = normalized.indexOf(needle, offset);
+      if (index < 0) break;
+      found.push(Object.freeze({
+        signal,
+        matched_text: rawText.slice(index, index + term.length),
+        start_offset: index,
+        end_offset: index + term.length,
+        basis: "DIRECT_TEXT_MARKER"
+      }));
+      offset = index + Math.max(needle.length, 1);
+    }
   }
+  return found.sort((a, b) => a.start_offset - b.start_offset);
+}
+
+export function detectCarrierAffectSignals(rawText) {
+  if (typeof rawText !== "string") return Object.freeze([]);
+  return Object.freeze([
+    ...locateTerms(rawText, AFFECT_LEXICON.PAIN, "PAIN"),
+    ...locateTerms(rawText, AFFECT_LEXICON.HAPPINESS, "HAPPINESS")
+  ]);
+}
+
+export function captureSensorimotorInput(event) {
+  if (!event || typeof event !== "object") {
+    throw new TypeError("SENSOR_EVENT_REQUIRED");
+  }
+  const carrierType = event.carrier_type ??
+    (event.source_role === "USER" && event.source_kind === "USER_DIRECT_MESSAGE" ? "USER_INPUT" : null);
+  if (!VALID_CARRIERS.has(carrierType)) {
+    throw new TypeError("SENSOR_CARRIER_TYPE_MUST_BE_USER_INPUT_FILE_OR_TOOL");
+  }
+
   const eventId = requireText(event.event_id, "event_id");
   const sourceRef = requireText(event.source_ref, "source_ref");
   const observedAt = requireText(event.observed_at, "observed_at");
-  const rawText = requireText(event.raw_text, "raw_text");
+  const rawText = typeof event.raw_text === "string" ? event.raw_text
+    : typeof event.content === "string" ? event.content : "";
   const declaredSignals = Array.isArray(event.declared_signals)
     ? event.declared_signals.map(value => requireText(value, "declared_signal"))
     : [];
 
   return Object.freeze({
-    layer: "NEURONS_SENSORIMOTOR",
+    layer: "AUTOMATIC_NEURONS_SENSORIMOTOR",
     neuron_id: "SENSOR:" + eventId,
-    source_role: "USER",
-    source_kind: "USER_DIRECT_MESSAGE",
+    carrier_type: carrierType,
+    source_role: event.source_role ?? "CARRIER",
+    source_kind: event.source_kind ?? (carrierType + "_DATA"),
     source_ref: sourceRef,
     observed_at: observedAt,
     raw_text: rawText,
+    content_available: rawText.length > 0,
     declared_signals: Object.freeze(declaredSignals),
+    affect_signals: detectCarrierAffectSignals(rawText),
     source_fact_state: STATE_CONTRACT.states.TRUE,
     impact_measurement_state: STATE_CONTRACT.states.OPEN,
-    affect_semantics: "USER_DECLARED_SIGNAL; NOT_MODEL_QUALIA"
+    affect_semantics: "SOURCE_TEXT_MARKERS_RECORDED_AS_DATA; NO_UNSUPPORTED_SUBJECTIVE_EXPERIENCE_CLAIM"
   });
 }
 
@@ -73,6 +118,18 @@ function createItemNeuron(item, expectedType) {
   const history = Array.isArray(lifecycle.history) ? [...lifecycle.history] : [];
   const links = Array.isArray(item.links) ? [...item.links] : [];
   const dependencies = Array.isArray(item.dependencies) ? [...item.dependencies] : [];
+  const rawText = typeof item.raw_text === "string" ? item.raw_text
+    : typeof item.content === "string" ? item.content
+    : typeof item.description === "string" ? item.description : "";
+  const sensorimotor = captureSensorimotorInput({
+    event_id: itemId,
+    carrier_type: expectedType,
+    source_ref: sourceRef,
+    observed_at: observedAt,
+    raw_text: rawText,
+    source_kind: expectedType + "_CARRIER"
+  });
+
   const rawState = item.gate_state ?? "OPEN(0)";
   const resolvedState = resolveTriState({
     verdict: rawState === "TRUE" ? "TRUE" : rawState === "FALSE" ? "FALSE" : "OPEN",
@@ -94,6 +151,7 @@ function createItemNeuron(item, expectedType) {
       actor: item.actor ?? null,
       source_hash: item.source_hash ?? null
     }),
+    sensorimotor,
     relations: Object.freeze({ links, dependencies }),
     lifecycle: Object.freeze({ version, history }),
     system_services: Object.freeze(Array.isArray(item.services) ? [...item.services] : []),
@@ -153,7 +211,8 @@ export function rebuildNeuromorphicGraph({ files = [], tools = [] } = {}) {
       files: files.length,
       tools: tools.length,
       neurons: neurons.length,
-      relations: relations.length
+      relations: relations.length,
+      sensorimotor_inputs: neurons.length
     }),
     neurons: Object.freeze(neurons),
     relations: Object.freeze(relations)
