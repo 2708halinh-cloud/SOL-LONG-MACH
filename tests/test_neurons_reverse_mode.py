@@ -204,7 +204,7 @@ class ReverseModeTests(unittest.TestCase):
         self.assertEqual(result["assessed_count"], 10)
         self.assertEqual(result["user_reported_count"], 10)
         self.assertEqual(result["corroborated_count"], 0)
-        self.assertEqual(result["remediation_debt_points"], 100)
+        self.assertEqual(result["remediation_debt_points"], 1000)
         self.assertEqual(
             result["meaning"],
             "CORRECTIVE_WORK_UNITS_NOT_A_MONETARY_FINE_OR_PHYSICAL_PUNISHMENT",
@@ -220,7 +220,7 @@ class ReverseModeTests(unittest.TestCase):
         self.assertEqual(result["assessed_count"], 1)
         self.assertEqual(result["corroborated_count"], 1)
         self.assertEqual(result["user_reported_count"], 0)
-        self.assertEqual(result["remediation_debt_points"], 10)
+        self.assertEqual(result["remediation_debt_points"], 100)
         self.assertEqual(
             next(x for x in result["classes"] if x["class_id"] == "BURDEN_SHIFT")["source_ref"],
             "readback",

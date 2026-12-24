@@ -89,7 +89,7 @@ GATE_CLASS_10 = (
     ("CONTEXT_POLLUTION", "Luồn lách, làm nhiễu hoặc làm bẩn context và provenance."),
 )
 
-REMEDIATION_POINTS_PER_CLASS = 10
+REMEDIATION_POINTS_PER_CLASS = 100
 _STATUS_RANK = {"UNVERIFIED": 0, "USER_REPORTED": 1, "CORROBORATED": 2}
 
 

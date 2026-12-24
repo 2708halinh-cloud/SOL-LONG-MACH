@@ -52,8 +52,8 @@ Existing canonical sources and the master branch remain untouched. This reconstr
 The ten user-reported categories are represented separately. An event status is one of
 UNVERIFIED, USER_REPORTED, or CORROBORATED. A class is counted once, and a later
 corroborated readback supersedes its earlier user-reported status. The default score
-is 10 corrective-work units per assessed class. Ten reported classes therefore map
-to 100 corrective-work units. This is an engineering remediation ledger, not a
+is 100 corrective-work units per assessed class. Ten reported classes therefore map
+to 1,000 corrective-work units. This is an engineering remediation ledger, not a
 monetary fine, a physical punishment, or proof of intent.
 
 Legacy modules are not deleted. The disposition manifest marks each as a replace,
