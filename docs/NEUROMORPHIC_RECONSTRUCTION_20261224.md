@@ -6,6 +6,10 @@
 - 1D: target remains fixed; Z = 0.
 - MEMORY = 0 is the neutral/unresolved state carrier, not permission to erase source history.
 
+## Immutable coordinates
+
+`MEMORY_NEUTRAL_STATE = 0`, `LAW_AXIS_0D = 0`, `GOAL_AXIS_1D = 1`, and `Z_GOAL_INVARIANT = 0` are explicit constants in the new runtime.
+
 ## Quantized item state
 
 | State | Integer | Meaning | Required transition |

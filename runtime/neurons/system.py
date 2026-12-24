@@ -20,6 +20,43 @@ class GateState(IntEnum):
     TRUE = 1
 
 
+# Immutable coordinates requested for this runtime's state model.
+MEMORY_NEUTRAL_STATE = 0
+LAW_AXIS_0D = 0
+GOAL_AXIS_1D = 1
+Z_GOAL_INVARIANT = 0
+
+
+def normalize_gate_state(value: Any) -> GateState:
+    """Normalize legacy LIVE/UNKNOWN/FLASE vocabularies into TRUE/OPEN/FALSE.
+
+    ACTIVE and unrecognized values remain OPEN: unresolved work must route to
+    a next step rather than being promoted or rejected by an unknown label.
+    """
+    if isinstance(value, GateState):
+        return value
+    if isinstance(value, bool):
+        return GateState.TRUE if value else GateState.FALSE
+    if isinstance(value, int) and value in (-1, 0, 1):
+        return GateState(value)
+    token = str(value).strip().upper().replace(" ", "_")
+    if token in {"TRUE", "LIVE", "ACCEPT", "PROMOTE", "+1", "1"}:
+        return GateState.TRUE
+    if token in {
+        "OPEN", "UNKNOWN", "ACTIVE", "STEP", "QUARANTINE",
+        "INDETERMINATE", "UNRESOLVED", "0",
+    }:
+        return GateState.OPEN
+    if token in {"FALSE", "FLASE", "REJECT", "ROLLBACK", "-1"}:
+        return GateState.FALSE
+    return GateState.OPEN
+
+
+def serialize_gate_state(value: Any) -> dict[str, Any]:
+    state = normalize_gate_state(value)
+    return {"state": state.name, "value": int(state)}
+
+
 @dataclass(frozen=True)
 class GateDecision:
     state: GateState

@@ -243,5 +243,23 @@ class ReverseModeTests(unittest.TestCase):
         self.assertEqual(ready.state, GateState.TRUE)
 
 
+    def test_legacy_sql_states_normalize_to_true_open_false(self):
+        from runtime.neurons.system import normalize_gate_state, serialize_gate_state
+        self.assertEqual(normalize_gate_state("LIVE"), GateState.TRUE)
+        self.assertEqual(normalize_gate_state("UNKNOWN"), GateState.OPEN)
+        self.assertEqual(normalize_gate_state("FLASE"), GateState.FALSE)
+        self.assertEqual(normalize_gate_state("ACTIVE"), GateState.OPEN)
+        self.assertEqual(normalize_gate_state("future-unrecognized"), GateState.OPEN)
+        self.assertEqual(serialize_gate_state("UNKNOWN"), {"state": "OPEN", "value": 0})
+
+    def test_memory_and_goal_axis_constants_are_zero(self):
+        from runtime.neurons.system import (
+            GOAL_AXIS_1D, LAW_AXIS_0D, MEMORY_NEUTRAL_STATE, Z_GOAL_INVARIANT,
+        )
+        self.assertEqual((LAW_AXIS_0D, GOAL_AXIS_1D), (0, 1))
+        self.assertEqual(MEMORY_NEUTRAL_STATE, 0)
+        self.assertEqual(Z_GOAL_INVARIANT, 0)
+
+
 if __name__ == "__main__":
     unittest.main()
