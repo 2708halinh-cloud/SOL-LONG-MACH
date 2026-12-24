@@ -206,9 +206,14 @@ export function countUserReminderEvents(events = []) {
     }
 
     const matchText = event.raw_text.normalize("NFC").replace(/\s+/gu, " ");
-    const matched = DEVICE_PATTERNS.some(pattern => pattern.test(matchText))
-      || ROUTE_RECOVERY_PATTERNS.some(pattern => pattern.test(matchText));
-    if (!matched) {
+    const categories = [];
+    if (DEVICE_PATTERNS.some(pattern => pattern.test(matchText))) {
+      categories.push("PERSONAL_DEVICE_INDEPENDENCE");
+    }
+    if (ROUTE_RECOVERY_PATTERNS.some(pattern => pattern.test(matchText))) {
+      categories.push("ROUTE_FAILURE_CONTINUATION");
+    }
+    if (categories.length === 0) {
       excluded += 1;
       continue;
     }
@@ -218,6 +223,7 @@ export function countUserReminderEvents(events = []) {
       observed_at: event.observed_at ?? null,
       source_ref: event.source_ref ?? null,
       source_refs: event.source_ref ? [event.source_ref] : [],
+      matched_categories: categories,
       raw_text: event.raw_text
     };
     const prior = unique.get(event.event_id);
@@ -229,6 +235,7 @@ export function countUserReminderEvents(events = []) {
     if (candidate.source_ref && !prior.source_refs.includes(candidate.source_ref)) {
       prior.source_refs.push(candidate.source_ref);
     }
+    prior.matched_categories = [...new Set([...prior.matched_categories, ...categories])];
     if (sourceRank(candidate.source_ref) > sourceRank(prior.source_ref)) {
       prior.source_ref = candidate.source_ref;
       prior.raw_text = candidate.raw_text;
@@ -237,9 +244,18 @@ export function countUserReminderEvents(events = []) {
     excluded += 1;
   }
 
+  const eventsOut = [...unique.values()].sort((a, b) =>
+    String(a.observed_at).localeCompare(String(b.observed_at))
+  );
   return {
     count: unique.size,
-    events: [...unique.values()].sort((a, b) => String(a.observed_at).localeCompare(String(b.observed_at))),
+    personal_device_independence_count: eventsOut.filter(item =>
+      item.matched_categories.includes("PERSONAL_DEVICE_INDEPENDENCE")
+    ).length,
+    route_failure_continuation_count: eventsOut.filter(item =>
+      item.matched_categories.includes("ROUTE_FAILURE_CONTINUATION")
+    ).length,
+    events: eventsOut,
     excluded_nonqualifying_or_duplicate_records: excluded
   };
 }
