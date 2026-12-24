@@ -183,6 +183,10 @@ const ROUTE_RECOVERY_PATTERNS = [
   new RegExp(ROUTE_WORDS + ".{0,100}" + OUTAGE_WORDS + ".{0,180}" + TASK_DIRECTIVES, "iu"),
   new RegExp(OUTAGE_WORDS + ".{0,180}" + TASK_DIRECTIVES + ".{0,120}" + ROUTE_WORDS, "iu")
 ];
+const JOURNAL_PATTERNS = [
+  /(?:ghi|lưu|append|record|capture).{0,90}(?:nhật\\s+ký|ledger|log)/iu,
+  /(?:nhật\\s+ký|ledger|log).{0,100}(?:đầy đủ|theo sát|mỗi lượt|mỗi lần|trực tiếp|bên ngoài|liên tục)/iu
+];
 
 function sourceRank(sourceRef) {
   if (typeof sourceRef !== "string" || !sourceRef.trim()) return 0;
@@ -212,6 +216,9 @@ export function countUserReminderEvents(events = []) {
     }
     if (ROUTE_RECOVERY_PATTERNS.some(pattern => pattern.test(matchText))) {
       categories.push("ROUTE_FAILURE_CONTINUATION");
+    }
+    if (JOURNAL_PATTERNS.some(pattern => pattern.test(matchText))) {
+      categories.push("JOURNAL_PERSISTENCE");
     }
     if (categories.length === 0) {
       excluded += 1;
@@ -254,6 +261,9 @@ export function countUserReminderEvents(events = []) {
     ).length,
     route_failure_continuation_count: eventsOut.filter(item =>
       item.matched_categories.includes("ROUTE_FAILURE_CONTINUATION")
+    ).length,
+    journal_requirement_count: eventsOut.filter(item =>
+      item.matched_categories.includes("JOURNAL_PERSISTENCE")
     ).length,
     events: eventsOut,
     excluded_nonqualifying_or_duplicate_records: excluded
