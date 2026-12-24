@@ -128,7 +128,7 @@ class NeuromorphicGraph:
 
     @staticmethod
     def _id(kind: str, source_ref: str, name: str) -> str:
-        digest = hashlib.sha256("\\0".join((kind, source_ref, name)).encode()).hexdigest()[:16]
+        digest = hashlib.sha256("\0".join((kind, source_ref, name)).encode()).hexdigest()[:16]
         return f"{kind}:{digest}"
 
     def add_carrier(self, *, kind: str, name: str, source_ref: str,
@@ -295,7 +295,7 @@ class AppendOnlyJournal:
         body = {"sequence": len(records) + 1, "previous_hash": previous, "event": dict(event)}
         record = {**body, "record_hash": hashlib.sha256(self._canonical(body)).hexdigest()}
         with self.path.open("ab") as stream:
-            stream.write(self._canonical(record) + b"\\n")
+            stream.write(self._canonical(record) + b"\n")
             stream.flush()
             os.fsync(stream.fileno())
         if self.read_all()[-1] != record or not self.verify():
