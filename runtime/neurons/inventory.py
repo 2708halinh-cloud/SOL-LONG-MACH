@@ -26,7 +26,14 @@ def load_neuromorphic_inventory(manifest_path: str | Path) -> NeuromorphicGraph:
     seen_tool_names = set()
     for chunk_ref in manifest.get("tool_chunks", []):
         chunk_path = manifest_path.parent / chunk_ref["path"].split("/")[-1]
-        chunk = json.loads(chunk_path.read_text(encoding="utf-8"))
+        chunk_bytes = chunk_path.read_bytes()
+        expected_sha = chunk_ref.get("sha")
+        if expected_sha:
+            import hashlib
+            blob_sha = hashlib.sha1(b"blob " + str(len(chunk_bytes)).encode() + bytes([0]) + chunk_bytes).hexdigest()
+            if blob_sha != expected_sha:
+                raise ValueError("TOOL_CHUNK_HASH_MISMATCH:" + chunk_path.name)
+        chunk = json.loads(chunk_bytes.decode("utf-8"))
         if chunk.get("schema") != "SOL_PLATFORM_TOOL_NEURON_CHUNK_V1":
             raise ValueError("TOOL_CHUNK_SCHEMA_MISMATCH")
         tools = chunk.get("tools", [])

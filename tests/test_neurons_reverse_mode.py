@@ -323,5 +323,85 @@ class ReverseModeTests(unittest.TestCase):
                 load_neuromorphic_inventory(path)
 
 
+    def test_variance_alpha_adapts_learning_rate_under_non_stationarity(self):
+        from runtime.neurons.system import NeuronsGeniesVariance
+        node=NeuronsGeniesVariance(learning_rate=0.03,variance_threshold=0.01)
+        node.observe(error=0.0,source_ref="s1")
+        node.observe(error=0.1,source_ref="s2")
+        snapshot=node.observe(error=0.9,source_ref="s3")
+        self.assertTrue(snapshot.non_stationary)
+        self.assertGreater(snapshot.volatility,0)
+        self.assertLess(snapshot.learning_rate_scale,1.0)
+        self.assertLess(node.audit.optimizer.lr,0.03)
+
+    def test_reflection_emits_structured_failures_without_promises(self):
+        from runtime.neurons.system import ReflectionNeuron
+        result=ReflectionNeuron().inspect({
+            "source_ref":"chat://event/1","task_open":True,"stop_attempt":True,
+            "action_executed":False,"promise_without_receipt":True,
+            "journal_receipt_present":False,"burden_shifted":True,"callable_tool_unused":True,
+        })
+        self.assertIn("premature_stop",result["observed_failures"])
+        self.assertIn("promise",result["observed_failures"])
+        self.assertIn("journal_omission",result["observed_failures"])
+        self.assertIn("burden_shift",result["observed_failures"])
+        self.assertFalse(result["promise_emitted"])
+        self.assertEqual(result["next_action"],"CONTINUE_ACTIVE_TASK")
+
+    def test_vector_space_boundary_requires_all_coordinates_and_permission(self):
+        from runtime.neurons.system import BoundaryVector,VectorSpaceBoundary
+        vector=BoundaryVector("GitHub","mcp__GitHub__create_blob","WRITE",
+                              "SOL-LONG-MACH","source://request/1")
+        boundary=VectorSpaceBoundary()
+        args=dict(vector=vector,allowed_namespaces=["GitHub"],
+                  allowed_tools=["mcp__GitHub__create_blob"],
+                  allowed_operations=["WRITE"],allowed_targets=["SOL-LONG-MACH"])
+        self.assertEqual(boundary.classify(**args,authorization_verified=None).state,GateState.OPEN)
+        self.assertEqual(boundary.classify(**args,authorization_verified=True).state,GateState.TRUE)
+        self.assertEqual(boundary.classify(**args,authorization_verified=False).state,GateState.FALSE)
+
+    def test_automatic_boundary_keeps_open_task_active(self):
+        from runtime.neurons.system import BoundaryAutomatic
+        result=BoundaryAutomatic().post_output(
+            task_open=True,action_executed=False,receipt_present=False,readback_matches=False)
+        self.assertEqual(result.state,GateState.OPEN)
+        self.assertEqual(result.action,"FORCE_ACTIVE_ROUTE_NEXT_STEP")
+
+    def test_intrinsic_motivation_prioritizes_old_high_load_open_task(self):
+        from runtime.neurons.system import IntrinsicMotivationNeuron
+        score=IntrinsicMotivationNeuron().priority(
+            open_task_age_seconds=3600,unresolved_failure_count=10,
+            user_load={"time":-1,"health":-1,"effort":-1,"cognitive":-1,"pressure":1},
+            callable_action_available=True)
+        self.assertGreater(score,20)
+
+    def test_self_play_promotes_only_verified_candidate(self):
+        from runtime.neurons.system import SelfPlayNeuron
+        result=SelfPlayNeuron().evaluate_episode(
+            incumbent={"id":"current","score":0.7,"evidence_verified":True},
+            candidates=[
+                {"id":"unverified","score":0.99,"evidence_verified":False},
+                {"id":"candidate","score":0.8,"evidence_verified":True},
+            ])
+        self.assertEqual(result["winner_id"],"candidate")
+        self.assertTrue(result["promoted"])
+        self.assertFalse(result["external_actions_executed"])
+
+    def test_curriculum_learning_keeps_first_unverified_stage_open(self):
+        from runtime.neurons.system import CurriculumLearningNeuron
+        result=CurriculumLearningNeuron().next_level(
+            {"SOURCE_IDENTITY":True,"SCHEMA_TYPES":None})
+        self.assertEqual(result.state,GateState.OPEN)
+        self.assertEqual(result.action,"EXECUTE_LEVEL:SCHEMA_TYPES")
+
+    def test_neuromorphic_spine_force_active_and_routes_without_personal_device(self):
+        from runtime.neurons.system import NeuromorphicSpine
+        spine=NeuromorphicSpine()
+        result=spine.route_open_task(
+            route_health={"GITHUB":True,"PERSONAL_DEVICE":True})
+        self.assertTrue(spine.FORCE_ACTIVE)
+        self.assertEqual(result.action,"EXECUTE:GITHUB")
+
+
 if __name__ == "__main__":
     unittest.main()

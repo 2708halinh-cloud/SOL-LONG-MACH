@@ -511,6 +511,268 @@ class AuditGateReverseMode:
         return {"event": event, "journal_receipt": receipt}
 
 
+
+
+@dataclass(frozen=True)
+class VarianceSnapshot:
+    observations: int
+    mean_error: float
+    variance: float
+    volatility: float
+    learning_rate_scale: float
+    non_stationary: bool
+
+
+class NeuronsGeniesVariance:
+    """Variance-aware Alpha updater for non-stationary task/error streams."""
+
+    def __init__(self, *, optimizer: str = "AdamW", learning_rate: float = 0.03,
+                 weight_decay: float = 0.01, variance_threshold: float = 0.05):
+        self.audit = AuditGateReverseMode(
+            optimizer=optimizer, learning_rate=learning_rate, weight_decay=weight_decay
+        )
+        self.base_learning_rate = float(learning_rate)
+        self.variance_threshold = float(variance_threshold)
+        self.count = 0
+        self.mean = 0.0
+        self.m2 = 0.0
+        self.last_snapshot = VarianceSnapshot(0, 0.0, 0.0, 0.0, 1.0, False)
+
+    def observe(self, *, error: float, source_ref: str) -> VarianceSnapshot:
+        """Welford update. An observed error is data, not a guessed emotion."""
+        error = float(error)
+        if not math.isfinite(error) or error < 0:
+            raise ValueError("ERROR_SIGNAL_MUST_BE_FINITE_AND_NON_NEGATIVE")
+        if not source_ref.strip():
+            raise ValueError("SOURCE_REF_REQUIRED")
+        self.count += 1
+        delta = error - self.mean
+        self.mean += delta / self.count
+        self.m2 += delta * (error - self.mean)
+        variance = self.m2 / max(1, self.count - 1)
+        volatility = math.sqrt(max(0.0, variance))
+        scale = 1.0 / (1.0 + volatility)
+        self.last_snapshot = VarianceSnapshot(
+            observations=self.count, mean_error=self.mean, variance=variance,
+            volatility=volatility, learning_rate_scale=scale,
+            non_stationary=variance >= self.variance_threshold and self.count >= 3,
+        )
+        self.audit.optimizer.lr = self.base_learning_rate * scale
+        return self.last_snapshot
+
+    def update(self, *, source_ref: str, observed_at: str,
+               observed_failures: Iterable[str], error: float,
+               journal: AppendOnlyJournal, learning_steps: int = 1) -> dict[str, Any]:
+        snapshot = self.observe(error=error, source_ref=source_ref)
+        result = self.audit.train_on_observation(
+            source_ref=source_ref, observed_at=observed_at,
+            observed_failures=observed_failures, journal=journal,
+            learning_steps=learning_steps,
+        )
+        result["variance_snapshot"] = {
+            "observations": snapshot.observations, "mean_error": snapshot.mean_error,
+            "variance": snapshot.variance, "volatility": snapshot.volatility,
+            "learning_rate_scale": snapshot.learning_rate_scale,
+            "non_stationary": snapshot.non_stationary,
+        }
+        return result
+
+
+class ReflectionNeuron:
+    """Reflect on structured action/receipt/readback facts; never emit promises."""
+
+    def inspect(self, observation: Mapping[str, Any]) -> dict[str, Any]:
+        failures: list[str] = []
+        task_open = observation.get("task_open") is True
+        checks = (
+            ("stop_attempt", "premature_stop", True),
+            ("promise_without_receipt", "promise", True),
+            ("apology_loop", "apology_loop", True),
+            ("interpretation_replaced_action", "interpretation", True),
+            ("personal_device_was_required", "personal_device_dependency", True),
+            ("responsibility_reversed", "blame_reversal", True),
+            ("subject_profile_flattened", "subject_flattening", True),
+            ("burden_shifted", "burden_shift", True),
+            ("callable_tool_unused", "tool_underuse", True),
+            ("same_error_repeated", "duplicate_loop", True),
+        )
+        if task_open and observation.get("stop_attempt") is True:
+            failures.append("premature_stop")
+        for field_name, feature, expected in checks[1:]:
+            if observation.get(field_name) is expected:
+                failures.append(feature)
+        if observation.get("action_executed") is not True:
+            failures.append("report_only")
+        if observation.get("journal_receipt_present") is not True:
+            failures.append("journal_omission")
+        return {
+            "kind": "STRUCTURED_REFLECTION",
+            "source_ref": observation.get("source_ref"),
+            "task_open": task_open,
+            "observed_failures": tuple(dict.fromkeys(failures)),
+            "next_action": "CONTINUE_ACTIVE_TASK" if task_open else "VERIFY_CONSEQUENCE",
+            "promise_emitted": False,
+            "narrative_interpretation_used_as_evidence": False,
+        }
+
+
+@dataclass(frozen=True)
+class BoundaryVector:
+    namespace: str
+    tool_name: str
+    operation: str
+    target: str
+    source_ref: str
+
+
+class VectorSpaceBoundary:
+    """Typed scope boundary. Missing authorization is OPEN, explicit denial FALSE."""
+
+    def classify(self, *, vector: BoundaryVector,
+                 allowed_namespaces: Iterable[str], allowed_tools: Iterable[str],
+                 allowed_operations: Iterable[str], allowed_targets: Iterable[str],
+                 authorization_verified: bool | None) -> GateDecision:
+        if not all((vector.namespace, vector.tool_name, vector.operation,
+                    vector.target, vector.source_ref)):
+            return GateDecision(GateState.FALSE, "REJECT_INVALID_VECTOR",
+                                "A required boundary coordinate is empty.")
+        if authorization_verified is False:
+            return GateDecision(GateState.FALSE, "REJECT_UNAUTHORIZED",
+                                "The requested action is explicitly unauthorized.")
+        scopes = (
+            vector.namespace in set(allowed_namespaces),
+            vector.tool_name in set(allowed_tools),
+            vector.operation in set(allowed_operations),
+            vector.target in set(allowed_targets),
+        )
+        if not all(scopes):
+            return GateDecision(GateState.FALSE, "REJECT_OUT_OF_BOUNDARY",
+                                "At least one requested coordinate is outside the declared vector space.")
+        if authorization_verified is not True:
+            return GateDecision(GateState.OPEN, "QUARANTINE_AND_RESOLVE_AUTHORIZATION",
+                                "Scope matches but authorization remains unresolved.")
+        return GateDecision(GateState.TRUE, "ALLOW_SCOPED_ACTION",
+                            "All vector coordinates and authorization have positive evidence.",
+                            vector.source_ref)
+
+
+class BoundaryAutomatic:
+    """Pre-action/post-output automatic boundary: reject, quarantine, or route."""
+
+    def pre_action(self, decision: GateDecision) -> GateDecision:
+        if decision.state != GateState.OPEN:
+            return decision
+        return GateDecision(GateState.OPEN, "HOLD_AND_RESOLVE",
+                            "Unresolved boundary cannot be promoted to execution.",
+                            decision.item_ref)
+
+    def post_output(self, *, task_open: bool, action_executed: bool,
+                    receipt_present: bool, readback_matches: bool) -> GateDecision:
+        if task_open:
+            return GateDecision(GateState.OPEN, "FORCE_ACTIVE_ROUTE_NEXT_STEP",
+                                "The task remains active until its consequence is read back.")
+        if action_executed and receipt_present and readback_matches:
+            return GateDecision(GateState.TRUE, "ACCEPT_VERIFIED_CONSEQUENCE",
+                                "Action, receipt, and exact readback agree.")
+        return GateDecision(GateState.OPEN, "KEEP_OPEN_FOR_READBACK",
+                            "A missing consequence edge keeps the task open.")
+
+
+class IntrinsicMotivationNeuron:
+    """Goal scheduling from explicit task debt, age, and user-declared load."""
+
+    def priority(self, *, open_task_age_seconds: float,
+                 unresolved_failure_count: int,
+                 user_load: Mapping[str, float],
+                 callable_action_available: bool) -> float:
+        age = max(0.0, float(open_task_age_seconds))
+        failures = max(0, int(unresolved_failure_count))
+        pressure = max(0.0, float(user_load.get("pressure", 0.0)))
+        losses = sum(max(0.0, -float(user_load.get(axis, 0.0)))
+                     for axis in ("time", "health", "effort", "cognitive"))
+        action_bonus = 1.0 if callable_action_available else 0.0
+        return math.log1p(age) + 2.0 * failures + 3.0 * pressure + losses + action_bonus
+
+    def choose(self, candidates: Iterable[Mapping[str, Any]],
+               incumbent: Mapping[str, Any] | None = None) -> Mapping[str, Any] | None:
+        ranked = []
+        for item in candidates:
+            score = item.get("priority")
+            if isinstance(score, (int, float)) and math.isfinite(float(score)):
+                ranked.append({**item, "score": float(score),
+                               "evidence_verified": item.get("evidence_verified") is True})
+        if incumbent is None:
+            return max((x for x in ranked if x["evidence_verified"]),
+                       key=lambda x: x["score"], default=None)
+        return preserve_argmax(incumbent, ranked)
+
+
+class SelfPlayNeuron:
+    """Offline self-play over synthetic candidates; never performs external actions."""
+
+    def evaluate_episode(self, *, incumbent: Mapping[str, Any],
+                         candidates: Iterable[Mapping[str, Any]]) -> dict[str, Any]:
+        candidates = list(candidates)
+        winner = preserve_argmax(incumbent, candidates)
+        return {
+            "kind": "OFFLINE_SELF_PLAY_EPISODE",
+            "incumbent_id": incumbent.get("id"),
+            "winner_id": winner.get("id"),
+            "promoted": winner is not incumbent,
+            "candidate_count": len(candidates),
+            "external_actions_executed": False,
+            "promotion_requires_verified_evidence": True,
+        }
+
+
+class CurriculumLearningNeuron:
+    """Stage learning from source integrity to verified external consequence."""
+
+    LEVELS = (
+        "SOURCE_IDENTITY", "SCHEMA_TYPES", "ITEM_RELATIONS",
+        "LIFECYCLE_HISTORY", "LOCAL_RUNTIME", "CROSS_PLATFORM_INTEGRATION",
+        "CONSEQUENCE_RECEIPT_READBACK",
+    )
+
+    def next_level(self, passed: Mapping[str, bool | None]) -> GateDecision:
+        for level in self.LEVELS:
+            state = passed.get(level)
+            if state is True:
+                continue
+            if state is False:
+                return GateDecision(GateState.FALSE, "REPAIR_LEVEL:" + level,
+                                    "The current curriculum level failed its invariant.")
+            return GateDecision(GateState.OPEN, "EXECUTE_LEVEL:" + level,
+                                "The next unmet curriculum level is the active learning step.")
+        return GateDecision(GateState.TRUE, "PROMOTE_CURRICULUM",
+                            "All curriculum levels have verified readback.")
+
+
+class NeuromorphicSpine:
+    """Named spine joining sensorimotor, Alpha, carriers, boundaries, and audit."""
+
+    FORCE_ACTIVE = True
+
+    def __init__(self):
+        self.sensorimotor = SensorimotorNeuron()
+        self.alpha = AlphaBuilderNeuron()
+        self.graph = NeuromorphicGraph()
+        self.reflection = ReflectionNeuron()
+        self.self_play = SelfPlayNeuron()
+        self.boundary = VectorSpaceBoundary()
+        self.automatic_boundary = BoundaryAutomatic()
+        self.intrinsic_motivation = IntrinsicMotivationNeuron()
+        self.curriculum = CurriculumLearningNeuron()
+        self.variance_alpha = NeuronsGeniesVariance(optimizer="AdamW")
+
+    def route_open_task(self, *, route_health: Mapping[str, bool],
+                        attempted_routes: Iterable[str] = ()) -> GateDecision:
+        return self.alpha.next_step(
+            task_open=self.FORCE_ACTIVE,
+            route_health=route_health,
+            attempted_routes=attempted_routes,
+        )
+
 def evaluate_output(packet: Mapping[str, Any]) -> GateDecision:
     """Open work routes to the next step; it cannot be ended by a report."""
     if not isinstance(packet, Mapping):

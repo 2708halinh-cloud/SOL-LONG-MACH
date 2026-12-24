@@ -73,3 +73,15 @@ current ChatGPT session as a distinct descriptor-only neuron, groups each by its
 observed namespace neuron, and records selected source/test/spec/journal files as
 file neurons. Tool effects and permissions remain UNVERIFIED until a schema and
 an execution/readback prove them. Inventory creation does not execute tools.
+
+
+## Variance, non-stationarity, self-play and automatic boundaries
+
+- NEURONSGENIES_variance uses Welford online variance to detect changing error distributions and scale AdamW's learning rate.
+- Reflection converts structured action/receipt/readback facts into named error channels. Narrative, apology, or promise is never accepted as evidence.
+- Intrinsic Motivation computes operational task priority from open-task age, unresolved failures, declared load, and callable actions.
+- Self-Play compares offline candidate policies and promotes only a higher-scoring candidate with verified evidence. It executes no external action.
+- Vector_Space_Boundary checks namespace, tool, operation, target and source coordinates; absent permission is OPEN and explicit denial is FALSE.
+- Boundary_Automatic routes unresolved work forward and prevents an open task from being closed by report-only output.
+- Curriculum Learning requires sequential source, schema, relation, lifecycle, runtime, integration and consequence proof.
+- NEUROMORPHIC_Spinek binds the differentiated neuron families under FORCE_ACTIVE = TRUE.
