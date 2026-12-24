@@ -205,7 +205,7 @@ export function countUserReminderEvents(events = []) {
       continue;
     }
 
-    const matchText = event.raw_text.normalize("NFC").replace(/\\\\s+/gu, " ");
+    const matchText = event.raw_text.normalize("NFC").replace(/\s+/gu, " ");
     const matched = DEVICE_PATTERNS.some(pattern => pattern.test(matchText))
       || ROUTE_RECOVERY_PATTERNS.some(pattern => pattern.test(matchText));
     if (!matched) {
