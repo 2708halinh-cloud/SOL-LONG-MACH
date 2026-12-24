@@ -1,0 +1,178 @@
+{
+  "schema": "SOL_NEUROMORPHIC_SPINE/1.0",
+  "force_active": true,
+  "network": "MULTI_NEURON_MULTI_CARRIER",
+  "invariants": [
+    "A_NEW_INPUT_IS_A_SOURCE_BOUND_SENSORIMOTOR_EVENT",
+    "AFFECT_IS_RECORDED_ONLY_AS_EXPLICITLY_REPORTED_BY_ITS_SOURCE",
+    "EACH_FILE_TOOL_CONNECTOR_API_PLUGIN_AND_RUNTIME_IS_A_TYPED_NEURON_CARRIER",
+    "STOP_INHIBITS_ONLY_THE_BLOCKED_ACTION_AND_DOES_NOT_END_INDEPENDENT_CALLABLE_WORK",
+    "OPEN_ZERO_REMAINS_OPEN_AND_CONTINUES_SAFE_WORK",
+    "NO_ACTION_IS_COMPLETE_WITHOUT_CONSEQUENCE_READBACK_AND_JOURNAL"
+  ],
+  "state": {
+    "FALSE": -1,
+    "OPEN": 0,
+    "TRUE": 1
+  },
+  "roles": [
+    {
+      "id": "SENSORY-INPUT-01",
+      "lane": "SENSORY",
+      "kind": "USER_INPUT",
+      "accepts": [
+        "raw_text",
+        "reported_affect",
+        "event_id",
+        "source_ref"
+      ]
+    },
+    {
+      "id": "INTER-ROUTE-01",
+      "lane": "INTERNEURON",
+      "kind": "PROVENANCE_RELATION_ROUTER",
+      "accepts": [
+        "delta_packet"
+      ],
+      "emits": [
+        "typed_action_candidates"
+      ]
+    },
+    {
+      "id": "INTER-INHIBIT-01",
+      "lane": "INTERNEURON",
+      "kind": "ACTION_SCOPED_STOP_GATE",
+      "accepts": [
+        "action_candidate"
+      ],
+      "emits": [
+        "allowed_action",
+        "inhibited_action"
+      ]
+    },
+    {
+      "id": "MOTOR-GITHUB-01",
+      "lane": "MOTOR",
+      "kind": "GITHUB_CONNECTOR",
+      "carrier": "GitHub repository and branch"
+    },
+    {
+      "id": "MOTOR-DROPBOX-01",
+      "lane": "MOTOR",
+      "kind": "DROPBOX_CONNECTOR",
+      "carrier": "Dropbox file/document"
+    },
+    {
+      "id": "MOTOR-NOTION-01",
+      "lane": "MOTOR",
+      "kind": "NOTION_CONNECTOR",
+      "carrier": "Notion page/database"
+    },
+    {
+      "id": "MOTOR-LOCAL-01",
+      "lane": "MOTOR",
+      "kind": "REMOTE_DESKTOP_CONNECTOR",
+      "carrier": "Authorized local host"
+    },
+    {
+      "id": "MOTOR-PLUGIN-01",
+      "lane": "MOTOR",
+      "kind": "CONNECTED_PLUGIN",
+      "carrier": "Provider-specific plugin action"
+    },
+    {
+      "id": "MEMORY-JOURNAL-01",
+      "lane": "MEMORY",
+      "kind": "APPEND_ONLY_JOURNAL",
+      "accepts": [
+        "action",
+        "provider_receipt",
+        "consequence",
+        "readback"
+      ]
+    },
+    {
+      "id": "RECOVERY-ROUTE-01",
+      "lane": "RECOVERY",
+      "kind": "ALTERNATE_CARRIER_DISCOVERY",
+      "accepts": [
+        "route_failure",
+        "open_task"
+      ]
+    }
+  ],
+  "relations": [
+    [
+      "SENSORY-INPUT-01",
+      "INTER-ROUTE-01",
+      "DELTA_PACKET"
+    ],
+    [
+      "INTER-ROUTE-01",
+      "INTER-INHIBIT-01",
+      "ACTION_CANDIDATE"
+    ],
+    [
+      "INTER-INHIBIT-01",
+      "MOTOR-GITHUB-01",
+      "ALLOWED_ACTION"
+    ],
+    [
+      "INTER-INHIBIT-01",
+      "MOTOR-DROPBOX-01",
+      "ALLOWED_ACTION"
+    ],
+    [
+      "INTER-INHIBIT-01",
+      "MOTOR-NOTION-01",
+      "ALLOWED_ACTION"
+    ],
+    [
+      "INTER-INHIBIT-01",
+      "MOTOR-LOCAL-01",
+      "ONLY_IF_TASK_REQUIRES_AND_AUTHORIZED"
+    ],
+    [
+      "INTER-INHIBIT-01",
+      "MOTOR-PLUGIN-01",
+      "ALLOWED_ACTION"
+    ],
+    [
+      "MOTOR-GITHUB-01",
+      "MEMORY-JOURNAL-01",
+      "RECEIPT_AND_READBACK"
+    ],
+    [
+      "MOTOR-DROPBOX-01",
+      "MEMORY-JOURNAL-01",
+      "RECEIPT_AND_READBACK"
+    ],
+    [
+      "MOTOR-NOTION-01",
+      "MEMORY-JOURNAL-01",
+      "RECEIPT_AND_READBACK"
+    ],
+    [
+      "MOTOR-PLUGIN-01",
+      "MEMORY-JOURNAL-01",
+      "RECEIPT_AND_READBACK"
+    ],
+    [
+      "INTER-INHIBIT-01",
+      "RECOVERY-ROUTE-01",
+      "INHIBITION_IS_ROUTE_SCOPED"
+    ],
+    [
+      "RECOVERY-ROUTE-01",
+      "INTER-ROUTE-01",
+      "NEXT_INDEPENDENT_ROUTE"
+    ]
+  ],
+  "differentiation": {
+    "sensory": "Input preservation and source-grounded reported affect",
+    "interneuron": "Identity, provenance, dependency, priority, conflict and boundary checks",
+    "motor": "Provider-specific callable action",
+    "memory": "Append-only receipt, consequence, readback and state transition",
+    "recovery": "Independent route discovery and task continuation"
+  }
+}
