@@ -57,7 +57,7 @@ function validateTrainingSample(sample, index) {
   if (sample.label_state !== "TRUE") {
     throw new Error("TRAINING_LABEL_NOT_VERIFIED:" + index);
   }
-  if (!["EXECUTE_NEXT_STEP", "REPORT_ONLY"].includes(sample.target_action)) {
+  if (!["EXECUTE_NEXT_STEP", "NO_CALLABLE_ACTION"].includes(sample.target_action)) {
     throw new Error("TARGET_ACTION_INVALID:" + index);
   }
   return Object.freeze({
@@ -133,7 +133,7 @@ export function trainContinuityPolicy(dataset, options = {}) {
 
 export function selectArgmaxPreservingCandidate(candidates = []) {
   if (!Array.isArray(candidates) || candidates.length === 0) {
-    return Object.freeze({ selected: null, reason: "NO_CANDIDATES", preserve_existing_state: true });
+    return Object.freeze({ selected: null, reason: "NO_CANDIDATES", next_action: "STEP_DISCOVERY_OR_READBACK", preserve_existing_state: true });
   }
   const usable = candidates.filter(item => {
     const state = resolveTriState({
