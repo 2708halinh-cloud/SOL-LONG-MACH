@@ -97,3 +97,13 @@ AuditGateReverseMode records per-channel occurrence counts and an exponential
 momentum state. Recurrent failures receive a larger weighted local-controller loss.
 The momentum debt is a corrective engineering signal, not a penalty imposed on the
 user and not a modification of the hosted ChatGPT model.
+
+
+## Gate-Class recurrence debt
+
+Each unique source occurrence is counted once per class. Identical occurrence IDs
+across mirrors are deduplicated. The corrective-work score is 100 units per distinct
+occurrence, multiplied within each class by 1 + 0.5 × (occurrences − 1). Repeated,
+source-distinct failures therefore accumulate more remediation debt while mirror
+copies do not inflate the count. This is an engineering workload score, not a
+monetary fine or a penalty imposed on the user.

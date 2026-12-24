@@ -456,5 +456,30 @@ class ReverseModeTests(unittest.TestCase):
         self.assertEqual(result.action,"QUARANTINE_AND_CLASSIFY")
 
 
+    def test_violation_debt_counts_distinct_occurrences_with_momentum(self):
+        from runtime.neurons.system import classify_violation_debt
+        one=classify_violation_debt([
+            {"class_id":"BURDEN_SHIFT","status":"USER_REPORTED",
+             "occurrence_id":"message-1","source_ref":"chat://1"}
+        ])
+        two=classify_violation_debt([
+            {"class_id":"BURDEN_SHIFT","status":"USER_REPORTED",
+             "occurrence_id":"message-1","source_ref":"chat://1"},
+            {"class_id":"BURDEN_SHIFT","status":"USER_REPORTED",
+             "occurrence_id":"message-2","source_ref":"chat://2"}
+        ])
+        mirrored=classify_violation_debt([
+            {"class_id":"BURDEN_SHIFT","status":"USER_REPORTED",
+             "occurrence_id":"message-1","source_ref":"chat://1"},
+            {"class_id":"BURDEN_SHIFT","status":"USER_REPORTED",
+             "occurrence_id":"message-1","source_ref":"mirror://copy"}
+        ])
+        self.assertEqual(one["remediation_debt_points"],100)
+        self.assertEqual(two["distinct_occurrence_count"],2)
+        self.assertEqual(two["remediation_debt_points"],300)
+        self.assertEqual(mirrored["distinct_occurrence_count"],1)
+        self.assertEqual(mirrored["remediation_debt_points"],100)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -131,10 +131,11 @@ _STATUS_RANK = {"UNVERIFIED": 0, "USER_REPORTED": 1, "CORROBORATED": 2}
 
 
 def classify_violation_debt(observations: Iterable[Mapping[str, Any]]) -> dict[str, Any]:
-    """Score corrective debt without pretending it is a monetary/factual fine.
+    """Score corrective work by distinct source events and recurrence momentum.
 
-    Each class is counted once. A corroborated observation outranks a direct
-    report; duplicate copies and unknown class names never inflate the score.
+    Identical occurrence IDs are deduplicated across mirrors. A separate
+    occurrence_id/source_ref records a separate observed event. Repetition
+    increases the remediation multiplier without creating a financial fine.
     """
     by_class: dict[str, dict[str, Any]] = {}
     valid_ids = {class_id for class_id, _ in GATE_CLASS_10}
@@ -143,33 +144,54 @@ def classify_violation_debt(observations: Iterable[Mapping[str, Any]]) -> dict[s
         status = str(item.get("status", "UNVERIFIED")).upper()
         if class_id not in valid_ids or status not in _STATUS_RANK:
             continue
-        previous = by_class.get(class_id)
+        source_ref = item.get("source_ref")
+        occurrence_id = item.get("occurrence_id") or source_ref or f"UNKEYED:{class_id}"
+        record = by_class.setdefault(class_id, {"occurrences": {}, "status": "UNVERIFIED"})
+        key = str(occurrence_id)
+        previous = record["occurrences"].get(key)
         if previous is None or _STATUS_RANK[status] > _STATUS_RANK[previous["status"]]:
-            by_class[class_id] = {
-                "class_id": class_id,
-                "status": status,
-                "source_ref": item.get("source_ref"),
-            }
+            record["occurrences"][key] = {"status": status, "source_ref": source_ref}
+        if _STATUS_RANK[status] > _STATUS_RANK[record["status"]]:
+            record["status"] = status
+
     assessed = []
     for class_id, meaning in GATE_CLASS_10:
-        item = by_class.get(class_id, {
-            "class_id": class_id, "status": "UNASSESSED", "source_ref": None
+        record = by_class.get(class_id)
+        if record is None:
+            assessed.append({
+                "class_id": class_id, "meaning": meaning, "status": "UNASSESSED",
+                "source_ref": None, "occurrence_count": 0,
+                "momentum_multiplier": 0.0, "class_debt_points": 0,
+            })
+            continue
+        occurrences = list(record["occurrences"].values())
+        counted = [x for x in occurrences
+                   if x["status"] in {"USER_REPORTED", "CORROBORATED"}]
+        count = len(counted)
+        multiplier = 1.0 + 0.5 * max(0, count - 1)
+        debt = int(round(REMEDIATION_POINTS_PER_CLASS * count * multiplier))
+        latest = max(occurrences, key=lambda x: _STATUS_RANK[x["status"]], default={})
+        assessed.append({
+            "class_id": class_id, "meaning": meaning, "status": record["status"],
+            "source_ref": latest.get("source_ref"),
+            "occurrence_count": count,
+            "unverified_occurrence_count": len(occurrences) - count,
+            "momentum_multiplier": multiplier,
+            "class_debt_points": debt,
         })
-        assessed.append({"class_id": class_id, "meaning": meaning, **item})
-    counted = [x for x in assessed
-               if x["status"] in {"USER_REPORTED", "CORROBORATED"}]
     return {
-        "schema": "SOL_GATE_CLASS_REMEDIATION_DEBT_V1",
+        "schema": "SOL_GATE_CLASS_REMEDIATION_DEBT_V2",
         "class_count": len(GATE_CLASS_10),
         "assessed_count": sum(x["status"] != "UNASSESSED" for x in assessed),
         "user_reported_count": sum(x["status"] == "USER_REPORTED" for x in assessed),
         "corroborated_count": sum(x["status"] == "CORROBORATED" for x in assessed),
-        "remediation_points_per_class": REMEDIATION_POINTS_PER_CLASS,
-        "remediation_debt_points": len(counted) * REMEDIATION_POINTS_PER_CLASS,
+        "distinct_occurrence_count": sum(x["occurrence_count"] for x in assessed),
+        "remediation_points_per_occurrence": REMEDIATION_POINTS_PER_CLASS,
+        "momentum_rule": "1.0 + 0.5 * (distinct_occurrences_for_class - 1)",
+        "remediation_debt_points": sum(x["class_debt_points"] for x in assessed),
         "meaning": "CORRECTIVE_WORK_UNITS_NOT_A_MONETARY_FINE_OR_PHYSICAL_PUNISHMENT",
         "classes": assessed,
     }
-
 
 LEGACY_SOURCE_DISPOSITION = (
     {
