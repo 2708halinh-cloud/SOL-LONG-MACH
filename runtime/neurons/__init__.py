@@ -3,6 +3,7 @@ from .autodiff import Value
 from .inventory import load_neuromorphic_inventory
 from .system import (
     BoundaryAutomatic, BoundaryVector, CurriculumLearningNeuron,
+    DifferentiationDecision, NeuronDifferentiator,
     IntrinsicMotivationNeuron, NeuronsGeniesVariance, NeuromorphicSpine,
     ReflectionNeuron, SelfPlayNeuron, VarianceSnapshot, VectorSpaceBoundary,
 )
@@ -21,6 +22,7 @@ __all__ = [
     "classify_violation_debt", "evaluate_legacy_disposition",
     "normalize_gate_state", "serialize_gate_state", "load_neuromorphic_inventory",
     "BoundaryAutomatic", "BoundaryVector", "CurriculumLearningNeuron",
+    "DifferentiationDecision", "NeuronDifferentiator",
     "IntrinsicMotivationNeuron", "NeuronsGeniesVariance", "NeuromorphicSpine",
     "ReflectionNeuron", "SelfPlayNeuron", "VarianceSnapshot", "VectorSpaceBoundary",
     "MEMORY_NEUTRAL_STATE", "LAW_AXIS_0D", "GOAL_AXIS_1D", "Z_GOAL_INVARIANT",

@@ -420,5 +420,41 @@ class ReverseModeTests(unittest.TestCase):
         self.assertTrue(all(n.state==GateState.OPEN for n in tool_nodes))
 
 
+    def test_momentum_weights_increase_for_recurrent_failure(self):
+        with tempfile.TemporaryDirectory() as temp:
+            journal=AppendOnlyJournal(Path(temp)/"events.jsonl")
+            audit=AuditGateReverseMode(optimizer="AdamW")
+            first=audit.train_on_observation(
+                source_ref="event://1",observed_at="2026-12-24T10:00:00Z",
+                observed_failures=["burden_shift"],journal=journal)
+            second=audit.train_on_observation(
+                source_ref="event://2",observed_at="2026-12-24T10:01:00Z",
+                observed_failures=["burden_shift"],journal=journal)
+            w1=first["event"]["momentum_weights"]["burden_shift"]
+            w2=second["event"]["momentum_weights"]["burden_shift"]
+            self.assertEqual(first["event"]["momentum_counts"]["burden_shift"],1)
+            self.assertEqual(second["event"]["momentum_counts"]["burden_shift"],2)
+            self.assertGreater(w2,w1)
+            self.assertTrue(journal.verify())
+
+    def test_differentiator_routes_input_types_to_distinct_neuron_families(self):
+        from runtime.neurons.system import NeuronDifferentiator
+        node=NeuronDifferentiator()
+        sensor=node.differentiate(input_type="USER_INPUT",source_ref="chat://1")
+        file_node=node.differentiate(input_type="FILE",source_ref="file://1")
+        reflection=node.differentiate(input_type="ACTION_RESULT",source_ref="receipt://1")
+        self.assertEqual(sensor.neuron_family,"AUTOMATIC_NEURONS_SENSORIMOTOR")
+        self.assertEqual(file_node.neuron_family,"NEUROMORPHIC_SPINEK")
+        self.assertEqual(reflection.neuron_family,"REFLECTION")
+        self.assertNotEqual(sensor.neuron_family,file_node.neuron_family)
+
+    def test_differentiator_keeps_unknown_type_open_for_classification(self):
+        from runtime.neurons.system import NeuronDifferentiator
+        result=NeuronDifferentiator().differentiate(
+            input_type="UNSEEN_CARRIER",source_ref="source://unknown")
+        self.assertEqual(result.state,GateState.OPEN)
+        self.assertEqual(result.action,"QUARANTINE_AND_CLASSIFY")
+
+
 if __name__ == "__main__":
     unittest.main()

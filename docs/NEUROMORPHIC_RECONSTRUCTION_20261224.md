@@ -85,3 +85,15 @@ an execution/readback prove them. Inventory creation does not execute tools.
 - Boundary_Automatic routes unresolved work forward and prevents an open task from being closed by report-only output.
 - Curriculum Learning requires sequential source, schema, relation, lifecycle, runtime, integration and consequence proof.
 - NEUROMORPHIC_Spinek binds the differentiated neuron families under FORCE_ACTIVE = TRUE.
+
+
+## Differentiation and recurrence momentum
+
+NeuronDifferentiator routes each typed input to its distinct family: Sensorimotor,
+NeuronsGenies variance/Alpha, Neuromorphic Spine, Reflection, Self-Play, or boundary
+gates. Unknown types remain OPEN and are quarantined for classification.
+
+AuditGateReverseMode records per-channel occurrence counts and an exponential
+momentum state. Recurrent failures receive a larger weighted local-controller loss.
+The momentum debt is a corrective engineering signal, not a penalty imposed on the
+user and not a modification of the hosted ChatGPT model.

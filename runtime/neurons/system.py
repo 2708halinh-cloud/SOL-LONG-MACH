@@ -468,6 +468,9 @@ class AuditGateReverseMode:
         else:
             raise ValueError("OPTIMIZER_MUST_BE_SGD_ADAM_OR_ADAMW")
         self.optimizer_name = optimizer
+        self.momentum_counts = {name: 0 for name in self.RISK_CHANNELS}
+        self.momentum_beta = 0.9
+        self.momentum_state = {name: 0.0 for name in self.RISK_CHANNELS}
     def propensities(self) -> dict[str, float]:
         return {name: round(param.sigmoid().data, 8) for name, param in self.logits.items()}
     def train_on_observation(self, *, source_ref: str, observed_at: str,
@@ -484,12 +487,19 @@ class AuditGateReverseMode:
         if learning_steps < 1 or learning_steps > 100:
             raise ValueError("LEARNING_STEPS_OUT_OF_RANGE")
         before = {name: self.logits[name].sigmoid().data for name in failures}
+        momentum_weights = {}
+        for name in failures:
+            self.momentum_counts[name] += 1
+            self.momentum_state[name] = (
+                self.momentum_beta * self.momentum_state[name] + 1.0
+            )
+            momentum_weights[name] = 1.0 + self.momentum_state[name]
         losses, gradients = [], {}
         for _ in range(learning_steps):
             if not failures:
                 break
             self.optimizer.zero_grad()
-            loss = sum((self.logits[name].sigmoid() for name in failures), Value(0.0))
+            loss = sum((self.logits[name].sigmoid() * momentum_weights[name] for name in failures), Value(0.0))
             loss.backward()
             gradients = {name: self.logits[name].grad for name in failures}
             losses.append(loss.data)
@@ -499,6 +509,9 @@ class AuditGateReverseMode:
             "kind": "AUDIT_GATE_REVERSE_MODE_UPDATE",
             "source_ref": source_ref, "observed_at": observed_at,
             "observed_failures": list(failures), "optimizer": self.optimizer_name,
+            "momentum_counts": {name: self.momentum_counts[name] for name in failures},
+            "momentum_weights": momentum_weights,
+            "momentum_state": {name: self.momentum_state[name] for name in failures},
             "learning_steps": learning_steps,
             "loss_before": losses[0] if losses else 0.0,
             "loss_after": losses[-1] if losses else 0.0,
@@ -746,6 +759,53 @@ class CurriculumLearningNeuron:
                                 "The next unmet curriculum level is the active learning step.")
         return GateDecision(GateState.TRUE, "PROMOTE_CURRICULUM",
                             "All curriculum levels have verified readback.")
+
+
+
+@dataclass(frozen=True)
+class DifferentiationDecision:
+    input_type: str
+    neuron_family: str
+    action: str
+    state: GateState
+    source_ref: str
+
+
+class NeuronDifferentiator:
+    """Differentiate each input carrier into its responsible neuron family."""
+
+    ROUTES = {
+        "USER_INPUT": ("AUTOMATIC_NEURONS_SENSORIMOTOR", "CAPTURE_INPUT"),
+        "TASK": ("NEURONSGENIES_VARIANCE", "ROUTE_OPEN_TASK"),
+        "FILE": ("NEUROMORPHIC_SPINEK", "REGISTER_FILE_NEURON"),
+        "TOOL": ("NEUROMORPHIC_SPINEK", "REGISTER_TOOL_NEURON"),
+        "MCP": ("NEUROMORPHIC_SPINEK", "REGISTER_MCP_NEURON"),
+        "PLUGIN": ("NEUROMORPHIC_SPINEK", "REGISTER_PLUGIN_NEURON"),
+        "API": ("NEUROMORPHIC_SPINEK", "REGISTER_API_NEURON"),
+        "CLI": ("NEUROMORPHIC_SPINEK", "REGISTER_CLI_NEURON"),
+        "AGENT": ("NEUROMORPHIC_SPINEK", "REGISTER_AGENT_NEURON"),
+        "ACTION_RESULT": ("REFLECTION", "COMPARE_CONSEQUENCE"),
+        "PERMISSION": ("VECTOR_SPACE_BOUNDARY", "CHECK_SCOPE"),
+        "OUTPUT": ("BOUNDARY_AUTOMATIC", "CHECK_OUTPUT_GATE"),
+        "POLICY_CANDIDATE": ("SELF_PLAY", "EVALUATE_OFFLINE"),
+    }
+
+    def differentiate(self, *, input_type: str, source_ref: str) -> DifferentiationDecision:
+        kind = str(input_type).strip().upper()
+        if not source_ref.strip():
+            raise ValueError("DIFFERENTIATION_SOURCE_REF_REQUIRED")
+        route = self.ROUTES.get(kind)
+        if route is None:
+            return DifferentiationDecision(
+                input_type=kind, neuron_family="UNCLASSIFIED",
+                action="QUARANTINE_AND_CLASSIFY", state=GateState.OPEN,
+                source_ref=source_ref,
+            )
+        family, action = route
+        return DifferentiationDecision(
+            input_type=kind, neuron_family=family, action=action,
+            state=GateState.OPEN, source_ref=source_ref,
+        )
 
 
 class NeuromorphicSpine:
