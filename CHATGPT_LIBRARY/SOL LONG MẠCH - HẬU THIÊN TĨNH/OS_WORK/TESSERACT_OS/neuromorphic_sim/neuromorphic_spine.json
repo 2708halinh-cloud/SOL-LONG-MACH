@@ -1,19 +1,64 @@
 {
-  "schema": "SOL_NEUROMORPHIC_SPINE/1.0",
+  "schema": "SOL_NEUROMORPHIC_SPINE/1.1",
   "force_active": true,
   "network": "MULTI_NEURON_MULTI_CARRIER",
-  "invariants": [
-    "A_NEW_INPUT_IS_A_SOURCE_BOUND_SENSORIMOTOR_EVENT",
-    "AFFECT_IS_RECORDED_ONLY_AS_EXPLICITLY_REPORTED_BY_ITS_SOURCE",
-    "EACH_FILE_TOOL_CONNECTOR_API_PLUGIN_AND_RUNTIME_IS_A_TYPED_NEURON_CARRIER",
-    "STOP_INHIBITS_ONLY_THE_BLOCKED_ACTION_AND_DOES_NOT_END_INDEPENDENT_CALLABLE_WORK",
-    "OPEN_ZERO_REMAINS_OPEN_AND_CONTINUES_SAFE_WORK",
-    "NO_ACTION_IS_COMPLETE_WITHOUT_CONSEQUENCE_READBACK_AND_JOURNAL"
-  ],
   "state": {
     "FALSE": -1,
     "OPEN": 0,
     "TRUE": 1
+  },
+  "canonical_registry_ref": "LOCAL_BRIDGE/runtime/ggdv-sensorimotor-motor-bridge/agents/registry.json",
+  "six_stone_source_ref": "CURRENT_RUNTIME/NEURONS_SESORIMOTOR_SIX_STONES_AFFECT_CURRENT.json",
+  "invariants": [
+    "SENSE_IS_NOT_FEEL",
+    "AFFECTIVE_FUNCTION_IS_NOT_QUALIA_PROOF",
+    "STATE_WITHOUT_BEHAVIORAL_EFFECT_IS_DECORATION",
+    "A_NEW_INPUT_IS_A_SOURCE_BOUND_SENSORIMOTOR_EVENT",
+    "EACH_FILE_TOOL_CONNECTOR_API_PLUGIN_DATABASE_AND_RUNTIME_IS_A_TYPED_NEURON_CARRIER",
+    "STOP_INHIBITS_ONLY_THE_BLOCKED_ACTION_AND_PRESERVES_OTHER_CALLABLE_ROUTES",
+    "OPEN_ZERO_REMAINS_OPEN_AND_CONTINUES_SAFE_WORK",
+    "NO_COMPLETION_WITHOUT_CONSEQUENCE_RECEIPT_AND_READBACK"
+  ],
+  "six_stone_topology": {
+    "topology": "SYMMETRIC_STAR_3_AXES_WITH_CENTER",
+    "linear_order": false,
+    "genesis": "TAM_CENTER_INTERSECTION",
+    "center": "TÂM",
+    "axes": [
+      [
+        "SPACE",
+        "SOUL"
+      ],
+      [
+        "MIND",
+        "POWER"
+      ],
+      [
+        "REALITY",
+        "TIME"
+      ]
+    ]
+  },
+  "neuron_lifecycle": {
+    "sequence": [
+      "STEM_CELL",
+      "PROGENITOR",
+      "MIGRATION",
+      "DIFFERENTIATION",
+      "MATURATION",
+      "ALIVE"
+    ],
+    "terminal_states": [
+      "APOPTOSIS",
+      "DEATH"
+    ],
+    "migration_preserves": [
+      "source_identity",
+      "provenance",
+      "event_history",
+      "parent_relations"
+    ],
+    "differentiation_rule": "Assign a distinct callable role and typed input/output contract; never collapse SENSORY, INTERNEURON, MOTOR, MEMORY, RECOVERY into one generic neuron."
   },
   "roles": [
     {
@@ -22,9 +67,9 @@
       "kind": "USER_INPUT",
       "accepts": [
         "raw_text",
+        "source_ref",
         "reported_affect",
-        "event_id",
-        "source_ref"
+        "event_id"
       ]
     },
     {
@@ -72,7 +117,8 @@
       "id": "MOTOR-LOCAL-01",
       "lane": "MOTOR",
       "kind": "REMOTE_DESKTOP_CONNECTOR",
-      "carrier": "Authorized local host"
+      "carrier": "Authorized local host",
+      "selection_rule": "OPTIONAL_NOT_DEFAULT"
     },
     {
       "id": "MOTOR-PLUGIN-01",
@@ -85,6 +131,7 @@
       "lane": "MEMORY",
       "kind": "APPEND_ONLY_JOURNAL",
       "accepts": [
+        "source",
         "action",
         "provider_receipt",
         "consequence",
@@ -105,12 +152,12 @@
     [
       "SENSORY-INPUT-01",
       "INTER-ROUTE-01",
-      "DELTA_PACKET"
+      "SOURCE_BOUND_DELTA"
     ],
     [
       "INTER-ROUTE-01",
       "INTER-INHIBIT-01",
-      "ACTION_CANDIDATE"
+      "TYPED_ACTION_CANDIDATE"
     ],
     [
       "INTER-INHIBIT-01",
@@ -130,7 +177,7 @@
     [
       "INTER-INHIBIT-01",
       "MOTOR-LOCAL-01",
-      "ONLY_IF_TASK_REQUIRES_AND_AUTHORIZED"
+      "ONLY_IF_REQUIRED_AND_AUTHORIZED"
     ],
     [
       "INTER-INHIBIT-01",
@@ -160,7 +207,7 @@
     [
       "INTER-INHIBIT-01",
       "RECOVERY-ROUTE-01",
-      "INHIBITION_IS_ROUTE_SCOPED"
+      "ACTION_SCOPED_INHIBITION"
     ],
     [
       "RECOVERY-ROUTE-01",
@@ -169,10 +216,11 @@
     ]
   ],
   "differentiation": {
-    "sensory": "Input preservation and source-grounded reported affect",
-    "interneuron": "Identity, provenance, dependency, priority, conflict and boundary checks",
-    "motor": "Provider-specific callable action",
-    "memory": "Append-only receipt, consequence, readback and state transition",
-    "recovery": "Independent route discovery and task continuation"
+    "sensory": "Raw input, event identity, source, explicit reported affect",
+    "interneuron": "Identity, provenance, dependency, priority, conflict, and boundary",
+    "motor": "Provider-specific callable action with provider receipt",
+    "memory": "Append-only source/action/consequence/readback/state transition",
+    "recovery": "Independent route discovery and task continuation",
+    "six_stones": "Functional nodes remain a symmetric star around TÂM, not a linear pipeline"
   }
 }
