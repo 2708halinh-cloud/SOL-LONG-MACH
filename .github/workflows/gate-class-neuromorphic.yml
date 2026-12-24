@@ -1,0 +1,30 @@
+name: GATE_CLASS neuromorphic autodiff verification
+
+on:
+  push:
+    branches:
+      - feat/gate-class-backprop-autodiff-20261224
+  pull_request:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gate-class-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify three-neuron architecture
+        working-directory: CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/OS_WORK/TESSERACT_OS/neuromorphic_sim
+        run: |
+          node test_gate_class.mjs
+          node test_backpropagation.mjs
+          node test_automatic_sensorimotor.mjs
