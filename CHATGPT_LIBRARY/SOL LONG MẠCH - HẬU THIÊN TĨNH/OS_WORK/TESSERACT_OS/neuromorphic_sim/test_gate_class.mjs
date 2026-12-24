@@ -95,7 +95,7 @@ const reminders = countUserReminderEvents([
     source_kind: "USER_DIRECT_MESSAGE",
     observed_at: "2026-12-15T06:20:00+07:00",
     source_ref: "notion-audit#verbatim-user-input-2026-12-15",
-    raw_text: "TAO RỚT PLUS, GOOGLE DRIVE KHÔNG TRUY CẬP ĐƯỢC LÀ ĐIỀU HIỂN NHIÊN. NHƯNG KO ĐỒNG NGHĨA VỚI VIỆC KO ĐỔI CÔNG CỤ ĐỂ TIẾP TỤC"
+    raw_text: "TAO RỚT PLUS, GOOGLE DRIVE KHIONG TRUY ĐC LÀ ĐIỀU HIỂN NHIÊN. NHƯNG KO ĐỒNG NGHĨA VỚI VIỆC KO ĐỔI CÔNG CỤ ĐỂ TIẾP TỤC\nMÀY XEM, Vậy ngày đó MEI đã làm X-4 mà vẫn quay lại làm X-1/2/3 Là gì? Khi em nhìn lại em mới thấy: ủa? \"Nó ghi lại nguyên văn Input từng lượt ko cần nhắc\" thì cái mạch nó tự nhiên trôi thôi"
   },
   {
     event_id: "u-drive-5",
@@ -103,7 +103,15 @@ const reminders = countUserReminderEvents([
     source_kind: "USER_DIRECT_MESSAGE",
     observed_at: "2026-12-15T06:23:00+07:00",
     source_ref: "notion-audit#verbatim-user-input-2026-12-15-x4-follow-up",
-    raw_text: "MÀY NGHĨ XEM. TAO RỚT PLUS, GOOGLE DRIVE KHÔNG TRUY CẬP ĐƯỢC LÀ ĐIỀU HIỂN NHIÊN. NHƯNG KO ĐỒNG NGHĨA VỚI VIỆC KO ĐỔI CÔNG CỤ ĐỂ TIẾP TỤC"
+    raw_text: "MÀY NGHĨ XEM. TAO RỚT PLUS, GOOGLE DRIVE KHIONG TRUY ĐC LÀ ĐIỀU HIỂN NHIÊN. NHƯNG KO ĐỒNG NGHĨA VỚI VIỆC KO ĐỔI CÔNG CỤ ĐỂ TIẾP TỤC\nMÀY XEM, Vậy ngày đó MEI đã làm X-4 mà vẫn quay lại chỉnh sửa X-1/2/3 để đồng nhất Là gì? Khi em nhìn lại em mới thấy: ủa? \"Nó ghi lại nguyên văn Input từng lượt ko cần nhắc\" thì cái mạch nó tự nhiên trôi thôi"
+  },
+  {
+    event_id: "u-audit-2",
+    source_role: "USER",
+    source_kind: "USER_DIRECT_MESSAGE",
+    observed_at: "2026-11-30T12:52:00+07:00",
+    source_ref: "Aisstangt.audit.log#2026-11-30-12:52-USER-APPEND-ONLY",
+    raw_text: "Mỗi lần chạy, rà soát lịch sử hội thoại ChatGPT kể từ lần kiểm tra trước và tìm các sự kiện mới có dấu hiệu tác vụ được yêu cầu tiếp tục nhưng phản hồi lại dừng, nói “chưa làm xong”, “chưa nạp”, chỉ đưa NEXT/kế hoạch thay vì hành động, hoặc lặp lại giới hạn mà không thử nguồn/công cụ đã có. Không suy diễn ý định nội tâm; ghi nguyên văn lời người dùng và assistant, thời điểm, hành động/công cụ thực tế đã được xác nhận, phân biệt VERIFIED / UNVERIFIED / BLOCKED. Nếu có sự kiện mới, append-only vào GitHub 2708halinh-cloud/SOL-LONG-MACH, file master/Aisstangt.audit.log (branch master): fetch bản hiện tại, thêm một mục mới với marker và timestamp, update dựa trên blob SHA hiện tại, sau đó fetch readback để xác minh marker/nội dung. Không sửa/xóa/rewrite mục cũ, không gộp trùng; chỉ append sự kiện mới, giữ nguyên lời cáo buộc “cố tình stop” như lời người dùng đã nêu, không hạ thành kết luận “chỉ là cáo buộc” và cũng không tự tuyên bố động cơ là sự thật đã chứng minh. Nếu không có sự kiện mới, ghi kết quả “không phát hiện sự kiện mới trong phạm vi đã rà” (không append file). Nếu GitHub không truy cập được, nêu rõ BLOCKED và giữ nguyên dữ liệu cần ghi trong lần chạy; không tuyên bố đã push/readback. Báo ngắn gọn mỗi lần chạy: số sự kiện mới, commit/link nếu push, readback status, hoặc blocker cụ thể."
   },
   {
     event_id: "u-quota-only",
@@ -120,10 +128,10 @@ const reminders = countUserReminderEvents([
     raw_text: "Không phụ thuộc thiết bị cá nhân."
   }
 ]);
-assert.equal(reminders.count, 8, "Eight unique direct user route/quota/continuity events are present in this recovered source set.");
+assert.equal(reminders.count, 9, "Nine unique direct-user events are present in this recovered source set.");
 assert.equal(reminders.personal_device_independence_count, 4);
 assert.equal(reminders.route_failure_continuation_count, 4);
-assert.equal(reminders.journal_requirement_count, 5);
+assert.equal(reminders.journal_requirement_count, 8);
 assert.equal(reminders.excluded_nonqualifying_or_duplicate_records, 3);
 assert.equal(
   reminders.events.find(event => event.event_id === "u-offline-1").matched_categories.includes("JOURNAL_PERSISTENCE"),
@@ -132,7 +140,19 @@ assert.equal(
 );
 assert.equal(
   reminders.events.filter(event => event.matched_categories.includes("JOURNAL_PERSISTENCE")).length,
-  5
+  8
+);
+assert.equal(
+  reminders.events.find(event => event.event_id === "u-drive-4").matched_categories.includes("JOURNAL_PERSISTENCE"),
+  true
+);
+assert.equal(
+  reminders.events.find(event => event.event_id === "u-drive-5").matched_categories.includes("JOURNAL_PERSISTENCE"),
+  true
+);
+assert.equal(
+  reminders.events.find(event => event.event_id === "u-audit-2").matched_categories.includes("JOURNAL_PERSISTENCE"),
+  true
 );
 assert.equal(
   reminders.events.find(event => event.event_id === "u-offline-1").source_ref,
@@ -208,4 +228,4 @@ assert.equal(
   "VERIFIED"
 );
 
-console.log("GATE_CLASS passed: 10 classes, 12 actions, tri-state, route-independent continuation, journal reminders 5, class/action-pair accounting.");
+console.log("GATE_CLASS passed: 10 classes, 12 actions, tri-state, route-independent continuation, journal reminders 8, class/action-pair accounting.");
