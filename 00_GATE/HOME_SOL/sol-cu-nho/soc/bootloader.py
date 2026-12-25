@@ -404,7 +404,9 @@ def database_probe(db_path: Path, timeout_ms: int) -> dict[str, Any]:
             "event_count": event_count,
             "profile_fact_count": table_count("profile_facts"),
             "location_snapshot_count": table_count("location_context"),
-            "session_snapshot_count": table_count("session_bootstraps")
+            "session_snapshot_count": table_count("session_bootstraps"),
+            "agent_count": table_count("agents"),
+            "message_count": table_count("messages")
         }
     finally:
         connection.close()
@@ -525,7 +527,7 @@ def verify_snapshot_against_database(
         current_event = database.get("last_event_id")
         if prior_event and prior_event != current_event:
             raise RuntimeError("SNAPSHOT_EVENT_ID_MISMATCH:WINDOWS_RECOVERY_REQUIRED")
-    for key in ("event_count", "profile_fact_count", "location_snapshot_count", "session_snapshot_count"):
+    for key in ("event_count", "profile_fact_count", "location_snapshot_count", "session_snapshot_count", "agent_count", "message_count"):
         prior_count = prior_db.get(key)
         current_count = database.get(key)
         if prior_count is not None and current_count is not None and int(prior_count) > int(current_count):
