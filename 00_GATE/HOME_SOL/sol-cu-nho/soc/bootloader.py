@@ -356,6 +356,7 @@ def run_boot(
     root = find_gate_root(root_arg)
     ensure_real_directory(root)
     contract, _schema, contract_hash, checksum_files = read_contract(root)
+    ensure_real_directory(root / "soc")
     agent_id = contract["agent_id"]
     paths = contract["paths"]
     state_dir = resolve_relative(root, paths["state_dir"])
@@ -459,6 +460,9 @@ def run_boot(
             "reloaded_from_single_state_root": True,
             "source_reload_required": contract["boot_policy"]["require_source_reload"]
         },
+        "security": contract["security"],
+        "model_routing": contract["model_routing"],
+        "boot_policy": contract["boot_policy"],
         "recovery_policy": contract["recovery_policy"],
         "warnings": warnings
     }
