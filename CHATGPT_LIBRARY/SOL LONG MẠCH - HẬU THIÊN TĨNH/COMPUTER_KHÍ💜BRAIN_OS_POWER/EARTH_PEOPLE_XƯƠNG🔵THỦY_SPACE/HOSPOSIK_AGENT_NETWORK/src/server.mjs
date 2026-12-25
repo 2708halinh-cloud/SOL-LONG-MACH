@@ -200,7 +200,9 @@ const stopOuterBrain = outerBrain.start();
 const profileSeed=JSON.parse(readFileSync(join(gateRoot,'bios','personalization_profile.json'),'utf8'));
 const profileSeedReceipts=profileSeed.facts.map(fact=>outerBrain.addProfileFact(fact));
 const sourceIndex=biosPreflight.personalization_bios.sources;
-const requiredSourceRefs=sourceIndex.filter(source=>source.required_on_boot===true);
+const sourceEntries=Array.isArray(sourceIndex?.sources)?sourceIndex.sources:[];
+if(sourceEntries.length!==12)throw new Error('PERSONALIZATION_SOURCE_INDEX_INVALID');
+const requiredSourceRefs=sourceEntries.filter(source=>source.required_on_boot===true);
 const historyIndexEvent={
  event_id:'HOME_SOURCE_HISTORY_INDEX:232:20261107:V1',
  agent:'sol',
@@ -212,7 +214,7 @@ const historyIndexEvent={
   derived_readable_view:'dropbox:id:gvG29tEleJwAAAAAAADeug',
   raw_source:'dropbox:id:gvG29tEleJwAAAAAAADeuA',
   raw_source_content_copied:false,
-  source_refs:sourceIndex.map(source=>source.source_ref),
+  source_refs:sourceEntries.map(source=>source.source_ref),
   required_boot_source_refs:requiredSourceRefs.map(source=>source.source_ref),
   retrieval_status:'POINTERS_ONLY_CONTENT_FETCH_REQUIRED',
   raw_history_policy:'TARGETED_QUERY_OR_CONVERSATION_ID',
@@ -285,7 +287,7 @@ const http=createServer(async(req,res)=>{
     ...request,
     agent:request.agent||'sol',
     session_id:sessionId,
-    personalization_sources:sourceIndex,
+    personalization_sources:sourceEntries,
     source_retrieval:sourceRetrieval
    });
    const stateReceipt=runBootloader('checkpoint');
