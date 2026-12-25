@@ -90,10 +90,14 @@ def as_rows(value: object) -> list[dict]:
 
 
 def build_registry(mounted: list[dict], volumes: list[dict]) -> dict:
-    by_letter = {str(v.get('letter', '')).upper(): v for v in as_rows(volumes)}
+    # Preserve the observed ingress payload before deriving the carrier map.
+    # The signal is the mount/volume observation itself; OPEN is not an input value.
+    mounted_rows = as_rows(mounted)
+    volume_rows = as_rows(volumes)
+    by_letter = {str(v.get('letter', '')).upper(): v for v in volume_rows}
     carriers = []
     seen_letters = set()
-    for item in sorted(as_rows(mounted), key=lambda x: str(x.get('letter', '')).upper()):
+    for item in sorted(mounted_rows, key=lambda x: str(x.get('letter', '')).upper()):
         letter = str(item.get('letter', '')).upper().strip()
         if letter not in DRIVE_ROOT_CONSTANTS or letter in seen_letters:
             continue
@@ -115,8 +119,9 @@ def build_registry(mounted: list[dict], volumes: list[dict]) -> dict:
         if tone_index in PALETTE:
             entry["hair_tone"] = dict(PALETTE[tone_index])
         carriers.append(entry)
-    return {"schema": "SOL_ROOTS_WINDOWS_DRIVE_LETTERS/1.1",
-            "input": "OPEN", "mapping_basis": "IMMUTABLE_SOL_DRIVE_ROOT_CONSTANTS_NOT_WINDOWS_PARTITION_NUMBERING",
+    return {"schema": "SOL_ROOTS_WINDOWS_DRIVE_LETTERS/1.2",
+            "input_signal": {"mounted": mounted_rows, "volumes": volume_rows},
+            "mapping_basis": "IMMUTABLE_SOL_DRIVE_ROOT_CONSTANTS_NOT_WINDOWS_PARTITION_NUMBERING",
             "root_mapping": {letter+':\\': slot for letter,slot in DRIVE_ROOT_CONSTANTS.items()},
             "palette_basis": "Hair-tone keys .1-.6 only; unassigned tones are not fabricated",
             "scope_note": "Not ROOTS_OS_WORKSPACE or ROOTS_DEVICE_CARRIERS; do not alter existing IDs",
