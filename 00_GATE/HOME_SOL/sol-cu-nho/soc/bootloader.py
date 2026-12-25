@@ -497,7 +497,10 @@ def run_boot(
             spool_path=spool_dir / "pending.jsonl",
             db_path=db_path,
             agent=agent_id,
-            busy_timeout_ms=int(contract["storage"]["busy_timeout_ms"])
+            busy_timeout_ms=int(contract["storage"]["busy_timeout_ms"]),
+            lease_path=state_dir / "lease.json",
+            owner_pid=int((lease or {}).get("pid", pid or os.getpid())),
+            instance_id=str((lease or {}).get("instance_id", instance_id or os.environ.get("HOSPOSIK_INSTANCE_ID", "")))
         )
 
     db_probe = database_probe(db_path, int(contract["storage"]["busy_timeout_ms"]))
@@ -525,6 +528,7 @@ def run_boot(
         "mode": mode,
         "agent_id": agent_id,
         "role": contract["role"],
+        "rhythm_profile": contract["rhythm_profile"],
         "root": str(root),
         "bios": {
             "contract_sha256": contract_hash,
