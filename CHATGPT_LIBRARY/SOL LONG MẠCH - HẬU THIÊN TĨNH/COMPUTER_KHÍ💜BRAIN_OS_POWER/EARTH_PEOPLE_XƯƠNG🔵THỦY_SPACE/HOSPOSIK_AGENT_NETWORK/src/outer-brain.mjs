@@ -312,6 +312,7 @@ export function createOuterBrain({
 
   function recordFileEvent(rootId, rootPath, dirPath, eventType, filename) {
     if (!filename) return;
+    touchLocal();
     const name = String(filename);
     if (!name || name.startsWith('.') || SECRET_SEGMENT.test(name) || IGNORED_DIRS.has(name)) return;
     const fullPath = resolve(dirPath, name);
