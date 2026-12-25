@@ -354,14 +354,20 @@ def write_lease(
             raise RuntimeError("LEASE_HELD_BY_ACTIVE_INSTANCE")
         if not same_owner and current_expiry > now and current_host != host:
             raise RuntimeError("LEASE_HELD_BY_REMOTE_INSTANCE")
+    same_owner = (
+        current.get("instance_id") == instance_id
+        and int(current.get("pid", 0)) == pid
+        and current.get("host") == host
+    )
     lease = {
         "schema": "HOME_SOL_SESSION_LEASE/1.0",
         "pid": pid,
         "instance_id": instance_id,
         "host": host,
         "platform": platform.platform(),
-        "session_id": session_id,
-        "created_at": iso(now),
+        "session_id": session_id if session_id is not None else current.get("session_id"),
+        "created_at": current.get("created_at") if same_owner else iso(now),
+        "updated_at": iso(now),
         "expires_at": iso(expires),
         "ttl_sec": ttl_sec
     }
