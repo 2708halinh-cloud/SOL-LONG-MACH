@@ -18,7 +18,7 @@ Node.js >=24, SQLite WAL/FULL, DNS UDP và HTTP agent message bus.
 - `GET /v1/memory/stream?agent=sol&after=0` nhận sự kiện mới qua SSE.
 - `POST /v1/route` xếp hàng tin nhắn; `GET /v1/inbox?agent=router` nhận; `POST /v1/ack` xác nhận.
 
-Trừ `/health`, yêu cầu `Authorization: Bearer <local agent token>`. Token sinh riêng ở `data/agent.token`; bộ nhớ SQLite trong `data/memory.sqlite`. Thư mục `data/`, `logs/` không commit.
+Trừ `/health`, API yêu cầu bí mật xác thực do host nạp từ kho bí mật; không ghi token vào mã nguồn, cấu hình BIOS hoặc nhật ký. Cơ sở dữ liệu duy nhất là `HOME_SOURCE/00_GATE/HOME_SOL/sol-cu-nho/state/memory.sqlite`; không dùng data/ hoặc DB thứ hai.
 
 ## Cài đặt
 
@@ -52,27 +52,54 @@ Bộ nhớ lưu những sự kiện mà agent thực sự gửi tới API; khôn
 
 
 
-## OUTER BRAIN + SoC Agent BIOS
+## 00_GATE — Windows-style session boot
 
-Before creating the runtime database, the process reads `config/soc-agent-bios.json` through the read-only SoC BIOS preflight:
-- Validates the contract from `schemas/soc-agent-preflight-v1.schema.json`.
-- Rejects a BIOS that violates `read_only_bios=true` or `allow_unrestricted_shell=false`.
-- Resolves the spool/state/WAL locations against `HOSPOSIK_DATA_DIR` and checks the nearest existing parent without creating paths during preflight.
-- Checks available storage, heartbeat, concurrency, event-storm and lease bounds.
-- Hashes the exact BIOS config bytes with SHA-256.
-- If a source/path probe is unavailable, `allow_degraded_boot` determines whether startup may continue in `DEGRADED` state.
-- Applies `security.allowed_tools` to the authenticated API routes. Unrestricted shell is never enabled by this contract.
+Before opening the HOSPOSIK database, the service runs the one Python Bootloader at:
+
+    00_GATE/HOME_SOL/sol-cu-nho/soc/bootloader.py
+
+The authoritative tree is:
+
+    HOME_SOURCE/00_GATE/HOME_SOL/sol-cu-nho/
+      bios/boot_contract.toml
+      bios/preflight_schema.json
+      bios/checksums.sha256
+      soc/bootloader.py
+      soc/runtime.py
+      soc/tool_runner.py
+      soc/spool_sink.py
+      soc/audit_gate.py
+      soc/recovery_gate.py
+      state/   (generated locally; not versioned)
+
+The process verifies the contract and schema hashes, validates the strict BIOS schema, checks state-root and SQLite integrity, recovers pending spool entries, loads the single last-good snapshot and renews a PID/instance lease. The same bootloader runs again for every new session ID before the session is allowed through the Input Audit Gate.
+
+The GGDV Audit Gate is not duplicated. The adapter at 00_GATE/HOME_SOL/sol-cu-nho/soc/audit_gate.py loads the existing canonical runtime/ggdv_response_gate.py. Both Input and Output Audit Gate endpoints are exposed at POST /v1/audit/input and POST /v1/audit/output.
+
+All memory event writes go through state/spool/pending.jsonl (append + fsync), then into the existing state/memory.sqlite WAL database, then exact event_id readback. Only acknowledged JSONL entries are compacted. RAM is an in-memory session working set; Pagefile is the pending spool; HOME_SOURCE is the persistent filesystem authority. This is a logical Windows memory model, not a change to physical Windows RAM or pagefile.sys.
+
+Production root binding:
+- Set HOME_SOURCE_DIR to the exact, read-back HOME_SOURCE directory; the service resolves HOME_SOURCE_DIR/00_GATE/HOME_SOL/sol-cu-nho.
+- Or set HOSPOSIK_GATE_ROOT to that exact agent root.
+- A repo-local fallback is allowed only for tests with HOSPOSIK_ALLOW_REPO_GATE=1.
+- HOSPOSIK_DATA_DIR cannot point somewhere else; the service rejects a second database root.
 
 CLI:
 
     node bin/agent.mjs preflight
-    node bin/agent.mjs bootstrap sol
+    node bin/agent.mjs bootstrap sol --session=<new-session-id>
     node bin/agent.mjs profile sol
     node bin/agent.mjs maintenance check
 
-The example HOME_SOURCE binding is `config/home-source.binding.example.json`. Set the exact machine path using `HOME_SOURCE_DIR` only after an exact local readback. The example `D:\....\HOME_SOURCE` is intentionally unresolved and must not be expanded by guesswork.
+Account history is not exposed to this local service by the ChatGPT platform. It reports NOT_EXPOSED_TO_LOCAL_SERVICE until a separately authorized export/history connector imports summaries with provenance. Likewise, a local HTTP endpoint cannot force unrelated SaaS accounts to invoke it; each platform/host adapter must be wired to the same bootstrap endpoint. A host that does not run the boot sequence is NOT_BOOTED, not silently treated as ready.
 
-The code cannot read every ChatGPT account conversation by itself. The current bootstrap reports `NOT_EXPOSED_TO_LOCAL_SERVICE` until a separately authorized account-export/history connector imports source-bound summaries. The ChatGPT host also needs to invoke `POST /v1/session/bootstrap` on each new session; an HTTP endpoint in a local agent cannot change ChatGPT's lifecycle on its own.
+## Upgrade and Recovery boundary
+
+- Upgrade uses FASTBOOT_SIGNED_IMAGE only for a device with a supported Fastboot interface and a verified signed image.
+- Windows restore uses WINDOWS_RECOVERY_FULL_REPLACE only; exact target and source SHA-256 are required.
+- No automatic .bak, timestamped archive or duplicate database is created. There is one last_good_snapshot.json slot.
+- Recovery preflight does not perform flashing, formatting, overwriting or restoration. Actual execution belongs to the supported recovery environment and must be followed by receipt plus exact-target readback.
+
 
 ## Agent CLI — ghi vào bộ nhớ đang chạy
 
