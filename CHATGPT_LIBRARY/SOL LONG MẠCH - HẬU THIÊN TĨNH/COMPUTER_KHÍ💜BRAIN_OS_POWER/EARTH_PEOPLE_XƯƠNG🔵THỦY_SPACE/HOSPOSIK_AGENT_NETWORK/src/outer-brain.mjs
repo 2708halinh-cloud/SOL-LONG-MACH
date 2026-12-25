@@ -430,6 +430,7 @@ export function createOuterBrain({
         mode
       };
     }
+    assertWriterLease();
     touchLocal();
     const integrity = db.prepare('PRAGMA integrity_check').all();
     const integrityOk = integrity.length === 1 && Object.values(integrity[0])[0] === 'ok';
