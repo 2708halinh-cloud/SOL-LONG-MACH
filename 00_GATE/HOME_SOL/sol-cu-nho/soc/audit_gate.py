@@ -6,8 +6,11 @@ This module is a loader/adapter, not a second policy implementation.
 """
 from __future__ import annotations
 
+import argparse
 import importlib.util
+import json
 import os
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -64,3 +67,29 @@ def source_readback() -> dict[str, str]:
         "canonical_path": str(path),
         "sha256": hashlib.sha256(path.read_bytes()).hexdigest()
     }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="00_GATE canonical Audit Gate adapter")
+    parser.add_argument("--mode", choices=("input", "output", "source-readback"), required=True)
+    args = parser.parse_args()
+    payload = json.load(sys.stdin) if args.mode != "source-readback" else None
+    if args.mode == "source-readback":
+        result = source_readback()
+    elif args.mode == "input":
+        if not isinstance(payload, dict):
+            raise SystemExit("INPUT_PACKET_MUST_BE_OBJECT")
+        result = inspect_input(
+            payload.get("packet", {}),
+            bootstrap=payload.get("bootstrap", {})
+        ).as_dict()
+    else:
+        if not isinstance(payload, dict):
+            raise SystemExit("OUTPUT_PACKET_MUST_BE_OBJECT")
+        result = inspect_output(payload).as_dict()
+    print(json.dumps(result, ensure_ascii=False))
+    return 0 if result.get("allow_output", result.get("canonical_path") is not None) else 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
