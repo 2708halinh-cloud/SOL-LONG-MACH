@@ -4,7 +4,7 @@ import {createSocket} from 'node:dgram';
 import {readFileSync, writeFileSync, mkdirSync, existsSync, chmodSync, lstatSync} from 'node:fs';
 import {join, resolve, dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {randomBytes, randomUUID, timingSafeEqual} from 'node:crypto';
+import {createHmac, randomBytes, randomUUID, timingSafeEqual} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
 import {hostname} from 'node:os';
 import dnsPacket from 'dns-packet';
@@ -233,6 +233,79 @@ const sourceIndexEvent={
 };
 const sourceIndexReceipt=runSpool(sourceIndexEvent);
 
+// A pointer registration is not a content fetch. Only a host bridge that can
+// prove provider readback may satisfy required source retrieval for a session.
+// Each receipt is HMAC-bound to this manifest, source and exact consumer session.
+function verifySourceRetrieval(received, sessionId) {
+ const requiredRefs=requiredSourceRefs.map(source=>source.source_ref);
+ const base={
+  status:'POINTERS_ONLY_CONTENT_FETCH_REQUIRED',
+  required_source_count:requiredRefs.length,
+  required_source_refs:requiredRefs,
+  verified_receipt_count:0,
+  content_fetched:false,
+  source_readback_verified:false,
+  local_account_history_api:false
+ };
+ if(!received || typeof received!=='object' || Array.isArray(received))
+  return {...base,reason:'HOST_SOURCE_BRIDGE_RECEIPTS_NOT_SUPPLIED'};
+ if(received.manifest_id!==sourceIndex.manifest_id ||
+    received.source_index_sha256!==sourceIndexSha256 ||
+    !Array.isArray(received.receipts))
+  return {...base,status:'SOURCE_RECEIPT_MANIFEST_MISMATCH',reason:'MANIFEST_ID_HASH_OR_RECEIPT_LIST_MISMATCH'};
+ const secret=process.env.HOSPOSIK_SOURCE_RECEIPT_HMAC_SECRET;
+ if(typeof secret!=='string'||secret.length<32)
+  return {...base,status:'SOURCE_RECEIPT_SIGNING_KEY_NOT_CONFIGURED',reason:'TRUSTED_HOST_BRIDGE_SIGNING_KEY_REQUIRED'};
+ const seen=new Set();
+ const verified=[];
+ for(const item of received.receipts) {
+  if(!item || typeof item!=='object' || Array.isArray(item) || seen.has(item.source_ref))
+   return {...base,status:'SOURCE_RECEIPT_INVALID',reason:'MALFORMED_OR_DUPLICATE_SOURCE_RECEIPT'};
+  seen.add(item.source_ref);
+  if(!requiredRefs.includes(item.source_ref) ||
+     typeof item.provider_revision_or_commit!=='string' || !item.provider_revision_or_commit.trim() ||
+     typeof item.content_sha256_or_blob_sha!=='string' || !/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/i.test(item.content_sha256_or_blob_sha) ||
+     typeof item.fetch_timestamp!=='string' || !Number.isFinite(Date.parse(item.fetch_timestamp)) ||
+     item.readback_result!=='MATCH' || item.consumer_session_id!==sessionId ||
+     typeof item.signature!=='string' || !/^[a-f0-9]{64}$/i.test(item.signature))
+   return {...base,status:'SOURCE_RECEIPT_INVALID',reason:'REQUIRED_RECEIPT_FIELD_OR_SESSION_BINDING_INVALID'};
+  const signed={
+   manifest_id:sourceIndex.manifest_id,
+   source_index_sha256:sourceIndexSha256,
+   source_ref:item.source_ref,
+   provider_revision_or_commit:item.provider_revision_or_commit,
+   content_sha256_or_blob_sha:item.content_sha256_or_blob_sha,
+   fetch_timestamp:item.fetch_timestamp,
+   readback_result:item.readback_result,
+   consumer_session_id:item.consumer_session_id
+  };
+  const expected=createHmac('sha256',secret).update(stableJson(signed)).digest('hex');
+  const actual=Buffer.from(item.signature,'hex');
+  const wanted=Buffer.from(expected,'hex');
+  if(actual.length!==wanted.length || !timingSafeEqual(actual,wanted))
+   return {...base,status:'SOURCE_RECEIPT_SIGNATURE_INVALID',reason:'HOST_BRIDGE_RECEIPT_SIGNATURE_MISMATCH'};
+  verified.push({
+   source_ref:item.source_ref,
+   provider_revision_or_commit:item.provider_revision_or_commit,
+   content_sha256_or_blob_sha:item.content_sha256_or_blob_sha,
+   fetch_timestamp:item.fetch_timestamp,
+   readback_result:'MATCH',
+   consumer_session_id:item.consumer_session_id
+  });
+ }
+ if(seen.size!==requiredRefs.length || requiredRefs.some(ref=>!seen.has(ref)))
+  return {...base,status:'SOURCE_RECEIPT_SET_INCOMPLETE',verified_receipt_count:verified.length,reason:'NOT_ALL_REQUIRED_SOURCE_REFS_HAVE_VERIFIED_RECEIPTS'};
+ return {
+  ...base,
+  status:'VERIFIED',
+  verified_receipt_count:verified.length,
+  content_fetched:true,
+  source_readback_verified:true,
+  receipts:verified,
+  reason:'ALL_REQUIRED_SOURCE_RECEIPTS_HMAC_VERIFIED_FOR_THIS_SESSION'
+ };
+}
+
 const http=createServer(async(req,res)=>{
  try {
   const url=new URL(req.url,'http://127.0.0.1');
@@ -306,21 +379,36 @@ const http=createServer(async(req,res)=>{
    });
    if(!inputDecision.allow_output)
     return send(res,403,{error:'SESSION_INPUT_AUDIT_GATE_BLOCKED',decision:inputDecision});
-   const sourceRetrieval={
-    status:'POINTERS_VERIFIED_FETCH_RECEIPTS_REQUIRED',
-    required_source_count:requiredSourceRefs.length,
-    required_source_refs:requiredSourceRefs.map(source=>source.source_ref),
-    content_fetched:false,
-    source_readback_verified:false,
-    local_account_history_api:false,
-    reason:'Local SoC has no Dropbox/ChatGPT account-history fetch adapter; platform bridge must resolve each required pointer and attach a provider readback before marking verified.'
-   };
+   const sourceRetrieval=verifySourceRetrieval(request.source_retrieval,sessionId);
    const snapshot=outerBrain.bootstrap({
     ...request,
     agent:request.agent||'sol',
     session_id:sessionId,
     personalization_sources:sourceEntries,
     source_retrieval:sourceRetrieval
+   });
+   // Every session bootstrap leaves one idempotent, append-only runtime event.
+   // The payload records retrieval state and references, never copied source bodies.
+   const bootstrapEvent=runSpool({
+    event_id:'SOC_SESSION_BOOTSTRAP:'+sessionId,
+    agent:request.agent||'sol',
+    kind:'session_bootstrap',
+    text:'Session bootstrap executed; source retrieval state recorded.',
+    meta:{
+     session_id:sessionId,
+     status:snapshot.status,
+     source_retrieval_status:sourceRetrieval.status,
+     required_source_count:sourceRetrieval.required_source_count,
+     verified_receipt_count:sourceRetrieval.verified_receipt_count,
+     source_readback_verified:sourceRetrieval.source_readback_verified,
+     source_refs:sourceRetrieval.required_source_refs,
+     source_receipt_hashes:(sourceRetrieval.receipts||[]).map(receipt=>({
+      source_ref:receipt.source_ref,
+      content_sha256_or_blob_sha:receipt.content_sha256_or_blob_sha,
+      provider_revision_or_commit:receipt.provider_revision_or_commit
+     }))
+    },
+    created_at:new Date().toISOString()
    });
    const stateReceipt=runBootloader('checkpoint');
    if(bootReceipt.status==='DEGRADED'||stateReceipt.status==='DEGRADED'||sourceRetrieval.status!=='VERIFIED') snapshot.status='DEGRADED';
@@ -334,6 +422,7 @@ const http=createServer(async(req,res)=>{
     refreshed_after_session_record:true
    };
    snapshot.input_audit_gate=inputDecision;
+   snapshot.bootstrap_event={event_id:'SOC_SESSION_BOOTSTRAP:'+sessionId,last_memory_id:bootstrapEvent.last_memory_id,last_event_id:bootstrapEvent.last_event_id,last_good_snapshot_sha256:bootstrapEvent.last_good_snapshot_sha256};
    snapshot.audit_gate_source='runtime/ggdv_response_gate.py';
    return send(res,200,snapshot);
   }
