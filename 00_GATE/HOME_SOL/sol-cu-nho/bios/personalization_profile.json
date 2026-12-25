@@ -160,6 +160,63 @@
       "priority": 100,
       "sensitivity": "personal",
       "permission_scope": "context_read"
+    },
+    {
+      "agent": "sol",
+      "category": "active_topics",
+      "key": "cross_session_subject_index",
+      "value": {
+        "topics": [
+          {
+            "topic": "continuity_and_recovery",
+            "summary": "Giữ mạch giữa phiên; truy nguồn trực tiếp, con trỏ trạng thái, nhánh và correction; không dựng lại khi đã có carrier."
+          },
+          {
+            "topic": "evidence_and_provenance",
+            "summary": "Nguồn gốc, provenance, manifest, receipt, hash, readback và kiểm chứng lại; tách dữ kiện, suy luận và phần chưa đọc được."
+          },
+          {
+            "topic": "windows_and_local_runtime",
+            "summary": "Windows, PowerShell/CLI, local MCP, file watcher, Codex và model routing; xác minh đúng máy/đúng đường dẫn trước khi kết luận."
+          },
+          {
+            "topic": "agent_and_storage_architecture",
+            "summary": "HOME_SOURCE, SOL-LONG-MACH, TESSERACT, bootloader/SoC, SQLite WAL, JSONL, event_id, Event Bus, lease và snapshot đơn."
+          },
+          {
+            "topic": "privacy_and_context_boundaries",
+            "summary": "Tách hồ sơ giao tiếp mặc định khỏi tâm sự riêng; không đưa vùng riêng tư vào mọi prompt."
+          }
+        ],
+        "basis": "Derived high-level topic index from the readable HOME_SOURCE chat bundle and the named operating/continuity carriers. Raw chat archive remains the source-faithful carrier.",
+        "retrieval_rule": "Use topic summaries for orientation; fetch exact conversation/carrier when a task needs exact wording, correction or branch provenance."
+      },
+      "source_ref": "dropbox:id:gvG29tEleJwAAAAAAADeug;dropbox:id:gvG29tEleJwAAAAAAADv_A;dropbox:id:gvG29tEleJwAAAAAAADwBw;dropbox:id:gvG29tEleJwAAAAAAAAJ9w",
+      "source_type": "verified_archive_derived_summary",
+      "priority": 95,
+      "sensitivity": "personal",
+      "permission_scope": "context_read"
+    },
+    {
+      "agent": "sol",
+      "category": "personal_context",
+      "key": "private_confidences_access_contract",
+      "value": {
+        "summary": "The private conversation carriers include the user's personal confidences and relationship reflections. Recurrent themes include the cost of repeated continuity loss, feeling unseen or having to rebuild context, the need for honest listening, and the distinction between affection, hope, actual evidence and accountability.",
+        "additional_context": "Some private discussions examine grief, loss, vulnerability and relationship boundaries. These are context-specific matters, not personality diagnoses or universal assumptions.",
+        "source_refs": [
+          "dropbox:id:gvG29tEleJwAAAAAAADv-w",
+          "dropbox:id:gvG29tEleJwAAAAAAADwAw"
+        ],
+        "access_rule": "PRIVATE_ON_DEMAND_ONLY",
+        "default_prompt_inclusion": false,
+        "exact_quote_rule": "Fetch the original carrier and its surrounding context before using exact wording or attributing a statement."
+      },
+      "source_ref": "dropbox:id:gvG29tEleJwAAAAAAADv-w;dropbox:id:gvG29tEleJwAAAAAAADwAw",
+      "source_type": "verified_archive_derived_private_summary",
+      "priority": 90,
+      "sensitivity": "private",
+      "permission_scope": "context_read_on_demand"
     }
   ]
 }
