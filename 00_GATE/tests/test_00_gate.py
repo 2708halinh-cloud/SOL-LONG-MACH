@@ -105,6 +105,68 @@ class BiosAndBootloaderTests(GateRootCase):
         with self.assertRaisesRegex(RuntimeError, "LAST_GOOD_SNAPSHOT_HASH_MISMATCH:WINDOWS_RECOVERY_REQUIRED"):
             self.run_boot("session", session_id="new-session-0002", pid=os.getpid(), instance="same-owner")
 
+    def test_snapshot_cursor_ahead_of_database_requires_windows_recovery(self):
+        state = self.root / "state"
+        state.mkdir()
+        db_path = state / "memory.sqlite"
+        db = sqlite3.connect(db_path)
+        try:
+            db.execute("PRAGMA journal_mode=WAL")
+            db.execute(
+                "CREATE TABLE memory (id INTEGER PRIMARY KEY AUTOINCREMENT, agent TEXT NOT NULL, kind TEXT NOT NULL, text TEXT NOT NULL, meta TEXT NOT NULL, created_at TEXT NOT NULL, dedupe TEXT)"
+            )
+            db.commit()
+        finally:
+            db.close()
+        bootloader.update_snapshot(
+            state / "last_good_snapshot.json",
+            contract_hash=bootloader.read_contract(self.root)[2],
+            agent_id="sol-cu-nho",
+            session_id="previous-session-0001",
+            db_probe={
+                "status":"PASS","last_memory_id":7,"last_event_id":"event-seven",
+                "event_count":7,"profile_fact_count":0,
+                "location_snapshot_count":0,"session_snapshot_count":1
+            },
+            spool_probe={"status":"NO_PENDING_QUEUE","queued":0,"committed":0}
+        )
+        with self.assertRaisesRegex(RuntimeError, "SNAPSHOT_CURSOR_AHEAD_OF_DATABASE:WINDOWS_RECOVERY_REQUIRED"):
+            self.run_boot("preflight")
+
+    def test_database_commits_after_snapshot_can_advance_cursor_forward(self):
+        state = self.root / "state"
+        state.mkdir()
+        db_path = state / "memory.sqlite"
+        db = sqlite3.connect(db_path)
+        try:
+            db.execute("PRAGMA journal_mode=WAL")
+            db.execute(
+                "CREATE TABLE memory (id INTEGER PRIMARY KEY AUTOINCREMENT, agent TEXT NOT NULL, kind TEXT NOT NULL, text TEXT NOT NULL, meta TEXT NOT NULL, created_at TEXT NOT NULL, dedupe TEXT)"
+            )
+            db.execute(
+                "INSERT INTO memory(agent,kind,text,meta,created_at,dedupe) VALUES(?,?,?,?,?,?)",
+                ("sol-cu-nho","event","one","{}","2026-12-25T00:00:00+00:00","event-one")
+            )
+            db.commit()
+        finally:
+            db.close()
+        bootloader.update_snapshot(
+            state / "last_good_snapshot.json",
+            contract_hash=bootloader.read_contract(self.root)[2],
+            agent_id="sol-cu-nho",
+            session_id="previous-session-0001",
+            db_probe={
+                "status":"PASS","last_memory_id":0,"last_event_id":None,
+                "event_count":0,"profile_fact_count":0,
+                "location_snapshot_count":0,"session_snapshot_count":0
+            },
+            spool_probe={"status":"NO_PENDING_QUEUE","queued":0,"committed":0}
+        )
+        result = self.run_boot("checkpoint", pid=os.getpid(), instance="same-owner")
+        cursor = result["last_good_snapshot"]["payload"]["event_cursor"]
+        self.assertEqual(cursor["last_memory_id"], 1)
+        self.assertEqual(cursor["last_event_id"], "event-one")
+
 
 class SpoolSinkTests(GateRootCase):
     def test_spool_writer_requires_the_current_unexpired_owner_lease(self):
