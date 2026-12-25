@@ -66,12 +66,23 @@ try{
  const bios=await(await fetch(address+'/v1/soc-agent-bios/preflight',{headers})).json();
  assert.ok(['READY','DEGRADED'].includes(bios.status));
  assert.equal(bios.security.allow_unrestricted_shell,false);
+ assert.equal(bios.personalization_bios.profile_seed.private_context_content_redacted,true);
+ assert.equal(
+  bios.personalization_bios.profile_seed.facts.some(f=>f.category==='personal_context'),
+  false
+ );
+ assert.equal(bios.personalization_bios.sources.private_source_pointers_redacted,true);
  const bootstrap=await post('/v1/session/bootstrap',{
   agent:'sol',session_id:'integration-bootstrap-0001'
  });
  assert.equal(bootstrap.status,200,JSON.stringify(bootstrap.data));
  assert.equal(bootstrap.data.status,'DEGRADED');
- assert.ok(bootstrap.data.missing_required.includes('PERSONALIZATION_NOT_SEEDED'));
+ assert.equal(bootstrap.data.missing_required.includes('PERSONALIZATION_NOT_SEEDED'),false);
+ assert.ok(bootstrap.data.personalization.categories_available.includes('addressing'));
+ assert.ok(bootstrap.data.personalization.categories_available.includes('personality'));
+ assert.ok(bootstrap.data.conversation_topics.some(t=>t.kind==='indexed_topic_summary'));
+ assert.ok(bootstrap.data.missing_required.includes('SOURCE_CONTENT_NOT_RETRIEVED'));
+ assert.equal(bootstrap.data.sources.cloud_archive,'POINTERS_VERIFIED_FETCH_RECEIPTS_REQUIRED');
  assert.equal(bootstrap.data.sources.account_chat_history,'NOT_EXPOSED_TO_LOCAL_SERVICE');
  for(const agent of ['sol','router']) {
   const result=await post('/v1/agents/register',{agent,capabilities:['memory','messages']});
