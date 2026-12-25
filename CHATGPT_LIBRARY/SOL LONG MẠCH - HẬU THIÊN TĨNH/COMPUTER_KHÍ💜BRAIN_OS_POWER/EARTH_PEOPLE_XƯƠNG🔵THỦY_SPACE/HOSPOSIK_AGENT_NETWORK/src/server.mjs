@@ -331,7 +331,9 @@ const http=createServer(async(req,res)=>{
    const cap=Array.isArray(v.capabilities)?v.capabilities:[];
    if(cap.length>24||cap.some(x=>typeof x!=='string'||x.length>64))return send(res,400,{error:'invalid_capabilities'});
    const now=new Date().toISOString();
-   addAgent.run(v.agent,JSON.stringify(cap),now);
+   assertCurrentWriterLease();
+   const registered=addAgent.run(v.agent,JSON.stringify(cap),now);
+   if(registered.changes)runBootloader('checkpoint');
    return send(res,200,{registered:v.agent,last_seen:now});
   }
   if(req.method==='GET'&&url.pathname==='/v1/agents'){
@@ -396,7 +398,9 @@ const http=createServer(async(req,res)=>{
      return send(res,400,{error:'unregistered_agent'});
    const payload=JSON.stringify(v.payload??null);
    if(Buffer.byteLength(payload)>65536)return send(res,400,{error:'payload_too_large'});
+   assertCurrentWriterLease();
    const now=new Date().toISOString(),out=addMessage.run(v.from,v.to,payload,now);
+   runBootloader('checkpoint');
    return send(res,201,{queued:true,message_id:Number(out.lastInsertRowid),from:v.from,to:v.to,created_at:now});
   }
   if(req.method==='GET'&&url.pathname==='/v1/inbox'){
@@ -409,7 +413,9 @@ const http=createServer(async(req,res)=>{
    if(!requireSocTool('tool.invoke',res)) return;
    const v=await bodyJson(req);
    if(!validAgent(v.agent)||!Number.isSafeInteger(v.id)||v.id<1)return send(res,400,{error:'invalid_ack'});
+   assertCurrentWriterLease();
    const result=ackMessage.run(new Date().toISOString(),v.id,v.agent);
+   if(result.changes)runBootloader('checkpoint');
    return send(res,result.changes?200:404,{acknowledged:result.changes>0});
   }
   return send(res,404,{error:'not_found'});
