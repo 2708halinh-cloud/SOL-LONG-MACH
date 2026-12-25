@@ -119,7 +119,10 @@ function runSpool(event){
   '--spool-path',join(base,'spool','pending.jsonl'),
   '--db-path',join(base,'memory.sqlite'),
   '--agent',String(event.agent),
-  '--busy-timeout-ms','5000'];
+  '--busy-timeout-ms','5000',
+  '--writer-lease',join(base,'lease.json'),
+  '--owner-pid',String(process.pid),
+  '--instance-id',instanceId];
  const child=spawnSync(pythonExecutable,args,{
   cwd:gateRoot,encoding:'utf8',input:JSON.stringify(event),
   windowsHide:true,timeout:20000,maxBuffer:2*1024*1024
@@ -387,8 +390,10 @@ http.listen(httpPort,host,()=>{
  }
 });
 let closing=false;
+let leaseHeartbeat=null;
 async function shutdown(){
  if(closing)return;closing=true;
+ if(leaseHeartbeat)clearInterval(leaseHeartbeat);
  try { releaseBootloaderLease(); } catch (error) {
   console.error(JSON.stringify({event:'BOOTLOADER_LEASE_RELEASE_FAILED',error:String(error)}));
  }
@@ -398,5 +403,16 @@ async function shutdown(){
  if(udp?.address())await new Promise(resolve=>udp.close(()=>resolve()));
  db.close();
 }
+leaseHeartbeat=setInterval(()=>{
+ try {
+  const receipt=runBootloader('heartbeat');
+  if(receipt.status==='BLOCKED'||receipt.binary_result!==1)
+   throw new Error('BOOTLOADER_HEARTBEAT_NOT_READY');
+ } catch(error) {
+  console.error(JSON.stringify({event:'BOOTLOADER_HEARTBEAT_FAILED',error:String(error)}));
+  void shutdown();
+ }
+},Math.max(1000,Number(biosPreflight.rhythm_profile?.heartbeat_sec||30)*1000));
+leaseHeartbeat.unref?.();
 process.on('SIGTERM',()=>void shutdown());
 process.on('SIGINT',()=>void shutdown());
