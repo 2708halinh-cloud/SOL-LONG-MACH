@@ -49,7 +49,9 @@ def inspect_input(packet: dict[str, Any], *, bootstrap: dict[str, Any]):
         if not packet.get("source_refs"):
             raise RuntimeError("AUDIT_GATE_SOURCE_PROVENANCE_REQUIRED")
     gate, _source = _load_canonical_gate()
-    return gate.inspect_output(packet)
+    ingress = dict(packet)
+    ingress["agent_authored_output"] = False
+    return gate.inspect_output(ingress)
 
 
 def inspect_output(packet: dict[str, Any], *, verify_evidence=None):
