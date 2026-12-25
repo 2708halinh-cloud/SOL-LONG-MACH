@@ -52,7 +52,19 @@ try{
  }
  let health=await (await fetch(address+'/health')).json();
  assert.equal(health.status,'ready');
+ assert.ok(['READY','DEGRADED'].includes(health.bios_preflight_status));
+ assert.match(health.bios_config_sha256,/^[a-f0-9]{64}$/);
  let denied=await fetch(address+'/v1/agents');assert.equal(denied.status,401);
+ const bios=await(await fetch(address+'/v1/soc-agent-bios/preflight',{headers})).json();
+ assert.ok(['READY','DEGRADED'].includes(bios.status));
+ assert.equal(bios.security.allow_unrestricted_shell,false);
+ const bootstrap=await post('/v1/session/bootstrap',{
+  agent:'sol',session_id:'integration-bootstrap-0001'
+ });
+ assert.equal(bootstrap.status,200);
+ assert.equal(bootstrap.data.status,'DEGRADED');
+ assert.ok(bootstrap.data.missing_required.includes('PERSONALIZATION_NOT_SEEDED'));
+ assert.equal(bootstrap.data.sources.account_chat_history,'NOT_EXPOSED_TO_LOCAL_SERVICE');
  for(const agent of ['sol','router']) {
   const result=await post('/v1/agents/register',{agent,capabilities:['memory','messages']});
   assert.equal(result.status,200);
