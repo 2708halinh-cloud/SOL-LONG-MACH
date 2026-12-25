@@ -136,6 +136,14 @@ try {
               'POINTERS_VERIFIED_FETCH_RECEIPTS_REQUIRED');
  assert.equal(pointerOnlyBoot.source_retrieval.content_fetched,false);
 
+ const indexedTopic=resolvedBoot.conversation_topics.find(t=>t.kind==='indexed_topic_summary');
+ assert.ok(indexedTopic);
+ assert.equal(indexedTopic.text,'Preserve source-linked continuity across sessions.');
+ const privateContextTopic=resolvedBoot.conversation_topics.find(t=>t.kind==='private_context_summary');
+ assert.ok(privateContextTopic);
+ assert.equal(privateContextTopic.text,null);
+ assert.equal(privateContextTopic.redacted,true);
+
  const redactedTopic=resolvedBoot.conversation_topics.find(t=>t.kind==='conversation_summary');
  assert.equal(redactedTopic.text,null);
  assert.equal(redactedTopic.redacted,true);
@@ -145,6 +153,9 @@ try {
  const visiblePrivateTopic=privateBoot.conversation_topics.find(t=>t.kind==='conversation_summary');
  assert.equal(visiblePrivateTopic.text,'Private conversation detail');
  assert.equal(visiblePrivateTopic.redacted,false);
+ const visiblePrivateProfileTopic=privateBoot.conversation_topics.find(t=>t.kind==='private_context_summary');
+ assert.equal(visiblePrivateProfileTopic.text,'private-value');
+ assert.equal(visiblePrivateProfileTopic.redacted,false);
  const visiblePrivateProfileTopic=privateBoot.conversation_topics.find(t=>t.kind==='private_context_summary');
  assert.equal(visiblePrivateProfileTopic.text,'private-value');
  assert.equal(visiblePrivateProfileTopic.redacted,false);
