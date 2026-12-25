@@ -5,6 +5,7 @@ import {readFileSync, writeFileSync, mkdirSync, existsSync, chmodSync} from 'nod
 import {join, resolve} from 'node:path';
 import {randomBytes, timingSafeEqual} from 'node:crypto';
 import dnsPacket from 'dns-packet';
+import {createOuterBrain} from './outer-brain.mjs';
 
 const publicMode = process.env.HOSPOSIK_PUBLIC_MODE === 'true';
 if (publicMode && !process.env.HOSPOSIK_DATA_DIR) throw Error('HOSPOSIK_DATA_DIR must point to a persistent disk in public mode');
@@ -61,13 +62,38 @@ function streamEvent(event){
   }
  }
 }
+const outerBrain = createOuterBrain({
+ db, timeZone: process.env.HOSPOSIK_TIME_ZONE || 'Asia/Ho_Chi_Minh',
+ emit: streamEvent, touch: () => {},
+ canCompact: () => eventStreams.size === 0
+});
+const stopOuterBrain = outerBrain.start();
 const http=createServer(async(req,res)=>{
  try {
   const url=new URL(req.url,'http://127.0.0.1');
+  outerBrain.touch();
   if(req.method==='GET'&&url.pathname==='/health'){
    return send(res,200,{service:'HOSPOSIK_AGENT_NETWORK',status:'ready',dns_zone:'hosposik.test',memory:'sqlite_wal_full',last_memory_id:publicMode?undefined:maxMemory.get().last_id,local_only:!publicMode});
   }
   if(!authorize(req))return send(res,401,{error:'unauthorized'});
+  if(req.method==='GET'&&url.pathname==='/v1/outer-brain/health')
+   return send(res,200,outerBrain.health());
+  if(req.method==='GET'&&url.pathname==='/v1/outer-brain/profile')
+   return send(res,200,outerBrain.getProfile(url.searchParams.get('agent')||'sol',{includePrivate:url.searchParams.get('include_private')==='true'}));
+  if(req.method==='POST'&&url.pathname==='/v1/outer-brain/profile')
+   return send(res,201,outerBrain.addProfileFact(await bodyJson(req)));
+  if(req.method==='POST'&&url.pathname==='/v1/outer-brain/location')
+   return send(res,201,outerBrain.setLocation(await bodyJson(req)));
+  if(req.method==='GET'&&url.pathname==='/v1/outer-brain/watch-roots')
+   return send(res,200,{roots:outerBrain.listWatchRoots()});
+  if(req.method==='POST'&&url.pathname==='/v1/outer-brain/watch-roots')
+   return send(res,201,outerBrain.addWatchRoot(await bodyJson(req)));
+  if(req.method==='POST'&&url.pathname==='/v1/session/bootstrap')
+   return send(res,200,outerBrain.bootstrap(await bodyJson(req)));
+  if(req.method==='POST'&&url.pathname==='/v1/outer-brain/maintenance') {
+   const v=await bodyJson(req);
+   return send(res,200,outerBrain.maintenance(v.mode||'check'));
+  }
   if(req.method==='POST'&&url.pathname==='/v1/agents/register'){
    const v=await bodyJson(req);
    if(!validAgent(v.agent))return send(res,400,{error:'invalid_agent'});
@@ -169,6 +195,7 @@ http.listen(httpPort,host,()=>{
 let closing=false;
 async function shutdown(){
  if(closing)return;closing=true;
+ stopOuterBrain();
  for(const listener of eventStreams){try{listener.res.end();}catch{}}
  await new Promise(resolve=>http.close(()=>resolve()));
  if(udp?.address())await new Promise(resolve=>udp.close(()=>resolve()));
