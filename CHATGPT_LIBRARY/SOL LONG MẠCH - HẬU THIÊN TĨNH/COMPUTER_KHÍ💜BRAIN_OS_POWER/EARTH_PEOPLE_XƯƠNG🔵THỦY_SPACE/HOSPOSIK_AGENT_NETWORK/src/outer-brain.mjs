@@ -493,13 +493,49 @@ export function createOuterBrain({
         occurred_at: envelope.created_at || row.created_at
       };
     });
+    const profileTopics = profile.facts.flatMap(fact => {
+      if (fact.category === 'active_topics') {
+        const indexed = Array.isArray(fact.value?.topics) ? fact.value.topics : [];
+        return indexed.filter(topic => topic && typeof topic.summary === 'string').map((topic, index) => ({
+          event_id: 'profile_fact:' + fact.fact_id + ':topic:' + index,
+          kind: 'indexed_topic_summary',
+          text: fact.redacted ? null : topic.summary,
+          meta: fact.redacted
+            ? {sensitivity:'private',redacted:true,source_ref:fact.source_ref}
+            : {topic:topic.topic || 'unclassified',source_refs:String(fact.source_ref || '').split(';').filter(Boolean),
+               source_type:fact.source_type,derived_summary:true},
+          redacted: Boolean(fact.redacted),
+          occurred_at: fact.verified_at || null
+        }));
+      }
+      if (fact.category === 'personal_context') {
+        const privateValue = fact.value;
+        const privateText = typeof privateValue === 'string'
+          ? privateValue
+          : (privateValue && typeof privateValue.summary === 'string' ? privateValue.summary : null);
+        return [{
+          event_id: 'profile_fact:' + fact.fact_id + ':private_context',
+          kind: 'private_context_summary',
+          text: fact.redacted ? null : privateText,
+          meta: fact.redacted
+            ? {sensitivity:'private',redacted:true,source_ref:fact.source_ref}
+            : {sensitivity:'private',source_refs:String(fact.source_ref || '').split(';').filter(Boolean),
+               access_rule:'ON_DEMAND_ONLY',source_type:fact.source_type},
+          redacted: Boolean(fact.redacted),
+          occurred_at: fact.verified_at || null
+        }];
+      }
+      return [];
+    });
+    const conversationTopics = [...topics, ...profileTopics];
     const location = getLocation(agent);
     const factsAvailable = profile.facts.length > 0;
     const requestedLocation = value.require_location === true;
     const sourceRetrieval = value.source_retrieval || null;
     const sourceStatus = {
       personalization: factsAvailable ? 'AVAILABLE' : 'NOT_SEEDED',
-      local_conversation_summaries: topics.length ? 'AVAILABLE' : 'NOT_IMPORTED',
+      local_conversation_summaries: conversationTopics.some(topic => topic.kind === 'indexed_topic_summary') || topics.length
+        ? 'AVAILABLE_DERIVED_INDEX' : 'NOT_IMPORTED',
       account_chat_history: 'NOT_EXPOSED_TO_LOCAL_SERVICE',
       cloud_archive: sourceRetrieval?.status || 'NOT_CONFIGURED_BY_THIS_RUNTIME',
       local_watchers: activeWatchers.size ? 'ACTIVE' : 'NO_ROOTS_CONFIGURED',
@@ -513,7 +549,7 @@ export function createOuterBrain({
     );
     if (!factsAvailable) missingRequired.push('PERSONALIZATION_NOT_SEEDED');
     if (missingProfileCategories.length) missingRequired.push('PERSONALIZATION_CATEGORIES_MISSING');
-    if (!topics.length) missingRequired.push('CONVERSATION_HISTORY_NOT_IMPORTED');
+    if (!conversationTopics.length) missingRequired.push('CONVERSATION_HISTORY_NOT_IMPORTED');
     if (sourceRetrieval && sourceRetrieval.status !== 'VERIFIED') {
       missingRequired.push('SOURCE_CONTENT_NOT_RETRIEVED');
     }
@@ -532,7 +568,7 @@ export function createOuterBrain({
       time: formatTime(timeZone),
       location,
       personalization: profile,
-      conversation_topics: topics,
+      conversation_topics: conversationTopics,
       personalization_sources: value.personalization_sources || [],
       source_retrieval: sourceRetrieval,
       sources: sourceStatus,
