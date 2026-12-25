@@ -85,7 +85,7 @@ try{
  assert.ok(bootstrap.data.personalization.categories_available.includes('personality'));
  assert.ok(bootstrap.data.conversation_topics.some(t=>t.kind==='indexed_topic_summary'));
  assert.ok(bootstrap.data.missing_required.includes('SOURCE_CONTENT_NOT_RETRIEVED'));
- assert.equal(bootstrap.data.sources.cloud_archive,'POINTERS_VERIFIED_FETCH_RECEIPTS_REQUIRED');
+ assert.equal(bootstrap.data.sources.cloud_archive,'POINTERS_ONLY_CONTENT_FETCH_REQUIRED');
  assert.equal(bootstrap.data.sources.account_chat_history,'NOT_EXPOSED_TO_LOCAL_SERVICE');
  for(const agent of ['sol','router']) {
   const result=await post('/v1/agents/register',{agent,capabilities:['memory','messages']});
