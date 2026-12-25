@@ -202,28 +202,29 @@ const profileSeed=JSON.parse(readFileSync(join(gateRoot,'bios','personalization_
 const profileSeedReceipts=profileSeed.facts.map(fact=>outerBrain.addProfileFact(fact));
 const sourceIndex=biosPreflight.personalization_bios.sources;
 const sourceEntries=Array.isArray(sourceIndex?.sources)?sourceIndex.sources:[];
-if(sourceEntries.length!==12)throw new Error('PERSONALIZATION_SOURCE_INDEX_INVALID');
+if(!sourceEntries.length || sourceEntries.some(source=>!source || typeof source.source_ref!=='string' || !source.source_ref.trim()) || new Set(sourceEntries.map(source=>source.source_ref)).size!==sourceEntries.length)throw new Error('PERSONALIZATION_SOURCE_INDEX_INVALID');
 const requiredSourceRefs=sourceEntries.filter(source=>source.required_on_boot===true);
-const historyIndexEvent={
- event_id:'HOME_SOURCE_HISTORY_INDEX:232:20261107:V1',
+const sourceIndexEvent={
+ event_id:'HOME_SOURCE_SOURCE_INDEX_REGISTERED:232:20261225:V2',
  agent:'sol',
- kind:'history_import_summary',
- text:'HOME_SOURCE chat archive index registered; fetch the linked source carriers on demand and retain exact provenance.',
+ kind:'source_index_registered',
+ text:'Registered source pointers only. No linked source content is imported or represented as fetched by this event.',
  meta:{
   source_index_version:'1.0.0',
   conversation_count:232,
-  derived_readable_view:'dropbox:id:gvG29tEleJwAAAAAAADeug',
-  raw_source:'dropbox:id:gvG29tEleJwAAAAAAADeuA',
-  raw_source_content_copied:false,
-  source_refs:sourceEntries.map(source=>source.source_ref),
-  required_boot_source_refs:requiredSourceRefs.map(source=>source.source_ref),
-  retrieval_status:'POINTERS_ONLY_CONTENT_FETCH_REQUIRED',
+  source_count:sourceEntries.length,
+  required_source_refs:requiredSourceRefs.map(source=>source.source_ref),
+  all_source_refs:sourceEntries.map(source=>source.source_ref),
+  source_content_fetched:false,
+  source_readback_verified:false,
+  source_bodies_copied:false,
+  retrieval_status:'POINTERS_REGISTERED_CONTENT_FETCH_AND_PROVIDER_READBACK_REQUIRED',
   raw_history_policy:'TARGETED_QUERY_OR_CONVERSATION_ID',
-  no_duplicate_storage:true
+  append_only_supersedes_no_prior_event:false
  },
- created_at:'2026-11-07T07:53:00.000Z'
+ created_at:new Date().toISOString()
 };
-const historyIndexReceipt=runSpool(historyIndexEvent);
+const sourceIndexReceipt=runSpool(sourceIndexEvent);
 
 const http=createServer(async(req,res)=>{
  try {
