@@ -57,10 +57,12 @@ jobs:
         working-directory: "CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/COMPUTER_KHÍ💜BRAIN_OS_POWER/EARTH_PEOPLE_XƯƠNG🔵THỦY_SPACE/HOSPOSIK_AGENT_NETWORK"
         run: |
           $ErrorActionPreference = 'Stop'
-          $env:HOSPOSIK_DATA_DIR = Join-Path $env:RUNNER_TEMP 'hosposik-bios-probe'
+          $env:HOSPOSIK_ALLOW_REPO_GATE = '1'
           Remove-Item Env:HOME_SOURCE_DIR -ErrorAction SilentlyContinue
+          Remove-Item Env:HOSPOSIK_DATA_DIR -ErrorAction SilentlyContinue
           $env:HOSPOSIK_URL = 'http://127.0.0.1:8788'
           node bin/agent.mjs preflight
+          python -m unittest discover -s ../../../../../00_GATE/tests -v
       - name: Upload read-only probe receipt
         if: always()
         uses: actions/upload-artifact@v4
