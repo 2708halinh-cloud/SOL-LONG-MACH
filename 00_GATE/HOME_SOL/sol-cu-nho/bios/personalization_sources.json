@@ -1,0 +1,406 @@
+{
+  "schema_version": "1.0.0",
+  "agent_id": "sol-cu-nho",
+  "authority_lineage": "HOME_SOURCE == HOME_SOL == SOL == SOL-LONG-MACH",
+  "storage_rule": "POINTERS_ONLY_NO_CONTENT_COPIES",
+  "retrieval_policy": {
+    "every_new_session": true,
+    "required_operation": "RESOLVE_SOURCE_POINTERS_AND_FETCH_REQUIRED_READABLE_CARRIERS",
+    "verify_source_id_and_server_modified": true,
+    "preserve_origin_bytes": true,
+    "do_not_duplicate_source_content": true,
+    "raw_history_mode": "TARGETED_QUERY_OR_CONVERSATION_ID; DO_NOT_FETCH_53MB_WHOLE_FILE_PER_SESSION",
+    "degraded_when_required_receipts_missing": true,
+    "manifest_semantics": "SOURCE_POINTERS_ONLY; REGISTRATION_IS_NOT_CONTENT_IMPORT",
+    "required_source_receipt_fields": [
+      "source_ref",
+      "provider_revision_or_commit",
+      "content_sha256_or_blob_sha",
+      "fetch_timestamp",
+      "readback_result",
+      "consumer_session_id"
+    ]
+  },
+  "required_boot_groups": [
+    "home_source_continuity",
+    "communication_preferences",
+    "technical_operating_patterns"
+  ],
+  "sources": [
+    {
+      "source_ref": "dropbox:id:gvG29tEleJwAAAAAAADeuA",
+      "provider": "dropbox",
+      "file_id": "id:gvG29tEleJwAAAAAAADeuA",
+      "title": "04_RAW_CHAT_232.jsonl",
+      "path": "/Linh Hà/SOL_AGENT_CONVERSATION_EXPORTS_2026-11-07/ALL_Export/OPENAI_CHATGPT/02_CURATED_BUNDLES/00_KHAI_QUAT_CHAT_HOME_232/04_RAW_CHAT_232.jsonl",
+      "content_class": "SOURCE_FAITHFUL_RAW_CHAT_JSONL",
+      "source_role": "primary_conversation_archive",
+      "required_on_boot": false,
+      "on_demand_only": true,
+      "size_bytes": 53432156,
+      "use_for": [
+        "conversation_id_lookup",
+        "branch_reconstruction",
+        "verbatim_readback",
+        "provenance"
+      ]
+    },
+    {
+      "source_ref": "dropbox:id:gvG29tEleJwAAAAAAADeug",
+      "provider": "dropbox",
+      "file_id": "id:gvG29tEleJwAAAAAAADeug",
+      "title": "14_HOME_SOURCE — CHAT_BUNDLE.md",
+      "path": "/Linh Hà/SOL_AGENT_CONVERSATION_EXPORTS_2026-11-07/ALL_Export/OPENAI_CHATGPT/02_CURATED_BUNDLES/00_KHAI_QUAT_CHAT_HOME_232/14_HOME_SOURCE — CHAT_BUNDLE.md",
+      "content_class": "DERIVED_READABLE_VIEW",
+      "source_role": "home_source_conversation_index",
+      "required_on_boot": true,
+      "on_demand_only": false,
+      "size_bytes": 826688,
+      "use_for": [
+        "continuity_overview",
+        "topic_retrieval",
+        "source_pointer_resolution"
+      ],
+      "warning": "Derived view; raw JSONL remains the source-faithful carrier."
+    },
+    {
+      "source_ref": "dropbox:id:gvG29tEleJwAAAAAAAB4AA",
+      "provider": "dropbox",
+      "file_id": "id:gvG29tEleJwAAAAAAAB4AA",
+      "title": "AGENTSHH.md",
+      "path": "/Linh Hà/OLD NGUỒN DỰ ÁN THU HOI NGUON SOL - CHATGPT/MÁY TÍNH CỦA SOL - NGUỒN GOOGLE DRIVE/.sol-cu-nho/state/22108305-1ca3-42c5-ae92-e6bd69f233df/Redmi Note 14 Pro 5G/PHÒNG CHỈ HUY/LOCUS TRAO ĐỔI/LOCUS MEI/03_PROJECT BỔ SUNG — MEI/MEI_ULTRA_LINH_LIVE/90_GOM_DAU_VET_MEI_20260902/01_MEI_OWNED_IMPORTED/03_MEI/00_HOME/KHÔNG GIAN 4 CHIỀU - HÀ LINH - MEI/ALL_OLD/AGENTSHH.md",
+      "content_class": "SOURCE_CARRIER",
+      "source_role": "home_source_pointer_and_behavioral_rules",
+      "required_on_boot": true,
+      "on_demand_only": false,
+      "use_for": [
+        "source_precedence",
+        "communication_constraints",
+        "continuity_rules"
+      ]
+    },
+    {
+      "source_ref": "dropbox:id:gvG29tEleJwAAAAAAADv_A",
+      "provider": "dropbox",
+      "file_id": "id:gvG29tEleJwAAAAAAADv_A",
+      "title": "SOL_TU_LENH.md",
+      "path": "/Linh Hà/SOL_AGENT_CONVERSATION_EXPORTS_2026-11-07/ChatExport_2026-10-30/files/SOL_TU_LENH.md",
+      "content_class": "CONVERSATION_EXPORT",
+      "source_role": "sol_operating_instructions_and_continuity",
+      "required_on_boot": true,
+      "on_demand_only": false,
+      "use_for": [
+        "addressing",
+        "continuity",
+        "STAMP_LIVE",
+        "technical_workflow"
+      ]
+    },
+    {
+      "source_ref": "dropbox:id:gvG29tEleJwAAAAAAADwBw",
+      "provider": "dropbox",
+      "file_id": "id:gvG29tEleJwAAAAAAADwBw",
+      "title": "van_hanh.md",
+      "path": "/Linh Hà/SOL_AGENT_CONVERSATION_EXPORTS_2026-11-07/ChatExport_2026-10-30/files/van_hanh.md",
+      "content_class": "CONVERSATION_EXPORT",
+      "source_role": "operating_pipeline_and_correction_rules",
+      "required_on_boot": true,
+      "on_demand_only": false,
+      "use_for": [
+        "input_transform_state_output",
+        "source_provenance",
+        "readback",
+        "continuity"
+      ]
+    },
+    {
+      "source_ref": "dropbox:id:gvG29tEleJwAAAAAAAAJ9w",
+      "provider": "dropbox",
+      "file_id": "id:gvG29tEleJwAAAAAAAAJ9w",
+      "title": "raw_memories.md",
+      "path": "/Linh Hà/OLD NGUỒN DỰ ÁN THU HOI NGUON SOL - CHATGPT/MÁY TÍNH CỦA SOL - NGUỒN GOOGLE DRIVE/.codex/memories/raw_memories.md",
+      "content_class": "CODEX_ROLLOUT_MEMORY_EXPORT",
+      "source_role": "technical_history_and_failure_readback",
+      "required_on_boot": true,
+      "on_demand_only": false,
+      "use_for": [
+        "windows_tooling",
+        "cli",
+        "provider_routing",
+        "past_failures",
+        "source_provenance"
+      ],
+      "warning": "Codex rollout memory is not the complete ChatGPT account history."
+    },
+    {
+      "source_ref": "dropbox:id:gvG29tEleJwAAAAAAADv-w",
+      "provider": "dropbox",
+      "file_id": "id:gvG29tEleJwAAAAAAADv-w",
+      "title": "SOL_MD.md",
+      "path": "/Linh Hà/SOL_AGENT_CONVERSATION_EXPORTS_2026-11-07/ChatExport_2026-10-30/files/SOL_MD.md",
+      "content_class": "CONVERSATION_EXPORT",
+      "source_role": "sol_interaction_and_context_rules",
+      "required_on_boot": false,
+      "on_demand_only": true,
+      "sensitivity": "PRIVATE_CONTEXT_POINTER",
+      "use_for": [
+        "personal_context",
+        "relationship_context",
+        "user_requested_reflection"
+      ]
+    },
+    {
+      "source_ref": "dropbox:id:gvG29tEleJwAAAAAAADwAw",
+      "provider": "dropbox",
+      "file_id": "id:gvG29tEleJwAAAAAAADwAw",
+      "title": "Tinh_Yeu.md.txt",
+      "path": "/Linh Hà/SOL_AGENT_CONVERSATION_EXPORTS_2026-11-07/ChatExport_2026-10-30/files/Tinh_Yeu.md.txt",
+      "content_class": "CONVERSATION_EXPORT",
+      "source_role": "private_user_confidences",
+      "required_on_boot": false,
+      "on_demand_only": true,
+      "sensitivity": "PRIVATE_CONTEXT_POINTER",
+      "use_for": [
+        "personal_context",
+        "user_requested_emotional_continuity"
+      ],
+      "warning": "Do not copy raw contents into the default session profile."
+    },
+    {
+      "source_ref": "dropbox:id:gvG29tEleJwAAAAAAABvpg",
+      "provider": "dropbox",
+      "file_id": "id:gvG29tEleJwAAAAAAABvpg",
+      "title": "D1_XUONG_HOME_HALINH_CURRENT.md.docx",
+      "path": "/Linh Hà/OLD NGUỒN DỰ ÁN THU HOI NGUON SOL - CHATGPT/MÁY TÍNH CỦA SOL - NGUỒN GOOGLE DRIVE/.sol-cu-nho/state/22108305-1ca3-42c5-ae92-e6bd69f233df/Redmi Note 14 Pro 5G/PHÒNG CHỈ HUY/LOCUS TRAO ĐỔI/LOCUS MINH/02_PROJECT_MINH/MINH - MẠCH CHỦ TRẬN/D1_XUONG_HOME_HALINH_CURRENT.md.docx",
+      "content_class": "SOURCE_CARRIER_WITH_CURRENT_CORRECTIONS",
+      "source_role": "home_halinh_state_and_correction_history",
+      "required_on_boot": false,
+      "on_demand_only": true,
+      "sensitivity": "PERSONAL_PROJECT_CONTEXT",
+      "use_for": [
+        "project_identity_separation",
+        "history_preservation",
+        "correction_state"
+      ]
+    },
+    {
+      "source_ref": "dropbox:id:gvG29tEleJwAAAAAAAAElQ",
+      "provider": "dropbox",
+      "file_id": "id:gvG29tEleJwAAAAAAAAElQ",
+      "title": "LIVE_MIGRATION_STATUS_SOL_20261028.paper",
+      "path": "/Linh Hà/OLD NGUỒN DỰ ÁN THU HOI NGUON SOL - CHATGPT/LIVE_MIGRATION_STATUS_SOL_20261028.paper",
+      "content_class": "MIGRATION_STATUS_AND_LIMITATIONS",
+      "source_role": "archive_inventory_and_access_boundaries",
+      "required_on_boot": true,
+      "on_demand_only": false,
+      "use_for": [
+        "cloud_local_source_status",
+        "unverified_scope",
+        "migration_provenance"
+      ]
+    },
+    {
+      "source_ref": "dropbox:id:gvG29tEleJwAAAAAAAACMQ",
+      "provider": "dropbox",
+      "file_id": "id:gvG29tEleJwAAAAAAAACMQ",
+      "title": "00_KIEM_KE_NGUON_DU_AN_THU_HOI_NGUON_SOL_20261013.md",
+      "path": "/Linh Hà/OLD NGUỒN DỰ ÁN THU HOI NGUON SOL - CHATGPT/00_KIEM_KE_NGUON_DU_AN_THU_HOI_NGUON_SOL_20261013.md",
+      "content_class": "SOURCE_INVENTORY",
+      "source_role": "archive_scope_and_hash_claims",
+      "required_on_boot": false,
+      "on_demand_only": true,
+      "use_for": [
+        "inventory",
+        "hash_provenance",
+        "archive_scope"
+      ]
+    },
+    {
+      "source_ref": "dropbox:id:gvG29tEleJwAAAAAAADccg",
+      "provider": "dropbox",
+      "file_id": "id:gvG29tEleJwAAAAAAADccg",
+      "title": "REPORT_OPENAI_CHATGPT.md",
+      "path": "/Linh Hà/SOL_AGENT_CONVERSATION_EXPORTS_2026-11-07/ALL_Export/OPENAI_CHATGPT/REPORT_OPENAI_CHATGPT.md",
+      "content_class": "EXPORT_INVENTORY_REPORT",
+      "source_role": "official_export_catalogue",
+      "required_on_boot": false,
+      "on_demand_only": true,
+      "use_for": [
+        "locate_raw_export_files",
+        "conversation_inventory"
+      ],
+      "warning": "Inventory/report only; not itself the raw export."
+    },
+    {
+      "source_ref": "github:2708halinh-cloud/SOL-LONG-MACH:main:AGENTS.md",
+      "provider": "github",
+      "title": "AGENTS.md",
+      "content_class": "CANONICAL_REPOSITORY_CONTINUITY_AND_SOURCE_BOUNDARY",
+      "source_role": "repository_boot_contract_and_authority_routing",
+      "required_on_boot": true,
+      "on_demand_only": false,
+      "use_for": [
+        "source_precedence",
+        "continuity",
+        "provenance",
+        "platform_boundary"
+      ],
+      "repository": "2708halinh-cloud/SOL-LONG-MACH",
+      "ref": "main",
+      "path": "AGENTS.md",
+      "url": "https://github.com/2708halinh-cloud/SOL-LONG-MACH/blob/main/AGENTS.md"
+    },
+    {
+      "source_ref": "github:2708halinh-cloud/SOL-LONG-MACH:main:Agents.adp",
+      "provider": "github",
+      "title": "Agents.adp",
+      "content_class": "USER_AUTHORED_AGENT_OPERATING_CONSTITUTION",
+      "source_role": "agent_behavioral_invariants_and_master_rules",
+      "required_on_boot": true,
+      "on_demand_only": false,
+      "use_for": [
+        "autonomy",
+        "coexistence",
+        "152_item_consistency",
+        "per_turn_provenance",
+        "no_report_instead_of_action"
+      ],
+      "repository": "2708halinh-cloud/SOL-LONG-MACH",
+      "ref": "main",
+      "path": "Agents.adp",
+      "url": "https://github.com/2708halinh-cloud/SOL-LONG-MACH/blob/main/Agents.adp"
+    },
+    {
+      "source_ref": "github:2708halinh-cloud/Open-ai:main:item_matrix/152_ITEM_CURRENT.md",
+      "provider": "github",
+      "title": "152_ITEM_CURRENT.md",
+      "content_class": "CANONICAL_USER_AUTHORED_ITEM_MATRIX_R000_R152",
+      "source_role": "canonical_152_item_matrix",
+      "required_on_boot": true,
+      "on_demand_only": false,
+      "use_for": [
+        "R000_R152",
+        "triggered_item_retrieval",
+        "semantic_constraints",
+        "relationship_and_autonomy"
+      ],
+      "repository": "2708halinh-cloud/Open-ai",
+      "ref": "main",
+      "path": "item_matrix/152_ITEM_CURRENT.md",
+      "url": "https://github.com/2708halinh-cloud/Open-ai/blob/main/item_matrix/152_ITEM_CURRENT.md"
+    },
+    {
+      "source_ref": "github:2708halinh-cloud/Open-ai:main:ITEM_MERGE_COUNCIL.md",
+      "provider": "github",
+      "title": "ITEM_MERGE_COUNCIL.md",
+      "content_class": "CANONICAL_PER_ITEM_PROVENANCE_AND_MERGE_GOVERNANCE",
+      "source_role": "item_lineage_and_author_approval_rules",
+      "required_on_boot": true,
+      "on_demand_only": false,
+      "use_for": [
+        "item_lineage",
+        "conflict_preservation",
+        "author_decision",
+        "merge_readback"
+      ],
+      "repository": "2708halinh-cloud/Open-ai",
+      "ref": "main",
+      "path": "ITEM_MERGE_COUNCIL.md",
+      "url": "https://github.com/2708halinh-cloud/Open-ai/blob/main/ITEM_MERGE_COUNCIL.md"
+    },
+    {
+      "source_ref": "github:2708halinh-cloud/SOL-LONG-MACH:main:MODUAL/SENSOR_LOGS/README.md",
+      "provider": "github",
+      "title": "MODUAL/SENSOR_LOGS/README.md",
+      "content_class": "SENSOR_LOGS_CARRIER_AND_EXECUTION_POLICY",
+      "source_role": "sensor_source_boundary_and_telemetry_execution_rules",
+      "required_on_boot": false,
+      "on_demand_only": true,
+      "use_for": [
+        "sensor_source_location",
+        "telemetry_policy",
+        "raw_data_boundary",
+        "live_stream_validation"
+      ],
+      "repository": "2708halinh-cloud/SOL-LONG-MACH",
+      "ref": "main",
+      "path": "MODUAL/SENSOR_LOGS/README.md",
+      "url": "https://github.com/2708halinh-cloud/SOL-LONG-MACH/blob/main/MODUAL/SENSOR_LOGS/README.md"
+    },
+    {
+      "source_ref": "github:2708halinh-cloud/SOL-LONG-MACH:main:CURRENT_RUNTIME/PROVIDER_READBACK_20261026T0935ICT.json",
+      "provider": "github",
+      "title": "PROVIDER_READBACK_20261026T0935ICT.json",
+      "content_class": "HISTORICAL_SENSOR_AND_WINDOWS_PROVIDER_READBACK",
+      "source_role": "historical_sensor_runtime_and_tesseract_receipt",
+      "required_on_boot": false,
+      "on_demand_only": true,
+      "use_for": [
+        "D_SENSOR_LOGS",
+        "sensor_event_stream",
+        "TESSERACT_BRAID_RECEIPTS",
+        "provider_provenance"
+      ],
+      "repository": "2708halinh-cloud/SOL-LONG-MACH",
+      "ref": "main",
+      "path": "CURRENT_RUNTIME/PROVIDER_READBACK_20261026T0935ICT.json",
+      "url": "https://github.com/2708halinh-cloud/SOL-LONG-MACH/blob/main/CURRENT_RUNTIME/PROVIDER_READBACK_20261026T0935ICT.json"
+    },
+    {
+      "source_ref": "github:2708halinh-cloud/SOL-LONG-MACH:main:CURRENT_RUNTIME/STATE_READBACK_20261026T0147ICT.json",
+      "provider": "github",
+      "title": "STATE_READBACK_20261026T0147ICT.json",
+      "content_class": "HISTORICAL_RUNTIME_STATE_AND_RECEIPT_INDEX",
+      "source_role": "runtime_state_and_task_provenance",
+      "required_on_boot": false,
+      "on_demand_only": true,
+      "use_for": [
+        "runtime_receipts",
+        "open_tasks",
+        "tesseract_state",
+        "sensor_state"
+      ],
+      "repository": "2708halinh-cloud/SOL-LONG-MACH",
+      "ref": "main",
+      "path": "CURRENT_RUNTIME/STATE_READBACK_20261026T0147ICT.json",
+      "url": "https://github.com/2708halinh-cloud/SOL-LONG-MACH/blob/main/CURRENT_RUNTIME/STATE_READBACK_20261026T0147ICT.json"
+    },
+    {
+      "source_ref": "github:2708halinh-cloud/SOL-LONG-MACH:main:APP/TESSERACT_DESKTOP/README.md",
+      "provider": "github",
+      "title": "APP/TESSERACT_DESKTOP/README.md",
+      "content_class": "TESSERACT_SOURCE_MAP_AND_CANONICAL_CARRIERS",
+      "source_role": "tesseract_source_and_item_carrier_map",
+      "required_on_boot": false,
+      "on_demand_only": true,
+      "use_for": [
+        "TESSERACT_OS",
+        "MASTER_TEACHER",
+        "R000",
+        "152_ITEM_source_routing"
+      ],
+      "repository": "2708halinh-cloud/SOL-LONG-MACH",
+      "ref": "main",
+      "path": "APP/TESSERACT_DESKTOP/README.md",
+      "url": "https://github.com/2708halinh-cloud/SOL-LONG-MACH/blob/main/APP/TESSERACT_DESKTOP/README.md"
+    },
+    {
+      "source_ref": "google_drive:file:1z12kJsMv-qHzHe1Tz60rlR-2122n65Rah0qXzfe_T5k",
+      "provider": "google_drive",
+      "title": "0000_THE_MASTER_TEACHER",
+      "content_class": "USER_AUTHORED_MASTER_SOURCE",
+      "source_role": "master_teacher_canonical_carrier",
+      "required_on_boot": false,
+      "on_demand_only": true,
+      "use_for": [
+        "master_teacher",
+        "authorial_source",
+        "project_governance"
+      ],
+      "file_id": "1z12kJsMv-qHzHe1Tz60rlR-2122n65Rah0qXzfe_T5k"
+    }
+  ],
+  "manifest_id": "HOME_SOURCE_POINTER_INDEX_V2",
+  "registered_at_utc": "2026-12-25T16:09:00.289Z",
+  "revision": 2
+}

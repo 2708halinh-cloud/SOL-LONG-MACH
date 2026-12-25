@@ -1,0 +1,70 @@
+schema_version = "1.0.0"
+agent_id = "sol-cu-nho"
+role = "canonical_agent_runtime"
+canonical_lineage = "HOME_SOURCE == HOME_SOL == SOL == SOL-LONG-MACH"
+
+[rhythm_profile]
+default_band = "alpha"
+allowed_bands = ["delta", "theta", "alpha", "beta", "gamma"]
+heartbeat_sec = 30
+
+[paths]
+spool_dir = "state/spool"
+state_dir = "state"
+wal_db_path = "state/memory.sqlite"
+
+[storage]
+idempotency_key = "event_id"
+min_free_mb = 512
+busy_timeout_ms = 5000
+
+[limits]
+max_concurrency = 4
+max_event_storm_per_min = 1000
+lease_ttl_sec = 120
+
+[security]
+read_only_bios = true
+allow_unrestricted_shell = false
+allowed_tools = [
+  "memory.read",
+  "memory.append",
+  "event.publish",
+  "event.subscribe",
+  "file.metadata.read",
+  "model.invoke",
+  "tool.invoke",
+  "profile.read",
+  "profile.append",
+  "session.bootstrap",
+  "maintenance.check",
+  "location.append",
+  "file.watch.configure",
+  "maintenance.compact",
+  "audit.inspect",
+  "lease.read",
+  "snapshot.read",
+  "recovery.preflight",
+  "fastboot.apply",
+  "windows.recovery.restore"
+]
+
+[model_routing]
+primary = "omnirouter"
+fallback_local = "ollama"
+allow_degraded_boot = true
+
+[boot_policy]
+require_bootloader_each_session = true
+require_input_audit_gate = true
+require_output_audit_gate = true
+require_source_reload = true
+require_exact_session_id = true
+
+[recovery_policy]
+upgrade_method = "FASTBOOT_SIGNED_IMAGE"
+restore_method = "WINDOWS_RECOVERY_FULL_REPLACE"
+backup_slots = 1
+automatic_backup_creation = false
+direct_filesystem_overwrite = false
+full_replace_only = true
