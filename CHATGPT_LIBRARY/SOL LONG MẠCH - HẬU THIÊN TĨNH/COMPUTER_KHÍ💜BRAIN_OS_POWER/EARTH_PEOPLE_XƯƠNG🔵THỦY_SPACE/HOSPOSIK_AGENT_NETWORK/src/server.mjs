@@ -90,6 +90,12 @@ function authorize(req){
  return a.length===b.length && timingSafeEqual(a,b);
 }
 function validAgent(value){return typeof value==='string' && /^[a-z][a-z0-9_-]{1,62}$/.test(value);}
+function stableJson(value){
+ if(Array.isArray(value))return '['+value.map(stableJson).join(',')+']';
+ if(value&&typeof value==='object')
+  return '{'+Object.keys(value).sort().map(key=>JSON.stringify(key)+':'+stableJson(value[key])).join(',')+'}';
+ return JSON.stringify(value);
+}
 function trimEvent(e){
  const envelope=JSON.parse(e.meta);
  const wrapped=envelope&&typeof envelope==='object'&&typeof envelope.event_id==='string';
@@ -281,6 +287,14 @@ const http=createServer(async(req,res)=>{
    const meta=(v.meta&&typeof v.meta==='object'&&!Array.isArray(v.meta))?v.meta:{};
    if(Buffer.byteLength(JSON.stringify(meta))>8192)return send(res,400,{error:'meta_too_large'});
    const eventId=v.event_id||v.dedupe||randomUUID();
+   const prior=findMemoryDedupe.get(v.agent,eventId);
+   if(prior){
+    const priorEnvelope=JSON.parse(prior.meta);
+    if(priorEnvelope.kind!==v.kind||priorEnvelope.text!==v.text||
+       stableJson(priorEnvelope.meta||{})!==stableJson(meta))
+     return send(res,409,{error:'EVENT_ID_CONTENT_COLLISION',event_id:eventId});
+    return send(res,200,{durable:true,deduplicated:true,event:trimEvent(prior)});
+   }
    const event={event_id:eventId,agent:v.agent,kind:v.kind,text:v.text,meta,created_at:new Date().toISOString()};
    const receipt=runSpool(event);
    const stored=findMemoryDedupe.get(v.agent,eventId);
