@@ -1,0 +1,71 @@
+name: outer-brain-windows-readonly
+on:
+  pull_request:
+    branches: [master]
+    paths:
+      - "CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/COMPUTER_KHÍ💜BRAIN_OS_POWER/EARTH_PEOPLE_XƯƠNG🔵THỦY_SPACE/HOSPOSIK_AGENT_NETWORK/**"
+      - ".github/workflows/outer-brain-windows-readonly.yml"
+permissions:
+  contents: read
+jobs:
+  windows-readonly:
+    runs-on: [self-hosted, Windows, X64]
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Probe known local roots without reading contents
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $homeCandidate = Test-Path -LiteralPath 'D:\BÉ LINH - LIVING MEMORY' -PathType Container
+          $workspaceRoot = Test-Path -LiteralPath 'G:\OS_Workspace' -PathType Container
+          $report = [ordered]@{
+            probe = 'READ_ONLY_DIRECTORY_EXISTENCE'
+            observed_at = (Get-Date).ToUniversalTime().ToString('o')
+            os = [System.Environment]::OSVersion.VersionString
+            node = (node --version)
+            powershell_major = $PSVersionTable.PSVersion.Major
+            home_source_candidate_exists = [bool]$homeCandidate
+            os_workspace_root_exists = [bool]$workspaceRoot
+            directories_opened = $false
+            file_contents_read = $false
+            target_mutations = 0
+          }
+          $dir = Join-Path $env:GITHUB_WORKSPACE '.runtime'
+          New-Item -ItemType Directory -Force -Path $dir | Out-Null
+          $report | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $dir 'OUTER_BRAIN_WINDOWS_PROBE.json') -Encoding UTF8
+          $report | ConvertTo-Json -Depth 8
+      - name: Install package in isolated checkout
+        shell: powershell
+        working-directory: "CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/COMPUTER_KHÍ💜BRAIN_OS_POWER/EARTH_PEOPLE_XƯƠNG🔵THỦY_SPACE/HOSPOSIK_AGENT_NETWORK"
+        run: |
+          $ErrorActionPreference = 'Stop'
+          npm ci
+      - name: Run HOSPOSIK and Outer Brain regression tests
+        shell: powershell
+        working-directory: "CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/COMPUTER_KHÍ💜BRAIN_OS_POWER/EARTH_PEOPLE_XƯƠNG🔵THỦY_SPACE/HOSPOSIK_AGENT_NETWORK"
+        run: |
+          $ErrorActionPreference = 'Stop'
+          npm test
+      - name: Run read-only SoC BIOS preflight against isolated paths
+        shell: powershell
+        working-directory: "CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/COMPUTER_KHÍ💜BRAIN_OS_POWER/EARTH_PEOPLE_XƯƠNG🔵THỦY_SPACE/HOSPOSIK_AGENT_NETWORK"
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:HOSPOSIK_DATA_DIR = Join-Path $env:RUNNER_TEMP 'hosposik-bios-probe'
+          Remove-Item Env:HOME_SOURCE_DIR -ErrorAction SilentlyContinue
+          $env:HOSPOSIK_URL = 'http://127.0.0.1:8788'
+          node bin/agent.mjs preflight
+      - name: Upload read-only probe receipt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: outer-brain-windows-readonly-\${{ github.run_id }}
+          path: .runtime/OUTER_BRAIN_WINDOWS_PROBE.json
+          if-no-files-found: warn
+          retention-days: 7
