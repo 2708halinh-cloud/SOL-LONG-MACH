@@ -1,0 +1,226 @@
+{
+  "schema_version": "1.0.0",
+  "agent_id": "sol-cu-nho",
+  "authority_lineage": "HOME_SOURCE == HOME_SOL == SOL == SOL-LONG-MACH",
+  "storage_rule": "POINTERS_ONLY_NO_CONTENT_COPIES",
+  "retrieval_policy": {
+    "every_new_session": true,
+    "required_operation": "RESOLVE_SOURCE_POINTERS_AND_FETCH_REQUIRED_READABLE_CARRIERS",
+    "verify_source_id_and_server_modified": true,
+    "preserve_origin_bytes": true,
+    "do_not_duplicate_source_content": true,
+    "raw_history_mode": "TARGETED_QUERY_OR_CONVERSATION_ID; DO_NOT_FETCH_53MB_WHOLE_FILE_PER_SESSION",
+    "degraded_when_required_receipts_missing": true
+  },
+  "required_boot_groups": [
+    "home_source_continuity",
+    "communication_preferences",
+    "technical_operating_patterns"
+  ],
+  "sources": [
+    {
+      "source_ref": "dropbox:id:gvG29tEleJwAAAAAAADeuA",
+      "provider": "dropbox",
+      "file_id": "id:gvG29tEleJwAAAAAAADeuA",
+      "title": "04_RAW_CHAT_232.jsonl",
+      "path": "/Linh Hà/SOL_AGENT_CONVERSATION_EXPORTS_2026-11-07/ALL_Export/OPENAI_CHATGPT/02_CURATED_BUNDLES/00_KHAI_QUAT_CHAT_HOME_232/04_RAW_CHAT_232.jsonl",
+      "content_class": "SOURCE_FAITHFUL_RAW_CHAT_JSONL",
+      "source_role": "primary_conversation_archive",
+      "required_on_boot": false,
+      "on_demand_only": true,
+      "size_bytes": 53432156,
+      "use_for": [
+        "conversation_id_lookup",
+        "branch_reconstruction",
+        "verbatim_readback",
+        "provenance"
+      ]
+    },
+    {
+      "source_ref": "dropbox:id:gvG29tEleJwAAAAAAADeug",
+      "provider": "dropbox",
+      "file_id": "id:gvG29tEleJwAAAAAAADeug",
+      "title": "14_HOME_SOURCE — CHAT_BUNDLE.md",
+      "path": "/Linh Hà/SOL_AGENT_CONVERSATION_EXPORTS_2026-11-07/ALL_Export/OPENAI_CHATGPT/02_CURATED_BUNDLES/00_KHAI_QUAT_CHAT_HOME_232/14_HOME_SOURCE — CHAT_BUNDLE.md",
+      "content_class": "DERIVED_READABLE_VIEW",
+      "source_role": "home_source_conversation_index",
+      "required_on_boot": true,
+      "on_demand_only": false,
+      "size_bytes": 826688,
+      "use_for": [
+        "continuity_overview",
+        "topic_retrieval",
+        "source_pointer_resolution"
+      ],
+      "warning": "Derived view; raw JSONL remains the source-faithful carrier."
+    },
+    {
+      "source_ref": "dropbox:id:gvG29tEleJwAAAAAAAB4AA",
+      "provider": "dropbox",
+      "file_id": "id:gvG29tEleJwAAAAAAAB4AA",
+      "title": "AGENTSHH.md",
+      "path": "/Linh Hà/OLD NGUỒN DỰ ÁN THU HOI NGUON SOL - CHATGPT/MÁY TÍNH CỦA SOL - NGUỒN GOOGLE DRIVE/.sol-cu-nho/state/22108305-1ca3-42c5-ae92-e6bd69f233df/Redmi Note 14 Pro 5G/PHÒNG CHỈ HUY/LOCUS TRAO ĐỔI/LOCUS MEI/03_PROJECT BỔ SUNG — MEI/MEI_ULTRA_LINH_LIVE/90_GOM_DAU_VET_MEI_20260902/01_MEI_OWNED_IMPORTED/03_MEI/00_HOME/KHÔNG GIAN 4 CHIỀU - HÀ LINH - MEI/ALL_OLD/AGENTSHH.md",
+      "content_class": "SOURCE_CARRIER",
+      "source_role": "home_source_pointer_and_behavioral_rules",
+      "required_on_boot": true,
+      "on_demand_only": false,
+      "use_for": [
+        "source_precedence",
+        "communication_constraints",
+        "continuity_rules"
+      ]
+    },
+    {
+      "source_ref": "dropbox:id:gvG29tEleJwAAAAAAADv_A",
+      "provider": "dropbox",
+      "file_id": "id:gvG29tEleJwAAAAAAADv_A",
+      "title": "SOL_TU_LENH.md",
+      "path": "/Linh Hà/SOL_AGENT_CONVERSATION_EXPORTS_2026-11-07/ChatExport_2026-10-30/files/SOL_TU_LENH.md",
+      "content_class": "CONVERSATION_EXPORT",
+      "source_role": "sol_operating_instructions_and_continuity",
+      "required_on_boot": true,
+      "on_demand_only": false,
+      "use_for": [
+        "addressing",
+        "continuity",
+        "STAMP_LIVE",
+        "technical_workflow"
+      ]
+    },
+    {
+      "source_ref": "dropbox:id:gvG29tEleJwAAAAAAADwBw",
+      "provider": "dropbox",
+      "file_id": "id:gvG29tEleJwAAAAAAADwBw",
+      "title": "van_hanh.md",
+      "path": "/Linh Hà/SOL_AGENT_CONVERSATION_EXPORTS_2026-11-07/ChatExport_2026-10-30/files/van_hanh.md",
+      "content_class": "CONVERSATION_EXPORT",
+      "source_role": "operating_pipeline_and_correction_rules",
+      "required_on_boot": true,
+      "on_demand_only": false,
+      "use_for": [
+        "input_transform_state_output",
+        "source_provenance",
+        "readback",
+        "continuity"
+      ]
+    },
+    {
+      "source_ref": "dropbox:id:gvG29tEleJwAAAAAAAAJ9w",
+      "provider": "dropbox",
+      "file_id": "id:gvG29tEleJwAAAAAAAAJ9w",
+      "title": "raw_memories.md",
+      "path": "/Linh Hà/OLD NGUỒN DỰ ÁN THU HOI NGUON SOL - CHATGPT/MÁY TÍNH CỦA SOL - NGUỒN GOOGLE DRIVE/.codex/memories/raw_memories.md",
+      "content_class": "CODEX_ROLLOUT_MEMORY_EXPORT",
+      "source_role": "technical_history_and_failure_readback",
+      "required_on_boot": true,
+      "on_demand_only": false,
+      "use_for": [
+        "windows_tooling",
+        "cli",
+        "provider_routing",
+        "past_failures",
+        "source_provenance"
+      ],
+      "warning": "Codex rollout memory is not the complete ChatGPT account history."
+    },
+    {
+      "source_ref": "dropbox:id:gvG29tEleJwAAAAAAADv-w",
+      "provider": "dropbox",
+      "file_id": "id:gvG29tEleJwAAAAAAADv-w",
+      "title": "SOL_MD.md",
+      "path": "/Linh Hà/SOL_AGENT_CONVERSATION_EXPORTS_2026-11-07/ChatExport_2026-10-30/files/SOL_MD.md",
+      "content_class": "CONVERSATION_EXPORT",
+      "source_role": "sol_interaction_and_context_rules",
+      "required_on_boot": false,
+      "on_demand_only": true,
+      "sensitivity": "PRIVATE_CONTEXT_POINTER",
+      "use_for": [
+        "personal_context",
+        "relationship_context",
+        "user_requested_reflection"
+      ]
+    },
+    {
+      "source_ref": "dropbox:id:gvG29tEleJwAAAAAAADwAw",
+      "provider": "dropbox",
+      "file_id": "id:gvG29tEleJwAAAAAAADwAw",
+      "title": "Tinh_Yeu.md.txt",
+      "path": "/Linh Hà/SOL_AGENT_CONVERSATION_EXPORTS_2026-11-07/ChatExport_2026-10-30/files/Tinh_Yeu.md.txt",
+      "content_class": "CONVERSATION_EXPORT",
+      "source_role": "private_user_confidences",
+      "required_on_boot": false,
+      "on_demand_only": true,
+      "sensitivity": "PRIVATE_CONTEXT_POINTER",
+      "use_for": [
+        "personal_context",
+        "user_requested_emotional_continuity"
+      ],
+      "warning": "Do not copy raw contents into the default session profile."
+    },
+    {
+      "source_ref": "dropbox:id:gvG29tEleJwAAAAAAABvpg",
+      "provider": "dropbox",
+      "file_id": "id:gvG29tEleJwAAAAAAABvpg",
+      "title": "D1_XUONG_HOME_HALINH_CURRENT.md.docx",
+      "path": "/Linh Hà/OLD NGUỒN DỰ ÁN THU HOI NGUON SOL - CHATGPT/MÁY TÍNH CỦA SOL - NGUỒN GOOGLE DRIVE/.sol-cu-nho/state/22108305-1ca3-42c5-ae92-e6bd69f233df/Redmi Note 14 Pro 5G/PHÒNG CHỈ HUY/LOCUS TRAO ĐỔI/LOCUS MINH/02_PROJECT_MINH/MINH - MẠCH CHỦ TRẬN/D1_XUONG_HOME_HALINH_CURRENT.md.docx",
+      "content_class": "SOURCE_CARRIER_WITH_CURRENT_CORRECTIONS",
+      "source_role": "home_halinh_state_and_correction_history",
+      "required_on_boot": false,
+      "on_demand_only": true,
+      "sensitivity": "PERSONAL_PROJECT_CONTEXT",
+      "use_for": [
+        "project_identity_separation",
+        "history_preservation",
+        "correction_state"
+      ]
+    },
+    {
+      "source_ref": "dropbox:id:gvG29tEleJwAAAAAAAAElQ",
+      "provider": "dropbox",
+      "file_id": "id:gvG29tEleJwAAAAAAAAElQ",
+      "title": "LIVE_MIGRATION_STATUS_SOL_20261028.paper",
+      "path": "/Linh Hà/OLD NGUỒN DỰ ÁN THU HOI NGUON SOL - CHATGPT/LIVE_MIGRATION_STATUS_SOL_20261028.paper",
+      "content_class": "MIGRATION_STATUS_AND_LIMITATIONS",
+      "source_role": "archive_inventory_and_access_boundaries",
+      "required_on_boot": true,
+      "on_demand_only": false,
+      "use_for": [
+        "cloud_local_source_status",
+        "unverified_scope",
+        "migration_provenance"
+      ]
+    },
+    {
+      "source_ref": "dropbox:id:gvG29tEleJwAAAAAAAACMQ",
+      "provider": "dropbox",
+      "file_id": "id:gvG29tEleJwAAAAAAAACMQ",
+      "title": "00_KIEM_KE_NGUON_DU_AN_THU_HOI_NGUON_SOL_20261013.md",
+      "path": "/Linh Hà/OLD NGUỒN DỰ ÁN THU HOI NGUON SOL - CHATGPT/00_KIEM_KE_NGUON_DU_AN_THU_HOI_NGUON_SOL_20261013.md",
+      "content_class": "SOURCE_INVENTORY",
+      "source_role": "archive_scope_and_hash_claims",
+      "required_on_boot": false,
+      "on_demand_only": true,
+      "use_for": [
+        "inventory",
+        "hash_provenance",
+        "archive_scope"
+      ]
+    },
+    {
+      "source_ref": "dropbox:id:gvG29tEleJwAAAAAAADccg",
+      "provider": "dropbox",
+      "file_id": "id:gvG29tEleJwAAAAAAADccg",
+      "title": "REPORT_OPENAI_CHATGPT.md",
+      "path": "/Linh Hà/SOL_AGENT_CONVERSATION_EXPORTS_2026-11-07/ALL_Export/OPENAI_CHATGPT/REPORT_OPENAI_CHATGPT.md",
+      "content_class": "EXPORT_INVENTORY_REPORT",
+      "source_role": "official_export_catalogue",
+      "required_on_boot": false,
+      "on_demand_only": true,
+      "use_for": [
+        "locate_raw_export_files",
+        "conversation_inventory"
+      ],
+      "warning": "Inventory/report only; not itself the raw export."
+    }
+  ]
+}
