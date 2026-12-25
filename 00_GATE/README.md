@@ -65,3 +65,24 @@ Run from the repository or from the deployed gate root:
     python soc/bootloader.py --mode release --pid <host-pid> --instance-id <host-instance>
 
 The service uses HOSPOSIK_GATE_ROOT or resolves the root from HOME_SOURCE_DIR/00_GATE/HOME_SOL/sol-cu-nho. A missing HOME_SOURCE binding blocks production boot; tests may explicitly opt into the repository gate with HOSPOSIK_ALLOW_REPO_GATE=1.
+
+## Personalization and source retrieval
+
+At boot the BIOS verifies two pointer-only files:
+
+- `bios/personalization_profile.json`: six evidence-linked, idempotently seeded interaction preferences. It is not a psychological assessment and does not contain private conversation content.
+- `bios/personalization_sources.json`: Dropbox source IDs/paths and retrieval policy. It includes the source-faithful `04_RAW_CHAT_232.jsonl` pointer and the derived readable `14_HOME_SOURCE — CHAT_BUNDLE.md` view. The 53 MB raw source is queried by conversation ID or targeted retrieval, not recopied at every startup.
+
+The HOSPOSIK service seeds the six profile facts into the existing single `state/memory.sqlite` using the profile fact dedupe hash. It adds one idempotent `history_import_summary` event for the 232-conversation source index; it does not copy chat bodies. Private conversation carriers remain pointer-only and are fetched only when the current task materially needs them or the user requests them.
+
+**Important limitation:** the local SoC bootloader can verify the pointer index and profile seed, but it does not possess a Dropbox or ChatGPT account-history fetch adapter. Therefore each session reports `POINTERS_VERIFIED_FETCH_RECEIPTS_REQUIRED` and stays `DEGRADED` until a host/platform adapter fetches the required source bytes and supplies a provider-backed readback. It never claims that account history was fetched merely because the pointer exists. The ChatGPT conversation itself must use its connected Dropbox/file tools to retrieve those carriers; other platforms need their own adapter.
+
+## Deterministic SOL genome
+
+`soc/bootloader.py` runs `generate_ai_genome("SOL_CU_NHO", offset=2)` during startup, new-session boot and checkpoint. It uses 50-digit Decimal precision for `sqrt(2)`, fixes the squared L2 norm calculation, verifies the rounded vector remains normalized, records the bootloader SHA-256 and writes the result into the existing `last_good_snapshot.json`. This is a deterministic behavior profile, **not model weights and not a claim that the hosted LLM sampling parameters have been changed**.
+
+## Single writer and watermarks
+
+The Windows lease is the ownership gate for all server-side DB changes and the Python spool sink. Event rows from separate agent lanes keep their own `agent` value while sharing the one spool and one SQLite WAL store. Snapshot watermarks include memory events, profile facts, locations, sessions, registered agents and Pub/Sub messages. Every durable write that changes one of those domains advances the same rolling snapshot after readback.
+
+The service's in-process idle cycle runs while the HOSPOSIK server remains alive: file watchers capture metadata only, standby begins after inactivity, and compaction is considered only after at least ten minutes idle and the hourly maintenance interval. This is not a daemon that can survive the host process being killed; a Windows service/task wrapper is still needed for automatic restart after host failure.
