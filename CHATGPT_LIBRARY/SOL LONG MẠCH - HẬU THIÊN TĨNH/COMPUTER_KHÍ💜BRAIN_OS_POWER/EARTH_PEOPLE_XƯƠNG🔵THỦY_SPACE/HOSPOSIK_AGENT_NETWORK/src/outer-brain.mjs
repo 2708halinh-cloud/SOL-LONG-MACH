@@ -496,17 +496,12 @@ export function createOuterBrain({
     const location = getLocation(agent);
     const factsAvailable = profile.facts.length > 0;
     const requestedLocation = value.require_location === true;
-    const sourceRetrieval = value.source_retrieval || {
-      status: 'POINTERS_VERIFIED_FETCH_RECEIPTS_REQUIRED',
-      content_fetched: false,
-      source_readback_verified: false,
-      missing_required_receipts: []
-    };
+    const sourceRetrieval = value.source_retrieval || null;
     const sourceStatus = {
       personalization: factsAvailable ? 'AVAILABLE' : 'NOT_SEEDED',
       local_conversation_summaries: topics.length ? 'AVAILABLE' : 'NOT_IMPORTED',
       account_chat_history: 'NOT_EXPOSED_TO_LOCAL_SERVICE',
-      cloud_archive: sourceRetrieval.status,
+      cloud_archive: sourceRetrieval?.status || 'NOT_CONFIGURED_BY_THIS_RUNTIME',
       local_watchers: activeWatchers.size ? 'ACTIVE' : 'NO_ROOTS_CONFIGURED',
       time: 'AVAILABLE',
       location: location ? 'AVAILABLE' : 'NO_AUTHORIZED_FRESH_LOCATION'
@@ -519,7 +514,9 @@ export function createOuterBrain({
     if (!factsAvailable) missingRequired.push('PERSONALIZATION_NOT_SEEDED');
     if (missingProfileCategories.length) missingRequired.push('PERSONALIZATION_CATEGORIES_MISSING');
     if (!topics.length) missingRequired.push('CONVERSATION_HISTORY_NOT_IMPORTED');
-    if (sourceRetrieval.status !== 'VERIFIED') missingRequired.push('SOURCE_CONTENT_NOT_RETRIEVED');
+    if (sourceRetrieval && sourceRetrieval.status !== 'VERIFIED') {
+      missingRequired.push('SOURCE_CONTENT_NOT_RETRIEVED');
+    }
     if (profile.conflicts.length) missingRequired.push('PROFILE_CONFLICTS_REQUIRE_ARBITRATION');
     if (requestedLocation && !location) missingRequired.push('LOCATION_REQUIRED_BUT_UNAVAILABLE');
     const degraded = missingRequired.length > 0;
