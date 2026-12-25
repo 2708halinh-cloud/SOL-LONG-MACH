@@ -489,7 +489,13 @@ export function createOuterBrain({
       location: location ? 'AVAILABLE' : 'NO_AUTHORIZED_FRESH_LOCATION'
     };
     const missingRequired = [];
+    const requiredProfileCategories = ['addressing', 'personality', 'wishes', 'language', 'technical_patterns'];
+    const missingProfileCategories = requiredProfileCategories.filter(
+      category => !profile.categories_available.includes(category)
+    );
     if (!factsAvailable) missingRequired.push('PERSONALIZATION_NOT_SEEDED');
+    if (missingProfileCategories.length) missingRequired.push('PERSONALIZATION_CATEGORIES_MISSING');
+    if (!topics.length) missingRequired.push('CONVERSATION_HISTORY_NOT_IMPORTED');
     if (profile.conflicts.length) missingRequired.push('PROFILE_CONFLICTS_REQUIRE_ARBITRATION');
     if (requestedLocation && !location) missingRequired.push('LOCATION_REQUIRED_BUT_UNAVAILABLE');
     const degraded = missingRequired.length > 0;
@@ -500,6 +506,7 @@ export function createOuterBrain({
       status: degraded ? 'DEGRADED' : 'READY',
       degraded,
       missing_required: missingRequired,
+      missing_profile_categories: missingProfileCategories,
       generated_at: isoNow(),
       time: formatTime(timeZone),
       location,
