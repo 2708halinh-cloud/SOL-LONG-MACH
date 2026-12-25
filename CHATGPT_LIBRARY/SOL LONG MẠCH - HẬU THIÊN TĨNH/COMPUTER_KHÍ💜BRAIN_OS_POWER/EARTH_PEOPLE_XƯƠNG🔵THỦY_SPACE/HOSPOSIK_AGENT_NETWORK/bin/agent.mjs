@@ -35,6 +35,35 @@ async function main(){
  switch(command){
   case 'health':
    return request('/health');
+  case 'bootstrap': {
+   const agent=checkAgent(args[0]||'sol');
+   const sessionId=args.find(v=>v.startsWith('--session='))?.slice(10);
+   return request('/v1/session/bootstrap',{
+    agent,
+    ...(sessionId?{session_id:sessionId}:{}),
+    include_private:args.includes('--include-private')
+   });
+  }
+  case 'profile':
+   return request('/v1/outer-brain/profile?agent='+encodeURIComponent(checkAgent(args[0]||'sol'))+
+    (args.includes('--include-private')?'&include_private=true':''));
+  case 'profile-add': {
+   const raw=args.join(' ');
+   if(!raw)throw Error('Usage: profile-add <JSON fact>');
+   return request('/v1/outer-brain/profile',JSON.parse(raw));
+  }
+  case 'location-set': {
+   const raw=args.join(' ');
+   if(!raw)throw Error('Usage: location-set <JSON location with consent:true>');
+   return request('/v1/outer-brain/location',JSON.parse(raw));
+  }
+  case 'watch-root': {
+   const raw=args.join(' ');
+   if(!raw)throw Error('Usage: watch-root <JSON config with consent:true and metadata_only>');
+   return request('/v1/outer-brain/watch-roots',JSON.parse(raw));
+  }
+  case 'maintenance':
+   return request('/v1/outer-brain/maintenance',{mode:args[0]||'check'});
   case 'register':
    return register(args[0]);
   case 'agents':
@@ -66,7 +95,7 @@ async function main(){
    checkAgent(agent);
    return request('/v1/ack',{agent,id:Number(id)});
   }
-  default: throw Error('Usage: node bin/agent.mjs {health|register|agents|remember|history|send|inbox|ack} ...');
+  default: throw Error('Usage: node bin/agent.mjs {health|bootstrap|profile|profile-add|location-set|watch-root|maintenance|register|agents|remember|history|send|inbox|ack} ...');
  }
 }
 main().then(value=>console.log(JSON.stringify(value,null,2))).catch(err=>{console.error(err.message);process.exitCode=1;});
