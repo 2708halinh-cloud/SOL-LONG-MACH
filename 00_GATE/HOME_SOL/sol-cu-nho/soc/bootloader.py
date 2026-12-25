@@ -229,7 +229,8 @@ def read_personalization_bios(root: Path) -> tuple[dict[str, Any], dict[str, Any
         raise RuntimeError("PERSONALIZATION_SOURCE_REFS_MISSING_OR_DUPLICATED")
     for fact in facts:
         if not isinstance(fact, dict) or fact.get("category") not in {
-            "addressing", "personality", "wishes", "language", "technical_patterns", "active_topics"
+            "addressing", "personality", "wishes", "language", "technical_patterns",
+            "active_topics", "personal_context"
         }:
             raise RuntimeError("PERSONALIZATION_FACT_INVALID")
         if not isinstance(fact.get("source_ref"), str) or not fact["source_ref"].strip():
