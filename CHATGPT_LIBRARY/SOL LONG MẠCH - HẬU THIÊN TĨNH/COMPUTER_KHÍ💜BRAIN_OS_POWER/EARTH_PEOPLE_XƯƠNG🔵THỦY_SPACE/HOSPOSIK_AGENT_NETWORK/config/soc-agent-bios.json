@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0.0",
+  "agent_id": "sol-cu-nho",
+  "rhythm_profile": {
+    "default_band": "alpha",
+    "allowed_bands": [
+      "delta",
+      "theta",
+      "alpha",
+      "beta",
+      "gamma"
+    ],
+    "heartbeat_sec": 30
+  },
+  "paths": {
+    "spool_dir": "${HOME_SOURCE_DIR:-./data}/.runtime/spool",
+    "state_dir": "${HOME_SOURCE_DIR:-./data}/.runtime/state",
+    "wal_db_path": "${HOME_SOURCE_DIR:-./data}/.runtime/memory.sqlite"
+  },
+  "storage": {
+    "idempotency_key": "event_id",
+    "min_free_mb": 512,
+    "busy_timeout_ms": 5000
+  },
+  "limits": {
+    "max_concurrency": 4,
+    "max_event_storm_per_min": 1000,
+    "lease_ttl_sec": 120
+  },
+  "security": {
+    "read_only_bios": true,
+    "allow_unrestricted_shell": false,
+    "allowed_tools": [
+      "memory.read",
+      "memory.append",
+      "event.publish",
+      "event.subscribe",
+      "file.metadata.read",
+      "model.invoke",
+      "tool.invoke",
+      "profile.read",
+      "profile.append",
+      "session.bootstrap",
+      "maintenance.check"
+    ]
+  },
+  "model_routing": {
+    "primary": "omnirouter",
+    "fallback_local": "ollama",
+    "allow_degraded_boot": true
+  }
+}
