@@ -50,6 +50,30 @@ Service được runit giám sát khi Termux services chạy, nhưng không tự
 HOSPOSIK có bản ghi TXT nhận diện trên Hostinger tại `gambbrazil.gambbrazil.fun` và `_hosposik.gambbrazil.gambbrazil.fun` (xem `config/domain_binding.json`). Hiện chưa có địa chỉ HTTPS/A/AAAA để định tuyến truy cập công khai vào tác nhân. DNS nội bộ ở port 15353 không thay DNS hệ thống port 53.
 Bộ nhớ lưu những sự kiện mà agent thực sự gửi tới API; không tự lấy lịch sử ChatGPT. Để hoạt động liên thiết bị cần endpoint/tunnel HTTPS được xác thực, chưa cấu hình.
 
+
+
+## OUTER BRAIN + SoC Agent BIOS
+
+Before creating the runtime database, the process reads `config/soc-agent-bios.json` through the read-only SoC BIOS preflight:
+- Validates the contract from `schemas/soc-agent-preflight-v1.schema.json`.
+- Rejects a BIOS that violates `read_only_bios=true` or `allow_unrestricted_shell=false`.
+- Resolves the spool/state/WAL locations against `HOSPOSIK_DATA_DIR` and checks the nearest existing parent without creating paths during preflight.
+- Checks available storage, heartbeat, concurrency, event-storm and lease bounds.
+- Hashes the exact BIOS config bytes with SHA-256.
+- If a source/path probe is unavailable, `allow_degraded_boot` determines whether startup may continue in `DEGRADED` state.
+- Applies `security.allowed_tools` to the authenticated API routes. Unrestricted shell is never enabled by this contract.
+
+CLI:
+
+    node bin/agent.mjs preflight
+    node bin/agent.mjs bootstrap sol
+    node bin/agent.mjs profile sol
+    node bin/agent.mjs maintenance check
+
+The example HOME_SOURCE binding is `config/home-source.binding.example.json`. Set the exact machine path using `HOME_SOURCE_DIR` only after an exact local readback. The example `D:\....\HOME_SOURCE` is intentionally unresolved and must not be expanded by guesswork.
+
+The code cannot read every ChatGPT account conversation by itself. The current bootstrap reports `NOT_EXPOSED_TO_LOCAL_SERVICE` until a separately authorized account-export/history connector imports source-bound summaries. The ChatGPT host also needs to invoke `POST /v1/session/bootstrap` on each new session; an HTTP endpoint in a local agent cannot change ChatGPT's lifecycle on its own.
+
 ## Agent CLI — ghi vào bộ nhớ đang chạy
 
 Chạy tại thư mục runtime đã cài:
