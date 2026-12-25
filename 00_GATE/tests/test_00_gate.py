@@ -7,6 +7,8 @@ import os
 import shutil
 import sqlite3
 import tempfile
+import socket
+from datetime import datetime, timedelta, timezone
 import unittest
 from pathlib import Path
 
@@ -78,6 +80,16 @@ class BiosAndBootloaderTests(GateRootCase):
         with self.assertRaisesRegex(RuntimeError, "LEASE_HELD_BY_ACTIVE_INSTANCE"):
             self.run_boot("startup", pid=os.getpid(), instance="second-instance")
 
+    def test_heartbeat_renews_same_single_writer_lease(self):
+        first = self.run_boot("startup", pid=os.getpid(), instance="same-instance")
+        second = self.run_boot("heartbeat", pid=os.getpid(), instance="same-instance")
+        self.assertEqual(first["lease"]["created_at"], second["lease"]["created_at"])
+        self.assertEqual(second["lease"]["session_id"], first["lease"]["session_id"])
+        self.assertGreaterEqual(
+            datetime.fromisoformat(second["lease"]["expires_at"]),
+            datetime.fromisoformat(first["lease"]["expires_at"])
+        )
+
     def test_modified_bios_is_blocked_by_sha256(self):
         contract = self.root / "bios" / "boot_contract.toml"
         contract.write_text(contract.read_text(encoding="utf-8") + "\n# unauthorized edit\n", encoding="utf-8")
@@ -95,6 +107,27 @@ class BiosAndBootloaderTests(GateRootCase):
 
 
 class SpoolSinkTests(GateRootCase):
+    def test_spool_writer_requires_the_current_unexpired_owner_lease(self):
+        lease_path = self.root / "state" / "lease.json"
+        lease_path.parent.mkdir(parents=True)
+        lease = {
+            "pid": os.getpid(),
+            "instance_id": "owner-one",
+            "host": socket.gethostname(),
+            "expires_at": (datetime.now(timezone.utc) + timedelta(seconds=60)).isoformat()
+        }
+        lease_path.write_text(json.dumps(lease), encoding="utf-8")
+        self.assertEqual(
+            spool_sink._assert_writer_lease(lease_path, os.getpid(), "owner-one")["instance_id"],
+            "owner-one"
+        )
+        with self.assertRaisesRegex(RuntimeError, "SINGLE_WRITER_INSTANCE_MISMATCH"):
+            spool_sink._assert_writer_lease(lease_path, os.getpid(), "owner-two")
+        lease["expires_at"] = (datetime.now(timezone.utc) - timedelta(seconds=1)).isoformat()
+        lease_path.write_text(json.dumps(lease), encoding="utf-8")
+        with self.assertRaisesRegex(RuntimeError, "SINGLE_WRITER_LEASE_EXPIRED"):
+            spool_sink._assert_writer_lease(lease_path, os.getpid(), "owner-one")
+
     def setUp(self):
         super().setUp()
         state = self.root / "state"
