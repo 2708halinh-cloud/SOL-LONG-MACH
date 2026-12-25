@@ -204,13 +204,20 @@ const sourceIndex=biosPreflight.personalization_bios.sources;
 const sourceEntries=Array.isArray(sourceIndex?.sources)?sourceIndex.sources:[];
 if(!sourceEntries.length || sourceEntries.some(source=>!source || typeof source.source_ref!=='string' || !source.source_ref.trim()) || new Set(sourceEntries.map(source=>source.source_ref)).size!==sourceEntries.length)throw new Error('PERSONALIZATION_SOURCE_INDEX_INVALID');
 const requiredSourceRefs=sourceEntries.filter(source=>source.required_on_boot===true);
+const sourceIndexSha256=biosPreflight.personalization_bios.source_index_sha256;
+const sourceIndexRegisteredAt=sourceIndex.registered_at_utc;
+if(!/^[a-f0-9]{64}$/.test(sourceIndexSha256) || typeof sourceIndexRegisteredAt!=='string' || !Number.isFinite(Date.parse(sourceIndexRegisteredAt)))
+ throw new Error('PERSONALIZATION_SOURCE_INDEX_IDENTITY_INVALID');
 const sourceIndexEvent={
- event_id:'HOME_SOURCE_SOURCE_INDEX_REGISTERED:232:20261225:V2',
+ event_id:'HOME_SOURCE_SOURCE_INDEX_REGISTERED:'+sourceIndexSha256,
  agent:'sol',
  kind:'source_index_registered',
  text:'Registered source pointers only. No linked source content is imported or represented as fetched by this event.',
  meta:{
-  source_index_version:'1.0.0',
+  manifest_id:sourceIndex.manifest_id,
+  source_index_version:sourceIndex.schema_version,
+  source_index_sha256:sourceIndexSha256,
+  registered_at_utc:sourceIndexRegisteredAt,
   conversation_count:232,
   source_count:sourceEntries.length,
   required_source_refs:requiredSourceRefs.map(source=>source.source_ref),
@@ -222,7 +229,7 @@ const sourceIndexEvent={
   raw_history_policy:'TARGETED_QUERY_OR_CONVERSATION_ID',
   append_only_supersedes_no_prior_event:false
  },
- created_at:new Date().toISOString()
+ created_at:sourceIndexRegisteredAt
 };
 const sourceIndexReceipt=runSpool(sourceIndexEvent);
 
