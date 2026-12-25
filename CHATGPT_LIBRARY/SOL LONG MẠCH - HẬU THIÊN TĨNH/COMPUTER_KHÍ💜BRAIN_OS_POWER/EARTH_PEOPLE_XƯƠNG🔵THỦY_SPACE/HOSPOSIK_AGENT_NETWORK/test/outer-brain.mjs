@@ -47,7 +47,7 @@ try {
   value:'private-value',source_ref:'test:user-direct:private',
   source_type:'user_direct',priority:100,sensitivity:'private'
  });
- brain.addProfileFact({
+ const workA=brain.addProfileFact({
   agent:'sol',category:'wishes',key:'work-mode',
   value:'evidence-first',source_ref:'test:archive:one',
   source_type:'verified_archive',priority:50
@@ -66,7 +66,8 @@ try {
  assert.equal(privateProfile.facts.find(f=>f.key==='private-note').value,'private-value');
 
  const boot=brain.bootstrap({agent:'sol',session_id:'outer-brain-test-0001'});
- assert.equal(boot.status,'READY');
+ assert.equal(boot.status,'DEGRADED');
+ assert.ok(boot.missing_required.includes('PROFILE_CONFLICTS_REQUIRE_ARBITRATION'));
  assert.equal(boot.time.time_zone,'Asia/Ho_Chi_Minh');
  assert.equal(boot.sources.account_chat_history,'NOT_EXPOSED_TO_LOCAL_SERVICE');
  assert.equal(boot.sources.cloud_archive,'NOT_CONFIGURED_BY_THIS_RUNTIME');
@@ -74,6 +75,16 @@ try {
  assert.equal(boot.location,null);
  const sameBoot=brain.bootstrap({agent:'sol',session_id:'outer-brain-test-0001'});
  assert.equal(sameBoot.deduplicated,true);
+
+ const resolution=brain.addProfileFact({
+  agent:'sol',category:'wishes',key:'work-mode',
+  value:'evidence-first-confirmed',source_ref:'test:user-resolution',
+  source_type:'user_direct',priority:100,supersedes_id:workA.fact_id
+ });
+ assert.equal(resolution.stored,true);
+ const resolvedBoot=brain.bootstrap({agent:'sol',session_id:'outer-brain-test-0003'});
+ assert.equal(resolvedBoot.status,'READY');
+ assert.equal(resolvedBoot.personalization.conflicts.length,0);
 
  assert.throws(()=>brain.setLocation({
   agent:'sol',city:'Can Tho',country:'Vietnam',
