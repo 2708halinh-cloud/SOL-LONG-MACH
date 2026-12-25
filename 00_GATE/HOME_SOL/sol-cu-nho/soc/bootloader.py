@@ -22,6 +22,12 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
+# Keep Vietnamese source paths and profile metadata intact on Windows consoles
+# whose default code page cannot encode the full HOME_SOURCE namespace.
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8", errors="backslashreplace")
+
 SCHEMA_NAME = "SOC_AGENT_BIOS_PREFLIGHT/1.0"
 DEFAULT_AGENT = "sol-cu-nho"
 
