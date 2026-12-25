@@ -94,7 +94,9 @@ try{
  const repeated=await post('/v1/memory/events',{agent:'sol',kind:'observation',text:'HOSPOSIK_EVENT_PERSISTED',meta:{origin:'integration-test'},dedupe:'event-1'});
  assert.equal(repeated.status,200);assert.equal(repeated.data.event.id,memory.data.event.id);
  const events=await (await fetch(address+'/v1/memory/events?agent=sol&after=0',{headers})).json();
- assert.equal(events.events.length,1);
+ assert.equal(events.events.length,2);
+ assert.ok(events.events.some(e=>e.kind==='history_import_summary'));
+ assert.ok(events.events.some(e=>e.text==='HOSPOSIK_EVENT_PERSISTED'));
  const message=await post('/v1/route',{from:'sol',to:'router',payload:{job:'route-confirmation'}});
  assert.equal(message.status,201);
  const inbox=await (await fetch(address+'/v1/inbox?agent=router',{headers})).json();
@@ -121,8 +123,10 @@ try{
  await stop(first.child);
  second=await start();
  const again=await (await fetch('http://127.0.0.1:'+second.ready.http_port+'/v1/memory/events?agent=sol',{headers})).json();
- assert.equal(again.events.length,2);
- assert.equal(again.events[0].text,'HOSPOSIK_EVENT_PERSISTED');
+ assert.equal(again.events.length,3);
+ assert.ok(again.events.some(e=>e.kind==='history_import_summary'));
+ assert.ok(again.events.some(e=>e.text==='HOSPOSIK_EVENT_PERSISTED'));
+ assert.ok(again.events.some(e=>e.text==='HOSPOSIK_SSE_REALTIME_PASS'));
  console.log(JSON.stringify({status:'PASS',agent_memory:'durable_after_restart',sqlite:'WAL_FULL',dedupe:true,agent_router:'queue_and_ack',dns:'A_SRV_NXDOMAIN',http:'loopback',auth:'validated',event_id:memory.data.event.id}));
 }catch(e){console.error(e.stack||e.message);process.exitCode=1;}
 finally{
