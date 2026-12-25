@@ -153,7 +153,7 @@ try{
  assert.equal(srv.answers[0].data.port,first.ready.http_port);
  const unknown=await dnsRequest(first.ready.dns_port,'unknown.hosposik.test','A');
  assert.equal(unknown.flags&15,3);
- const stream = await fetch(address+'/v1/memory/stream?agent=sol&after='+memory.data.event.id,{headers});
+ const stream = await fetch(address+'/v1/memory/stream?agent=sol&after='+verified.data.bootstrap_event.last_memory_id,{headers});
  assert.equal(stream.status,200);
  const streamReader=stream.body.getReader();
  const nextEvent=await post('/v1/memory/events',{agent:'sol',kind:'signal',text:'HOSPOSIK_SSE_REALTIME_PASS',dedupe:'event-sse'});
