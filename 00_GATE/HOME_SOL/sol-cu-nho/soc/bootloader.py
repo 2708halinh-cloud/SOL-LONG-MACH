@@ -159,6 +159,16 @@ def read_contract(root: Path) -> tuple[dict[str, Any], dict[str, Any], str, list
         if not item.is_file() or item.is_symlink():
             raise RuntimeError("BIOS_FILE_MISSING_OR_NOT_REGULAR:" + item.name)
 
+    allowed_files = {
+        "bios/boot_contract.toml",
+        "bios/preflight_schema.json",
+        "soc/bootloader.py",
+        "soc/runtime.py",
+        "soc/tool_runner.py",
+        "soc/spool_sink.py",
+        "soc/audit_gate.py",
+        "soc/recovery_gate.py",
+    }
     manifest: dict[str, str] = {}
     for raw in manifest_path.read_text(encoding="utf-8").splitlines():
         line = raw.strip()
@@ -168,24 +178,33 @@ def read_contract(root: Path) -> tuple[dict[str, Any], dict[str, Any], str, list
             digest, name = line.split(None, 1)
         except ValueError as error:
             raise RuntimeError("CHECKSUM_MANIFEST_FORMAT_INVALID") from error
-        name = name.strip().lstrip("*")
+        name = name.strip().lstrip("*").replace("\\", "/")
         if len(digest) != 64 or any(ch not in "0123456789abcdef" for ch in digest.lower()):
             raise RuntimeError("CHECKSUM_VALUE_INVALID:" + name)
-        if Path(name).name != name or name not in {"boot_contract.toml", "preflight_schema.json"}:
+        parts = Path(name).parts
+        if name not in allowed_files or len(parts) != 2 or parts[0] not in {"bios", "soc"}:
             raise RuntimeError("CHECKSUM_PATH_NOT_ALLOWED:" + name)
         if name in manifest:
             raise RuntimeError("CHECKSUM_DUPLICATE_ENTRY:" + name)
         manifest[name] = digest.lower()
 
-    if set(manifest) != {"boot_contract.toml", "preflight_schema.json"}:
-        raise RuntimeError("CHECKSUM_MANIFEST_INCOMPLETE_OR_DUPLICATED")
+    if set(manifest) != allowed_files:
+        missing = sorted(allowed_files - set(manifest))
+        extra = sorted(set(manifest) - allowed_files)
+        raise RuntimeError("CHECKSUM_MANIFEST_INCOMPLETE_OR_DUPLICATED:" +
+                           canonical_json({"missing": missing, "extra": extra}))
+
+    for relative_name, expected_hash in manifest.items():
+        target = root / Path(relative_name)
+        if not target.is_file() or target.is_symlink():
+            raise RuntimeError("CHECKSUM_TARGET_MISSING_OR_NOT_REGULAR:" + relative_name)
+        actual_hash = sha256_file(target)
+        if expected_hash != actual_hash:
+            category = "BIOS" if relative_name.startswith("bios/") else "SOC"
+            raise RuntimeError(category + "_HASH_MISMATCH:" + relative_name)
 
     actual_contract = sha256_file(contract_path)
     actual_schema = sha256_file(schema_path)
-    if manifest["boot_contract.toml"] != actual_contract:
-        raise RuntimeError("BIOS_HASH_MISMATCH:boot_contract.toml")
-    if manifest["preflight_schema.json"] != actual_schema:
-        raise RuntimeError("BIOS_HASH_MISMATCH:preflight_schema.json")
 
     with contract_path.open("rb") as stream:
         contract = tomllib.load(stream)
