@@ -86,3 +86,12 @@ The HOSPOSIK service seeds the eight profile facts into the existing single `sta
 The Windows lease is the ownership gate for all server-side DB changes and the Python spool sink. Event rows from separate agent lanes keep their own `agent` value while sharing the one spool and one SQLite WAL store. Snapshot watermarks include memory events, profile facts, locations, sessions, registered agents and Pub/Sub messages. Every durable write that changes one of those domains advances the same rolling snapshot after readback.
 
 The service's in-process idle cycle runs while the HOSPOSIK server remains alive: file watchers capture metadata only, standby begins after inactivity, and compaction is considered only after at least ten minutes idle and the hourly maintenance interval. This is not a daemon that can survive the host process being killed; a Windows service/task wrapper is still needed for automatic restart after host failure.
+
+## Windows verification boundaries
+
+The Windows workflow has two intentionally separate targets:
+
+- `windows-hosted-compatibility` runs Node, Python, HOSPOSIK regression tests, 00_GATE unit tests and BIOS preflight on a fresh GitHub-hosted Windows VM. This confirms Windows compatibility only; it cannot see the user's drives or install anything on the user's PC.
+- `windows-readonly` requires a self-hosted Windows X64 runner. It probes only whether the known `D:\\BÉ LINH - LIVING MEMORY` and `G:\\OS_Workspace` directory roots exist; it does not open or read their contents and does not mutate the target.
+
+Neither job installs a startup daemon on the user's PC. The live machine still requires a verified local CLI receipt and an explicitly installed Windows Service/Task Scheduler wrapper before cross-reboot daemon persistence can be claimed.
