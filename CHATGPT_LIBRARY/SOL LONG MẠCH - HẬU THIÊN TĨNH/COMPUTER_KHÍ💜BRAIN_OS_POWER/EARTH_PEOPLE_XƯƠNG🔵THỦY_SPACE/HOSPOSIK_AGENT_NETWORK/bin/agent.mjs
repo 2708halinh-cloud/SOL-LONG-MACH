@@ -101,4 +101,7 @@ async function main(){
   default: throw Error('Usage: node bin/agent.mjs {health|preflight|bootstrap|profile|profile-add|location-set|watch-root|maintenance|register|agents|remember|history|send|inbox|ack} ...');
  }
 }
-main().then(value=>console.log(JSON.stringify(value,null,2))).catch(err=>{console.error(err.message);process.exitCode=1;});
+main().then(value=>{
+ console.log(JSON.stringify(value,null,2));
+ if(command==='preflight' && value?.status==='BLOCKED') process.exitCode=2;
+}).catch(err=>{console.error(err.message);process.exitCode=1;});
