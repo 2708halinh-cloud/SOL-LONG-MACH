@@ -47,6 +47,18 @@ try {
   value:'private-value',source_ref:'test:user-direct:private',
   source_type:'user_direct',priority:100,sensitivity:'private'
  });
+
+ for (const [category,key,value] of [
+  ['personality','response-style','direct_evidence_first'],
+  ['language','primary-language','Vietnamese'],
+  ['technical_patterns','runtime-pattern','source_readback']
+ ]) {
+  brain.addProfileFact({
+   agent:'sol',category,key,value,
+   source_ref:'test:user-direct:'+category,
+   source_type:'user_direct',priority:100
+  });
+ }
  const workA=brain.addProfileFact({
   agent:'sol',category:'wishes',key:'work-mode',
   value:'evidence-first',source_ref:'test:archive:one',
@@ -69,6 +81,11 @@ try {
   'sol','conversation_summary','Private conversation detail',
   JSON.stringify({sensitivity:'private',source_ref:'test:private-chat-summary'}),
   new Date().toISOString(),'private-summary-1'
+ );
+ db.prepare('INSERT INTO memory(agent,kind,text,meta,created_at,dedupe) VALUES (?,?,?,?,?,?)').run(
+  'sol','conversation_topic','Imported source topic',
+  JSON.stringify({source_ref:'test:history-import',sensitivity:'personal'}),
+  new Date().toISOString(),'topic-summary-1'
  );
 
  const boot=brain.bootstrap({agent:'sol',session_id:'outer-brain-test-0001'});
