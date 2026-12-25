@@ -123,6 +123,12 @@ function runSpool(event){
  try{receipt=JSON.parse(String(child.stdout||'').trim());}
  catch{throw new Error('SPOOL_INVALID_JSON_EXIT_'+child.status+':'+String(child.stderr||child.stdout||'').slice(0,1200));}
  if(child.status!==0)throw new Error('SPOOL_COMMIT_NOT_VERIFIED:'+JSON.stringify(receipt).slice(0,1600));
+ const snapshot=runBootloader('checkpoint');
+ if(snapshot.last_good_snapshot?.payload?.event_cursor?.last_event_id !==
+    (receipt.flush?.acknowledged_event_ids?.slice(-1)[0] || snapshot.last_good_snapshot?.payload?.event_cursor?.last_event_id))
+  throw new Error('LAST_GOOD_EVENT_CURSOR_READBACK_MISMATCH');
+ receipt.last_good_snapshot_sha256=snapshot.last_good_snapshot?.sha256 || null;
+ receipt.last_event_id=snapshot.last_good_snapshot?.payload?.event_cursor?.last_event_id || null;
  return receipt;
 }
 function runAuditGate(mode,payload){
@@ -146,6 +152,8 @@ function persistAndStream(event){
  const readback=trimEvent(row);
  if(readback.event_id!==eventId)throw new Error('SPOOL_DB_EVENT_ID_MISMATCH:'+eventId);
  if(receipt.append?.status!=='ALREADY_COMMITTED'&&Number(receipt.flush?.committed||0)>0)streamEvent(readback);
+ if(receipt.last_event_id!==eventId && receipt.last_event_id!==null)
+  throw new Error('LAST_GOOD_EVENT_ID_DIFFERS_FROM_WATCH_EVENT');
  return readback;
 }
 function streamEvent(event){
@@ -214,6 +222,13 @@ const http=createServer(async(req,res)=>{
    const snapshot=outerBrain.bootstrap({...request,session_id:sessionId});
    if(bootReceipt.status==='DEGRADED') snapshot.status='DEGRADED';
    snapshot.bootloader=bootReceipt;
+   snapshot.state_restore={
+    source:'state/last_good_snapshot.json',
+    sha256:bootReceipt.last_good_snapshot?.sha256 || null,
+    payload:bootReceipt.last_good_snapshot?.payload || null,
+    event_cursor:bootReceipt.last_good_snapshot?.payload?.event_cursor || null,
+    reloaded_before_model:true
+   };
    snapshot.input_audit_gate=inputDecision;
    snapshot.audit_gate_source='runtime/ggdv_response_gate.py';
    return send(res,200,snapshot);
@@ -271,6 +286,8 @@ const http=createServer(async(req,res)=>{
    if(!stored)return send(res,503,{durable:false,spool_pending:true,event_id:eventId,spool:receipt});
    const eventReadback=trimEvent(stored);
    if(receipt.append?.status!=='ALREADY_COMMITTED'&&Number(receipt.flush?.committed||0)>0)streamEvent(eventReadback);
+   if(receipt.last_event_id!==eventId && receipt.last_event_id!==null)
+    throw new Error('LAST_GOOD_EVENT_ID_DIFFERS_FROM_MEMORY_EVENT');
    return send(res,receipt.append?.status==='ALREADY_COMMITTED'?200:201,{
     durable:true,deduplicated:receipt.append?.status==='ALREADY_COMMITTED',
     event:eventReadback,spool:receipt
