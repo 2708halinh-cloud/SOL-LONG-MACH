@@ -409,6 +409,33 @@ def update_snapshot(
     return readback
 
 
+def verify_snapshot_against_database(
+    snapshot: dict[str, Any] | None,
+    database: dict[str, Any]
+) -> None:
+    if snapshot is None:
+        return
+    payload = snapshot.get("payload", {})
+    prior_db = payload.get("database", {})
+    prior_cursor = payload.get("event_cursor", {})
+    current_id = int(database.get("last_memory_id") or 0)
+    prior_id = int(prior_cursor.get("last_memory_id") or prior_db.get("last_memory_id") or 0)
+    if prior_id > current_id:
+        raise RuntimeError("SNAPSHOT_CURSOR_AHEAD_OF_DATABASE:WINDOWS_RECOVERY_REQUIRED")
+    if prior_id == current_id:
+        prior_event = prior_cursor.get("last_event_id") or prior_db.get("last_event_id")
+        current_event = database.get("last_event_id")
+        if prior_event and prior_event != current_event:
+            raise RuntimeError("SNAPSHOT_EVENT_ID_MISMATCH:WINDOWS_RECOVERY_REQUIRED")
+    for key in ("event_count", "profile_fact_count", "location_snapshot_count", "session_snapshot_count"):
+        prior_count = prior_db.get(key)
+        current_count = database.get(key)
+        if prior_count is not None and current_count is not None and int(prior_count) > int(current_count):
+            raise RuntimeError("SNAPSHOT_DATABASE_WATERMARK_REGRESSED:" + key + ":WINDOWS_RECOVERY_REQUIRED")
+        if prior_count is not None and current_count is None:
+            raise RuntimeError("SNAPSHOT_DATABASE_SCHEMA_REGRESSED:" + key + ":WINDOWS_RECOVERY_REQUIRED")
+
+
 def run_boot(
     *, root_arg: str | None, mode: str, session_id: str | None,
     pid: int | None, instance_id: str | None
@@ -474,6 +501,7 @@ def run_boot(
         )
 
     db_probe = database_probe(db_path, int(contract["storage"]["busy_timeout_ms"]))
+    verify_snapshot_against_database(previous_snapshot, db_probe)
 
     snapshot = previous_snapshot
     if mode in {"startup", "session", "checkpoint"}:
