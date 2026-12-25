@@ -144,6 +144,13 @@ class SpoolSinkTests(GateRootCase):
         finally:
             db.close()
 
+        checkpoint = self.run_boot("checkpoint", pid=os.getpid(), instance="same-owner")
+        cursor = checkpoint["last_good_snapshot"]["payload"]["event_cursor"]
+        self.assertEqual(cursor["last_event_id"], "evt-0001")
+        self.assertEqual(cursor["last_memory_id"], 1)
+        snapshot_files = list((self.root / "state").glob("last_good_snapshot*"))
+        self.assertEqual([item.name for item in snapshot_files], ["last_good_snapshot.json"])
+
         duplicate = spool_sink.append_event(spool_path=self.spool_path, db_path=self.db_path, event=event)
         self.assertEqual(duplicate["status"], "ALREADY_COMMITTED")
         self.assertFalse(self.spool_path.exists())
