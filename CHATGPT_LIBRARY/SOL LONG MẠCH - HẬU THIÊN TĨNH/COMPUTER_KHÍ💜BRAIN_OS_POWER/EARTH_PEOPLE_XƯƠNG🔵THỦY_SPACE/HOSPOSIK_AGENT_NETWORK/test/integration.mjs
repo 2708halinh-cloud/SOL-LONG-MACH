@@ -1,16 +1,24 @@
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
-import {mkdtempSync,readFileSync,rmSync} from 'node:fs';
+import {mkdtempSync,readFileSync,rmSync,cpSync,mkdirSync} from 'node:fs';
 import {tmpdir} from 'node:os';
-import {join} from 'node:path';
+import {join,resolve} from 'node:path';
 import {createSocket} from 'node:dgram';
 import {createInterface} from 'node:readline';
 import dnsPacket from 'dns-packet';
 
 const scratch=mkdtempSync(join(tmpdir(),'hosposik-test-'));
+const sourceGate=resolve(process.cwd(),'../../../../../00_GATE/HOME_SOL/sol-cu-nho');
+const gateRoot=join(scratch,'HOME_SOL','sol-cu-nho');
+mkdirSync(gateRoot,{recursive:true});
+cpSync(join(sourceGate,'bios'),join(gateRoot,'bios'),{recursive:true});
+cpSync(join(sourceGate,'soc'),join(gateRoot,'soc'),{recursive:true});
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function start(){
- const child=spawn(process.execPath,['src/server.mjs'],{cwd:process.cwd(),env:{...process.env,HOSPOSIK_DATA_DIR:scratch,HOSPOSIK_HTTP_PORT:'0',HOSPOSIK_DNS_PORT:'0'},stdio:['ignore','pipe','pipe']});
+ const env={...process.env,HOSPOSIK_GATE_ROOT:gateRoot,GGDV_AUDIT_GATE_PATH:resolve(process.cwd(),'../../../../../runtime/ggdv_response_gate.py'),HOSPOSIK_HTTP_PORT:'0',HOSPOSIK_DNS_PORT:'0'};
+ delete env.HOSPOSIK_DATA_DIR;
+ delete env.HOME_SOURCE_DIR;
+ const child=spawn(process.execPath,['src/server.mjs'],{cwd:process.cwd(),env,stdio:['ignore','pipe','pipe']});
  let diagnostics='';
  child.stderr.on('data',v=>{diagnostics+=String(v).slice(0,1500)});
  const ready=new Promise((resolve,reject)=>{
@@ -44,7 +52,7 @@ let first,second;
 try{
  first=await start();
  const address='http://127.0.0.1:'+first.ready.http_port;
- const token=readFileSync(join(scratch,'agent.token'),'utf8').trim();
+ const token=readFileSync(join(gateRoot,'state','agent.token'),'utf8').trim();
  const headers={'authorization':'Bearer '+token,'content-type':'application/json'};
  async function post(route,v){
   const resp=await fetch(address+route,{method:'POST',headers,body:JSON.stringify(v)});
@@ -72,7 +80,7 @@ try{
  const memory=await post('/v1/memory/events',{agent:'sol',kind:'observation',text:'HOSPOSIK_EVENT_PERSISTED',meta:{origin:'integration-test'},dedupe:'event-1'});
  assert.equal(memory.status,201);
  assert.equal(memory.data.durable,true);
- const repeated=await post('/v1/memory/events',{agent:'sol',kind:'observation',text:'HOSPOSIK_EVENT_PERSISTED',dedupe:'event-1'});
+ const repeated=await post('/v1/memory/events',{agent:'sol',kind:'observation',text:'HOSPOSIK_EVENT_PERSISTED',meta:{origin:'integration-test'},dedupe:'event-1'});
  assert.equal(repeated.status,200);assert.equal(repeated.data.event.id,memory.data.event.id);
  const events=await (await fetch(address+'/v1/memory/events?agent=sol&after=0',{headers})).json();
  assert.equal(events.events.length,1);
