@@ -90,13 +90,63 @@ function authorize(req){
  return a.length===b.length && timingSafeEqual(a,b);
 }
 function validAgent(value){return typeof value==='string' && /^[a-z][a-z0-9_-]{1,62}$/.test(value);}
-function trimEvent(e){return {id:e.id,agent:e.agent,kind:e.kind,text:e.text,meta:JSON.parse(e.meta),created_at:e.created_at};}
+function trimEvent(e){
+ const envelope=JSON.parse(e.meta);
+ const wrapped=envelope&&typeof envelope==='object'&&typeof envelope.event_id==='string';
+ return {
+  id:e.id,agent:e.agent,kind:wrapped?(envelope.kind||e.kind):e.kind,
+  text:wrapped?(envelope.text||e.text):e.text,
+  meta:wrapped?(envelope.meta||{}):envelope,
+  event_id:wrapped?envelope.event_id:(e.dedupe||null),
+  created_at:wrapped?(envelope.created_at||e.created_at):e.created_at
+ };
+}
 async function bodyJson(req){
  const chunks=[];let length=0;
  for await (const part of req) {length+=part.length;if(length>128*1024)throw Error('body_exceeds_128KiB');chunks.push(part);}
  const object=JSON.parse(Buffer.concat(chunks).toString('utf8'));
  if(!object||typeof object!=='object'||Array.isArray(object))throw Error('object_required');
  return object;
+}
+function runSpool(event){
+ const args=[join(gateRoot,'soc','spool_sink.py'),'--mode','append-flush',
+  '--spool-path',join(base,'spool','pending.jsonl'),
+  '--db-path',join(base,'memory.sqlite'),
+  '--agent',String(event.agent),
+  '--busy-timeout-ms','5000'];
+ const child=spawnSync(pythonExecutable,args,{
+  cwd:gateRoot,encoding:'utf8',input:JSON.stringify(event),
+  windowsHide:true,timeout:20000,maxBuffer:2*1024*1024
+ });
+ if(child.error)throw new Error('SPOOL_PROCESS_ERROR:'+child.error.message);
+ let receipt;
+ try{receipt=JSON.parse(String(child.stdout||'').trim());}
+ catch{throw new Error('SPOOL_INVALID_JSON_EXIT_'+child.status+':'+String(child.stderr||child.stdout||'').slice(0,1200));}
+ if(child.status!==0)throw new Error('SPOOL_COMMIT_NOT_VERIFIED:'+JSON.stringify(receipt).slice(0,1600));
+ return receipt;
+}
+function runAuditGate(mode,payload){
+ const child=spawnSync(pythonExecutable,[
+  join(gateRoot,'soc','audit_gate.py'),'--mode',mode
+ ],{
+  cwd:gateRoot,encoding:'utf8',input:JSON.stringify(payload),
+  windowsHide:true,timeout:12000,maxBuffer:512*1024
+ });
+ if(child.error)throw new Error('AUDIT_GATE_PROCESS_ERROR:'+child.error.message);
+ let decision;
+ try{decision=JSON.parse(String(child.stdout||'').trim());}
+ catch{throw new Error('AUDIT_GATE_INVALID_JSON_EXIT_'+child.status+':'+String(child.stderr||child.stdout||'').slice(0,1200));}
+ return decision;
+}
+function persistAndStream(event){
+ const receipt=runSpool(event);
+ const eventId=event.event_id;
+ const row=findMemoryDedupe.get(event.agent,eventId);
+ if(!row)throw new Error('SPOOL_DB_EXACT_READBACK_MISSING:'+eventId);
+ const readback=trimEvent(row);
+ if(readback.event_id!==eventId)throw new Error('SPOOL_DB_EVENT_ID_MISMATCH:'+eventId);
+ if(receipt.append?.status!=='ALREADY_COMMITTED'&&Number(receipt.flush?.committed||0)>0)streamEvent(readback);
+ return readback;
 }
 function streamEvent(event){
  for(const stream of eventStreams) {
@@ -107,7 +157,7 @@ function streamEvent(event){
 }
 const outerBrain = createOuterBrain({
  db, timeZone: process.env.HOSPOSIK_TIME_ZONE || 'Asia/Ho_Chi_Minh',
- emit: streamEvent, touch: () => {},
+ emit: persistAndStream, touch: () => {},
  canCompact: () => eventStreams.size === 0
 });
 const stopOuterBrain = outerBrain.start();
@@ -116,7 +166,7 @@ const http=createServer(async(req,res)=>{
   const url=new URL(req.url,'http://127.0.0.1');
   outerBrain.touch();
   if(req.method==='GET'&&url.pathname==='/health'){
-   return send(res,200,{service:'HOSPOSIK_AGENT_NETWORK',status:'ready',dns_zone:'hosposik.test',memory:'sqlite_wal_full',last_memory_id:publicMode?undefined:maxMemory.get().last_id,local_only:!publicMode,bios_preflight_status:biosPreflight.status,bios_config_sha256:biosPreflight.config_sha256});
+   return send(res,200,{service:'HOSPOSIK_AGENT_NETWORK',status:'ready',dns_zone:'hosposik.test',memory:'sqlite_wal_full',last_memory_id:publicMode?undefined:maxMemory.get().last_id,local_only:!publicMode,bios_preflight_status:biosPreflight.status,bios_config_sha256:biosPreflight.bios.contract_sha256});
   }
   if(!authorize(req))return send(res,401,{error:'unauthorized'});
   if(req.method==='GET'&&url.pathname==='/v1/soc-agent-bios/preflight') {
@@ -126,8 +176,8 @@ const http=createServer(async(req,res)=>{
   if(req.method==='GET'&&url.pathname==='/v1/outer-brain/health') {
    if(!requireSocTool('maintenance.check',res)) return;
    return send(res,200,{...outerBrain.health(),bios_preflight:{
-    status:biosPreflight.status,config_sha256:biosPreflight.config_sha256,
-    degraded_boot_allowed:biosPreflight.degraded_boot_allowed,warnings:biosPreflight.warnings
+    status:biosPreflight.status,config_sha256:biosPreflight.bios.contract_sha256,
+    degraded_boot_allowed:biosPreflight.model_routing.allow_degraded_boot,warnings:biosPreflight.warnings
    }});
   }
   if(req.method==='GET'&&url.pathname==='/v1/outer-brain/profile') {
@@ -155,11 +205,34 @@ const http=createServer(async(req,res)=>{
    const request=await bodyJson(req);
    const sessionId=request.session_id || randomUUID();
    const bootReceipt=runBootloader('session',sessionId);
+   const inputDecision=runAuditGate('input',{
+    packet:{type:'DIALOGUE',input_open:true,text:'SESSION_BOOTSTRAP'},
+    bootstrap:bootReceipt
+   });
+   if(!inputDecision.allow_output)
+    return send(res,403,{error:'SESSION_INPUT_AUDIT_GATE_BLOCKED',decision:inputDecision});
    const snapshot=outerBrain.bootstrap({...request,session_id:sessionId});
    if(bootReceipt.status==='DEGRADED') snapshot.status='DEGRADED';
    snapshot.bootloader=bootReceipt;
+   snapshot.input_audit_gate=inputDecision;
    snapshot.audit_gate_source='runtime/ggdv_response_gate.py';
    return send(res,200,snapshot);
+  }
+  if(req.method==='POST'&&url.pathname==='/v1/audit/input') {
+   if(!requireSocTool('audit.inspect',res)) return;
+   const v=await bodyJson(req);
+   const sessionId=v.session_id;
+   if(typeof sessionId!=='string'||sessionId.length<8||sessionId.length>128)
+    return send(res,400,{error:'exact_session_id_required'});
+   const boot=runBootloader('session',sessionId);
+   const decision=runAuditGate('input',{packet:v.packet||{},bootstrap:boot});
+   return send(res,decision.allow_output?200:403,{decision,bootloader:boot});
+  }
+  if(req.method==='POST'&&url.pathname==='/v1/audit/output') {
+   if(!requireSocTool('audit.inspect',res)) return;
+   const v=await bodyJson(req);
+   const decision=runAuditGate('output',v.packet||{});
+   return send(res,decision.allow_output?200:403,{decision});
   }
   if(req.method==='POST'&&url.pathname==='/v1/outer-brain/maintenance') {
    const v=await bodyJson(req);
@@ -185,16 +258,23 @@ const http=createServer(async(req,res)=>{
    const v=await bodyJson(req);
    if(!validAgent(v.agent)||typeof v.kind!=='string'||v.kind.length>64||!v.kind||
       typeof v.text!=='string'||Buffer.byteLength(v.text)>16384||
-      (v.dedupe!==undefined&&(typeof v.dedupe!=='string'||v.dedupe.length>96)))
+      (v.dedupe!==undefined&&(typeof v.dedupe!=='string'||v.dedupe.length>96))||
+      (v.event_id!==undefined&&(typeof v.event_id!=='string'||v.event_id.length<1||v.event_id.length>96)))
      return send(res,400,{error:'invalid_event'});
    if(!findAgent.get(v.agent))return send(res,404,{error:'agent_not_registered'});
    const meta=(v.meta&&typeof v.meta==='object'&&!Array.isArray(v.meta))?v.meta:{};
-   const metaStr=JSON.stringify(meta);if(Buffer.byteLength(metaStr)>8192)return send(res,400,{error:'meta_too_large'});
-   const now=new Date().toISOString();
-   const result=addMemory.run(v.agent,v.kind,v.text,metaStr,now,v.dedupe??null);
-   const event=(result.changes?findMemory.get(Number(result.lastInsertRowid)):findMemoryDedupe.get(v.agent,v.dedupe));
-   if(result.changes)streamEvent(trimEvent(event));
-   return send(res,result.changes?201:200,{durable:true,deduplicated:result.changes===0,event:trimEvent(event)});
+   if(Buffer.byteLength(JSON.stringify(meta))>8192)return send(res,400,{error:'meta_too_large'});
+   const eventId=v.event_id||v.dedupe||randomUUID();
+   const event={event_id:eventId,agent:v.agent,kind:v.kind,text:v.text,meta,created_at:new Date().toISOString()};
+   const receipt=runSpool(event);
+   const stored=findMemoryDedupe.get(v.agent,eventId);
+   if(!stored)return send(res,503,{durable:false,spool_pending:true,event_id:eventId,spool:receipt});
+   const eventReadback=trimEvent(stored);
+   if(receipt.append?.status!=='ALREADY_COMMITTED'&&Number(receipt.flush?.committed||0)>0)streamEvent(eventReadback);
+   return send(res,receipt.append?.status==='ALREADY_COMMITTED'?200:201,{
+    durable:true,deduplicated:receipt.append?.status==='ALREADY_COMMITTED',
+    event:eventReadback,spool:receipt
+   });
   }
   if(req.method==='GET'&&url.pathname==='/v1/memory/events'){
    if(!requireSocTool('memory.read',res)) return;
