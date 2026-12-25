@@ -2,11 +2,31 @@ import {DatabaseSync} from 'node:sqlite';
 import {createServer} from 'node:http';
 import {createSocket} from 'node:dgram';
 import {readFileSync, writeFileSync, mkdirSync, existsSync, chmodSync} from 'node:fs';
-import {join, resolve} from 'node:path';
+import {join, resolve, dirname} from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {randomBytes, timingSafeEqual} from 'node:crypto';
 import dnsPacket from 'dns-packet';
 import {createOuterBrain} from './outer-brain.mjs';
+import {runSocAgentBiosPreflight, isSocToolAllowed} from './soc-agent-bios-preflight.mjs';
 
+const runtimeRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const biosPreflight = runSocAgentBiosPreflight({rootDir: runtimeRoot});
+if (biosPreflight.status === 'BLOCKED') {
+ console.error(JSON.stringify({
+  event:'SOC_AGENT_BIOS_PREFLIGHT_BLOCKED',
+  status:biosPreflight.status,
+  binary_result:biosPreflight.binary_result,
+  config_sha256:biosPreflight.config_sha256,
+  hard_errors:biosPreflight.hard_errors,
+  warnings:biosPreflight.warnings
+ }));
+ throw new Error('SOC_AGENT_BIOS_PREFLIGHT_BLOCKED');
+}
+function requireSocTool(toolName, res) {
+ if (isSocToolAllowed(biosPreflight, toolName)) return null;
+ send(res,403,{error:'SOC_TOOL_NOT_ALLOWED_BY_READ_ONLY_BIOS',tool:toolName,preflight_status:biosPreflight.status});
+ return false;
+}
 const publicMode = process.env.HOSPOSIK_PUBLIC_MODE === 'true';
 if (publicMode && !process.env.HOSPOSIK_DATA_DIR) throw Error('HOSPOSIK_DATA_DIR must point to a persistent disk in public mode');
 if (publicMode && !process.env.HOSPOSIK_TOKEN) throw Error('HOSPOSIK_TOKEN must be set in public mode');
@@ -73,26 +93,49 @@ const http=createServer(async(req,res)=>{
   const url=new URL(req.url,'http://127.0.0.1');
   outerBrain.touch();
   if(req.method==='GET'&&url.pathname==='/health'){
-   return send(res,200,{service:'HOSPOSIK_AGENT_NETWORK',status:'ready',dns_zone:'hosposik.test',memory:'sqlite_wal_full',last_memory_id:publicMode?undefined:maxMemory.get().last_id,local_only:!publicMode});
+   return send(res,200,{service:'HOSPOSIK_AGENT_NETWORK',status:'ready',dns_zone:'hosposik.test',memory:'sqlite_wal_full',last_memory_id:publicMode?undefined:maxMemory.get().last_id,local_only:!publicMode,bios_preflight_status:biosPreflight.status,bios_config_sha256:biosPreflight.config_sha256});
   }
   if(!authorize(req))return send(res,401,{error:'unauthorized'});
-  if(req.method==='GET'&&url.pathname==='/v1/outer-brain/health')
-   return send(res,200,outerBrain.health());
-  if(req.method==='GET'&&url.pathname==='/v1/outer-brain/profile')
+  if(req.method==='GET'&&url.pathname==='/v1/soc-agent-bios/preflight') {
+   if(!requireSocTool('tool.invoke',res)) return;
+   return send(res,200,biosPreflight);
+  }
+  if(req.method==='GET'&&url.pathname==='/v1/outer-brain/health') {
+   if(!requireSocTool('maintenance.check',res)) return;
+   return send(res,200,{...outerBrain.health(),bios_preflight:{
+    status:biosPreflight.status,config_sha256:biosPreflight.config_sha256,
+    degraded_boot_allowed:biosPreflight.degraded_boot_allowed,warnings:biosPreflight.warnings
+   }});
+  }
+  if(req.method==='GET'&&url.pathname==='/v1/outer-brain/profile') {
+   if(!requireSocTool('profile.read',res)) return;
    return send(res,200,outerBrain.getProfile(url.searchParams.get('agent')||'sol',{includePrivate:url.searchParams.get('include_private')==='true'}));
-  if(req.method==='POST'&&url.pathname==='/v1/outer-brain/profile')
+  }
+  if(req.method==='POST'&&url.pathname==='/v1/outer-brain/profile') {
+   if(!requireSocTool('profile.append',res)) return;
    return send(res,201,outerBrain.addProfileFact(await bodyJson(req)));
-  if(req.method==='POST'&&url.pathname==='/v1/outer-brain/location')
+  }
+  if(req.method==='POST'&&url.pathname==='/v1/outer-brain/location') {
+   if(!requireSocTool('location.append',res)) return;
    return send(res,201,outerBrain.setLocation(await bodyJson(req)));
-  if(req.method==='GET'&&url.pathname==='/v1/outer-brain/watch-roots')
+  }
+  if(req.method==='GET'&&url.pathname==='/v1/outer-brain/watch-roots') {
+   if(!requireSocTool('file.metadata.read',res)) return;
    return send(res,200,{roots:outerBrain.listWatchRoots()});
-  if(req.method==='POST'&&url.pathname==='/v1/outer-brain/watch-roots')
+  }
+  if(req.method==='POST'&&url.pathname==='/v1/outer-brain/watch-roots') {
+   if(!requireSocTool('file.watch.configure',res)) return;
    return send(res,201,outerBrain.addWatchRoot(await bodyJson(req)));
-  if(req.method==='POST'&&url.pathname==='/v1/session/bootstrap')
+  }
+  if(req.method==='POST'&&url.pathname==='/v1/session/bootstrap') {
+   if(!requireSocTool('session.bootstrap',res)) return;
    return send(res,200,outerBrain.bootstrap(await bodyJson(req)));
+  }
   if(req.method==='POST'&&url.pathname==='/v1/outer-brain/maintenance') {
    const v=await bodyJson(req);
-   return send(res,200,outerBrain.maintenance(v.mode||'check'));
+   const mode=v.mode||'check';
+   if(!requireSocTool(mode==='compact'?'maintenance.compact':'maintenance.check',res)) return;
+   return send(res,200,outerBrain.maintenance(mode));
   }
   if(req.method==='POST'&&url.pathname==='/v1/agents/register'){
    const v=await bodyJson(req);
@@ -108,6 +151,7 @@ const http=createServer(async(req,res)=>{
    return send(res,200,{agents:listAgents.all().map(v=>({agent:v.agent,capabilities:JSON.parse(v.capabilities),last_seen:v.last_seen,online:now-Date.parse(v.last_seen)<90000}))});
   }
   if(req.method==='POST'&&url.pathname==='/v1/memory/events'){
+   if(!requireSocTool('memory.append',res)) return;
    const v=await bodyJson(req);
    if(!validAgent(v.agent)||typeof v.kind!=='string'||v.kind.length>64||!v.kind||
       typeof v.text!=='string'||Buffer.byteLength(v.text)>16384||
@@ -123,11 +167,13 @@ const http=createServer(async(req,res)=>{
    return send(res,result.changes?201:200,{durable:true,deduplicated:result.changes===0,event:trimEvent(event)});
   }
   if(req.method==='GET'&&url.pathname==='/v1/memory/events'){
+   if(!requireSocTool('memory.read',res)) return;
    const agent=url.searchParams.get('agent');if(!validAgent(agent))return send(res,400,{error:'invalid_agent'});
    const after=Math.max(0,Number(url.searchParams.get('after')||0));if(!Number.isSafeInteger(after))return send(res,400,{error:'invalid_cursor'});
    return send(res,200,{events:recentMemory.all(after,agent).map(trimEvent)});
   }
   if(req.method==='GET'&&url.pathname==='/v1/memory/stream'){
+   if(!requireSocTool('event.subscribe',res)) return;
    const agent=url.searchParams.get('agent');if(!validAgent(agent))return send(res,400,{error:'invalid_agent'});
    const after=Math.max(0,Number(url.searchParams.get('after')||req.headers['last-event-id']||0));
    if(!Number.isSafeInteger(after))return send(res,400,{error:'invalid_cursor'});
@@ -139,6 +185,7 @@ const http=createServer(async(req,res)=>{
    return;
   }
   if(req.method==='POST'&&url.pathname==='/v1/route'){
+   if(!requireSocTool('tool.invoke',res)) return;
    const v=await bodyJson(req);
    if(!validAgent(v.from)||!validAgent(v.to)||!findAgent.get(v.from)||!findAgent.get(v.to))
      return send(res,400,{error:'unregistered_agent'});
@@ -148,11 +195,13 @@ const http=createServer(async(req,res)=>{
    return send(res,201,{queued:true,message_id:Number(out.lastInsertRowid),from:v.from,to:v.to,created_at:now});
   }
   if(req.method==='GET'&&url.pathname==='/v1/inbox'){
+   if(!requireSocTool('tool.invoke',res)) return;
    const agent=url.searchParams.get('agent');if(!validAgent(agent))return send(res,400,{error:'invalid_agent'});
    const after=Math.max(0,Number(url.searchParams.get('after')||0));if(!Number.isSafeInteger(after))return send(res,400,{error:'invalid_cursor'});
    return send(res,200,{messages:findMessages.all(agent,after).map(e=>({id:e.id,from:e.source,to:e.destination,payload:JSON.parse(e.payload),created_at:e.created_at}))});
   }
   if(req.method==='POST'&&url.pathname==='/v1/ack'){
+   if(!requireSocTool('tool.invoke',res)) return;
    const v=await bodyJson(req);
    if(!validAgent(v.agent)||!Number.isSafeInteger(v.id)||v.id<1)return send(res,400,{error:'invalid_ack'});
    const result=ackMessage.run(new Date().toISOString(),v.id,v.agent);
