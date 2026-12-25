@@ -255,14 +255,32 @@ def database_probe(db_path: Path, timeout_ms: int) -> dict[str, Any]:
             "SELECT 1 FROM sqlite_master WHERE type='table' AND name='memory'"
         ).fetchone()
         last_id = None
+        last_event_id = None
+        event_count = 0
         if table:
-            row = connection.execute("SELECT COALESCE(MAX(id),0) FROM memory").fetchone()
+            row = connection.execute("SELECT COALESCE(MAX(id),0), COUNT(*) FROM memory").fetchone()
             last_id = int(row[0])
+            event_count = int(row[1])
+            cursor = connection.execute(
+                "SELECT dedupe, meta FROM memory ORDER BY id DESC LIMIT 1"
+            ).fetchone()
+            if cursor:
+                envelope = None
+                try:
+                    envelope = json.loads(cursor[1])
+                except (TypeError, json.JSONDecodeError):
+                    envelope = None
+                last_event_id = (
+                    envelope.get("event_id") if isinstance(envelope, dict)
+                    else None
+                ) or cursor[0]
         return {
             "status": "PASS",
             "integrity_check": integrity,
             "journal_mode": str(journal_mode).lower(),
-            "last_memory_id": last_id
+            "last_memory_id": last_id,
+            "last_event_id": last_event_id,
+            "event_count": event_count
         }
     finally:
         connection.close()
@@ -334,6 +352,11 @@ def update_snapshot(
         "captured_at": iso(),
         "bios_contract_sha256": contract_hash,
         "database": db_probe,
+        "event_cursor": {
+            "last_memory_id": db_probe.get("last_memory_id"),
+            "last_event_id": db_probe.get("last_event_id"),
+            "event_count": db_probe.get("event_count", 0)
+        },
         "spool": spool_probe,
         "restore_policy": "WINDOWS_RECOVERY_FULL_REPLACE",
         "backup_slots": 1
@@ -415,7 +438,7 @@ def run_boot(
         )
 
     snapshot = previous_snapshot
-    if mode in {"startup", "session"}:
+    if mode in {"startup", "session", "checkpoint"}:
         snapshot = update_snapshot(
             snapshot_path,
             contract_hash=contract_hash,
@@ -483,7 +506,7 @@ def release_lease(root_arg: str | None, instance_id: str | None, pid: int | None
 def main() -> int:
     parser = argparse.ArgumentParser(description="HOME_SOL 00_GATE Windows-style bootloader")
     parser.add_argument("--root")
-    parser.add_argument("--mode", choices=("preflight", "startup", "session", "release"), default="preflight")
+    parser.add_argument("--mode", choices=("preflight", "startup", "session", "checkpoint", "release"), default="preflight")
     parser.add_argument("--session-id")
     parser.add_argument("--pid", type=int)
     parser.add_argument("--instance-id")
