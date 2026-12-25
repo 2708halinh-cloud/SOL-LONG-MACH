@@ -74,6 +74,12 @@ class BiosAndBootloaderTests(GateRootCase):
         self.assertEqual(len(result["personalization_bios"]["sources"]), 12)
         refs = [item["source_ref"] for item in result["personalization_bios"]["sources"]]
         self.assertEqual(len(refs), len(set(refs)))
+        seed_facts = result["personalization_bios"]["profile_seed"]["facts"]
+        self.assertEqual(len(seed_facts), 8)
+        self.assertIn("personal_context", {fact["category"] for fact in seed_facts})
+        private_fact = next(fact for fact in seed_facts if fact["category"] == "personal_context")
+        self.assertEqual(private_fact["sensitivity"], "private")
+        self.assertEqual(private_fact["permission_scope"], "context_read_on_demand")
         self.assertFalse((self.root / "state").exists())
 
     def test_startup_then_new_session_reloads_one_state_and_renews_same_lease(self):
