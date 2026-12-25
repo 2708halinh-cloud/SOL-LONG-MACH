@@ -156,9 +156,6 @@ try {
  const visiblePrivateProfileTopic=privateBoot.conversation_topics.find(t=>t.kind==='private_context_summary');
  assert.equal(visiblePrivateProfileTopic.text,'private-value');
  assert.equal(visiblePrivateProfileTopic.redacted,false);
- const visiblePrivateProfileTopic=privateBoot.conversation_topics.find(t=>t.kind==='private_context_summary');
- assert.equal(visiblePrivateProfileTopic.text,'private-value');
- assert.equal(visiblePrivateProfileTopic.redacted,false);
 
  assert.throws(()=>brain.setLocation({
   agent:'sol',city:'Can Tho',country:'Vietnam',
