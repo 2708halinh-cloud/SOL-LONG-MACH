@@ -71,8 +71,9 @@ class BiosAndBootloaderTests(GateRootCase):
         self.assertEqual(result["bios"]["read_only"], True)
         self.assertEqual(result["personalization_bios"]["content_fetch_status"],
                          "POINTERS_VERIFIED_FETCH_RECEIPTS_REQUIRED")
-        self.assertEqual(len(result["personalization_bios"]["sources"]), 12)
-        refs = [item["source_ref"] for item in result["personalization_bios"]["sources"]]
+        source_entries = result["personalization_bios"]["sources"]["sources"]
+        self.assertEqual(len(source_entries), 12)
+        refs = [item["source_ref"] for item in source_entries]
         self.assertEqual(len(refs), len(set(refs)))
         seed_facts = result["personalization_bios"]["profile_seed"]["facts"]
         self.assertEqual(len(seed_facts), 8)
@@ -241,7 +242,7 @@ class SpoolSinkTests(GateRootCase):
         self.spool_path = state / "spool" / "pending.jsonl"
         self.lease_path = state / "lease.json"
         self.writer_pid = os.getpid()
-        self.writer_instance = "test-instance"
+        self.writer_instance = "same-owner"
         self.lease_path.write_text(json.dumps({
             "pid": self.writer_pid,
             "instance_id": self.writer_instance,
