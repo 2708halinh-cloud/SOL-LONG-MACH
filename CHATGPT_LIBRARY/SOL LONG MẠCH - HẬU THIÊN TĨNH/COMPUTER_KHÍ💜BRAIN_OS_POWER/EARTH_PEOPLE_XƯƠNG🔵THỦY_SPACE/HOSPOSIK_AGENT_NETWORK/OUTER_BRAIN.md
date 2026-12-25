@@ -16,8 +16,7 @@ This layer extends the existing HOSPOSIK SQLite WAL/FULL event store. It does no
 Authenticated request:
 
     POST /v1/session/bootstrap
-    Authorization: Bearer <local-agent-token>
-    Content-Type: application/json
+        Content-Type: application/json
 
     {
       "agent": "sol",
