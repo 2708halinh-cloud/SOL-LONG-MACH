@@ -467,13 +467,21 @@ export function createOuterBrain({
     if (existing) return {...parseJson(existing.snapshot_json), deduplicated: true};
 
     const profile = getProfile(agent, {includePrivate: value.include_private === true});
-    const topics = topicEvents.all(agent).map(row => ({
-      event_id: row.id,
-      kind: row.kind,
-      text: row.text,
-      meta: parseJson(row.meta),
-      occurred_at: row.created_at
-    }));
+    const topics = topicEvents.all(agent).map(row => {
+      const meta = parseJson(row.meta);
+      const privateEvent = meta.sensitivity === 'private' || meta.category === 'personal_context';
+      const redact = privateEvent && value.include_private !== true;
+      return {
+        event_id: row.id,
+        kind: row.kind,
+        text: redact ? null : row.text,
+        meta: redact
+          ? {sensitivity:'private',redacted:true,source_ref:meta.source_ref || null}
+          : meta,
+        redacted: redact,
+        occurred_at: row.created_at
+      };
+    });
     const location = getLocation(agent);
     const factsAvailable = profile.facts.length > 0;
     const requestedLocation = value.require_location === true;
