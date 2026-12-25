@@ -93,7 +93,7 @@ class BiosAndBootloaderTests(GateRootCase):
     def test_modified_bios_is_blocked_by_sha256(self):
         contract = self.root / "bios" / "boot_contract.toml"
         contract.write_text(contract.read_text(encoding="utf-8") + "\n# unauthorized edit\n", encoding="utf-8")
-        with self.assertRaisesRegex(RuntimeError, "BIOS_HASH_MISMATCH:boot_contract.toml"):
+        with self.assertRaisesRegex(RuntimeError, "BIOS_HASH_MISMATCH:bios/boot_contract.toml"):
             self.run_boot("preflight")
 
     def test_corrupt_last_good_snapshot_requires_recovery_not_auto_copy(self):
@@ -143,6 +143,9 @@ class BiosAndBootloaderTests(GateRootCase):
             db.execute(
                 "CREATE TABLE memory (id INTEGER PRIMARY KEY AUTOINCREMENT, agent TEXT NOT NULL, kind TEXT NOT NULL, text TEXT NOT NULL, meta TEXT NOT NULL, created_at TEXT NOT NULL, dedupe TEXT)"
             )
+            db.execute("CREATE TABLE profile_facts(id INTEGER PRIMARY KEY)")
+            db.execute("CREATE TABLE location_context(id INTEGER PRIMARY KEY)")
+            db.execute("CREATE TABLE session_bootstraps(session_id TEXT PRIMARY KEY)")
             db.execute(
                 "INSERT INTO memory(agent,kind,text,meta,created_at,dedupe) VALUES(?,?,?,?,?,?)",
                 ("sol-cu-nho","event","one","{}","2026-12-25T00:00:00+00:00","event-one")
@@ -171,7 +174,7 @@ class BiosAndBootloaderTests(GateRootCase):
 class SpoolSinkTests(GateRootCase):
     def test_spool_writer_requires_the_current_unexpired_owner_lease(self):
         lease_path = self.root / "state" / "lease.json"
-        lease_path.parent.mkdir(parents=True)
+        lease_path.parent.mkdir(parents=True, exist_ok=True)
         lease = {
             "pid": os.getpid(),
             "instance_id": "owner-one",
@@ -196,6 +199,15 @@ class SpoolSinkTests(GateRootCase):
         state.mkdir()
         self.db_path = state / "memory.sqlite"
         self.spool_path = state / "spool" / "pending.jsonl"
+        self.lease_path = state / "lease.json"
+        self.writer_pid = os.getpid()
+        self.writer_instance = "test-instance"
+        self.lease_path.write_text(json.dumps({
+            "pid": self.writer_pid,
+            "instance_id": self.writer_instance,
+            "host": socket.gethostname(),
+            "expires_at": (datetime.now(timezone.utc) + timedelta(seconds=120)).isoformat()
+        }), encoding="utf-8")
         db = sqlite3.connect(self.db_path)
         try:
             db.execute("PRAGMA journal_mode=WAL")
@@ -216,12 +228,18 @@ class SpoolSinkTests(GateRootCase):
             "meta": {"source_ref": "test:archive", "sensitivity": "personal"},
             "created_at": "2026-12-25T00:00:00+00:00"
         }
-        append_receipt = spool_sink.append_event(spool_path=self.spool_path, db_path=self.db_path, event=event)
+        append_receipt = spool_sink.append_event(
+            spool_path=self.spool_path, db_path=self.db_path, event=event,
+            lease_path=self.lease_path, owner_pid=self.writer_pid,
+            instance_id=self.writer_instance
+        )
         self.assertEqual(append_receipt["status"], "APPENDED_AND_FSYNCED")
         self.assertEqual(len(self.spool_path.read_text(encoding="utf-8").splitlines()), 1)
 
         flushed = spool_sink.flush_spool(
-            spool_path=self.spool_path, db_path=self.db_path, agent="sol-cu-nho"
+            spool_path=self.spool_path, db_path=self.db_path, agent="sol-cu-nho",
+            lease_path=self.lease_path, owner_pid=self.writer_pid,
+            instance_id=self.writer_instance
         )
         self.assertEqual(flushed["status"], "PASS")
         self.assertEqual(flushed["committed"], 1)
@@ -246,7 +264,11 @@ class SpoolSinkTests(GateRootCase):
         snapshot_files = list((self.root / "state").glob("last_good_snapshot*"))
         self.assertEqual([item.name for item in snapshot_files], ["last_good_snapshot.json"])
 
-        duplicate = spool_sink.append_event(spool_path=self.spool_path, db_path=self.db_path, event=event)
+        duplicate = spool_sink.append_event(
+            spool_path=self.spool_path, db_path=self.db_path, event=event,
+            lease_path=self.lease_path, owner_pid=self.writer_pid,
+            instance_id=self.writer_instance
+        )
         self.assertEqual(duplicate["status"], "ALREADY_COMMITTED")
         self.assertFalse(self.spool_path.exists())
 
@@ -259,8 +281,16 @@ class SpoolSinkTests(GateRootCase):
             "meta": {},
             "created_at": "2026-12-25T00:00:00+00:00"
         }
-        spool_sink.append_event(spool_path=self.spool_path, db_path=self.db_path, event=event)
-        spool_sink.flush_spool(spool_path=self.spool_path, db_path=self.db_path, agent="sol-cu-nho")
+        spool_sink.append_event(
+            spool_path=self.spool_path, db_path=self.db_path, event=event,
+            lease_path=self.lease_path, owner_pid=self.writer_pid,
+            instance_id=self.writer_instance
+        )
+        spool_sink.flush_spool(
+            spool_path=self.spool_path, db_path=self.db_path, agent="sol-cu-nho",
+            lease_path=self.lease_path, owner_pid=self.writer_pid,
+            instance_id=self.writer_instance
+        )
         changed = dict(event, text="different")
         with self.assertRaisesRegex(RuntimeError, "DATABASE_EVENT_ID_COLLISION"):
             spool_sink.append_event(spool_path=self.spool_path, db_path=self.db_path, event=changed)
