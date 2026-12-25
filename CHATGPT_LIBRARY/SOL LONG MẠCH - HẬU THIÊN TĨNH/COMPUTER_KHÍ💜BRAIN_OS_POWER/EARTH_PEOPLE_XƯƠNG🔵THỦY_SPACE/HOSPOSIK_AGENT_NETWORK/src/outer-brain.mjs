@@ -106,10 +106,6 @@ export function createOuterBrain({
     'INSERT OR IGNORE INTO watch_roots(path,source_ref,enabled,created_at) VALUES (?,?,1,?)'
   );
   const listWatchRootsStmt = db.prepare('SELECT * FROM watch_roots WHERE enabled=1 ORDER BY id');
-  const insertMemory = db.prepare(
-    'INSERT OR IGNORE INTO memory(agent,kind,text,meta,created_at,dedupe) VALUES (?,?,?,?,?,?)'
-  );
-  const memoryByDedupe = db.prepare('SELECT * FROM memory WHERE agent=? AND dedupe=?');
   const topicEvents = db.prepare(
     "SELECT * FROM memory WHERE agent=? AND kind IN ('conversation_topic','conversation_summary','history_import_summary') ORDER BY id DESC LIMIT 30"
   );
@@ -334,19 +330,16 @@ export function createOuterBrain({
       mtime_ms: fileStat?.mtime_ms ?? null,
       content_read: false
     };
-    const dedupe = sha256(JSON.stringify(meta)).slice(0, 96);
+    const eventId = sha256(JSON.stringify(meta)).slice(0, 96);
     const createdAt = isoNow();
-    const result = insertMemory.run(
-      'sol', 'file.metadata_changed', 'Filesystem metadata changed',
-      JSON.stringify(meta), createdAt, dedupe
-    );
-    if (result.changes) {
-      const row = memoryByDedupe.get('sol', dedupe);
-      if (row) emit({
-        id: row.id, agent: row.agent, kind: row.kind, text: row.text,
-        meta: parseJson(row.meta), created_at: row.created_at
-      });
-    }
+    emit({
+      event_id: eventId,
+      agent: 'sol',
+      kind: 'file.metadata_changed',
+      text: 'Filesystem metadata changed',
+      meta,
+      created_at: createdAt
+    });
   }
 
   function walkDirectories(rootPath) {
@@ -468,18 +461,19 @@ export function createOuterBrain({
 
     const profile = getProfile(agent, {includePrivate: value.include_private === true});
     const topics = topicEvents.all(agent).map(row => {
-      const meta = parseJson(row.meta);
+      const envelope = parseJson(row.meta);
+      const meta = envelope.meta && typeof envelope.meta === 'object' ? envelope.meta : envelope;
       const privateEvent = meta.sensitivity === 'private' || meta.category === 'personal_context';
       const redact = privateEvent && value.include_private !== true;
       return {
-        event_id: row.id,
-        kind: row.kind,
-        text: redact ? null : row.text,
+        event_id: envelope.event_id || row.id,
+        kind: envelope.kind || row.kind,
+        text: redact ? null : (envelope.text || row.text),
         meta: redact
           ? {sensitivity:'private',redacted:true,source_ref:meta.source_ref || null}
           : meta,
         redacted: redact,
-        occurred_at: row.created_at
+        occurred_at: envelope.created_at || row.created_at
       };
     });
     const location = getLocation(agent);
