@@ -4,36 +4,59 @@ import {createSocket} from 'node:dgram';
 import {readFileSync, writeFileSync, mkdirSync, existsSync, chmodSync} from 'node:fs';
 import {join, resolve, dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {randomBytes, timingSafeEqual} from 'node:crypto';
+import {randomBytes, randomUUID, timingSafeEqual} from 'node:crypto';
+import {spawnSync} from 'node:child_process';
 import dnsPacket from 'dns-packet';
 import {createOuterBrain} from './outer-brain.mjs';
-import {runSocAgentBiosPreflight, isSocToolAllowed} from './soc-agent-bios-preflight.mjs';
 
 const runtimeRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const biosPreflight = runSocAgentBiosPreflight({rootDir: runtimeRoot});
-if (biosPreflight.status === 'BLOCKED') {
- console.error(JSON.stringify({
-  event:'SOC_AGENT_BIOS_PREFLIGHT_BLOCKED',
-  status:biosPreflight.status,
-  binary_result:biosPreflight.binary_result,
-  config_sha256:biosPreflight.config_sha256,
-  hard_errors:biosPreflight.hard_errors,
-  warnings:biosPreflight.warnings
- }));
- throw new Error('SOC_AGENT_BIOS_PREFLIGHT_BLOCKED');
+const defaultGateRoot = resolve(runtimeRoot, '../../../../../00_GATE/HOME_SOL/sol-cu-nho');
+const gateRoot = process.env.HOSPOSIK_GATE_ROOT
+ ? resolve(process.env.HOSPOSIK_GATE_ROOT)
+ : process.env.HOME_SOURCE_DIR
+  ? resolve(process.env.HOME_SOURCE_DIR, '00_GATE', 'HOME_SOL', 'sol-cu-nho')
+  : defaultGateRoot;
+if (!process.env.HOSPOSIK_GATE_ROOT && !process.env.HOME_SOURCE_DIR && process.env.HOSPOSIK_ALLOW_REPO_GATE !== '1')
+ throw new Error('HOME_SOURCE_DIR_OR_HOSPOSIK_GATE_ROOT_REQUIRED');
+const instanceId = process.env.HOSPOSIK_INSTANCE_ID || randomUUID();
+const pythonExecutable = process.env.PYTHON_EXECUTABLE || (process.platform === 'win32' ? 'python' : 'python3');
+function runBootloader(mode, sessionId) {
+ const args = [join(gateRoot,'soc','bootloader.py'),'--mode',mode,'--root',gateRoot,'--pid',String(process.pid),'--instance-id',instanceId];
+ if (sessionId) args.push('--session-id',sessionId);
+ const result = spawnSync(pythonExecutable,args,{
+  cwd:gateRoot,encoding:'utf8',windowsHide:true,timeout:20000,maxBuffer:2*1024*1024
+ });
+ if (result.error) throw new Error('BOOTLOADER_PROCESS_ERROR:'+result.error.message);
+ let receipt;
+ try { receipt = JSON.parse(String(result.stdout||'').trim()); }
+ catch { throw new Error('BOOTLOADER_INVALID_JSON_EXIT_'+result.status+':'+String(result.stderr||result.stdout||'').slice(0,1200)); }
+ if (result.status !== 0 || receipt.binary_result !== 1)
+  throw new Error('BOOTLOADER_BLOCKED:'+String(receipt.raw_error||receipt.status||result.status)+':'+JSON.stringify(receipt).slice(0,2500));
+ return receipt;
+}
+function releaseBootloaderLease() {
+ const args = [join(gateRoot,'soc','bootloader.py'),'--mode','release','--root',gateRoot,'--pid',String(process.pid),'--instance-id',instanceId];
+ const result = spawnSync(pythonExecutable,args,{cwd:gateRoot,encoding:'utf8',windowsHide:true,timeout:10000});
+ return {status:result.status,stdout:String(result.stdout||'').trim(),stderr:String(result.stderr||'').trim()};
+}
+const biosPreflight = runBootloader('startup');
+function isSocToolAllowed(toolName) {
+ return Array.isArray(biosPreflight.security?.allowed_tools) &&
+  biosPreflight.security.allowed_tools.includes(toolName);
 }
 function requireSocTool(toolName, res) {
- if (isSocToolAllowed(biosPreflight, toolName)) return true;
+ if (isSocToolAllowed(toolName)) return true;
  send(res,403,{error:'SOC_TOOL_NOT_ALLOWED_BY_READ_ONLY_BIOS',tool:toolName,preflight_status:biosPreflight.status});
  return false;
 }
 const publicMode = process.env.HOSPOSIK_PUBLIC_MODE === 'true';
-if (publicMode && !process.env.HOSPOSIK_DATA_DIR) throw Error('HOSPOSIK_DATA_DIR must point to a persistent disk in public mode');
 if (publicMode && !process.env.HOSPOSIK_TOKEN) throw Error('HOSPOSIK_TOKEN must be set in public mode');
 const host = publicMode ? '0.0.0.0' : '127.0.0.1';
 const httpPort = Number((publicMode ? process.env.PORT : undefined) ?? process.env.HOSPOSIK_HTTP_PORT ?? '8788');
 const dnsPort = Number(process.env.HOSPOSIK_DNS_PORT ?? '15353');
-const base = resolve(process.env.HOSPOSIK_DATA_DIR ?? './data');
+const base = resolve(biosPreflight.resolved_paths.state_dir);
+if (process.env.HOSPOSIK_DATA_DIR && resolve(process.env.HOSPOSIK_DATA_DIR) !== base)
+ throw Error('MULTIPLE_STATE_ROOTS_DISABLED: use the 00_GATE state directory only');
 mkdirSync(base, {recursive:true, mode:0o700});
 const tokenPath = resolve(process.env.HOSPOSIK_TOKEN_FILE ?? join(base,'agent.token'));
 if (!existsSync(tokenPath)) writeFileSync(tokenPath,randomBytes(32).toString('hex')+'\n',{mode:0o600,flag:'wx'});
@@ -129,7 +152,14 @@ const http=createServer(async(req,res)=>{
   }
   if(req.method==='POST'&&url.pathname==='/v1/session/bootstrap') {
    if(!requireSocTool('session.bootstrap',res)) return;
-   return send(res,200,outerBrain.bootstrap(await bodyJson(req)));
+   const request=await bodyJson(req);
+   const sessionId=request.session_id || randomUUID();
+   const bootReceipt=runBootloader('session',sessionId);
+   const snapshot=outerBrain.bootstrap({...request,session_id:sessionId});
+   if(bootReceipt.status==='DEGRADED') snapshot.status='DEGRADED';
+   snapshot.bootloader=bootReceipt;
+   snapshot.audit_gate_source='runtime/ggdv_response_gate.py';
+   return send(res,200,snapshot);
   }
   if(req.method==='POST'&&url.pathname==='/v1/outer-brain/maintenance') {
    const v=await bodyJson(req);
@@ -244,6 +274,9 @@ http.listen(httpPort,host,()=>{
 let closing=false;
 async function shutdown(){
  if(closing)return;closing=true;
+ try { releaseBootloaderLease(); } catch (error) {
+  console.error(JSON.stringify({event:'BOOTLOADER_LEASE_RELEASE_FAILED',error:String(error)}));
+ }
  stopOuterBrain();
  for(const listener of eventStreams){try{listener.res.end();}catch{}}
  await new Promise(resolve=>http.close(()=>resolve()));
