@@ -70,10 +70,10 @@ The service uses HOSPOSIK_GATE_ROOT or resolves the root from HOME_SOURCE_DIR/00
 
 At boot the BIOS verifies two pointer-only files:
 
-- `bios/personalization_profile.json`: six evidence-linked, idempotently seeded interaction preferences. It is not a psychological assessment and does not contain private conversation content.
+- `bios/personalization_profile.json`: eight evidence-linked, idempotently seeded facts covering communication, interaction preferences, continuity wishes, language, technical patterns, project lineage, cross-session topics, and one protected private-context summary. It is not a psychological assessment. The private-context fact is tagged `sensitivity=private` and `permission_scope=context_read_on_demand`; it is redacted from default responses and the BIOS preflight endpoint.
 - `bios/personalization_sources.json`: Dropbox source IDs/paths and retrieval policy. It includes the source-faithful `04_RAW_CHAT_232.jsonl` pointer and the derived readable `14_HOME_SOURCE — CHAT_BUNDLE.md` view. The 53 MB raw source is queried by conversation ID or targeted retrieval, not recopied at every startup.
 
-The HOSPOSIK service seeds the six profile facts into the existing single `state/memory.sqlite` using the profile fact dedupe hash. It adds one idempotent `history_import_summary` event for the 232-conversation source index; it does not copy chat bodies. Private conversation carriers remain pointer-only and are fetched only when the current task materially needs them or the user requests them.
+The HOSPOSIK service seeds the eight profile facts into the existing single `state/memory.sqlite` using the profile fact dedupe hash. It adds one idempotent `history_import_summary` event for the 232-conversation source index; it does not copy chat bodies. Private conversation carriers remain pointer-only and are fetched only when the current task materially needs them or the user requests them.
 
 **Important limitation:** the local SoC bootloader can verify the pointer index and profile seed, but it does not possess a Dropbox or ChatGPT account-history fetch adapter. Therefore each session reports `POINTERS_VERIFIED_FETCH_RECEIPTS_REQUIRED` and stays `DEGRADED` until a host/platform adapter fetches the required source bytes and supplies a provider-backed readback. It never claims that account history was fetched merely because the pointer exists. The ChatGPT conversation itself must use its connected Dropbox/file tools to retrieve those carriers; other platforms need their own adapter.
 
