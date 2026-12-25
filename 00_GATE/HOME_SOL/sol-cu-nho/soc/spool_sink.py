@@ -270,7 +270,7 @@ def flush_spool(
                     raise RuntimeError("SPOOL_EVENT_TIMESTAMP_MISSING:" + event_id)
                 connection.execute(
                     "INSERT OR IGNORE INTO memory(agent,kind,text,meta,created_at,dedupe) VALUES(?,?,?,?,?,?)",
-                    (agent, str(event["kind"]), text, meta, created_at, event_id)
+                    (row_agent, str(event["kind"]), text, meta, created_at, event_id)
                 )
             connection.commit()
 
