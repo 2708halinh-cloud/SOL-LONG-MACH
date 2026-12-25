@@ -24,6 +24,8 @@ jobs:
       - name: Test existing event bus and outer brain
         working-directory: "CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/COMPUTER_KHÍ💜BRAIN_OS_POWER/EARTH_PEOPLE_XƯƠNG🔵THỦY_SPACE/HOSPOSIK_AGENT_NETWORK"
         run: npm test
+      - name: Run 00_GATE boot, lease, WAL, snapshot, audit and recovery tests
+        run: python3 -m unittest discover -s 00_GATE/tests -v
       - name: Validate authenticated public-mode interface without external deployment
         working-directory: "CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/COMPUTER_KHÍ💜BRAIN_OS_POWER/EARTH_PEOPLE_XƯƠNG🔵THỦY_SPACE/HOSPOSIK_AGENT_NETWORK"
         run: node test/public.mjs
