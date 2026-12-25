@@ -49,6 +49,7 @@ export function createOuterBrain({
   timeZone = process.env.HOSPOSIK_TIME_ZONE || 'Asia/Ho_Chi_Minh',
   emit = () => {},
   touch = () => {},
+  checkpoint = () => {},
   canCompact = () => true
 }) {
   if (!db) throw new TypeError('DatabaseSync instance is required');
@@ -174,6 +175,7 @@ export function createOuterBrain({
       sourceType, priority, sensitivity, permissionScope,
       value.verified_at || null, createdAt, supersedesId, dedupeHash
     );
+    if (result.changes) checkpoint();
     return {
       stored: result.changes === 1,
       deduplicated: result.changes === 0,
@@ -257,6 +259,7 @@ export function createOuterBrain({
       agent, city, region, country, value.source_ref, consentScope,
       createdAt, expiresAt, dedupeHash
     );
+    if (result.changes) checkpoint();
     return {
       stored: result.changes === 1,
       deduplicated: result.changes === 0,
@@ -292,7 +295,10 @@ export function createOuterBrain({
       throw new Error('watch_root_must_be_real_directory');
     }
     const result = insertWatchRoot.run(path, value.source_ref, isoNow());
-    if (result.changes) attachRoot({id: Number(result.lastInsertRowid), path});
+    if (result.changes) {
+      checkpoint();
+      attachRoot({id: Number(result.lastInsertRowid), path});
+    }
     return {
       stored: result.changes === 1,
       path_ref: sha256(path).slice(0, 16),
@@ -449,6 +455,7 @@ export function createOuterBrain({
     };
     saveMaintenance.run(mode, JSON.stringify(result), isoNow());
     lastMaintenanceAt = Date.now();
+    checkpoint();
     return result;
   }
 
