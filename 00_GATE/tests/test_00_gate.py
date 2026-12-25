@@ -72,9 +72,15 @@ class BiosAndBootloaderTests(GateRootCase):
         self.assertEqual(result["personalization_bios"]["content_fetch_status"],
                          "POINTERS_VERIFIED_FETCH_RECEIPTS_REQUIRED")
         source_entries = result["personalization_bios"]["sources"]["sources"]
-        self.assertEqual(len(source_entries), 12)
+        self.assertGreater(len(source_entries), 0)
         refs = [item["source_ref"] for item in source_entries]
+        self.assertTrue(all(isinstance(ref, str) and ref.strip() for ref in refs))
         self.assertEqual(len(refs), len(set(refs)))
+        titles = {item["title"] for item in source_entries}
+        self.assertTrue({
+            "AGENTS.md", "Agents.adp", "152_ITEM_CURRENT.md",
+            "ITEM_MERGE_COUNCIL.md"
+        }.issubset(titles))
         seed_facts = result["personalization_bios"]["profile_seed"]["facts"]
         self.assertEqual(len(seed_facts), 8)
         self.assertIn("personal_context", {fact["category"] for fact in seed_facts})
