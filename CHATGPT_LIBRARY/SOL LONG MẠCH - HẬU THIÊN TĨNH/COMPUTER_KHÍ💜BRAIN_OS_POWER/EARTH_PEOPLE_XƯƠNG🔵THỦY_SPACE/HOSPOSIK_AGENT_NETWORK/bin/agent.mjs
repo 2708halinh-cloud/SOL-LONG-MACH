@@ -12,6 +12,8 @@ const gateRoot=process.env.HOSPOSIK_GATE_ROOT
  : process.env.HOME_SOURCE_DIR
   ? resolve(process.env.HOME_SOURCE_DIR,'00_GATE','HOME_SOL','sol-cu-nho')
   : defaultGateRoot;
+if (!process.env.HOSPOSIK_GATE_ROOT && !process.env.HOME_SOURCE_DIR && process.env.HOSPOSIK_ALLOW_REPO_GATE !== '1')
+ throw new Error('HOME_SOURCE_DIR_OR_HOSPOSIK_GATE_ROOT_REQUIRED');
 const pythonExecutable=process.env.PYTHON_EXECUTABLE||(process.platform==='win32'?'python':'python3');
 function runPreflight(){
  const result=spawnSync(pythonExecutable,[join(gateRoot,'soc','bootloader.py'),'--mode','preflight','--root',gateRoot],{
