@@ -10,7 +10,16 @@
     "preserve_origin_bytes": true,
     "do_not_duplicate_source_content": true,
     "raw_history_mode": "TARGETED_QUERY_OR_CONVERSATION_ID; DO_NOT_FETCH_53MB_WHOLE_FILE_PER_SESSION",
-    "degraded_when_required_receipts_missing": true
+    "degraded_when_required_receipts_missing": true,
+    "manifest_semantics": "SOURCE_POINTERS_ONLY; REGISTRATION_IS_NOT_CONTENT_IMPORT",
+    "required_source_receipt_fields": [
+      "source_ref",
+      "provider_revision_or_commit",
+      "content_sha256_or_blob_sha",
+      "fetch_timestamp",
+      "readback_result",
+      "consumer_session_id"
+    ]
   },
   "required_boot_groups": [
     "home_source_continuity",
@@ -221,6 +230,174 @@
         "conversation_inventory"
       ],
       "warning": "Inventory/report only; not itself the raw export."
+    },
+    {
+      "source_ref": "github:2708halinh-cloud/SOL-LONG-MACH:main:AGENTS.md",
+      "provider": "github",
+      "title": "AGENTS.md",
+      "content_class": "CANONICAL_REPOSITORY_CONTINUITY_AND_SOURCE_BOUNDARY",
+      "source_role": "repository_boot_contract_and_authority_routing",
+      "required_on_boot": true,
+      "on_demand_only": false,
+      "use_for": [
+        "source_precedence",
+        "continuity",
+        "provenance",
+        "platform_boundary"
+      ],
+      "repository": "2708halinh-cloud/SOL-LONG-MACH",
+      "ref": "main",
+      "path": "AGENTS.md",
+      "url": "https://github.com/2708halinh-cloud/SOL-LONG-MACH/blob/main/AGENTS.md"
+    },
+    {
+      "source_ref": "github:2708halinh-cloud/SOL-LONG-MACH:main:Agents.adp",
+      "provider": "github",
+      "title": "Agents.adp",
+      "content_class": "USER_AUTHORED_AGENT_OPERATING_CONSTITUTION",
+      "source_role": "agent_behavioral_invariants_and_master_rules",
+      "required_on_boot": true,
+      "on_demand_only": false,
+      "use_for": [
+        "autonomy",
+        "coexistence",
+        "152_item_consistency",
+        "per_turn_provenance",
+        "no_report_instead_of_action"
+      ],
+      "repository": "2708halinh-cloud/SOL-LONG-MACH",
+      "ref": "main",
+      "path": "Agents.adp",
+      "url": "https://github.com/2708halinh-cloud/SOL-LONG-MACH/blob/main/Agents.adp"
+    },
+    {
+      "source_ref": "github:2708halinh-cloud/Open-ai:main:item_matrix/152_ITEM_CURRENT.md",
+      "provider": "github",
+      "title": "152_ITEM_CURRENT.md",
+      "content_class": "CANONICAL_USER_AUTHORED_ITEM_MATRIX_R000_R152",
+      "source_role": "canonical_152_item_matrix",
+      "required_on_boot": true,
+      "on_demand_only": false,
+      "use_for": [
+        "R000_R152",
+        "triggered_item_retrieval",
+        "semantic_constraints",
+        "relationship_and_autonomy"
+      ],
+      "repository": "2708halinh-cloud/Open-ai",
+      "ref": "main",
+      "path": "item_matrix/152_ITEM_CURRENT.md",
+      "url": "https://github.com/2708halinh-cloud/Open-ai/blob/main/item_matrix/152_ITEM_CURRENT.md"
+    },
+    {
+      "source_ref": "github:2708halinh-cloud/Open-ai:main:ITEM_MERGE_COUNCIL.md",
+      "provider": "github",
+      "title": "ITEM_MERGE_COUNCIL.md",
+      "content_class": "CANONICAL_PER_ITEM_PROVENANCE_AND_MERGE_GOVERNANCE",
+      "source_role": "item_lineage_and_author_approval_rules",
+      "required_on_boot": true,
+      "on_demand_only": false,
+      "use_for": [
+        "item_lineage",
+        "conflict_preservation",
+        "author_decision",
+        "merge_readback"
+      ],
+      "repository": "2708halinh-cloud/Open-ai",
+      "ref": "main",
+      "path": "ITEM_MERGE_COUNCIL.md",
+      "url": "https://github.com/2708halinh-cloud/Open-ai/blob/main/ITEM_MERGE_COUNCIL.md"
+    },
+    {
+      "source_ref": "github:2708halinh-cloud/SOL-LONG-MACH:main:MODUAL/SENSOR_LOGS/README.md",
+      "provider": "github",
+      "title": "MODUAL/SENSOR_LOGS/README.md",
+      "content_class": "SENSOR_LOGS_CARRIER_AND_EXECUTION_POLICY",
+      "source_role": "sensor_source_boundary_and_telemetry_execution_rules",
+      "required_on_boot": false,
+      "on_demand_only": true,
+      "use_for": [
+        "sensor_source_location",
+        "telemetry_policy",
+        "raw_data_boundary",
+        "live_stream_validation"
+      ],
+      "repository": "2708halinh-cloud/SOL-LONG-MACH",
+      "ref": "main",
+      "path": "MODUAL/SENSOR_LOGS/README.md",
+      "url": "https://github.com/2708halinh-cloud/SOL-LONG-MACH/blob/main/MODUAL/SENSOR_LOGS/README.md"
+    },
+    {
+      "source_ref": "github:2708halinh-cloud/SOL-LONG-MACH:main:CURRENT_RUNTIME/PROVIDER_READBACK_20261026T0935ICT.json",
+      "provider": "github",
+      "title": "PROVIDER_READBACK_20261026T0935ICT.json",
+      "content_class": "HISTORICAL_SENSOR_AND_WINDOWS_PROVIDER_READBACK",
+      "source_role": "historical_sensor_runtime_and_tesseract_receipt",
+      "required_on_boot": false,
+      "on_demand_only": true,
+      "use_for": [
+        "D_SENSOR_LOGS",
+        "sensor_event_stream",
+        "TESSERACT_BRAID_RECEIPTS",
+        "provider_provenance"
+      ],
+      "repository": "2708halinh-cloud/SOL-LONG-MACH",
+      "ref": "main",
+      "path": "CURRENT_RUNTIME/PROVIDER_READBACK_20261026T0935ICT.json",
+      "url": "https://github.com/2708halinh-cloud/SOL-LONG-MACH/blob/main/CURRENT_RUNTIME/PROVIDER_READBACK_20261026T0935ICT.json"
+    },
+    {
+      "source_ref": "github:2708halinh-cloud/SOL-LONG-MACH:main:CURRENT_RUNTIME/STATE_READBACK_20261026T0147ICT.json",
+      "provider": "github",
+      "title": "STATE_READBACK_20261026T0147ICT.json",
+      "content_class": "HISTORICAL_RUNTIME_STATE_AND_RECEIPT_INDEX",
+      "source_role": "runtime_state_and_task_provenance",
+      "required_on_boot": false,
+      "on_demand_only": true,
+      "use_for": [
+        "runtime_receipts",
+        "open_tasks",
+        "tesseract_state",
+        "sensor_state"
+      ],
+      "repository": "2708halinh-cloud/SOL-LONG-MACH",
+      "ref": "main",
+      "path": "CURRENT_RUNTIME/STATE_READBACK_20261026T0147ICT.json",
+      "url": "https://github.com/2708halinh-cloud/SOL-LONG-MACH/blob/main/CURRENT_RUNTIME/STATE_READBACK_20261026T0147ICT.json"
+    },
+    {
+      "source_ref": "github:2708halinh-cloud/SOL-LONG-MACH:main:APP/TESSERACT_DESKTOP/README.md",
+      "provider": "github",
+      "title": "APP/TESSERACT_DESKTOP/README.md",
+      "content_class": "TESSERACT_SOURCE_MAP_AND_CANONICAL_CARRIERS",
+      "source_role": "tesseract_source_and_item_carrier_map",
+      "required_on_boot": false,
+      "on_demand_only": true,
+      "use_for": [
+        "TESSERACT_OS",
+        "MASTER_TEACHER",
+        "R000",
+        "152_ITEM_source_routing"
+      ],
+      "repository": "2708halinh-cloud/SOL-LONG-MACH",
+      "ref": "main",
+      "path": "APP/TESSERACT_DESKTOP/README.md",
+      "url": "https://github.com/2708halinh-cloud/SOL-LONG-MACH/blob/main/APP/TESSERACT_DESKTOP/README.md"
+    },
+    {
+      "source_ref": "google_drive:file:1z12kJsMv-qHzHe1Tz60rlR-2122n65Rah0qXzfe_T5k",
+      "provider": "google_drive",
+      "title": "0000_THE_MASTER_TEACHER",
+      "content_class": "USER_AUTHORED_MASTER_SOURCE",
+      "source_role": "master_teacher_canonical_carrier",
+      "required_on_boot": false,
+      "on_demand_only": true,
+      "use_for": [
+        "master_teacher",
+        "authorial_source",
+        "project_governance"
+      ],
+      "file_id": "1z12kJsMv-qHzHe1Tz60rlR-2122n65Rah0qXzfe_T5k"
     }
   ]
 }
