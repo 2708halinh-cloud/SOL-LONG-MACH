@@ -406,15 +406,17 @@ export function createOuterBrain({
   }
 
   function maintenance(mode = 'check') {
-    touchLocal();
     if (!['check', 'compact'].includes(mode)) throw new Error('invalid_maintenance_mode');
-    if (mode === 'compact' && (!canCompact() || Date.now() - lastActivityAt < 300_000)) {
+    const idleForMs = Date.now() - lastActivityAt;
+    if (mode === 'compact' && (!canCompact() || idleForMs < 300_000)) {
       return {
         status: 'SKIPPED',
         reason: 'COMPACTION_REQUIRES_IDLE_RUNTIME_AND_NO_ACTIVE_STREAMS',
+        idle_ms: idleForMs,
         mode
       };
     }
+    touchLocal();
     const integrity = db.prepare('PRAGMA integrity_check').all();
     const integrityOk = integrity.length === 1 && Object.values(integrity[0])[0] === 'ok';
     const before = db.prepare('PRAGMA page_count').get();
