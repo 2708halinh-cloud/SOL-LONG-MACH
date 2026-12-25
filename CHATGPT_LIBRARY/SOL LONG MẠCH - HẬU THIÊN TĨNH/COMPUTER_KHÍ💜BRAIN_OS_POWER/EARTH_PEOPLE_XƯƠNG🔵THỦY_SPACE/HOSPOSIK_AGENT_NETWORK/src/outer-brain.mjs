@@ -113,7 +113,7 @@ export function createOuterBrain({
   );
   const listWatchRootsStmt = db.prepare('SELECT * FROM watch_roots WHERE enabled=1 ORDER BY id');
   const topicEvents = db.prepare(
-    "SELECT * FROM memory WHERE agent=? AND kind IN ('conversation_topic','conversation_summary','history_import_summary') ORDER BY id DESC LIMIT 30"
+    "SELECT * FROM memory WHERE agent=? AND kind IN ('conversation_topic','conversation_summary','source_index_registered','history_import_summary') ORDER BY id DESC LIMIT 30"
   );
   const saveSession = db.prepare(
     'INSERT OR IGNORE INTO session_bootstraps(session_id,agent,status,created_at,snapshot_json) VALUES (?,?,?,?,?)'
