@@ -284,6 +284,34 @@ def flush_spool(
             "acknowledged_event_ids": sorted(acknowledged)
         }
 
+
+
+def _assert_writer_lease(lease_path: Path, owner_pid: int, instance_id: str) -> dict[str, Any]:
+    if lease_path.is_symlink() or not lease_path.is_file():
+        raise RuntimeError("SINGLE_WRITER_LEASE_MISSING")
+    lease = json.loads(lease_path.read_text(encoding="utf-8"))
+    if int(lease.get("pid", 0)) != owner_pid:
+        raise RuntimeError("SINGLE_WRITER_PID_MISMATCH")
+    if lease.get("instance_id") != instance_id:
+        raise RuntimeError("SINGLE_WRITER_INSTANCE_MISMATCH")
+    if lease.get("host") != socket.gethostname():
+        raise RuntimeError("SINGLE_WRITER_HOST_MISMATCH")
+    try:
+        expiry = __import__("datetime").datetime.fromisoformat(str(lease.get("expires_at")))
+    except Exception as error:
+        raise RuntimeError("SINGLE_WRITER_LEASE_EXPIRY_INVALID") from error
+    now = __import__("datetime").datetime.now(expiry.tzinfo)
+    if expiry <= now:
+        raise RuntimeError("SINGLE_WRITER_LEASE_EXPIRED")
+    try:
+        os.kill(owner_pid, 0)
+    except PermissionError:
+        pass
+    except OSError as error:
+        raise RuntimeError("SINGLE_WRITER_OWNER_PROCESS_NOT_ALIVE") from error
+    return lease
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="00_GATE append-first spool sink")
     parser.add_argument("--mode", choices=("append-flush", "flush"), required=True)
@@ -291,7 +319,11 @@ def main() -> int:
     parser.add_argument("--db-path", required=True)
     parser.add_argument("--agent", required=True)
     parser.add_argument("--busy-timeout-ms", type=int, default=5000)
+    parser.add_argument("--writer-lease", required=True)
+    parser.add_argument("--owner-pid", required=True, type=int)
+    parser.add_argument("--instance-id", required=True)
     args = parser.parse_args()
+    lease = _assert_writer_lease(Path(args.writer_lease), args.owner_pid, args.instance_id)
     spool_path = Path(args.spool_path)
     db_path = Path(args.db_path)
     append_receipt = None
@@ -314,7 +346,12 @@ def main() -> int:
         "append": append_receipt,
         "flush": flush_receipt,
         "db_path": str(db_path.resolve()),
-        "spool_path": str(spool_path.resolve())
+        "spool_path": str(spool_path.resolve()),
+        "writer_lease": {
+            "pid": lease["pid"],
+            "instance_id": lease["instance_id"],
+            "expires_at": lease["expires_at"]
+        }
     }
     print(json.dumps(result, ensure_ascii=False))
     return 0 if flush_receipt.get("status") in {"PASS", "NO_PENDING_QUEUE"} else 2
