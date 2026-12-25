@@ -117,3 +117,6 @@ node bin/agent.mjs ack router 1
 ```
 
 CLI đọc token từ file local, gọi HTTP router thật và không ghi tệp giả vào chat/GitHub. Tin nhắn chưa được ACK sẽ còn trong SQLite để tác nhân nhận lại.
+## Cross-platform byte and Unicode rules
+
+The 00_GATE BIOS and SoC sources are checked byte-for-byte by SHA-256. Their repository attributes pin LF line endings on both Windows and Linux; do not re-save those release files with an editor that silently converts them. The Bootloader emits JSON receipts as UTF-8 so Vietnamese HOME_SOURCE paths remain intact on Windows consoles with legacy code pages. A Windows checkout must pass both checksum preflight and the UTF-8 receipt test before deployment.
