@@ -405,9 +405,15 @@ export function createOuterBrain({
     for (const row of listWatchRootsStmt.all()) attachRoot({id: row.id, path: row.path});
   }
 
-  function maintenance(mode = 'check') {
+  function idleMilliseconds() {
+    return Math.max(0, Date.now() - lastActivityAt);
+  }
+
+  function maintenance(mode = 'check', observedIdleMs = null) {
     if (!['check', 'compact'].includes(mode)) throw new Error('invalid_maintenance_mode');
-    const idleForMs = Date.now() - lastActivityAt;
+    const idleForMs = Number.isFinite(observedIdleMs)
+      ? Math.max(0, observedIdleMs)
+      : idleMilliseconds();
     if (mode === 'compact' && (!canCompact() || idleForMs < 300_000)) {
       return {
         status: 'SKIPPED',
@@ -481,6 +487,7 @@ export function createOuterBrain({
     };
     const missingRequired = [];
     if (!factsAvailable) missingRequired.push('PERSONALIZATION_NOT_SEEDED');
+    if (profile.conflicts.length) missingRequired.push('PROFILE_CONFLICTS_REQUIRE_ARBITRATION');
     if (requestedLocation && !location) missingRequired.push('LOCATION_REQUIRED_BUT_UNAVAILABLE');
     const degraded = missingRequired.length > 0;
     const snapshot = {
@@ -539,7 +546,7 @@ export function createOuterBrain({
       const idleMs = Date.now() - lastActivityAt;
       runtimeMode = idleMs >= 120_000 ? 'IDLE_STANDBY' : 'ACTIVE';
       if (idleMs >= 600_000 && Date.now() - lastMaintenanceAt >= 3_600_000) {
-        try { maintenance('check'); }
+        try { maintenance('compact'); }
         catch (error) {
           watcherErrors.push({root_id: null, error: 'MAINTENANCE:' + String(error).slice(0, 300)});
         }
@@ -560,6 +567,6 @@ export function createOuterBrain({
 
   return {
     addProfileFact, getProfile, setLocation, addWatchRoot, listWatchRoots,
-    bootstrap, maintenance, health, start, touch: touchLocal
+    bootstrap, maintenance, health, start, touch: touchLocal, idleMilliseconds
   };
 }
