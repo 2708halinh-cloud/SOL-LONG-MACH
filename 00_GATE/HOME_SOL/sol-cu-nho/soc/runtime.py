@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 import asyncio
-from typing import Any
+import sys
+from pathlib import Path
+from typing import Any, Callable
 
-from tool_runner import ToolDenied, ToolRunner, ToolUnavailable
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from tool_runner import ToolRunner, ToolUnavailable
 
 
 class RuntimeBlocked(RuntimeError):
@@ -19,6 +22,7 @@ async def run_turn(
     bootstrap: dict[str, Any],
     runner: ToolRunner,
     audit_gate: Any,
+    verify_evidence: Callable[[dict[str, Any]], bool] | None = None,
 ) -> dict[str, Any]:
     if bootstrap.get("status") not in {"READY", "DEGRADED"}:
         raise RuntimeBlocked("SESSION_BOOTSTRAP_NOT_READY")
@@ -76,7 +80,11 @@ async def run_turn(
     if selected_provider is None:
         raise RuntimeBlocked("MODEL_ROUTE_NOT_SELECTED")
 
-    beta = None
+    beta = {
+        "status": "PASS",
+        "source": "local_canonical_audit_gate",
+        "input_decision": decision.as_dict()
+    }
     critic = runner.adapters.get("audit.inspect")
     if critic is not None:
         beta = await runner.invoke(
@@ -87,15 +95,28 @@ async def run_turn(
             phase="BETA"
         )
 
-    outgoing = {
-        "type": "DIALOGUE",
-        "input_open": True,
-        "text": str(result),
-        "agent_authored_output": True,
-        "session_id": bootstrap.get("session", {}).get("session_id"),
-        "selected_provider": selected_provider
-    }
-    output_decision = audit_gate.inspect_output(outgoing)
+    if is_operation:
+        outgoing = request.get("result_packet")
+        if not isinstance(outgoing, dict) or outgoing.get("type") != "OP_RESULT":
+            raise RuntimeBlocked("OPERATIONAL_OUTPUT_REQUIRES_OP_RESULT_PACKET")
+        outgoing = dict(outgoing)
+        outgoing.setdefault("input_open", True)
+        outgoing.setdefault("agent_authored_output", True)
+        outgoing.setdefault("text", str(result))
+        output_decision = audit_gate.inspect_output(
+            outgoing,
+            verify_evidence=verify_evidence
+        )
+    else:
+        outgoing = {
+            "type": "DIALOGUE",
+            "input_open": True,
+            "text": str(result),
+            "agent_authored_output": True,
+            "session_id": bootstrap.get("session", {}).get("session_id"),
+            "selected_provider": selected_provider
+        }
+        output_decision = audit_gate.inspect_output(outgoing)
     if not output_decision.allow_output:
         raise RuntimeBlocked("OUTPUT_AUDIT_GATE_BLOCKED:" + ",".join(output_decision.reason_codes))
 
