@@ -173,6 +173,7 @@ function streamEvent(event){
 const outerBrain = createOuterBrain({
  db, timeZone: process.env.HOSPOSIK_TIME_ZONE || 'Asia/Ho_Chi_Minh',
  emit: persistAndStream, touch: () => {},
+ checkpoint: () => runBootloader('checkpoint'),
  canCompact: () => eventStreams.size === 0
 });
 const stopOuterBrain = outerBrain.start();
@@ -227,14 +228,16 @@ const http=createServer(async(req,res)=>{
    if(!inputDecision.allow_output)
     return send(res,403,{error:'SESSION_INPUT_AUDIT_GATE_BLOCKED',decision:inputDecision});
    const snapshot=outerBrain.bootstrap({...request,session_id:sessionId});
-   if(bootReceipt.status==='DEGRADED') snapshot.status='DEGRADED';
+   const stateReceipt=runBootloader('checkpoint');
+   if(bootReceipt.status==='DEGRADED'||stateReceipt.status==='DEGRADED') snapshot.status='DEGRADED';
    snapshot.bootloader=bootReceipt;
    snapshot.state_restore={
     source:'state/last_good_snapshot.json',
-    sha256:bootReceipt.last_good_snapshot?.sha256 || null,
-    payload:bootReceipt.last_good_snapshot?.payload || null,
-    event_cursor:bootReceipt.last_good_snapshot?.payload?.event_cursor || null,
-    reloaded_before_model:true
+    sha256:stateReceipt.last_good_snapshot?.sha256 || null,
+    payload:stateReceipt.last_good_snapshot?.payload || null,
+    event_cursor:stateReceipt.last_good_snapshot?.payload?.event_cursor || null,
+    reloaded_before_model:true,
+    refreshed_after_session_record:true
    };
    snapshot.input_audit_gate=inputDecision;
    snapshot.audit_gate_source='runtime/ggdv_response_gate.py';
