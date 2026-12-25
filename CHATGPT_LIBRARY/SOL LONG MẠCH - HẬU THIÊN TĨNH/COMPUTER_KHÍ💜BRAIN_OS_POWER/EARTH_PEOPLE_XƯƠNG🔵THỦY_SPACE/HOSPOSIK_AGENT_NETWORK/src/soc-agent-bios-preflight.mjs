@@ -1,6 +1,7 @@
 import {
   accessSync, constants, existsSync, lstatSync, readFileSync, statfsSync
 } from 'node:fs';
+import {createHash} from 'node:crypto';
 import path from 'node:path';
 
 const BANDS = ['delta', 'theta', 'alpha', 'beta', 'gamma'];
@@ -281,13 +282,8 @@ export function runSocAgentBiosPreflight({
     }
   }
 
-  const configHash = (() => {
-    // Hash the exact UTF-8 bytes read from the read-only BIOS file.
-    const raw = readFileSync(configPath);
-    return import('node:crypto').then(({createHash}) =>
-      createHash('sha256').update(raw).digest('hex'));
-  })();
-
+  // Hash the exact UTF-8 bytes read from the read-only BIOS file.
+  const configHash = createHash('sha256').update(readFileSync(configPath)).digest('hex');
   const allowDegraded = config.model_routing.allow_degraded_boot;
   const hardFailure = errors.length > 0;
   const degraded = warnings.length > 0;
@@ -295,14 +291,14 @@ export function runSocAgentBiosPreflight({
     ? 'BLOCKED'
     : degraded ? 'DEGRADED' : 'READY';
 
-  return Promise.resolve(configHash).then(hash => ({
+  return {
     schema: 'SOC_AGENT_BIOS_PREFLIGHT/1.0',
     status,
     binary_result: status === 'READY' ? 1 : 0,
     agent_id: config.agent_id,
     schema_version: config.schema_version,
     config_path: configPath,
-    config_sha256: hash,
+    config_sha256: configHash,
     read_only_bios: true,
     rhythm_profile: config.rhythm_profile,
     resolved_paths: resolvedPaths,
@@ -318,7 +314,7 @@ export function runSocAgentBiosPreflight({
     hard_errors: errors,
     warnings,
     degraded_boot_allowed: allowDegraded
-  }));
+  };
 }
 
 export function isSocToolAllowed(preflight, toolName) {
