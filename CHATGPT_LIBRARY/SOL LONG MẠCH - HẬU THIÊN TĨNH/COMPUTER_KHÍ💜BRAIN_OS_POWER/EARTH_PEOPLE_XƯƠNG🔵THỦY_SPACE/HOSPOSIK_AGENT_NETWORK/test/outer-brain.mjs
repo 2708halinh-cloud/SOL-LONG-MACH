@@ -47,6 +47,12 @@ try {
   value:'private-value',source_ref:'test:user-direct:private',
   source_type:'user_direct',priority:100,sensitivity:'private'
  });
+ brain.addProfileFact({
+  agent:'sol',category:'active_topics',key:'archive-topic-index',
+  value:{topics:[{topic:'continuity',summary:'Preserve source-linked continuity across sessions.'}]},
+  source_ref:'test:archive:home-source-bundle',
+  source_type:'verified_archive_derived_summary',priority:95
+ });
 
  for (const [category,key,value] of [
   ['personality','response-style','direct_evidence_first'],
@@ -96,6 +102,11 @@ try {
  assert.equal(boot.sources.cloud_archive,'NOT_CONFIGURED_BY_THIS_RUNTIME');
  assert.equal(boot.personalization.private_context_included,false);
  assert.equal(boot.location,null);
+ const indexedTopic=boot.conversation_topics.find(t=>t.kind==='indexed_topic_summary');
+ assert.equal(indexedTopic.text,'Preserve source-linked continuity across sessions.');
+ const privateContextTopic=boot.conversation_topics.find(t=>t.kind==='private_context_summary');
+ assert.equal(privateContextTopic.text,null);
+ assert.equal(privateContextTopic.redacted,true);
  const sameBoot=brain.bootstrap({agent:'sol',session_id:'outer-brain-test-0001'});
  assert.equal(sameBoot.deduplicated,true);
 
@@ -134,6 +145,9 @@ try {
  const visiblePrivateTopic=privateBoot.conversation_topics.find(t=>t.kind==='conversation_summary');
  assert.equal(visiblePrivateTopic.text,'Private conversation detail');
  assert.equal(visiblePrivateTopic.redacted,false);
+ const visiblePrivateProfileTopic=privateBoot.conversation_topics.find(t=>t.kind==='private_context_summary');
+ assert.equal(visiblePrivateProfileTopic.text,'private-value');
+ assert.equal(visiblePrivateProfileTopic.redacted,false);
 
  assert.throws(()=>brain.setLocation({
   agent:'sol',city:'Can Tho',country:'Vietnam',
