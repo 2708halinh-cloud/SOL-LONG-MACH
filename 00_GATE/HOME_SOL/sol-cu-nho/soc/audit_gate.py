@@ -1,0 +1,66 @@
+#!/usr/bin/env python3
+"""00_GATE entrypoint for the existing repository-wide GGDV Audit Gate.
+
+The authoritative implementation remains runtime/ggdv_response_gate.py.
+This module is a loader/adapter, not a second policy implementation.
+"""
+from __future__ import annotations
+
+import importlib.util
+import os
+from pathlib import Path
+from typing import Any
+
+
+def _load_canonical_gate():
+    explicit = os.environ.get("GGDV_AUDIT_GATE_PATH")
+    candidates = [Path(explicit)] if explicit else []
+    here = Path(__file__).resolve()
+    candidates.extend(parent / "runtime" / "ggdv_response_gate.py" for parent in here.parents)
+    for candidate in candidates:
+        if candidate and candidate.is_file() and not candidate.is_symlink():
+            spec = importlib.util.spec_from_file_location("ggdv_canonical_response_gate", candidate)
+            if spec is None or spec.loader is None:
+                continue
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            return module, candidate.resolve()
+    raise RuntimeError("CANONICAL_GGDV_AUDIT_GATE_NOT_FOUND; do not create a parallel copy")
+
+
+def inspect_input(packet: dict[str, Any], *, bootstrap: dict[str, Any]):
+    if bootstrap.get("status") not in {"READY", "DEGRADED"}:
+        raise RuntimeError("BOOTSTRAP_REQUIRED_BEFORE_INPUT_GATE")
+    if bootstrap.get("agent_id") != "sol-cu-nho":
+        raise RuntimeError("AUDIT_GATE_AGENT_ID_MISMATCH")
+    if bootstrap.get("session", {}).get("reloaded_from_single_state_root") is not True:
+        raise RuntimeError("AUDIT_GATE_STATE_RELOAD_NOT_VERIFIED")
+    if packet.get("type") in {"OP_ACTION", "OP_PROGRESS", "OP_RESULT"}:
+        if not packet.get("history_checked") or not packet.get("history_refs"):
+            raise RuntimeError("AUDIT_GATE_HISTORY_RELOAD_REQUIRED")
+        if not packet.get("source_refs"):
+            raise RuntimeError("AUDIT_GATE_SOURCE_PROVENANCE_REQUIRED")
+    gate, _source = _load_canonical_gate()
+    return gate.inspect_output(packet)
+
+
+def inspect_output(packet: dict[str, Any], *, verify_evidence=None):
+    gate, _source = _load_canonical_gate()
+    if packet.get("type") == "OP_RESULT":
+        decision = gate.prepare_host_response(
+            packet,
+            lambda _text: None,
+            verify_evidence=verify_evidence
+        )
+    else:
+        decision = gate.inspect_output(packet)
+    return decision
+
+
+def source_readback() -> dict[str, str]:
+    _gate, path = _load_canonical_gate()
+    import hashlib
+    return {
+        "canonical_path": str(path),
+        "sha256": hashlib.sha256(path.read_bytes()).hexdigest()
+    }
