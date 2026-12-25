@@ -71,3 +71,35 @@ jobs:
           path: .runtime/OUTER_BRAIN_WINDOWS_PROBE.json
           if-no-files-found: warn
           retention-days: 7
+
+  windows-hosted-compatibility:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: "CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/COMPUTER_KHÍ💜BRAIN_OS_POWER/EARTH_PEOPLE_XƯƠNG🔵THỦY_SPACE/HOSPOSIK_AGENT_NETWORK/package-lock.json"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install HOSPOSIK dependencies in isolated checkout
+        shell: pwsh
+        working-directory: "CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/COMPUTER_KHÍ💜BRAIN_OS_POWER/EARTH_PEOPLE_XƯƠNG🔵THỦY_SPACE/HOSPOSIK_AGENT_NETWORK"
+        run: npm ci
+      - name: Run HOSPOSIK and Outer Brain tests on Windows
+        shell: pwsh
+        working-directory: "CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/COMPUTER_KHÍ💜BRAIN_OS_POWER/EARTH_PEOPLE_XƯƠNG🔵THỦY_SPACE/HOSPOSIK_AGENT_NETWORK"
+        run: npm test
+      - name: Run 00_GATE SoC, genome, WAL, lease and recovery tests on Windows
+        shell: pwsh
+        working-directory: ${{ github.workspace }}
+        run: python -m unittest discover -s 00_GATE/tests -v
+      - name: Run read-only 00_GATE BIOS preflight on Windows
+        shell: pwsh
+        working-directory: ${{ github.workspace }}
+        run: python 00_GATE/HOME_SOL/sol-cu-nho/soc/bootloader.py --mode preflight --root 00_GATE/HOME_SOL/sol-cu-nho
