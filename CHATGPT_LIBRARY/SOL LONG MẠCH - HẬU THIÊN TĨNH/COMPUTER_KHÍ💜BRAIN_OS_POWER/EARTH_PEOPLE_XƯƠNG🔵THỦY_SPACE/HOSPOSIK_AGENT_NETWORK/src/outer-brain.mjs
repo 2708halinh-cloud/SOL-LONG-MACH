@@ -528,14 +528,16 @@ export function createOuterBrain({
       return [];
     });
     const conversationTopics = [...topics, ...profileTopics];
+    const hasTopicSummaries = topics.length > 0 ||
+      profileTopics.some(topic => topic.kind === 'indexed_topic_summary');
     const location = getLocation(agent);
     const factsAvailable = profile.facts.length > 0;
     const requestedLocation = value.require_location === true;
     const sourceRetrieval = value.source_retrieval || null;
     const sourceStatus = {
       personalization: factsAvailable ? 'AVAILABLE' : 'NOT_SEEDED',
-      local_conversation_summaries: conversationTopics.some(topic => topic.kind === 'indexed_topic_summary') || topics.length
-        ? 'AVAILABLE_DERIVED_INDEX' : 'NOT_IMPORTED',
+      local_conversation_summaries: hasTopicSummaries
+        ? (topics.length ? 'AVAILABLE' : 'AVAILABLE_DERIVED_INDEX') : 'NOT_IMPORTED',
       account_chat_history: 'NOT_EXPOSED_TO_LOCAL_SERVICE',
       cloud_archive: sourceRetrieval?.status || 'NOT_CONFIGURED_BY_THIS_RUNTIME',
       local_watchers: activeWatchers.size ? 'ACTIVE' : 'NO_ROOTS_CONFIGURED',
@@ -549,7 +551,7 @@ export function createOuterBrain({
     );
     if (!factsAvailable) missingRequired.push('PERSONALIZATION_NOT_SEEDED');
     if (missingProfileCategories.length) missingRequired.push('PERSONALIZATION_CATEGORIES_MISSING');
-    if (!conversationTopics.length) missingRequired.push('CONVERSATION_HISTORY_NOT_IMPORTED');
+    if (!hasTopicSummaries) missingRequired.push('CONVERSATION_HISTORY_NOT_IMPORTED');
     if (sourceRetrieval && sourceRetrieval.status !== 'VERIFIED') {
       missingRequired.push('SOURCE_CONTENT_NOT_RETRIEVED');
     }
