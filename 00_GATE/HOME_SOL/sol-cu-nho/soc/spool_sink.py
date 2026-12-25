@@ -2,10 +2,12 @@
 """Append-first, single-spool WAL handoff. Committed rows are removed after readback."""
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import os
 import sqlite3
+import sys
 import tempfile
 from pathlib import Path
 from typing import Any
@@ -207,3 +209,43 @@ def flush_spool(
         "remaining": len(remaining),
         "acknowledged_event_ids": sorted(acknowledged)
     }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="00_GATE append-first spool sink")
+    parser.add_argument("--mode", choices=("append-flush", "flush"), required=True)
+    parser.add_argument("--spool-path", required=True)
+    parser.add_argument("--db-path", required=True)
+    parser.add_argument("--agent", required=True)
+    parser.add_argument("--busy-timeout-ms", type=int, default=5000)
+    args = parser.parse_args()
+    spool_path = Path(args.spool_path)
+    db_path = Path(args.db_path)
+    append_receipt = None
+    if args.mode == "append-flush":
+        event = json.load(sys.stdin)
+        append_receipt = append_event(
+            spool_path=spool_path,
+            event=event,
+            db_path=db_path
+        )
+    flush_receipt = flush_spool(
+        spool_path=spool_path,
+        db_path=db_path,
+        agent=args.agent,
+        busy_timeout_ms=args.busy_timeout_ms
+    )
+    result = {
+        "schema": "HOME_SOL_SPOOL_SINK/1.0",
+        "status": flush_receipt.get("status"),
+        "append": append_receipt,
+        "flush": flush_receipt,
+        "db_path": str(db_path.resolve()),
+        "spool_path": str(spool_path.resolve())
+    }
+    print(json.dumps(result, ensure_ascii=False))
+    return 0 if flush_receipt.get("status") in {"PASS", "NO_PENDING_QUEUE"} else 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
