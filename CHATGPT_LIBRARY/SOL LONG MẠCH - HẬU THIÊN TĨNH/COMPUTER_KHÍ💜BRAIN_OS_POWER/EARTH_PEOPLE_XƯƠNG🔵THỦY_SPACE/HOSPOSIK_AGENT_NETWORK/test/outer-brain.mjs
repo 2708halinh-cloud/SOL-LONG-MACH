@@ -108,6 +108,23 @@ try {
  const resolvedBoot=brain.bootstrap({agent:'sol',session_id:'outer-brain-test-0003'});
  assert.equal(resolvedBoot.status,'READY');
  assert.equal(resolvedBoot.personalization.conflicts.length,0);
+
+ const pointerOnlyBoot=brain.bootstrap({
+  agent:'sol',
+  session_id:'outer-brain-test-0005',
+  source_retrieval:{
+   status:'POINTERS_VERIFIED_FETCH_RECEIPTS_REQUIRED',
+   content_fetched:false,
+   source_readback_verified:false,
+   missing_required_receipts:['dropbox:source:required-1']
+  }
+ });
+ assert.equal(pointerOnlyBoot.status,'DEGRADED');
+ assert.ok(pointerOnlyBoot.missing_required.includes('SOURCE_CONTENT_NOT_RETRIEVED'));
+ assert.equal(pointerOnlyBoot.sources.cloud_archive,
+              'POINTERS_VERIFIED_FETCH_RECEIPTS_REQUIRED');
+ assert.equal(pointerOnlyBoot.source_retrieval.content_fetched,false);
+
  const redactedTopic=resolvedBoot.conversation_topics.find(t=>t.kind==='conversation_summary');
  assert.equal(redactedTopic.text,null);
  assert.equal(redactedTopic.redacted,true);
