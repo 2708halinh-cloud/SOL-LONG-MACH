@@ -1,12 +1,17 @@
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
-import {mkdtempSync,rmSync} from 'node:fs';
+import {mkdtempSync,rmSync,cpSync,mkdirSync} from 'node:fs';
 import {tmpdir} from 'node:os';
-import {join} from 'node:path';
+import {join,resolve} from 'node:path';
 import {createInterface} from 'node:readline';
 
 const home=mkdtempSync(join(tmpdir(),'hosposik-public-'));
-const env={...process.env,HOSPOSIK_PUBLIC_MODE:'true',HOSPOSIK_DATA_DIR:home,HOSPOSIK_TOKEN:'for-integration-only-32-char-value-xxxxxxxx',PORT:'0'};
+const sourceGate=resolve(process.cwd(),'../../../../../00_GATE/HOME_SOL/sol-cu-nho');
+cpSync(join(sourceGate,'bios'),join(home,'bios'),{recursive:true});
+cpSync(join(sourceGate,'soc'),join(home,'soc'),{recursive:true});
+const env={...process.env,HOSPOSIK_PUBLIC_MODE:'true',HOSPOSIK_GATE_ROOT:home,GGDV_AUDIT_GATE_PATH:resolve(process.cwd(),'../../../../../runtime/ggdv_response_gate.py'),HOSPOSIK_TOKEN:'for-integration-only-32-char-value-xxxxxxxx',PORT:'0'};
+delete env.HOSPOSIK_DATA_DIR;
+delete env.HOME_SOURCE_DIR;
 const child=spawn(process.execPath,['src/server.mjs'],{env,stdio:['ignore','pipe','pipe']});
 const ready=new Promise((resolve,reject)=>{
  const time=setTimeout(()=>reject(Error('HOSPOSIK public startup timeout')),12000);
