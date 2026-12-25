@@ -136,13 +136,13 @@ try {
               'POINTERS_VERIFIED_FETCH_RECEIPTS_REQUIRED');
  assert.equal(pointerOnlyBoot.source_retrieval.content_fetched,false);
 
- const indexedTopic=resolvedBoot.conversation_topics.find(t=>t.kind==='indexed_topic_summary');
- assert.ok(indexedTopic);
- assert.equal(indexedTopic.text,'Preserve source-linked continuity across sessions.');
- const privateContextTopic=resolvedBoot.conversation_topics.find(t=>t.kind==='private_context_summary');
- assert.ok(privateContextTopic);
- assert.equal(privateContextTopic.text,null);
- assert.equal(privateContextTopic.redacted,true);
+ const resolvedIndexedTopic=resolvedBoot.conversation_topics.find(t=>t.kind==='indexed_topic_summary');
+ assert.ok(resolvedIndexedTopic);
+ assert.equal(resolvedIndexedTopic.text,'Preserve source-linked continuity across sessions.');
+ const resolvedPrivateContextTopic=resolvedBoot.conversation_topics.find(t=>t.kind==='private_context_summary');
+ assert.ok(resolvedPrivateContextTopic);
+ assert.equal(resolvedPrivateContextTopic.text,null);
+ assert.equal(resolvedPrivateContextTopic.redacted,true);
 
  const redactedTopic=resolvedBoot.conversation_topics.find(t=>t.kind==='conversation_summary');
  assert.equal(redactedTopic.text,null);
