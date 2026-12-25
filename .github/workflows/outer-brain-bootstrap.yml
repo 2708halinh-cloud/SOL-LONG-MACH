@@ -15,6 +15,28 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+      - name: Emit actual BIOS and SoC SHA-256 bytes for audit
+        run: |
+          python - <<'PY'
+          import hashlib
+          from pathlib import Path
+          base = Path("00_GATE/HOME_SOL/sol-cu-nho")
+          names = [
+              "bios/boot_contract.toml",
+              "bios/preflight_schema.json",
+              "bios/personalization_sources.json",
+              "bios/personalization_profile.json",
+              "soc/bootloader.py",
+              "soc/runtime.py",
+              "soc/tool_runner.py",
+              "soc/spool_sink.py",
+              "soc/audit_gate.py",
+              "soc/recovery_gate.py",
+          ]
+          for name in names:
+              digest = hashlib.sha256((base / name).read_bytes()).hexdigest()
+              print(f"{digest}  {name}")
+          PY
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
