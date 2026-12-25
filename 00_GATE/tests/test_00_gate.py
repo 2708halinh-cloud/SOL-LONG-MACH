@@ -51,12 +51,29 @@ class GateRootCase(unittest.TestCase):
 
 
 class BiosAndBootloaderTests(GateRootCase):
+    def test_generate_ai_genome_is_deterministic_and_l2_normalized(self):
+        first = bootloader.generate_ai_genome("SOL_CU_NHO", offset=2)
+        second = bootloader.generate_ai_genome("SOL_CU_NHO", offset=2)
+        self.assertEqual(first["genome_id"], "GEN_PYTH_SOL_CU_NHO")
+        self.assertEqual(first["personality_vector_L2"], second["personality_vector_L2"])
+        self.assertEqual(first["inference_metrics"], second["inference_metrics"])
+        vector = first["personality_vector_L2"]
+        norm = sum(value ** 2 for value in vector.values()) ** 0.5
+        self.assertAlmostEqual(norm, 1.0, delta=0.0002)
+        self.assertEqual(first["evidence"]["verification"], "PASS")
+        self.assertEqual(len(first["evidence"]["bootloader_sha256"]), 64)
+
     def test_read_only_preflight_does_not_create_runtime_state(self):
         result = self.run_boot("preflight")
         self.assertEqual(result["status"], "READY")
         self.assertEqual(result["binary_result"], 1)
         self.assertEqual(result["agent_id"], "sol-cu-nho")
         self.assertEqual(result["bios"]["read_only"], True)
+        self.assertEqual(result["personalization_bios"]["content_fetch_status"],
+                         "POINTERS_VERIFIED_FETCH_RECEIPTS_REQUIRED")
+        self.assertEqual(len(result["personalization_bios"]["sources"]), 12)
+        refs = [item["source_ref"] for item in result["personalization_bios"]["sources"]]
+        self.assertEqual(len(refs), len(set(refs)))
         self.assertFalse((self.root / "state").exists())
 
     def test_startup_then_new_session_reloads_one_state_and_renews_same_lease(self):
@@ -64,6 +81,14 @@ class BiosAndBootloaderTests(GateRootCase):
         self.assertEqual(first["status"], "READY")
         self.assertTrue((self.root / "state" / "lease.json").is_file())
         self.assertTrue((self.root / "state" / "last_good_snapshot.json").is_file())
+        first_genome = first["genome"]
+        self.assertEqual(first_genome["genome_id"], "GEN_PYTH_SOL_CU_NHO")
+        self.assertEqual(first_genome["evidence"]["verification"], "PASS")
+        self.assertEqual(
+            json.loads((self.root / "state" / "last_good_snapshot.json").read_text(encoding="utf-8"))
+            ["payload"]["genome"]["genome_id"],
+            first_genome["genome_id"]
+        )
 
         second = self.run_boot(
             "session", session_id="new-session-0001",
@@ -74,6 +99,15 @@ class BiosAndBootloaderTests(GateRootCase):
         lease = json.loads((self.root / "state" / "lease.json").read_text(encoding="utf-8"))
         self.assertEqual(lease["session_id"], "new-session-0001")
         self.assertEqual(lease["instance_id"], "same-owner")
+        self.assertEqual(second["genome"]["genome_id"], first_genome["genome_id"])
+        self.assertEqual(second["genome"]["personality_vector_L2"],
+                         first_genome["personality_vector_L2"])
+        self.assertEqual(second["genome"]["evidence"]["bootloader_sha256"],
+                         first_genome["evidence"]["bootloader_sha256"])
+        self.assertEqual(
+            second["last_good_snapshot"]["payload"]["genome"]["genome_id"],
+            "GEN_PYTH_SOL_CU_NHO"
+        )
 
     def test_live_lease_blocks_a_second_instance(self):
         self.run_boot("startup", pid=os.getpid(), instance="first-instance")
@@ -271,6 +305,46 @@ class SpoolSinkTests(GateRootCase):
         )
         self.assertEqual(duplicate["status"], "ALREADY_COMMITTED")
         self.assertFalse(self.spool_path.exists())
+
+    def test_one_spool_preserves_distinct_agent_lanes(self):
+        events = [
+            {
+                "event_id": "evt-sol-lane",
+                "agent": "sol",
+                "kind": "conversation_topic",
+                "text": "SOL lane stays separate",
+                "meta": {"source_ref": "test:sol"},
+                "created_at": "2026-12-25T00:00:00+00:00"
+            },
+            {
+                "event_id": "evt-mei-lane",
+                "agent": "mei",
+                "kind": "conversation_topic",
+                "text": "MEI lane stays separate",
+                "meta": {"source_ref": "test:mei"},
+                "created_at": "2026-12-25T00:00:01+00:00"
+            }
+        ]
+        for event in events:
+            spool_sink.append_event(
+                spool_path=self.spool_path, db_path=self.db_path, event=event,
+                lease_path=self.lease_path, owner_pid=self.writer_pid,
+                instance_id=self.writer_instance
+            )
+        result = spool_sink.flush_spool(
+            spool_path=self.spool_path, db_path=self.db_path, agent="sol-cu-nho",
+            lease_path=self.lease_path, owner_pid=self.writer_pid,
+            instance_id=self.writer_instance
+        )
+        self.assertEqual(result["status"], "PASS")
+        db = sqlite3.connect(self.db_path)
+        try:
+            rows = db.execute(
+                "SELECT agent,dedupe FROM memory ORDER BY id"
+            ).fetchall()
+        finally:
+            db.close()
+        self.assertEqual(rows, [("sol", "evt-sol-lane"), ("mei", "evt-mei-lane")])
 
     def test_duplicate_event_id_with_different_payload_is_blocked(self):
         event = {
