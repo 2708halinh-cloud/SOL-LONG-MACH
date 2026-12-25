@@ -1,7 +1,7 @@
 import {DatabaseSync} from 'node:sqlite';
 import {createServer} from 'node:http';
 import {createSocket} from 'node:dgram';
-import {readFileSync, writeFileSync, mkdirSync, existsSync, chmodSync} from 'node:fs';
+import {readFileSync, writeFileSync, mkdirSync, existsSync, chmodSync, lstatSync} from 'node:fs';
 import {join, resolve, dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {randomBytes, randomUUID, timingSafeEqual} from 'node:crypto';
@@ -58,11 +58,24 @@ const base = resolve(biosPreflight.resolved_paths.state_dir);
 if (process.env.HOSPOSIK_DATA_DIR && resolve(process.env.HOSPOSIK_DATA_DIR) !== base)
  throw Error('MULTIPLE_STATE_ROOTS_DISABLED: use the 00_GATE state directory only');
 mkdirSync(base, {recursive:true, mode:0o700});
+function assertCurrentWriterLease(){
+ const leasePath=join(base,'lease.json');
+ const stat=lstatSync(leasePath);
+ if(!stat.isFile()||stat.isSymbolicLink())throw new Error('SINGLE_WRITER_LEASE_NOT_REGULAR');
+ const lease=JSON.parse(readFileSync(leasePath,'utf8'));
+ if(Number(lease.pid)!==process.pid||lease.instance_id!==instanceId||lease.host===undefined)
+  throw new Error('SINGLE_WRITER_OWNER_MISMATCH');
+ const expiry=Date.parse(lease.expires_at||'');
+ if(!Number.isFinite(expiry)||expiry<=Date.now())
+  throw new Error('SINGLE_WRITER_LEASE_EXPIRED');
+ return lease;
+}
 const tokenPath = resolve(process.env.HOSPOSIK_TOKEN_FILE ?? join(base,'agent.token'));
 if (!publicMode && !existsSync(tokenPath)) writeFileSync(tokenPath,randomBytes(32).toString('hex')+'\n',{mode:0o600,flag:'wx'});
 if (!publicMode) { try {chmodSync(tokenPath,0o600);}catch {} }
 const token = (publicMode ? process.env.HOSPOSIK_TOKEN : readFileSync(tokenPath,'utf8')).trim();
 if (token.length<32) throw Error('A token with at least 32 characters is required');
+assertCurrentWriterLease();
 const db = new DatabaseSync(join(base,'memory.sqlite'));
 db.exec('PRAGMA journal_mode = WAL; PRAGMA synchronous = FULL; PRAGMA busy_timeout = 5000;');
 db.exec(
@@ -177,9 +190,38 @@ const outerBrain = createOuterBrain({
  db, timeZone: process.env.HOSPOSIK_TIME_ZONE || 'Asia/Ho_Chi_Minh',
  emit: persistAndStream, touch: () => {},
  checkpoint: () => runBootloader('checkpoint'),
+ assertWriterLease: assertCurrentWriterLease,
  canCompact: () => eventStreams.size === 0
 });
 const stopOuterBrain = outerBrain.start();
+
+// Seed one canonical, append-only profile from verified BIOS pointers. Dedupe hashes
+// prevent repeated session starts from creating duplicate facts.
+const profileSeed=JSON.parse(readFileSync(join(gateRoot,'bios','personalization_profile.json'),'utf8'));
+const profileSeedReceipts=profileSeed.facts.map(fact=>outerBrain.addProfileFact(fact));
+const sourceIndex=biosPreflight.personalization_bios.sources;
+const requiredSourceRefs=sourceIndex.filter(source=>source.required_on_boot===true);
+const historyIndexEvent={
+ event_id:'HOME_SOURCE_HISTORY_INDEX:232:20261107:V1',
+ agent:'sol',
+ kind:'history_import_summary',
+ text:'HOME_SOURCE chat archive index registered; fetch the linked source carriers on demand and retain exact provenance.',
+ meta:{
+  source_index_version:'1.0.0',
+  conversation_count:232,
+  derived_readable_view:'dropbox:id:gvG29tEleJwAAAAAAADeug',
+  raw_source:'dropbox:id:gvG29tEleJwAAAAAAADeuA',
+  raw_source_content_copied:false,
+  source_refs:sourceIndex.map(source=>source.source_ref),
+  required_boot_source_refs:requiredSourceRefs.map(source=>source.source_ref),
+  retrieval_status:'POINTERS_ONLY_CONTENT_FETCH_REQUIRED',
+  raw_history_policy:'TARGETED_QUERY_OR_CONVERSATION_ID',
+  no_duplicate_storage:true
+ },
+ created_at:'2026-11-07T07:53:00.000Z'
+};
+const historyIndexReceipt=runSpool(historyIndexEvent);
+
 const http=createServer(async(req,res)=>{
  try {
   const url=new URL(req.url,'http://127.0.0.1');
@@ -230,9 +272,24 @@ const http=createServer(async(req,res)=>{
    });
    if(!inputDecision.allow_output)
     return send(res,403,{error:'SESSION_INPUT_AUDIT_GATE_BLOCKED',decision:inputDecision});
-   const snapshot=outerBrain.bootstrap({...request,session_id:sessionId});
+   const sourceRetrieval={
+    status:'POINTERS_VERIFIED_FETCH_RECEIPTS_REQUIRED',
+    required_source_count:requiredSourceRefs.length,
+    required_source_refs:requiredSourceRefs.map(source=>source.source_ref),
+    content_fetched:false,
+    source_readback_verified:false,
+    local_account_history_api:false,
+    reason:'Local SoC has no Dropbox/ChatGPT account-history fetch adapter; platform bridge must resolve each required pointer and attach a provider readback before marking verified.'
+   };
+   const snapshot=outerBrain.bootstrap({
+    ...request,
+    agent:request.agent||'sol',
+    session_id:sessionId,
+    personalization_sources:sourceIndex,
+    source_retrieval:sourceRetrieval
+   });
    const stateReceipt=runBootloader('checkpoint');
-   if(bootReceipt.status==='DEGRADED'||stateReceipt.status==='DEGRADED') snapshot.status='DEGRADED';
+   if(bootReceipt.status==='DEGRADED'||stateReceipt.status==='DEGRADED'||sourceRetrieval.status!=='VERIFIED') snapshot.status='DEGRADED';
    snapshot.bootloader=bootReceipt;
    snapshot.state_restore={
     source:'state/last_good_snapshot.json',
