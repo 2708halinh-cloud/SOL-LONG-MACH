@@ -23,7 +23,7 @@ if (biosPreflight.status === 'BLOCKED') {
  throw new Error('SOC_AGENT_BIOS_PREFLIGHT_BLOCKED');
 }
 function requireSocTool(toolName, res) {
- if (isSocToolAllowed(biosPreflight, toolName)) return null;
+ if (isSocToolAllowed(biosPreflight, toolName)) return true;
  send(res,403,{error:'SOC_TOOL_NOT_ALLOWED_BY_READ_ONLY_BIOS',tool:toolName,preflight_status:biosPreflight.status});
  return false;
 }
