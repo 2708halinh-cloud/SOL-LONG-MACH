@@ -2,6 +2,7 @@
 import {readFileSync} from 'node:fs';
 import {resolve,dirname,join} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {runSocAgentBiosPreflight} from '../src/soc-agent-bios-preflight.mjs';
 
 const dir=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const address=process.env.HOSPOSIK_URL||'http://127.0.0.1:8788';
@@ -9,7 +10,7 @@ const u=new URL(address);
 if(u.protocol!=='http:'||u.hostname!=='127.0.0.1')throw Error('Client only supports the local loopback HOSPOSIK runtime');
 const [command,...args]=process.argv.slice(2);
 const headers={'content-type':'application/json'};
-if(command!=='health'){
+if(!['health','preflight'].includes(command)){
  const path=process.env.HOSPOSIK_TOKEN_FILE||join(dir,'data','agent.token');
  headers.authorization='Bearer '+readFileSync(path,'utf8').trim();
 }
@@ -35,6 +36,8 @@ async function main(){
  switch(command){
   case 'health':
    return request('/health');
+  case 'preflight':
+   return runSocAgentBiosPreflight();
   case 'bootstrap': {
    const agent=checkAgent(args[0]||'sol');
    const sessionId=args.find(v=>v.startsWith('--session='))?.slice(10);
@@ -95,7 +98,7 @@ async function main(){
    checkAgent(agent);
    return request('/v1/ack',{agent,id:Number(id)});
   }
-  default: throw Error('Usage: node bin/agent.mjs {health|bootstrap|profile|profile-add|location-set|watch-root|maintenance|register|agents|remember|history|send|inbox|ack} ...');
+  default: throw Error('Usage: node bin/agent.mjs {health|preflight|bootstrap|profile|profile-add|location-set|watch-root|maintenance|register|agents|remember|history|send|inbox|ack} ...');
  }
 }
 main().then(value=>console.log(JSON.stringify(value,null,2))).catch(err=>{console.error(err.message);process.exitCode=1;});
