@@ -293,13 +293,24 @@ def database_probe(db_path: Path, timeout_ms: int) -> dict[str, Any]:
                     envelope.get("event_id") if isinstance(envelope, dict)
                     else None
                 ) or cursor[0]
+        def table_count(name: str) -> int | None:
+            exists = connection.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name=?",
+                (name,)
+            ).fetchone()
+            if not exists:
+                return None
+            return int(connection.execute(f"SELECT COUNT(*) FROM {name}").fetchone()[0])
         return {
             "status": "PASS",
             "integrity_check": integrity,
             "journal_mode": str(journal_mode).lower(),
             "last_memory_id": last_id,
             "last_event_id": last_event_id,
-            "event_count": event_count
+            "event_count": event_count,
+            "profile_fact_count": table_count("profile_facts"),
+            "location_snapshot_count": table_count("location_context"),
+            "session_snapshot_count": table_count("session_bootstraps")
         }
     finally:
         connection.close()
