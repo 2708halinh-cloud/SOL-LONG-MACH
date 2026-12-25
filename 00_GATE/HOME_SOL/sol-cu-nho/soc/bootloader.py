@@ -6,6 +6,7 @@ import argparse
 import hashlib
 import importlib.util
 import json
+import math
 import os
 import platform
 import shutil
@@ -16,6 +17,7 @@ import sys
 import time
 import tomllib
 import uuid
+from decimal import Decimal, localcontext
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
@@ -149,6 +151,96 @@ def validate_schema(value: Any, schema: dict[str, Any], path: str = "$") -> list
     return errors
 
 
+def generate_ai_genome(agent_name: str, offset: int = 0) -> dict[str, Any]:
+    """Generate the deterministic SOL behavior genome from the requested Pythagoras seed."""
+    if not isinstance(agent_name, str) or not agent_name.strip():
+        raise ValueError("GENOME_AGENT_NAME_REQUIRED")
+    if isinstance(offset, bool) or not isinstance(offset, int) or offset < 0:
+        raise ValueError("GENOME_OFFSET_INVALID")
+    with localcontext() as context:
+        context.prec = 50
+        pythagoras_const = Decimal(2).sqrt()
+    digits = str(pythagoras_const).replace(".", "")
+    seed_slice = digits[offset:offset + 12]
+    if len(seed_slice) < 11 or not seed_slice.isdigit():
+        raise RuntimeError("GENOME_SEED_SLICE_INCOMPLETE")
+
+    temperature = round(0.1 + (int(seed_slice[0:3]) / 1000) * 0.8, 3)
+    top_p = round(1 / math.sqrt(2) + (int(seed_slice[3:5]) / 1000), 3)
+    raw_logic = int(seed_slice[5:7]) + 1
+    raw_creativity = int(seed_slice[7:9]) + 1
+    raw_discipline = int(seed_slice[9:11]) + 1
+    norm = math.sqrt(raw_logic ** 2 + raw_creativity ** 2 + raw_discipline ** 2)
+    vector = {
+        "logic": round(raw_logic / norm, 4),
+        "creativity": round(raw_creativity / norm, 4),
+        "discipline": round(raw_discipline / norm, 4)
+    }
+    rounded_norm = math.sqrt(sum(component ** 2 for component in vector.values()))
+    if not (0.1 <= temperature <= 0.9 and 0 < top_p <= 0.99):
+        raise RuntimeError("GENOME_INFERENCE_METRICS_OUT_OF_RANGE")
+    if abs(rounded_norm - 1.0) > 0.0002:
+        raise RuntimeError("GENOME_L2_NORMALIZATION_FAILED")
+
+    return {
+        "genome_id": f"GEN_PYTH_{agent_name.upper()}",
+        "agent_id": f"GEN_PYTH_{agent_name.upper()}",
+        "schema": "SOL_PYTHAGORAS_GENOME/1.0",
+        "kind": "deterministic_behavior_profile_not_model_weights",
+        "pythagoras_anchor": str(pythagoras_const)[:18],
+        "inference_metrics": {
+            "temperature": temperature,
+            "top_p": min(top_p, 0.99),
+            "equilibrium_ratio": round(1 / math.sqrt(2), 6)
+        },
+        "personality_vector_L2": vector,
+        "evidence": {
+            "algorithm": "DECIMAL50_SQRT2_SEED",
+            "seed_source": "Decimal(2).sqrt()",
+            "seed_offset": offset,
+            "seed_slice_sha256": sha256_bytes(seed_slice.encode("ascii")),
+            "raw_vector_l2_norm": round(norm, 12),
+            "rounded_vector_l2_norm": round(rounded_norm, 8),
+            "verification": "PASS",
+            "bootloader_sha256": sha256_file(Path(__file__).resolve()),
+            "generated_at": iso()
+        }
+    }
+
+
+def read_personalization_bios(root: Path) -> tuple[dict[str, Any], dict[str, Any], str, str]:
+    sources_path = root / "bios" / "personalization_sources.json"
+    profile_path = root / "bios" / "personalization_profile.json"
+    for item in (sources_path, profile_path):
+        if not item.is_file() or item.is_symlink():
+            raise RuntimeError("PERSONALIZATION_BIOS_MISSING_OR_NOT_REGULAR:" + item.name)
+    sources = json.loads(sources_path.read_text(encoding="utf-8"))
+    profile = json.loads(profile_path.read_text(encoding="utf-8"))
+    if sources.get("schema_version") != "1.0.0" or sources.get("agent_id") != DEFAULT_AGENT:
+        raise RuntimeError("PERSONALIZATION_SOURCE_INDEX_SCHEMA_INVALID")
+    if profile.get("schema_version") != "1.0.0" or profile.get("agent_id") != DEFAULT_AGENT:
+        raise RuntimeError("PERSONALIZATION_PROFILE_SCHEMA_INVALID")
+    entries = sources.get("sources")
+    facts = profile.get("facts")
+    if not isinstance(entries, list) or not entries or not isinstance(facts, list):
+        raise RuntimeError("PERSONALIZATION_BIOS_COLLECTION_INVALID")
+    refs = [item.get("source_ref") for item in entries if isinstance(item, dict)]
+    if len(refs) != len(entries) or len(refs) != len(set(refs)):
+        raise RuntimeError("PERSONALIZATION_SOURCE_REFS_MISSING_OR_DUPLICATED")
+    for fact in facts:
+        if not isinstance(fact, dict) or fact.get("category") not in {
+            "addressing", "personality", "wishes", "language", "technical_patterns", "active_topics"
+        }:
+            raise RuntimeError("PERSONALIZATION_FACT_INVALID")
+        if not isinstance(fact.get("source_ref"), str) or not fact["source_ref"].strip():
+            raise RuntimeError("PERSONALIZATION_FACT_SOURCE_MISSING")
+    return (
+        sources, profile,
+        sha256_file(sources_path),
+        sha256_file(profile_path)
+    )
+
+
 def read_contract(root: Path) -> tuple[dict[str, Any], dict[str, Any], str, list[str]]:
     bios = root / "bios"
     ensure_real_directory(bios)
@@ -162,6 +254,8 @@ def read_contract(root: Path) -> tuple[dict[str, Any], dict[str, Any], str, list
     allowed_files = {
         "bios/boot_contract.toml",
         "bios/preflight_schema.json",
+        "bios/personalization_sources.json",
+        "bios/personalization_profile.json",
         "soc/bootloader.py",
         "soc/runtime.py",
         "soc/tool_runner.py",
@@ -380,7 +474,9 @@ def write_lease(
 
 def update_snapshot(
     path: Path, *, contract_hash: str, agent_id: str, session_id: str | None,
-    db_probe: dict[str, Any], spool_probe: dict[str, Any]
+    db_probe: dict[str, Any], spool_probe: dict[str, Any],
+    genome: dict[str, Any] | None = None,
+    personalization: dict[str, Any] | None = None
 ) -> dict[str, Any]:
     payload = {
         "schema": "HOME_SOL_LAST_GOOD_SNAPSHOT/1.0",
@@ -395,6 +491,8 @@ def update_snapshot(
             "event_count": db_probe.get("event_count", 0)
         },
         "spool": spool_probe,
+        "genome": genome,
+        "personalization": personalization,
         "restore_policy": "WINDOWS_RECOVERY_FULL_REPLACE",
         "backup_slots": 1
     }
@@ -443,6 +541,7 @@ def run_boot(
     root = find_gate_root(root_arg)
     ensure_real_directory(root)
     contract, _schema, contract_hash, checksum_files = read_contract(root)
+    source_index, profile_seed, source_index_hash, profile_seed_hash = read_personalization_bios(root)
     ensure_real_directory(root / "soc")
     agent_id = contract["agent_id"]
     paths = contract["paths"]
@@ -507,14 +606,24 @@ def run_boot(
     verify_snapshot_against_database(previous_snapshot, db_probe)
 
     snapshot = previous_snapshot
+    genome = None
     if mode in {"startup", "session", "checkpoint"}:
+        genome = generate_ai_genome("SOL_CU_NHO", offset=2)
         snapshot = update_snapshot(
             snapshot_path,
             contract_hash=contract_hash,
             agent_id=agent_id,
             session_id=session_id if session_id is not None else (lease or {}).get("session_id"),
             db_probe=db_probe,
-            spool_probe=spool_probe
+            spool_probe=spool_probe,
+            genome=genome,
+            personalization={
+                "source_index_sha256": source_index_hash,
+                "profile_seed_sha256": profile_seed_hash,
+                "source_count": len(source_index["sources"]),
+                "profile_fact_seed_count": len(profile_seed["facts"]),
+                "content_fetch_status": "POINTERS_VERIFIED_FETCH_RECEIPTS_REQUIRED"
+            }
         )
 
     status = "DEGRADED" if warnings else "READY"
@@ -529,6 +638,14 @@ def run_boot(
         "agent_id": agent_id,
         "role": contract["role"],
         "rhythm_profile": contract["rhythm_profile"],
+        "genome": genome,
+        "personalization_bios": {
+            "source_index_sha256": source_index_hash,
+            "profile_seed_sha256": profile_seed_hash,
+            "sources": source_index,
+            "profile_seed": profile_seed,
+            "content_fetch_status": "POINTERS_VERIFIED_FETCH_RECEIPTS_REQUIRED"
+        },
         "root": str(root),
         "bios": {
             "contract_sha256": contract_hash,
@@ -551,7 +668,10 @@ def run_boot(
         "session": {
             "session_id": session_id if session_id is not None else (lease or {}).get("session_id"),
             "reloaded_from_single_state_root": True,
-            "source_reload_required": contract["boot_policy"]["require_source_reload"]
+            "source_reload_required": contract["boot_policy"]["require_source_reload"],
+            "source_index_verified": True,
+            "profile_seed_verified": True,
+            "source_content_fetched_by_this_bootloader": False
         },
         "security": contract["security"],
         "model_routing": contract["model_routing"],
