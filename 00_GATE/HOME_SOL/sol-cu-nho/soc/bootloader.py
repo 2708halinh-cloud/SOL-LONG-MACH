@@ -332,6 +332,7 @@ def write_lease(
     now = utc_now()
     expires = now + timedelta(seconds=ttl_sec)
     host = socket.gethostname()
+    current = {}
     if path.exists():
         if path.is_symlink() or not path.is_file():
             raise RuntimeError("LEASE_FILE_NOT_REGULAR")
@@ -424,7 +425,6 @@ def run_boot(
         ensure_real_directory(state_dir, create=True)
         ensure_real_directory(spool_dir, create=True)
     else:
-        # Read-only preflight does not create directories.
         for candidate in (state_dir, spool_dir):
             if candidate.exists():
                 ensure_real_directory(candidate)
@@ -441,22 +441,8 @@ def run_boot(
             "required_mb": min_free
         })
 
-    snapshot_path = state_dir / "last_good_snapshot.json"
-    previous_snapshot = verify_snapshot(snapshot_path) if snapshot_path.exists() else None
-    db_probe = database_probe(db_path, int(contract["storage"]["busy_timeout_ms"]))
-    spool_probe = {"status": "NO_PENDING_QUEUE", "queued": 0, "committed": 0}
-
-    if mode != "preflight" and db_path.exists():
-        spool_module = load_spool_module(root)
-        spool_probe = spool_module.flush_spool(
-            spool_path=spool_dir / "pending.jsonl",
-            db_path=db_path,
-            agent=agent_id,
-            busy_timeout_ms=int(contract["storage"]["busy_timeout_ms"])
-        )
-
     lease = None
-    if mode in {"startup", "session"}:
+    if mode in {"startup", "session", "heartbeat", "checkpoint"}:
         lease_pid = pid if pid is not None else os.getpid()
         lease_instance = instance_id or os.environ.get("HOSPOSIK_INSTANCE_ID") or str(uuid.uuid4())
         lease = write_lease(
@@ -467,13 +453,29 @@ def run_boot(
             ttl_sec=int(contract["limits"]["lease_ttl_sec"])
         )
 
+    snapshot_path = state_dir / "last_good_snapshot.json"
+    previous_snapshot = verify_snapshot(snapshot_path) if snapshot_path.exists() else None
+    spool_probe = {"status": "NO_PENDING_QUEUE", "queued": 0, "committed": 0}
+
+    # The process lease has been established before recovery replays pending events.
+    if mode in {"startup", "session", "checkpoint"} and db_path.exists():
+        spool_module = load_spool_module(root)
+        spool_probe = spool_module.flush_spool(
+            spool_path=spool_dir / "pending.jsonl",
+            db_path=db_path,
+            agent=agent_id,
+            busy_timeout_ms=int(contract["storage"]["busy_timeout_ms"])
+        )
+
+    db_probe = database_probe(db_path, int(contract["storage"]["busy_timeout_ms"]))
+
     snapshot = previous_snapshot
     if mode in {"startup", "session", "checkpoint"}:
         snapshot = update_snapshot(
             snapshot_path,
             contract_hash=contract_hash,
             agent_id=agent_id,
-            session_id=session_id,
+            session_id=session_id if session_id is not None else (lease or {}).get("session_id"),
             db_probe=db_probe,
             spool_probe=spool_probe
         )
@@ -509,7 +511,7 @@ def run_boot(
         "lease": lease,
         "last_good_snapshot": snapshot,
         "session": {
-            "session_id": session_id,
+            "session_id": session_id if session_id is not None else (lease or {}).get("session_id"),
             "reloaded_from_single_state_root": True,
             "source_reload_required": contract["boot_policy"]["require_source_reload"]
         },
@@ -519,7 +521,6 @@ def run_boot(
         "recovery_policy": contract["recovery_policy"],
         "warnings": warnings
     }
-
 
 def release_lease(root_arg: str | None, instance_id: str | None, pid: int | None) -> dict[str, Any]:
     root = find_gate_root(root_arg)
@@ -536,7 +537,7 @@ def release_lease(root_arg: str | None, instance_id: str | None, pid: int | None
 def main() -> int:
     parser = argparse.ArgumentParser(description="HOME_SOL 00_GATE Windows-style bootloader")
     parser.add_argument("--root")
-    parser.add_argument("--mode", choices=("preflight", "startup", "session", "checkpoint", "release"), default="preflight")
+    parser.add_argument("--mode", choices=("preflight", "startup", "session", "heartbeat", "checkpoint", "release"), default="preflight")
     parser.add_argument("--session-id")
     parser.add_argument("--pid", type=int)
     parser.add_argument("--instance-id")
