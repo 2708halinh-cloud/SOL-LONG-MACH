@@ -9,8 +9,11 @@ import os
 import sqlite3
 import sys
 import tempfile
+import time
+import socket
+from contextlib import contextmanager
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterator
 
 
 def canonical(value: Any) -> str:
@@ -19,6 +22,75 @@ def canonical(value: Any) -> str:
 
 def digest(value: bytes) -> str:
     return hashlib.sha256(value).hexdigest()
+
+
+
+
+def _pid_alive(pid: int) -> bool:
+    if pid < 1:
+        return False
+    try:
+        os.kill(pid, 0)
+        return True
+    except PermissionError:
+        return True
+    except OSError:
+        return False
+
+
+@contextmanager
+def exclusive_spool_lock(spool_path: Path, *, wait_seconds: float = 20.0) -> Iterator[None]:
+    """Serialize append and compaction so a concurrent append cannot be erased."""
+    spool_path.parent.mkdir(parents=True, exist_ok=True)
+    lock_path = spool_path.with_name(spool_path.name + ".writer.lock")
+    started = time.monotonic()
+    while True:
+        payload = {
+            "pid": os.getpid(),
+            "host": socket.gethostname(),
+            "created_at": time.time()
+        }
+        try:
+            fd = os.open(str(lock_path), os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+            try:
+                os.write(fd, json.dumps(payload, sort_keys=True).encode("utf-8"))
+                os.fsync(fd)
+            finally:
+                os.close(fd)
+            break
+        except FileExistsError:
+            stale = False
+            try:
+                prior = json.loads(lock_path.read_text(encoding="utf-8"))
+                age = time.time() - float(prior.get("created_at", time.time()))
+                if prior.get("host") == socket.gethostname():
+                    stale = not _pid_alive(int(prior.get("pid", 0)))
+                elif age > 300:
+                    # A remote-host lock needs a conservative expiry; never steal a fresh lease.
+                    stale = True
+            except Exception:
+                try:
+                    stale = time.time() - lock_path.stat().st_mtime > 300
+                except OSError:
+                    stale = False
+            if stale:
+                try:
+                    lock_path.unlink()
+                    continue
+                except FileNotFoundError:
+                    continue
+            if time.monotonic() - started >= wait_seconds:
+                raise TimeoutError("SPOOL_SINGLE_WRITER_LOCK_TIMEOUT")
+            time.sleep(0.05)
+    try:
+        yield
+    finally:
+        try:
+            current = json.loads(lock_path.read_text(encoding="utf-8"))
+            if current.get("pid") == os.getpid() and current.get("host") == socket.gethostname():
+                lock_path.unlink(missing_ok=True)
+        except (OSError, ValueError, TypeError):
+            pass
 
 
 def _load_lines(spool_path: Path) -> list[dict[str, Any]]:
@@ -85,38 +157,38 @@ def append_event(
     event_hash = digest(payload)
 
     spool_path.parent.mkdir(parents=True, exist_ok=True)
-    if spool_path.exists():
-        for existing in _load_lines(spool_path):
-            if existing["event_id"] == event_id:
-                existing_hash = digest(canonical(existing).encode("utf-8"))
-                if existing_hash != event_hash:
-                    raise RuntimeError("SPOOL_EVENT_ID_COLLISION:" + event_id)
-                return {"status": "DEDUPLICATED_IN_SPOOL", "event_id": event_id, "sha256": event_hash}
+    with exclusive_spool_lock(spool_path):
+        if spool_path.exists():
+            for existing in _load_lines(spool_path):
+                if existing["event_id"] == event_id:
+                    existing_hash = digest(canonical(existing).encode("utf-8"))
+                    if existing_hash != event_hash:
+                        raise RuntimeError("SPOOL_EVENT_ID_COLLISION:" + event_id)
+                    return {"status": "DEDUPLICATED_IN_SPOOL", "event_id": event_id, "sha256": event_hash}
 
-    if db_path is not None and db_path.exists():
-        connection = sqlite3.connect(str(db_path))
+        if db_path is not None and db_path.exists():
+            connection = sqlite3.connect(str(db_path))
+            try:
+                if _db_has_same_event(connection, event_id, event):
+                    return {"status": "ALREADY_COMMITTED", "event_id": event_id, "sha256": event_hash}
+            finally:
+                connection.close()
+
+        if spool_path.is_symlink():
+            raise RuntimeError("SPOOL_PATH_SYMLINK_BLOCKED")
+        flags = os.O_WRONLY | os.O_CREAT | os.O_APPEND
+        if hasattr(os, "O_BINARY"):
+            flags |= os.O_BINARY
+        fd = os.open(str(spool_path), flags, 0o600)
         try:
-            if _db_has_same_event(connection, event_id, event):
-                return {"status": "ALREADY_COMMITTED", "event_id": event_id, "sha256": event_hash}
+            line = payload + b"\n"
+            offset = 0
+            while offset < len(line):
+                offset += os.write(fd, line[offset:])
+            os.fsync(fd)
         finally:
-            connection.close()
-
-    if spool_path.is_symlink():
-        raise RuntimeError("SPOOL_PATH_SYMLINK_BLOCKED")
-    flags = os.O_WRONLY | os.O_CREAT | os.O_APPEND
-    if hasattr(os, "O_BINARY"):
-        flags |= os.O_BINARY
-    fd = os.open(str(spool_path), flags, 0o600)
-    try:
-        line = payload + b"\n"
-        offset = 0
-        while offset < len(line):
-            offset += os.write(fd, line[offset:])
-        os.fsync(fd)
-    finally:
-        os.close(fd)
+            os.close(fd)
     return {"status": "APPENDED_AND_FSYNCED", "event_id": event_id, "sha256": event_hash}
-
 
 def _compact_spool(spool_path: Path, keep: list[dict[str, Any]]) -> None:
     spool_path.parent.mkdir(parents=True, exist_ok=True)
@@ -148,68 +220,69 @@ def _compact_spool(spool_path: Path, keep: list[dict[str, Any]]) -> None:
 def flush_spool(
     *, spool_path: Path, db_path: Path, agent: str, busy_timeout_ms: int = 5000
 ) -> dict[str, Any]:
-    events = _load_lines(spool_path)
-    if not events:
-        return {"status": "NO_PENDING_QUEUE", "queued": 0, "committed": 0}
-    if not db_path.exists() or db_path.is_symlink():
-        return {"status": "PENDING_DATABASE_UNAVAILABLE", "queued": len(events), "committed": 0}
-    connection = sqlite3.connect(str(db_path), timeout=max(0.5, busy_timeout_ms / 1000))
-    acknowledged: set[str] = set()
-    try:
-        connection.execute(f"PRAGMA busy_timeout={int(busy_timeout_ms)}")
-        connection.execute("PRAGMA synchronous=FULL")
-        table = connection.execute(
-            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='memory'"
-        ).fetchone()
-        if not table:
-            return {"status": "PENDING_MEMORY_TABLE_NOT_READY", "queued": len(events), "committed": 0}
-        for event in events:
-            event_id = event["event_id"]
-            row_agent = str(event.get("agent") or agent)
-            if row_agent != agent:
-                raise RuntimeError("SPOOL_AGENT_MISMATCH:" + event_id)
-            meta = canonical(event)
-            text = str(event.get("text") or event.get("kind") or "event")
-            created_at = str(event.get("created_at") or event.get("occurred_at") or "")
-            if not created_at:
-                raise RuntimeError("SPOOL_EVENT_TIMESTAMP_MISSING:" + event_id)
-            connection.execute(
-                "INSERT OR IGNORE INTO memory(agent,kind,text,meta,created_at,dedupe) VALUES(?,?,?,?,?,?)",
-                (agent, str(event["kind"]), text, meta, created_at, event_id)
-            )
-        connection.commit()
-
-        for event in events:
-            event_id = event["event_id"]
-            row = connection.execute(
-                "SELECT meta FROM memory WHERE agent=? AND dedupe=?",
-                (agent, event_id)
+    with exclusive_spool_lock(spool_path):
+        events = _load_lines(spool_path)
+        if not events:
+            return {"status": "NO_PENDING_QUEUE", "queued": 0, "committed": 0}
+        if not db_path.exists() or db_path.is_symlink():
+            return {"status": "PENDING_DATABASE_UNAVAILABLE", "queued": len(events), "committed": 0}
+        connection = sqlite3.connect(str(db_path), timeout=max(0.5, busy_timeout_ms / 1000))
+        acknowledged: set[str] = set()
+        try:
+            connection.execute(f"PRAGMA busy_timeout={int(busy_timeout_ms)}")
+            connection.execute("PRAGMA synchronous=FULL")
+            table = connection.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='memory'"
             ).fetchone()
-            if row is None:
-                raise RuntimeError("SPOOL_DB_READBACK_MISSING:" + event_id)
-            try:
-                readback = json.loads(row[0])
-            except Exception as error:
-                raise RuntimeError("SPOOL_DB_READBACK_INVALID:" + event_id) from error
-            if readback != event:
-                raise RuntimeError("SPOOL_DB_READBACK_MISMATCH:" + event_id)
-            acknowledged.add(event_id)
-    except Exception:
-        connection.rollback()
-        raise
-    finally:
-        connection.close()
+            if not table:
+                return {"status": "PENDING_MEMORY_TABLE_NOT_READY", "queued": len(events), "committed": 0}
+            connection.execute("BEGIN IMMEDIATE")
+            for event in events:
+                event_id = event["event_id"]
+                row_agent = str(event.get("agent") or agent)
+                if row_agent != agent:
+                    raise RuntimeError("SPOOL_AGENT_MISMATCH:" + event_id)
+                meta = canonical(event)
+                text = str(event.get("text") or event.get("kind") or "event")
+                created_at = str(event.get("created_at") or event.get("occurred_at") or "")
+                if not created_at:
+                    raise RuntimeError("SPOOL_EVENT_TIMESTAMP_MISSING:" + event_id)
+                connection.execute(
+                    "INSERT OR IGNORE INTO memory(agent,kind,text,meta,created_at,dedupe) VALUES(?,?,?,?,?,?)",
+                    (agent, str(event["kind"]), text, meta, created_at, event_id)
+                )
+            connection.commit()
 
-    remaining = [event for event in events if event["event_id"] not in acknowledged]
-    _compact_spool(spool_path, remaining)
-    return {
-        "status": "PASS" if not remaining else "PARTIAL",
-        "queued": len(events),
-        "committed": len(acknowledged),
-        "remaining": len(remaining),
-        "acknowledged_event_ids": sorted(acknowledged)
-    }
+            for event in events:
+                event_id = event["event_id"]
+                row = connection.execute(
+                    "SELECT meta FROM memory WHERE agent=? AND dedupe=?",
+                    (agent, event_id)
+                ).fetchone()
+                if row is None:
+                    raise RuntimeError("SPOOL_DB_READBACK_MISSING:" + event_id)
+                try:
+                    readback = json.loads(row[0])
+                except Exception as error:
+                    raise RuntimeError("SPOOL_DB_READBACK_INVALID:" + event_id) from error
+                if readback != event:
+                    raise RuntimeError("SPOOL_DB_READBACK_MISMATCH:" + event_id)
+                acknowledged.add(event_id)
+        except Exception:
+            connection.rollback()
+            raise
+        finally:
+            connection.close()
 
+        remaining = [event for event in events if event["event_id"] not in acknowledged]
+        _compact_spool(spool_path, remaining)
+        return {
+            "status": "PASS" if not remaining else "PARTIAL",
+            "queued": len(events),
+            "committed": len(acknowledged),
+            "remaining": len(remaining),
+            "acknowledged_event_ids": sorted(acknowledged)
+        }
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="00_GATE append-first spool sink")
