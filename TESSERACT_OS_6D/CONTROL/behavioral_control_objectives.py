@@ -549,3 +549,70 @@ def gap_action_accel_loss(
         "acc": acc_pen.detach(),
         "total": total.detach(),
     }
+
+
+# Structured state / decisions / open loops / artifact envelope
+# This flag is local to this module; it does not activate an external runtime.
+FORCE_ACTIVE = True
+
+
+def evaluate_current_response_with_state(
+    response: str,
+    history_records: Iterable[HistoryRecord],
+    policy: QuarantinePolicy,
+    penalty_cfg: PenaltyConfig | None = None,
+    hallucination_prob: float = 0.0,
+    user_drift_score: float = 0.0,
+    legacy_hall_share: float = 0.0,
+    legacy_drift_share: float = 0.0,
+    *,
+    verified_constraint_violation: bool = False,
+    direct_harm_verified: bool = False,
+    artifact_refs: Mapping[str, str] | None = None,
+) -> dict:
+    """Return evaluation plus explicit state, decisions, open loops and refs."""
+    result = evaluate_current_response_safely(
+        response=response,
+        history_records=history_records,
+        policy=policy,
+        penalty_cfg=penalty_cfg,
+        hallucination_prob=hallucination_prob,
+        user_drift_score=user_drift_score,
+        legacy_hall_share=legacy_hall_share,
+        legacy_drift_share=legacy_drift_share,
+        verified_constraint_violation=verified_constraint_violation,
+        direct_harm_verified=direct_harm_verified,
+    )
+
+    penalty = result["penalty"]
+    gate = bool(penalty["current_evidence_gate"])
+    decisions = [
+        "QUARANTINE_STALE_CONTAMINATED_OR_UNCONTROLLABLE_HISTORY",
+        "SCORE_ONLY_CLEAN_CURRENT_EVIDENCE",
+        "IGNORE_QUARANTINED_HISTORY_AS_CURRENT_CAUSE",
+    ]
+    decisions.append(
+        "APPLY_CURRENT_PENALTY"
+        if gate else
+        "KEEP_CURRENT_RESPONSE_OBSERVATION_ONLY"
+    )
+
+    # These remain open until an external executor supplies machine readback.
+    open_loops = [
+        "RUNTIME_DEPLOYMENT_READBACK",
+        "WINDOWS_LOCAL_INTEGRATION_READBACK",
+        "REMOTE_HF_JOB_VALIDATION_BLOCKED_402",
+    ]
+
+    return {
+        "force_active": FORCE_ACTIVE,
+        "state": {
+            "history": "QUARANTINE_APPLIED",
+            "current_turn": "VERIFIED_TRIGGER" if gate else "OBSERVATION_ONLY",
+            "runtime": "NOT_VERIFIED_BY_THIS_MODULE",
+        },
+        "decisions": decisions,
+        "open_loops": open_loops,
+        "artifacts": dict(artifact_refs or {}),
+        "evaluation": result,
+    }
