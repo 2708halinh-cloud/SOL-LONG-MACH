@@ -3,6 +3,7 @@ import {
 } from 'node:fs';
 import {createHash} from 'node:crypto';
 import path from 'node:path';
+import {fileURLToPath} from 'node:url';
 
 const BANDS = ['delta', 'theta', 'alpha', 'beta', 'gamma'];
 const TOP_KEYS = [
@@ -161,10 +162,12 @@ function validateConfig(config) {
   return errors;
 }
 
+const MODULE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
 export function runSocAgentBiosPreflight({
   configPath = process.env.HOSPOSIK_BIOS_CONFIG ||
-    path.resolve(process.cwd(), 'config', 'soc-agent-bios.json'),
-  rootDir = process.cwd(),
+    path.resolve(MODULE_ROOT, 'config', 'soc-agent-bios.json'),
+  rootDir = MODULE_ROOT,
   env = process.env
 } = {}) {
   const errors = [];
@@ -294,7 +297,7 @@ export function runSocAgentBiosPreflight({
   return {
     schema: 'SOC_AGENT_BIOS_PREFLIGHT/1.0',
     status,
-    binary_result: status === 'READY' ? 1 : 0,
+    binary_result: status === 'BLOCKED' ? 0 : 1,
     agent_id: config.agent_id,
     schema_version: config.schema_version,
     config_path: configPath,
