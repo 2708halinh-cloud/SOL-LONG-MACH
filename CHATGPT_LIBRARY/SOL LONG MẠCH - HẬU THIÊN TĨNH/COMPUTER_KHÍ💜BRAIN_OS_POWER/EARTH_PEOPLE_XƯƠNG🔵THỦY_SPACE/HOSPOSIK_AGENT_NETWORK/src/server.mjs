@@ -6,6 +6,7 @@ import {join, resolve, dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {randomBytes, randomUUID, timingSafeEqual} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
+import {hostname} from 'node:os';
 import dnsPacket from 'dns-packet';
 import {createOuterBrain} from './outer-brain.mjs';
 
