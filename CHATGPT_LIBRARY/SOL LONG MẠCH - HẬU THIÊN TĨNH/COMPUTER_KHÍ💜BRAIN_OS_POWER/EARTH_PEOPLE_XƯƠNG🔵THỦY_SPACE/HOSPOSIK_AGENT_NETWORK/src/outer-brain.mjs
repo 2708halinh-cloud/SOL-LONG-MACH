@@ -50,6 +50,7 @@ export function createOuterBrain({
   emit = () => {},
   touch = () => {},
   checkpoint = () => {},
+  assertWriterLease = () => {},
   canCompact = () => true
 }) {
   if (!db) throw new TypeError('DatabaseSync instance is required');
@@ -170,6 +171,7 @@ export function createOuterBrain({
       agent, value.category, value.key, valueJson, value.source_ref,
       sourceType, priority, sensitivity, permissionScope, supersedesId
     ].join('\u001f'));
+    assertWriterLease();
     const result = insertFact.run(
       agent, value.category, value.key, valueJson, value.source_ref,
       sourceType, priority, sensitivity, permissionScope,
@@ -255,6 +257,7 @@ export function createOuterBrain({
     const expiresAt = new Date(Date.now() + ttlMinutes * 60_000).toISOString();
     const consentScope = 'CITY_REGION_COUNTRY_ONLY';
     const dedupeHash = sha256([agent,city,region,country,value.source_ref,expiresAt].join('\u001f'));
+    assertWriterLease();
     const result = insertLocation.run(
       agent, city, region, country, value.source_ref, consentScope,
       createdAt, expiresAt, dedupeHash
@@ -294,6 +297,7 @@ export function createOuterBrain({
     if (!rootStat.isDirectory() || rootStat.isSymbolicLink()) {
       throw new Error('watch_root_must_be_real_directory');
     }
+    assertWriterLease();
     const result = insertWatchRoot.run(path, value.source_ref, isoNow());
     if (result.changes) {
       checkpoint();
@@ -453,6 +457,7 @@ export function createOuterBrain({
       synchronous: 'FULL',
       checked_at: isoNow()
     };
+    assertWriterLease();
     saveMaintenance.run(mode, JSON.stringify(result), isoNow());
     lastMaintenanceAt = Date.now();
     checkpoint();
@@ -490,11 +495,17 @@ export function createOuterBrain({
     const location = getLocation(agent);
     const factsAvailable = profile.facts.length > 0;
     const requestedLocation = value.require_location === true;
+    const sourceRetrieval = value.source_retrieval || {
+      status: 'POINTERS_VERIFIED_FETCH_RECEIPTS_REQUIRED',
+      content_fetched: false,
+      source_readback_verified: false,
+      missing_required_receipts: []
+    };
     const sourceStatus = {
       personalization: factsAvailable ? 'AVAILABLE' : 'NOT_SEEDED',
       local_conversation_summaries: topics.length ? 'AVAILABLE' : 'NOT_IMPORTED',
       account_chat_history: 'NOT_EXPOSED_TO_LOCAL_SERVICE',
-      cloud_archive: 'NOT_CONFIGURED_BY_THIS_RUNTIME',
+      cloud_archive: sourceRetrieval.status,
       local_watchers: activeWatchers.size ? 'ACTIVE' : 'NO_ROOTS_CONFIGURED',
       time: 'AVAILABLE',
       location: location ? 'AVAILABLE' : 'NO_AUTHORIZED_FRESH_LOCATION'
@@ -507,6 +518,7 @@ export function createOuterBrain({
     if (!factsAvailable) missingRequired.push('PERSONALIZATION_NOT_SEEDED');
     if (missingProfileCategories.length) missingRequired.push('PERSONALIZATION_CATEGORIES_MISSING');
     if (!topics.length) missingRequired.push('CONVERSATION_HISTORY_NOT_IMPORTED');
+    if (sourceRetrieval.status !== 'VERIFIED') missingRequired.push('SOURCE_CONTENT_NOT_RETRIEVED');
     if (profile.conflicts.length) missingRequired.push('PROFILE_CONFLICTS_REQUIRE_ARBITRATION');
     if (requestedLocation && !location) missingRequired.push('LOCATION_REQUIRED_BUT_UNAVAILABLE');
     const degraded = missingRequired.length > 0;
@@ -523,6 +535,8 @@ export function createOuterBrain({
       location,
       personalization: profile,
       conversation_topics: topics,
+      personalization_sources: value.personalization_sources || [],
+      source_retrieval: sourceRetrieval,
       sources: sourceStatus,
       runtime: {
         mode: runtimeMode,
@@ -542,6 +556,7 @@ export function createOuterBrain({
       },
       deduplicated: false
     };
+    assertWriterLease();
     saveSession.run(sessionId, agent, snapshot.status, snapshot.generated_at, JSON.stringify(snapshot));
     return snapshot;
   }
