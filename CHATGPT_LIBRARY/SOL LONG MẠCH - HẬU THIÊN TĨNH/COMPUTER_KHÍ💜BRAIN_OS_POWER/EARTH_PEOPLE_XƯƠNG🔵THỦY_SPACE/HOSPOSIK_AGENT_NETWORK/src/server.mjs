@@ -234,7 +234,30 @@ const http=createServer(async(req,res)=>{
   if(!authorize(req))return send(res,401,{error:'unauthorized'});
   if(req.method==='GET'&&url.pathname==='/v1/soc-agent-bios/preflight') {
    if(!requireSocTool('tool.invoke',res)) return;
-   return send(res,200,biosPreflight);
+   const privateFacts=profileSeed.facts.filter(fact=>fact.sensitivity==='private');
+   const publicProfileSeed={
+    ...profileSeed,
+    facts:profileSeed.facts.filter(fact=>fact.sensitivity!=='private'),
+    private_context_present:privateFacts.length>0,
+    private_context_fact_count:privateFacts.length,
+    private_context_content_redacted:true
+   };
+   const sourceEnvelope=biosPreflight.personalization_bios.sources;
+   const privateSources=sourceEnvelope.sources.filter(source=>source.sensitivity==='PRIVATE_CONTEXT_POINTER');
+   const publicSourceEnvelope={
+    ...sourceEnvelope,
+    sources:sourceEnvelope.sources.filter(source=>source.sensitivity!=='PRIVATE_CONTEXT_POINTER'),
+    private_source_count:privateSources.length,
+    private_source_pointers_redacted:true
+   };
+   return send(res,200,{
+    ...biosPreflight,
+    personalization_bios:{
+     ...biosPreflight.personalization_bios,
+     sources:publicSourceEnvelope,
+     profile_seed:publicProfileSeed
+    }
+   });
   }
   if(req.method==='GET'&&url.pathname==='/v1/outer-brain/health') {
    if(!requireSocTool('maintenance.check',res)) return;
