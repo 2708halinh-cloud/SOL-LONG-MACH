@@ -69,7 +69,7 @@ try{
  const bootstrap=await post('/v1/session/bootstrap',{
   agent:'sol',session_id:'integration-bootstrap-0001'
  });
- assert.equal(bootstrap.status,200);
+ assert.equal(bootstrap.status,200,JSON.stringify(bootstrap.data));
  assert.equal(bootstrap.data.status,'DEGRADED');
  assert.ok(bootstrap.data.missing_required.includes('PERSONALIZATION_NOT_SEEDED'));
  assert.equal(bootstrap.data.sources.account_chat_history,'NOT_EXPOSED_TO_LOCAL_SERVICE');
