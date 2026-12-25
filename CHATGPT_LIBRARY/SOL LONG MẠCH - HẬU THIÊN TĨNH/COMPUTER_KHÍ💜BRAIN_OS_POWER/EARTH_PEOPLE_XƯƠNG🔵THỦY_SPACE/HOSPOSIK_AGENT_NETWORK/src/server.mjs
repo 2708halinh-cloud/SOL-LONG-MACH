@@ -59,8 +59,8 @@ if (process.env.HOSPOSIK_DATA_DIR && resolve(process.env.HOSPOSIK_DATA_DIR) !== 
  throw Error('MULTIPLE_STATE_ROOTS_DISABLED: use the 00_GATE state directory only');
 mkdirSync(base, {recursive:true, mode:0o700});
 const tokenPath = resolve(process.env.HOSPOSIK_TOKEN_FILE ?? join(base,'agent.token'));
-if (!existsSync(tokenPath)) writeFileSync(tokenPath,randomBytes(32).toString('hex')+'\n',{mode:0o600,flag:'wx'});
-try {chmodSync(tokenPath,0o600);}catch {}
+if (!publicMode && !existsSync(tokenPath)) writeFileSync(tokenPath,randomBytes(32).toString('hex')+'\n',{mode:0o600,flag:'wx'});
+if (!publicMode) { try {chmodSync(tokenPath,0o600);}catch {} }
 const token = (publicMode ? process.env.HOSPOSIK_TOKEN : readFileSync(tokenPath,'utf8')).trim();
 if (token.length<32) throw Error('A token with at least 32 characters is required');
 const db = new DatabaseSync(join(base,'memory.sqlite'));
