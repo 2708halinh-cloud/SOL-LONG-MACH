@@ -65,6 +65,12 @@ try {
  const privateProfile=brain.getProfile('sol',{includePrivate:true});
  assert.equal(privateProfile.facts.find(f=>f.key==='private-note').value,'private-value');
 
+ db.prepare('INSERT INTO memory(agent,kind,text,meta,created_at,dedupe) VALUES (?,?,?,?,?,?)').run(
+  'sol','conversation_summary','Private conversation detail',
+  JSON.stringify({sensitivity:'private',source_ref:'test:private-chat-summary'}),
+  new Date().toISOString(),'private-summary-1'
+ );
+
  const boot=brain.bootstrap({agent:'sol',session_id:'outer-brain-test-0001'});
  assert.equal(boot.status,'DEGRADED');
  assert.ok(boot.missing_required.includes('PROFILE_CONFLICTS_REQUIRE_ARBITRATION'));
@@ -85,6 +91,15 @@ try {
  const resolvedBoot=brain.bootstrap({agent:'sol',session_id:'outer-brain-test-0003'});
  assert.equal(resolvedBoot.status,'READY');
  assert.equal(resolvedBoot.personalization.conflicts.length,0);
+ const redactedTopic=resolvedBoot.conversation_topics.find(t=>t.kind==='conversation_summary');
+ assert.equal(redactedTopic.text,null);
+ assert.equal(redactedTopic.redacted,true);
+ const privateBoot=brain.bootstrap({
+  agent:'sol',session_id:'outer-brain-test-0004',include_private:true
+ });
+ const visiblePrivateTopic=privateBoot.conversation_topics.find(t=>t.kind==='conversation_summary');
+ assert.equal(visiblePrivateTopic.text,'Private conversation detail');
+ assert.equal(visiblePrivateTopic.redacted,false);
 
  assert.throws(()=>brain.setLocation({
   agent:'sol',city:'Can Tho',country:'Vietnam',
