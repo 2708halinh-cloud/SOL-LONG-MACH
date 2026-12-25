@@ -1,0 +1,209 @@
+#!/usr/bin/env python3
+"""Append-first, single-spool WAL handoff. Committed rows are removed after readback."""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import sqlite3
+import tempfile
+from pathlib import Path
+from typing import Any
+
+
+def canonical(value: Any) -> str:
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+
+
+def digest(value: bytes) -> str:
+    return hashlib.sha256(value).hexdigest()
+
+
+def _load_lines(spool_path: Path) -> list[dict[str, Any]]:
+    if not spool_path.exists():
+        return []
+    if spool_path.is_symlink() or not spool_path.is_file():
+        raise RuntimeError("SPOOL_NOT_REGULAR_FILE")
+    events: list[dict[str, Any]] = []
+    seen: dict[str, str] = {}
+    with spool_path.open("r", encoding="utf-8") as stream:
+        for number, raw in enumerate(stream, start=1):
+            if not raw.strip():
+                continue
+            event = json.loads(raw)
+            event_id = event.get("event_id") if isinstance(event, dict) else None
+            if not isinstance(event_id, str) or not event_id.strip():
+                raise RuntimeError(f"SPOOL_EVENT_ID_MISSING:{number}")
+            payload_hash = digest(canonical(event).encode("utf-8"))
+            prior = seen.get(event_id)
+            if prior is not None:
+                if prior != payload_hash:
+                    raise RuntimeError("SPOOL_EVENT_ID_COLLISION:" + event_id)
+                continue
+            seen[event_id] = payload_hash
+            events.append(event)
+    return events
+
+
+def _db_has_same_event(db: sqlite3.Connection, event_id: str, payload: dict[str, Any]) -> bool:
+    table = db.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND name='memory'"
+    ).fetchone()
+    if not table:
+        return False
+    row = db.execute(
+        "SELECT meta FROM memory WHERE agent=? AND dedupe=?",
+        (str(payload.get("agent", "sol")), event_id)
+    ).fetchone()
+    if row is None:
+        return False
+    try:
+        prior = json.loads(row[0])
+    except Exception:
+        raise RuntimeError("DATABASE_EVENT_META_INVALID:" + event_id)
+    if prior != payload:
+        raise RuntimeError("DATABASE_EVENT_ID_COLLISION:" + event_id)
+    return True
+
+
+def append_event(
+    *, spool_path: Path, event: dict[str, Any], db_path: Path | None = None,
+    max_event_bytes: int = 1_048_576
+) -> dict[str, Any]:
+    if not isinstance(event, dict):
+        raise TypeError("event_must_be_object")
+    event_id = event.get("event_id")
+    if not isinstance(event_id, str) or not event_id.strip():
+        raise ValueError("event_id_required")
+    if not isinstance(event.get("kind"), str) or not event["kind"].strip():
+        raise ValueError("event_kind_required")
+    payload = canonical(event).encode("utf-8")
+    if len(payload) > max_event_bytes:
+        raise ValueError("event_exceeds_spool_limit")
+    event_hash = digest(payload)
+
+    spool_path.parent.mkdir(parents=True, exist_ok=True)
+    if spool_path.exists():
+        for existing in _load_lines(spool_path):
+            if existing["event_id"] == event_id:
+                existing_hash = digest(canonical(existing).encode("utf-8"))
+                if existing_hash != event_hash:
+                    raise RuntimeError("SPOOL_EVENT_ID_COLLISION:" + event_id)
+                return {"status": "DEDUPLICATED_IN_SPOOL", "event_id": event_id, "sha256": event_hash}
+
+    if db_path is not None and db_path.exists():
+        connection = sqlite3.connect(str(db_path))
+        try:
+            if _db_has_same_event(connection, event_id, event):
+                return {"status": "ALREADY_COMMITTED", "event_id": event_id, "sha256": event_hash}
+        finally:
+            connection.close()
+
+    if spool_path.is_symlink():
+        raise RuntimeError("SPOOL_PATH_SYMLINK_BLOCKED")
+    flags = os.O_WRONLY | os.O_CREAT | os.O_APPEND
+    if hasattr(os, "O_BINARY"):
+        flags |= os.O_BINARY
+    fd = os.open(str(spool_path), flags, 0o600)
+    try:
+        line = payload + b"\n"
+        offset = 0
+        while offset < len(line):
+            offset += os.write(fd, line[offset:])
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+    return {"status": "APPENDED_AND_FSYNCED", "event_id": event_id, "sha256": event_hash}
+
+
+def _compact_spool(spool_path: Path, keep: list[dict[str, Any]]) -> None:
+    spool_path.parent.mkdir(parents=True, exist_ok=True)
+    fd, temp_name = tempfile.mkstemp(
+        prefix=".pending-", suffix=".compact.tmp", dir=str(spool_path.parent)
+    )
+    try:
+        with os.fdopen(fd, "wb") as stream:
+            for event in keep:
+                stream.write(canonical(event).encode("utf-8") + b"\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temp_name, spool_path)
+        try:
+            dir_fd = os.open(str(spool_path.parent), os.O_RDONLY)
+            try:
+                os.fsync(dir_fd)
+            finally:
+                os.close(dir_fd)
+        except OSError:
+            pass
+    finally:
+        try:
+            os.unlink(temp_name)
+        except FileNotFoundError:
+            pass
+
+
+def flush_spool(
+    *, spool_path: Path, db_path: Path, agent: str, busy_timeout_ms: int = 5000
+) -> dict[str, Any]:
+    events = _load_lines(spool_path)
+    if not events:
+        return {"status": "NO_PENDING_QUEUE", "queued": 0, "committed": 0}
+    if not db_path.exists() or db_path.is_symlink():
+        return {"status": "PENDING_DATABASE_UNAVAILABLE", "queued": len(events), "committed": 0}
+    connection = sqlite3.connect(str(db_path), timeout=max(0.5, busy_timeout_ms / 1000))
+    acknowledged: set[str] = set()
+    try:
+        connection.execute(f"PRAGMA busy_timeout={int(busy_timeout_ms)}")
+        connection.execute("PRAGMA synchronous=FULL")
+        table = connection.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='memory'"
+        ).fetchone()
+        if not table:
+            return {"status": "PENDING_MEMORY_TABLE_NOT_READY", "queued": len(events), "committed": 0}
+        for event in events:
+            event_id = event["event_id"]
+            row_agent = str(event.get("agent") or agent)
+            if row_agent != agent:
+                raise RuntimeError("SPOOL_AGENT_MISMATCH:" + event_id)
+            meta = canonical(event)
+            text = str(event.get("text") or event.get("kind") or "event")
+            created_at = str(event.get("created_at") or event.get("occurred_at") or "")
+            if not created_at:
+                raise RuntimeError("SPOOL_EVENT_TIMESTAMP_MISSING:" + event_id)
+            connection.execute(
+                "INSERT OR IGNORE INTO memory(agent,kind,text,meta,created_at,dedupe) VALUES(?,?,?,?,?,?)",
+                (agent, str(event["kind"]), text, meta, created_at, event_id)
+            )
+        connection.commit()
+
+        for event in events:
+            event_id = event["event_id"]
+            row = connection.execute(
+                "SELECT meta FROM memory WHERE agent=? AND dedupe=?",
+                (agent, event_id)
+            ).fetchone()
+            if row is None:
+                raise RuntimeError("SPOOL_DB_READBACK_MISSING:" + event_id)
+            try:
+                readback = json.loads(row[0])
+            except Exception as error:
+                raise RuntimeError("SPOOL_DB_READBACK_INVALID:" + event_id) from error
+            if readback != event:
+                raise RuntimeError("SPOOL_DB_READBACK_MISMATCH:" + event_id)
+            acknowledged.add(event_id)
+    except Exception:
+        connection.rollback()
+        raise
+    finally:
+        connection.close()
+
+    remaining = [event for event in events if event["event_id"] not in acknowledged]
+    _compact_spool(spool_path, remaining)
+    return {
+        "status": "PASS" if not remaining else "PARTIAL",
+        "queued": len(events),
+        "committed": len(acknowledged),
+        "remaining": len(remaining),
+        "acknowledged_event_ids": sorted(acknowledged)
+    }
