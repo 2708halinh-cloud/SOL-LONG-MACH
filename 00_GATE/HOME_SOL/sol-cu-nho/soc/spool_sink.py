@@ -260,9 +260,9 @@ def flush_spool(
             connection.execute("BEGIN IMMEDIATE")
             for event in events:
                 event_id = event["event_id"]
-                row_agent = str(event.get("agent") or agent)
-                if row_agent != agent:
-                    raise RuntimeError("SPOOL_AGENT_MISMATCH:" + event_id)
+                row_agent = event.get("agent") or agent
+                if not isinstance(row_agent, str) or not row_agent.strip():
+                    raise RuntimeError("SPOOL_AGENT_MISSING:" + event_id)
                 meta = canonical(event)
                 text = str(event.get("text") or event.get("kind") or "event")
                 created_at = str(event.get("created_at") or event.get("occurred_at") or "")
@@ -276,9 +276,10 @@ def flush_spool(
 
             for event in events:
                 event_id = event["event_id"]
+                row_agent = str(event.get("agent") or agent)
                 row = connection.execute(
                     "SELECT meta FROM memory WHERE agent=? AND dedupe=?",
-                    (agent, event_id)
+                    (row_agent, event_id)
                 ).fetchone()
                 if row is None:
                     raise RuntimeError("SPOOL_DB_READBACK_MISSING:" + event_id)
