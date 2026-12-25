@@ -349,12 +349,8 @@ def _assert_writer_lease(lease_path: Path, owner_pid: int, instance_id: str) -> 
     now = __import__("datetime").datetime.now(expiry.tzinfo)
     if expiry <= now:
         raise RuntimeError("SINGLE_WRITER_LEASE_EXPIRED")
-    try:
-        os.kill(owner_pid, 0)
-    except PermissionError:
-        pass
-    except OSError as error:
-        raise RuntimeError("SINGLE_WRITER_OWNER_PROCESS_NOT_ALIVE") from error
+    if not _pid_alive(owner_pid):
+        raise RuntimeError("SINGLE_WRITER_OWNER_PROCESS_NOT_ALIVE")
     return lease
 
 
