@@ -35,6 +35,32 @@ The response carries:
 
 session_id is idempotent: repeating the same session ID returns the existing snapshot, not a second bootstrap.
 
+### Required-source content receipts
+
+A source pointer or manifest hash is not a source-content fetch. The service does not accept a caller-provided status string such as `VERIFIED`.
+
+A trusted host bridge must fetch each `required_on_boot` carrier from its provider, hash/read it back, and submit:
+
+```json
+{
+  "manifest_id": "HOME_SOURCE_POINTER_INDEX_V2",
+  "source_index_sha256": "<exact BIOS manifest hash>",
+  "receipts": [{
+    "source_ref": "<exact required source_ref>",
+    "provider_revision_or_commit": "<provider revision>",
+    "content_sha256_or_blob_sha": "<40- or 64-character lowercase SHA>",
+    "fetch_timestamp": "<ISO-8601 timestamp>",
+    "readback_result": "MATCH",
+    "consumer_session_id": "<exact session_id>",
+    "signature": "<HMAC-SHA256>"
+  }]
+}
+```
+
+The HMAC covers the canonical JSON object containing the manifest ID/hash and all receipt fields except `signature`. The runtime verifies it with `HOSPOSIK_SOURCE_RECEIPT_HMAC_SECRET` (minimum 32 characters), requires one unique receipt for every required source, and binds each receipt to the exact session ID. A missing key, invalid signature, duplicate, incomplete set, changed manifest or mismatched session keeps bootstrap degraded. Test fixtures in CI validate this contract; they are not provider-fetch evidence.
+
+Every bootstrap also appends one idempotent `session_bootstrap` event through the existing JSONL spool → SQLite WAL path. The event records session ID, status, retrieval state, source references and verified content hashes, not duplicated source bodies. The returned snapshot cursor is read after this event is committed.
+
 ## Profile facts
 
 POST /v1/outer-brain/profile:
