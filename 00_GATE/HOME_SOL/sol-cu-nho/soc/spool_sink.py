@@ -142,7 +142,8 @@ def _db_has_same_event(db: sqlite3.Connection, event_id: str, payload: dict[str,
 
 def append_event(
     *, spool_path: Path, event: dict[str, Any], db_path: Path | None = None,
-    max_event_bytes: int = 1_048_576
+    lease_path: Path | None = None, owner_pid: int | None = None,
+    instance_id: str | None = None, max_event_bytes: int = 1_048_576
 ) -> dict[str, Any]:
     if not isinstance(event, dict):
         raise TypeError("event_must_be_object")
@@ -158,6 +159,10 @@ def append_event(
 
     spool_path.parent.mkdir(parents=True, exist_ok=True)
     with exclusive_spool_lock(spool_path):
+        if lease_path is not None:
+            if owner_pid is None or not instance_id:
+                raise RuntimeError("SINGLE_WRITER_IDENTITY_REQUIRED")
+            _assert_writer_lease(lease_path, owner_pid, instance_id)
         if spool_path.exists():
             for existing in _load_lines(spool_path):
                 if existing["event_id"] == event_id:
@@ -170,6 +175,16 @@ def append_event(
             connection = sqlite3.connect(str(db_path))
             try:
                 if _db_has_same_event(connection, event_id, event):
+                    if spool_path.exists() and not _load_lines(spool_path):
+                        spool_path.unlink()
+                        try:
+                            dir_fd = os.open(str(spool_path.parent), os.O_RDONLY)
+                            try:
+                                os.fsync(dir_fd)
+                            finally:
+                                os.close(dir_fd)
+                        except OSError:
+                            pass
                     return {"status": "ALREADY_COMMITTED", "event_id": event_id, "sha256": event_hash}
             finally:
                 connection.close()
@@ -218,9 +233,15 @@ def _compact_spool(spool_path: Path, keep: list[dict[str, Any]]) -> None:
 
 
 def flush_spool(
-    *, spool_path: Path, db_path: Path, agent: str, busy_timeout_ms: int = 5000
+    *, spool_path: Path, db_path: Path, agent: str, busy_timeout_ms: int = 5000,
+    lease_path: Path | None = None, owner_pid: int | None = None,
+    instance_id: str | None = None
 ) -> dict[str, Any]:
     with exclusive_spool_lock(spool_path):
+        if lease_path is not None:
+            if owner_pid is None or not instance_id:
+                raise RuntimeError("SINGLE_WRITER_IDENTITY_REQUIRED")
+            _assert_writer_lease(lease_path, owner_pid, instance_id)
         events = _load_lines(spool_path)
         if not events:
             return {"status": "NO_PENDING_QUEUE", "queued": 0, "committed": 0}
@@ -332,13 +353,19 @@ def main() -> int:
         append_receipt = append_event(
             spool_path=spool_path,
             event=event,
-            db_path=db_path
+            db_path=db_path,
+            lease_path=Path(args.writer_lease),
+            owner_pid=args.owner_pid,
+            instance_id=args.instance_id
         )
     flush_receipt = flush_spool(
         spool_path=spool_path,
         db_path=db_path,
         agent=args.agent,
-        busy_timeout_ms=args.busy_timeout_ms
+        busy_timeout_ms=args.busy_timeout_ms,
+        lease_path=Path(args.writer_lease),
+        owner_pid=args.owner_pid,
+        instance_id=args.instance_id
     )
     result = {
         "schema": "HOME_SOL_SPOOL_SINK/1.0",
