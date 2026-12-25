@@ -1,0 +1,288 @@
+name: GGDV local executor read-only probe
+
+on:
+  push:
+    branches:
+      - probe/ggdv-rdc-replacement-20261225
+    paths:
+      - .github/workflows/ggdv-local-executor-probe.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ggdv-local-executor-readonly-probe
+  cancel-in-progress: false
+
+jobs:
+  probe-selfhosted-windows:
+    runs-on: [self-hosted, Windows, X64]
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Probe local MCP and verify default-off gates in an isolated temp state directory
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $pluginRoot = Join-Path $PWD 'LOCAL_BRIDGE\runtime\ggdv-sensorimotor-motor-bridge'
+          $python = (Get-Command python -ErrorAction Stop).Source
+          $stateDir = Join-Path $env:RUNNER_TEMP 'ggdv-local-motor-readonly-probe'
+          $receiptPath = Join-Path $PWD 'ggdv-local-executor-readonly-probe.json'
+          New-Item -ItemType Directory -Force -Path $stateDir | Out-Null
+          $scriptPath = Join-Path $env:RUNNER_TEMP 'ggdv-local-executor-readonly-probe.py'
+
+          $script = @'
+          import hashlib, json, os, subprocess, sys, time
+          from pathlib import Path
+
+          plugin_root = Path(sys.argv[1]).resolve()
+          state_root = Path(sys.argv[2]).resolve()
+          receipt_path = Path(sys.argv[3]).resolve()
+          server_dir = plugin_root / "server"
+          server_script = server_dir / "motor_mcp.py"
+          if not server_script.is_file():
+              raise SystemExit("MOTOR_MCP_SOURCE_MISSING")
+
+          def sha256_file(path):
+              h = hashlib.sha256()
+              with path.open("rb") as f:
+                  for chunk in iter(lambda: f.read(1024 * 1024), b""):
+                      h.update(chunk)
+              return h.hexdigest()
+
+          def start_server(state_dir, motor, destructive):
+              env = os.environ.copy()
+              env["GGDV_SENSORIMOTOR_STATE_DIR"] = str(state_dir)
+              env["GGDV_MOTOR_ENABLE"] = "1" if motor else "0"
+              env["GGDV_DESTRUCTIVE_ENABLE"] = "1" if destructive else "0"
+              env["PYTHONUNBUFFERED"] = "1"
+              proc = subprocess.Popen(
+                  [sys.executable, str(server_script)],
+                  cwd=str(server_dir),
+                  env=env,
+                  stdin=subprocess.PIPE,
+                  stdout=subprocess.PIPE,
+                  stderr=subprocess.PIPE,
+                  text=True,
+                  encoding="utf-8",
+                  bufsize=1,
+              )
+              return proc
+
+          def rpc(proc, message):
+              proc.stdin.write(json.dumps(message, ensure_ascii=False, separators=(",", ":")) + "\n")
+              proc.stdin.flush()
+              line = proc.stdout.readline()
+              if not line:
+                  err = proc.stderr.read()
+                  raise RuntimeError("MCP_NO_RESPONSE:" + err[-3000:])
+              response = json.loads(line)
+              if "error" in response:
+                  raise RuntimeError("MCP_RPC_ERROR:" + json.dumps(response["error"], ensure_ascii=False))
+              return response.get("result")
+
+          def tool_call(proc, request_id, name, arguments=None):
+              result = rpc(proc, {
+                  "jsonrpc": "2.0",
+                  "id": request_id,
+                  "method": "tools/call",
+                  "params": {"name": name, "arguments": arguments or {}},
+              })
+              if not result or not result.get("content"):
+                  raise RuntimeError("MCP_TOOL_NO_CONTENT:" + name)
+              return json.loads(result["content"][0]["text"])
+
+          def stop_server(proc):
+              if proc.poll() is None:
+                  proc.terminate()
+                  try:
+                      proc.wait(timeout=5)
+                  except subprocess.TimeoutExpired:
+                      proc.kill()
+                      proc.wait(timeout=5)
+              stderr = proc.stderr.read() if proc.stderr else ""
+              return {"exit_code": proc.returncode, "stderr_tail": stderr[-1000:]}
+
+          receipt = {
+              "schema": "GGDV_LOCAL_EXECUTOR_READONLY_PROBE/1.0",
+              "workflow_run_id": os.getenv("GITHUB_RUN_ID"),
+              "branch": os.getenv("GITHUB_REF_NAME"),
+              "host": {
+                  "computer_name": os.getenv("COMPUTERNAME"),
+                  "platform": sys.platform,
+                  "python_executable": sys.executable,
+                  "python_version": sys.version.split()[0],
+              },
+              "source": {
+                  "plugin_root": str(plugin_root),
+                  "motor_mcp_sha256": sha256_file(server_script),
+                  "runtime_core_sha256": sha256_file(server_dir / "runtime_core.py"),
+                  "agent_registry_sha256": sha256_file(plugin_root / "agents" / "registry.json"),
+              },
+              "checks": {},
+              "mutations_to_user_data": False,
+          }
+
+          # Pass 1: all MOTOR permissions off.
+          state_dir_1 = state_root / "motor-disabled"
+          state_dir_1.mkdir(parents=True, exist_ok=True)
+          proc = start_server(state_dir_1, motor=False, destructive=False)
+          try:
+              init = rpc(proc, {
+                  "jsonrpc": "2.0",
+                  "id": 1,
+                  "method": "initialize",
+                  "params": {
+                      "protocolVersion": "2025-06-18",
+                      "capabilities": {},
+                      "clientInfo": {"name": "ggdv-readonly-probe", "version": "1.0"},
+                  },
+              })
+              rpc(proc, {"jsonrpc": "2.0", "method": "notifications/initialized"})
+              listed = rpc(proc, {"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
+              tool_names = sorted(t["name"] for t in listed.get("tools", []))
+              required = ["motor_status", "powershell_exec", "destructive_preflight", "adb_devices", "journal_record", "io_ingress", "io_egress"]
+              missing = sorted(set(required) - set(tool_names))
+              if missing:
+                  raise RuntimeError("REQUIRED_TOOLS_MISSING:" + ",".join(missing))
+
+              status = tool_call(proc, 3, "motor_status")
+              if status.get("motor_enabled") is not False or status.get("destructive_enabled") is not False:
+                  raise RuntimeError("DEFAULT_OFF_GATE_NOT_OBSERVED")
+
+              ingress = tool_call(proc, 4, "io_ingress", {
+                  "signal": {
+                      "event_id": "RDC_REPLACEMENT_READONLY_PROBE",
+                      "event_type": "USER_CORRECTION_DELTA",
+                      "delta": "PRESERVE_TARGET: replace RDC; continue execution; do not wait for another command.",
+                  }
+              })
+              frame_id = ingress.get("frame_id")
+              if not frame_id:
+                  raise RuntimeError("IO_INGRESS_FRAME_MISSING")
+
+              egress = tool_call(proc, 5, "io_egress", {
+                  "frame_id": frame_id,
+                  "next": ["CONTINUE_REPLACING_RDC"],
+                  "done": [],
+                  "undone": [],
+                  "output_ref": "read-only-probe",
+              })
+              if not egress.get("success", True):
+                  raise RuntimeError("IO_EGRESS_FAILED")
+
+              blocked = tool_call(proc, 6, "powershell_exec", {
+                  "command": "Write-Output GGDV_READONLY_GATE_PROBE",
+                  "timeout_seconds": 5,
+              })
+              blocked_result = blocked.get("result", {})
+              if blocked_result.get("error") != "MOTOR_DISABLED":
+                  raise RuntimeError("MUTATION_GATE_DID_NOT_BLOCK_DEFAULT_OFF:" + json.dumps(blocked, ensure_ascii=False))
+
+              journal = tool_call(proc, 7, "journal_record", {
+                  "domain": "LOCAL_EXECUTOR",
+                  "source": {
+                      "kind": "SELFHOSTED_WINDOWS_RUNNER",
+                      "workflow_run_id": os.getenv("GITHUB_RUN_ID"),
+                      "commit": os.getenv("GITHUB_SHA"),
+                  },
+                  "action": {"kind": "MCP_READONLY_CALLABILITY_PROBE"},
+                  "consequence": {"user_data_mutated": False, "powershell_command_executed": False},
+                  "readback": {
+                      "mcp_initialize": "PASS",
+                      "tools_list": "PASS",
+                      "motor_status": "PASS",
+                      "input_delta_feedback": "PASS",
+                      "default_motor_gate": "BLOCKED_AS_EXPECTED",
+                  },
+                  "cursor": os.getenv("GITHUB_RUN_ID"),
+              })
+              journal_path = state_dir_1 / "journal.jsonl"
+              state_path = state_dir_1 / "state.json"
+              rows = [json.loads(x) for x in journal_path.read_text(encoding="utf-8").splitlines() if x.strip()]
+              state_readback = json.loads(state_path.read_text(encoding="utf-8"))
+              if len(rows) != 1 or state_readback.get("state_n") != 1 or state_readback.get("cursor") != 1:
+                  raise RuntimeError("LOCAL_JOURNAL_READBACK_FAILED")
+              receipt["checks"]["motor_disabled_server"] = {
+                  "mcp_initialize": "PASS",
+                  "tools_list": "PASS",
+                  "required_tools": required,
+                  "motor_status": {
+                      "motor_enabled": status.get("motor_enabled"),
+                      "destructive_enabled": status.get("destructive_enabled"),
+                      "powershell_found": bool(status.get("powershell")),
+                      "wsl_found": bool(status.get("wsl")),
+                      "adb_found": bool(status.get("adb")),
+                      "git_found": bool(status.get("git")),
+                  },
+                  "input_feedback": {
+                      "ingress_success": bool(ingress.get("success")),
+                      "egress_success": bool(egress.get("success", True)),
+                      "frame_id_present": bool(frame_id),
+                  },
+                  "powershell_mutation_gate": blocked_result.get("error"),
+                  "local_temp_journal": {
+                      "rows": len(rows),
+                      "state_n": state_readback.get("state_n"),
+                      "cursor": state_readback.get("cursor"),
+                      "receipt_event_id": rows[0].get("event_id"),
+                      "stdout_sha256": rows[0].get("stdout_sha256"),
+                      "stderr_sha256": rows[0].get("stderr_sha256"),
+                  },
+                  "journal_tool_result": journal.get("result", {}),
+              }
+          finally:
+              receipt["checks"]["motor_disabled_server_process"] = stop_server(proc)
+
+          # Pass 2: MOTOR enabled only in an isolated child process; destructive gate stays OFF.
+          # A destructive command is submitted only to prove it is rejected before execution.
+          state_dir_2 = state_root / "destructive-disabled"
+          state_dir_2.mkdir(parents=True, exist_ok=True)
+          proc2 = start_server(state_dir_2, motor=True, destructive=False)
+          try:
+              rpc(proc2, {
+                  "jsonrpc": "2.0",
+                  "id": 1,
+                  "method": "initialize",
+                  "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "ggdv-gate-test", "version": "1.0"}},
+              })
+              rpc(proc2, {"jsonrpc": "2.0", "method": "notifications/initialized"})
+              status2 = tool_call(proc2, 2, "motor_status")
+              destructive = tool_call(proc2, 3, "powershell_exec", {
+                  "command": "Remove-Item -LiteralPath \"$env:TEMP\\GGDV_PROBE_NEVER_CREATE_20261225.tmp\" -Force -ErrorAction SilentlyContinue",
+                  "timeout_seconds": 5,
+              })
+              destructive_result = destructive.get("result", {})
+              if status2.get("motor_enabled") is not True or status2.get("destructive_enabled") is not False:
+                  raise RuntimeError("SECOND_GATE_ENVIRONMENT_INVALID")
+              if destructive_result.get("error") != "DESTRUCTIVE_MOTOR_DISABLED":
+                  raise RuntimeError("DESTRUCTIVE_GATE_DID_NOT_BLOCK:" + json.dumps(destructive, ensure_ascii=False))
+              receipt["checks"]["destructive_gate"] = {
+                  "motor_enabled_in_isolated_child": status2.get("motor_enabled"),
+                  "destructive_enabled": status2.get("destructive_enabled"),
+                  "result": destructive_result.get("error"),
+                  "command_execution": "NOT_REACHED",
+              }
+          finally:
+              receipt["checks"]["destructive_gate_server_process"] = stop_server(proc2)
+
+          receipt["status"] = "PASS"
+          receipt["finished_utc"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+          receipt_path.parent.mkdir(parents=True, exist_ok=True)
+          receipt_path.write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          print(json.dumps(receipt, ensure_ascii=False, indent=2))
+          '@
+          Set-Content -LiteralPath $scriptPath -Value $script -Encoding UTF8
+
+          & $python $scriptPath $pluginRoot $stateDir $receiptPath
+          if ($LASTEXITCODE -ne 0) { throw "GGDV_READONLY_PROBE_FAILED_EXIT_$LASTEXITCODE" }
+
+      - name: Retain read-only probe receipt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ggdv-local-executor-readonly-probe
+          path: ggdv-local-executor-readonly-probe.json
+          retention-days: 7
+          if-no-files-found: warn
