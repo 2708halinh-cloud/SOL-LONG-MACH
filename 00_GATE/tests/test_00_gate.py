@@ -397,7 +397,8 @@ class SpoolSinkTests(GateRootCase):
 class AuditAndRecoveryTests(GateRootCase):
     def test_audit_gate_adapter_uses_existing_canonical_implementation(self):
         source = audit_gate.source_readback()
-        self.assertTrue(source["canonical_path"].endswith("runtime/ggdv_response_gate.py"))
+        canonical_path = str(source["canonical_path"]).replace("\\", "/")
+        self.assertTrue(canonical_path.endswith("runtime/ggdv_response_gate.py"))
         self.assertEqual(len(source["sha256"]), 64)
         bootstrap = {
             "status": "READY",
