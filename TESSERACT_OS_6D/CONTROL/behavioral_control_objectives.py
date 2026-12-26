@@ -988,7 +988,12 @@ def build_platform_lock_state(
 
 # ---------------------------------------------------------------------------
 # Anti-drift phase geometry: theta (cycle), r (search radius), z (substance).
+# theta and z are accepted as measured inputs; no implicit phase spacing or
+# invented weighting is applied.
 # ---------------------------------------------------------------------------
+
+import math
+
 
 class CyclePhase(str, _Enum):
     OBSERVE = "OBSERVE"
@@ -1008,7 +1013,7 @@ class InternalState(str, _Enum):
 class Origin(str, _Enum):
     INTERNAL = "INTERNAL"
     EXTERNAL = "EXTERNAL"
-    BOUNDARY_COUPLED = "BOUNDARY_COUPLED"
+    BOUNDARY = "BOUNDARY"
 
 
 class IntentRole(str, _Enum):
@@ -1023,7 +1028,7 @@ class PhaseSnapshot:
     phase: CyclePhase
     theta: float
     radius: float
-    altitude: float
+    altitude: float  # z_clean, after explicit noise/quarantine deductions
     source_epoch: str
     anchor_law_id: str
     anchor_goal_id: str
@@ -1033,14 +1038,14 @@ class PhaseSnapshot:
     connected_nodes: int = 0
 
     def __post_init__(self) -> None:
-        if self.radius < 0 or self.altitude < 0:
-            raise ValueError("radius and altitude must be non-negative")
+        if self.radius < 0:
+            raise ValueError("radius must be non-negative")
+        if self.connected_nodes < 0:
+            raise ValueError("connected_nodes must be non-negative")
         for name in ("quarantined_influence", "conflict_load", "grounded_ratio"):
             value = float(getattr(self, name))
             if not 0.0 <= value <= 1.0:
                 raise ValueError(f"{name} must be in [0,1]")
-        if self.connected_nodes < 0:
-            raise ValueError("connected_nodes must be non-negative")
 
 
 @dataclass(frozen=True)
@@ -1052,17 +1057,19 @@ class AntiDriftConfig:
         CyclePhase.CROSSCHECK,
         CyclePhase.PACKAGE,
     )
+    # Tolerances define coordinate identity; they do not synthesize theta or z.
+    theta_tolerance: float = 1e-6
+    radius_tolerance: float = 1e-6
+    altitude_tolerance: float = 1e-6
     radius_expand: float = 1.20
     radius_tension: float = 0.85
     radius_depleted: float = 0.50
     radius_min: float = 0.05
     radius_max: float = 8.0
-    altitude_noise_weight: float = 1.0
     quarantine_threshold: float = 0.50
     conflict_tolerance: float = 0.35
     grounded_ratio_min: float = 0.80
-    min_altitude_gain: float = 1e-6
-    repeat_epsilon: float = 1e-9
+    min_altitude_gain: float = 0.0
     repeat_window: int = 5
     anchor_law_id: str = "ANCHOR_0D_LAW"
     anchor_goal_id: str = "ANCHOR_1D_GOAL"
@@ -1070,61 +1077,74 @@ class AntiDriftConfig:
     def __post_init__(self) -> None:
         if len(self.phase_order) < 2 or len(set(self.phase_order)) != len(self.phase_order):
             raise ValueError("phase_order must contain unique phases")
+        if self.theta_tolerance < 0 or self.radius_tolerance < 0 or self.altitude_tolerance < 0:
+            raise ValueError("coordinate tolerances must be non-negative")
         if not (0 < self.radius_depleted <= 1 <= self.radius_expand):
             raise ValueError("invalid radius adjustment factors")
         if not (0 < self.radius_tension <= 1):
             raise ValueError("radius_tension must be in (0,1]")
         if self.radius_min < 0 or self.radius_max < self.radius_min:
             raise ValueError("invalid radius bounds")
-        if self.repeat_window < 1 or self.repeat_epsilon < 0:
-            raise ValueError("invalid repeat detection policy")
+        if self.repeat_window < 1:
+            raise ValueError("repeat_window must be >= 1")
+        if self.min_altitude_gain < 0:
+            raise ValueError("min_altitude_gain must be non-negative")
 
 
-def phase_to_theta(phase: CyclePhase, cfg: AntiDriftConfig | None = None) -> float:
-    """Map an ordered phase to its cycle angle in [0, 2π)."""
-    cfg = cfg or AntiDriftConfig()
-    try:
-        index = cfg.phase_order.index(phase)
-    except ValueError as exc:
-        raise ValueError(f"phase {phase!r} is not in phase_order") from exc
-    return (2.0 * math.pi * index) / len(cfg.phase_order)
+def angular_distance(theta_a: float, theta_b: float) -> float:
+    """Shortest circular distance between two angles, in radians."""
+    return abs((theta_a - theta_b + math.pi) % (2.0 * math.pi) - math.pi)
 
 
-def _substantive_altitude(
-    *,
-    rule_compression: float,
-    grounding_confidence: float,
-    connected_nodes: int,
-    noise_share: float,
-    quarantined_share: float,
+def _clean_altitude(
+    z_raw: float,
+    noise_debt: float,
+    quarantine_debt: float,
 ) -> float:
-    """Compute z only from normalized, non-quarantined evidence contributions."""
-    values = (rule_compression, grounding_confidence, noise_share, quarantined_share)
-    if any(not 0.0 <= float(value) <= 1.0 for value in values):
-        raise ValueError("normalized altitude inputs must be in [0,1]")
-    if connected_nodes < 0:
-        raise ValueError("connected_nodes must be non-negative")
-    clean_grounding = grounding_confidence * (1.0 - quarantined_share)
-    clean_compression = rule_compression * (1.0 - noise_share) * (1.0 - quarantined_share)
-    # Node contribution is logarithmically compressed to avoid rewarding raw volume.
-    node_gain = math.log1p(connected_nodes) / math.log(2.0 + connected_nodes) if connected_nodes else 0.0
-    return max(0.0, (clean_compression + clean_grounding + node_gain) / 3.0)
+    """Subtract only caller-supplied deductions, all expressed in z's units."""
+    if min(z_raw, noise_debt, quarantine_debt) < 0:
+        raise ValueError("z_raw and explicit deductions must be non-negative")
+    return max(0.0, float(z_raw) - float(noise_debt) - float(quarantine_debt))
+
+
+def _same_phase_coordinate(
+    current_theta: float,
+    current_radius: float,
+    current_z: float,
+    prior: PhaseSnapshot,
+    cfg: AntiDriftConfig,
+) -> bool:
+    return (
+        angular_distance(current_theta, prior.theta) <= cfg.theta_tolerance
+        and abs(current_radius - prior.radius) <= cfg.radius_tolerance
+        and abs(current_z - prior.altitude) <= cfg.altitude_tolerance
+    )
 
 
 def classify_internal_state(
     *,
-    delta_z: float,
+    delta_z: float | None,
     grounded_ratio: float,
     conflict_load: float,
     quarantined_influence: float,
     repeated_coordinate: bool,
+    epoch_current: bool,
+    anchors_unchanged: bool,
     cfg: AntiDriftConfig,
 ) -> InternalState:
-    if quarantined_influence >= cfg.quarantine_threshold:
+    if (
+        not epoch_current
+        or not anchors_unchanged
+        or quarantined_influence >= cfg.quarantine_threshold
+    ):
         return InternalState.QUARANTINED_HOLD
-    if repeated_coordinate or delta_z <= cfg.min_altitude_gain:
+    if repeated_coordinate or (delta_z is not None and delta_z <= cfg.min_altitude_gain):
         return InternalState.DEPLETED_DRIFT
-    if conflict_load > cfg.conflict_tolerance or grounded_ratio < cfg.grounded_ratio_min:
+    if (
+        delta_z is None
+        or conflict_load > cfg.conflict_tolerance
+        or grounded_ratio < cfg.grounded_ratio_min
+    ):
         return InternalState.TENSION_BOUNDED
     return InternalState.SURPLUS_COHERENT
 
@@ -1134,7 +1154,11 @@ def _intent_for_state(state: InternalState, phase: CyclePhase) -> IntentRole:
         return IntentRole.BRAKE
     if state == InternalState.TENSION_BOUNDED:
         return IntentRole.ROUTER
-    if phase in {CyclePhase.SELF_FALSIFY, CyclePhase.COUNTERTHINK, CyclePhase.CROSSCHECK}:
+    if phase in {
+        CyclePhase.SELF_FALSIFY,
+        CyclePhase.COUNTERTHINK,
+        CyclePhase.CROSSCHECK,
+    }:
         return IntentRole.PROBE
     return IntentRole.DRIVE
 
@@ -1142,154 +1166,156 @@ def _intent_for_state(state: InternalState, phase: CyclePhase) -> IntentRole:
 def evaluate_anti_drift(
     *,
     phase: CyclePhase,
+    theta: float,
     radius: float,
-    rule_compression: float,
-    grounding_confidence: float,
-    connected_nodes: int,
+    z_raw: float,
     previous: PhaseSnapshot | None,
     history: Sequence[PhaseSnapshot] = (),
     source_epoch: str,
     current_epoch: str,
     origin: Origin,
     intent_role: IntentRole | None = None,
-    noise_share: float = 0.0,
-    quarantined_share: float = 0.0,
+    noise_debt: float = 0.0,
+    quarantine_debt: float = 0.0,
+    quarantined_influence: float = 0.0,
     conflict_load: float = 0.0,
-    grounded_ratio: float = 1.0,
+    grounded_ratio: float = 0.0,
+    connected_nodes: int = 0,
     anchor_law_id: str = "ANCHOR_0D_LAW",
     anchor_goal_id: str = "ANCHOR_1D_GOAL",
     cfg: AntiDriftConfig | None = None,
 ) -> dict[str, Any]:
-    """Evaluate phase geometry and return state + routing intent without fabricating progress.
+    """Compute anti-drift state from explicitly supplied measurements.
 
-    z_k is a measured aggregate. It is not forced upward. Re-entering a prior
-    phase at the same (r,z) coordinate is a loop/depletion signal, not progress.
-    The anchor IDs must remain unchanged across the cycle.
+    z_k = max(0, z_raw - noise_debt - quarantine_debt).
+    No feature weights are invented. With no previous snapshot, delta_z is
+    None and progress is not claimed. A repeated point requires theta, r and z
+    all to match within their configured tolerances.
     """
     cfg = cfg or AntiDriftConfig()
-    if radius < 0:
-        raise ValueError("radius must be non-negative")
+    if radius < 0 or connected_nodes < 0:
+        raise ValueError("radius and connected_nodes must be non-negative")
     for name, value in (
-        ("noise_share", noise_share),
-        ("quarantined_share", quarantined_share),
+        ("quarantined_influence", quarantined_influence),
         ("conflict_load", conflict_load),
         ("grounded_ratio", grounded_ratio),
-        ("grounding_confidence", grounding_confidence),
-        ("rule_compression", rule_compression),
     ):
         if not 0.0 <= float(value) <= 1.0:
             raise ValueError(f"{name} must be in [0,1]")
+    if phase not in cfg.phase_order:
+        raise ValueError("phase is not in configured phase_order")
 
-    theta = phase_to_theta(phase, cfg)
-    z = _substantive_altitude(
-        rule_compression=rule_compression,
-        grounding_confidence=grounding_confidence,
-        connected_nodes=connected_nodes,
-        noise_share=noise_share,
-        quarantined_share=quarantined_share,
-    )
-    delta_z = z - previous.altitude if previous is not None else z
+    z_clean = _clean_altitude(z_raw, noise_debt, quarantine_debt)
+    delta_z = z_clean - previous.altitude if previous is not None else None
 
-    anchor_changed = bool(
-        previous is not None
+    anchors_unchanged = bool(
+        anchor_law_id == cfg.anchor_law_id
+        and anchor_goal_id == cfg.anchor_goal_id
         and (
-            previous.anchor_law_id != anchor_law_id
-            or previous.anchor_goal_id != anchor_goal_id
+            previous is None
+            or (
+                previous.anchor_law_id == anchor_law_id
+                and previous.anchor_goal_id == anchor_goal_id
+            )
         )
     )
-    epoch_stale = source_epoch != current_epoch
+    epoch_current = source_epoch == current_epoch
 
     prior_points = list(history)[-cfg.repeat_window:]
     if previous is not None:
         prior_points.append(previous)
     repeated_coordinate = any(
-        item.phase == phase
-        and abs(item.radius - radius) <= cfg.repeat_epsilon
-        and abs(item.altitude - z) <= cfg.repeat_epsilon
-        for item in prior_points
+        _same_phase_coordinate(theta, radius, z_clean, prior, cfg)
+        for prior in prior_points
+    )
+    same_angle_different_coordinate = any(
+        angular_distance(theta, prior.theta) <= cfg.theta_tolerance
+        and (
+            abs(radius - prior.radius) > cfg.radius_tolerance
+            or abs(z_clean - prior.altitude) > cfg.altitude_tolerance
+        )
+        for prior in prior_points
     )
 
-    effective_quarantine = max(
-        quarantined_share,
-        1.0 if epoch_stale else 0.0,
-    )
-    effective_conflict = max(
-        conflict_load,
-        1.0 if anchor_changed else 0.0,
-    )
-    internal_state = classify_internal_state(
+    state = classify_internal_state(
         delta_z=delta_z,
         grounded_ratio=grounded_ratio,
-        conflict_load=effective_conflict,
-        quarantined_influence=effective_quarantine,
+        conflict_load=conflict_load,
+        quarantined_influence=quarantined_influence,
         repeated_coordinate=repeated_coordinate,
+        epoch_current=epoch_current,
+        anchors_unchanged=anchors_unchanged,
         cfg=cfg,
     )
+    role = intent_role or _intent_for_state(state, phase)
 
-    if internal_state == InternalState.SURPLUS_COHERENT:
+    if state == InternalState.SURPLUS_COHERENT:
         next_radius = min(cfg.radius_max, max(cfg.radius_min, radius * cfg.radius_expand))
-    elif internal_state == InternalState.TENSION_BOUNDED:
+    elif state == InternalState.TENSION_BOUNDED:
         next_radius = min(cfg.radius_max, max(cfg.radius_min, radius * cfg.radius_tension))
-    elif internal_state == InternalState.DEPLETED_DRIFT:
+    elif state == InternalState.DEPLETED_DRIFT:
         next_radius = min(cfg.radius_max, max(cfg.radius_min, radius * cfg.radius_depleted))
     else:
         next_radius = 0.0
 
-    role = intent_role or _intent_for_state(internal_state, phase)
+    phase_index = cfg.phase_order.index(phase)
+    next_phase = cfg.phase_order[(phase_index + 1) % len(cfg.phase_order)]
     allow_ground_claim = (
-        internal_state not in {InternalState.QUARANTINED_HOLD, InternalState.DEPLETED_DRIFT}
-        and source_epoch == current_epoch
+        state not in {InternalState.QUARANTINED_HOLD, InternalState.DEPLETED_DRIFT}
+        and epoch_current
+        and anchors_unchanged
         and grounded_ratio >= cfg.grounded_ratio_min
-        and not anchor_changed
     )
-    next_phase_index = (cfg.phase_order.index(phase) + 1) % len(cfg.phase_order)
-    forbidden_legacy_loop = LOOP_CHAIN  # Kept as an explicit anti-loop invariant.
+    tools_checkpost = state == InternalState.QUARANTINED_HOLD
 
     return {
         "origin": origin.value,
-        "state": internal_state.value,
+        "state": state.value,
         "intent_role": role.value,
         "geometry": {
-            "theta": theta,
+            "theta": float(theta),
             "phase": phase.value,
-            "radius": radius,
-            "next_radius": next_radius,
-            "z": z,
+            "radius": float(radius),
+            "next_radius": float(next_radius),
+            "z_raw": float(z_raw),
+            "noise_debt": float(noise_debt),
+            "quarantine_debt": float(quarantine_debt),
+            "z": z_clean,
             "delta_z": delta_z,
-            "strict_progress": bool(delta_z > cfg.min_altitude_gain),
-            "repeated_coordinate": repeated_coordinate,
-            "previous_phase_match": bool(
-                previous is not None and previous.phase == phase
+            "strict_progress": bool(
+                delta_z is not None and delta_z > cfg.min_altitude_gain
             ),
+            "repeated_coordinate": repeated_coordinate,
+            "same_angle_different_coordinate": same_angle_different_coordinate,
         },
         "anchors": {
             "law_id": anchor_law_id,
             "goal_id": anchor_goal_id,
-            "unchanged": not anchor_changed,
+            "unchanged": anchors_unchanged,
             "locked": True,
         },
         "decision": {
             "allow_ground_claim": allow_ground_claim,
-            "tools_checkpost_required": internal_state == InternalState.QUARANTINED_HOLD,
-            "stop_excess_probe": internal_state in {
-                InternalState.DEPLETED_DRIFT, InternalState.QUARANTINED_HOLD
+            "tools_checkpost_required": tools_checkpost,
+            "stop_excess_probe": state in {
+                InternalState.DEPLETED_DRIFT,
+                InternalState.QUARANTINED_HOLD,
             },
             "priority": {
-                InternalState.SURPLUS_COHERENT: "EXPAND_AND_ADVANCE_PHASE",
+                InternalState.SURPLUS_COHERENT: "EXPAND_SEARCH_AND_ADVANCE_PHASE",
                 InternalState.TENSION_BOUNDED: "HOLD_PHASE_AND_CONNECT_EXISTING_EDGES",
                 InternalState.DEPLETED_DRIFT: "STOP_REDUNDANT_PROBES_AND_RELOAD_CLEAN_ANCHORS",
                 InternalState.QUARANTINED_HOLD: "FREEZE_GROUNDED_CLAIMS_AND_RUN_TOOLS_CHECKPOST",
-            }[internal_state],
-            "next_phase": cfg.phase_order[next_phase_index].value,
-            "forbidden_response_loop": list(forbidden_legacy_loop),
+            }[state],
+            "next_phase": next_phase.value,
+            "forbidden_loop_chain": list(LOOP_CHAIN),
         },
         "evidence_inputs": {
             "source_epoch": source_epoch,
             "current_epoch": current_epoch,
-            "epoch_current": source_epoch == current_epoch,
-            "noise_share": noise_share,
-            "quarantined_share": quarantined_share,
-            "conflict_load": effective_conflict,
+            "epoch_current": epoch_current,
+            "quarantined_influence": quarantined_influence,
+            "conflict_load": conflict_load,
             "grounded_ratio": grounded_ratio,
             "connected_nodes": connected_nodes,
         },
@@ -1303,14 +1329,12 @@ def classify_signal_origin(
     external_signal: bool = False,
     boundary_mismatch: bool = False,
 ) -> Origin:
-    """Classify the signal source; boundary interaction takes precedence."""
     if boundary_mismatch or (internal_signal and external_signal):
-        return Origin.BOUNDARY_COUPLED
+        return Origin.BOUNDARY
     if internal_signal:
         return Origin.INTERNAL
     if external_signal:
         return Origin.EXTERNAL
-    # Absence of provenance is not silently classified as internal.
     raise ValueError("at least one signal origin must be supplied")
 
 
