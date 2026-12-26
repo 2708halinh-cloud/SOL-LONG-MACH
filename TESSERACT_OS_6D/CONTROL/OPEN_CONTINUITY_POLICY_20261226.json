@@ -87,9 +87,16 @@
   },
   "task_state_contract": {
     "operation_mode": "OPEN",
-    "current_task_status": "ACTIVE=1",
+    "current_task_status": "ACTIVE=TRUE",
     "completion_status": "CLOSED_TASK=1 only after exact-target readback and target-byte SHA-256",
-    "open_must_not_be_emitted_as_task_status": true
+    "open_must_not_be_emitted_as_task_status": true,
+    "current_task_status_correction": {
+      "date": "2026-12-26",
+      "source_type": "CURRENT_USER_DIRECTIVE",
+      "exact_value": "ACTIVE = TRUE",
+      "supersedes_assistant_normalization": "ACTIVE = 1",
+      "rule": "Do not coerce the status to an integer or attribute the integer form to the user."
+    }
   },
   "canonical_agents_action_dimensions": [
     "BLEEDING_WOUND",
