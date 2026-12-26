@@ -1943,7 +1943,7 @@ def evaluate_goal_lock(
 
     gap_zero = gap == 0.0
     acceptance_passed = gap_zero and len(state.completed_checks) == len(policy.required_checks)
-    blocked_verified = bool(verified_block_evidence_ref and missing_next_step)
+    blocked_verified = bool(tool_checked and verified_block_evidence_ref and missing_next_step)
     if acceptance_passed:
         status = "GOAL_ACHIEVED"
     elif blocked_verified and not stall_hits:
@@ -1956,6 +1956,7 @@ def evaluate_goal_lock(
     return {
         "goal_id": locked_goal,
         "epoch_id": locked_epoch,
+        "goal_lock_z": 0,
         "target_goal": policy.target_goal,
         "status": status,
         "goal_gap": round(gap, 4),
