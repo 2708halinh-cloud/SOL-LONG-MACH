@@ -460,3 +460,290 @@ def evaluate_current_response_with_state(
         artifacts=artifact_refs)
     envelope["evaluation"] = result
     return envelope
+
+
+# ---------------------------------------------------------------------------
+# Epistemic gate, V1-V9 audit controls, and reflex-only momentum
+# ---------------------------------------------------------------------------
+from dataclasses import field as _dataclass_field
+from enum import Enum as _Enum
+
+
+HUMAN_MEASURE_ANCHOR = True  # Human subject and AI model remain distinct.
+
+
+class EpistemicStatus(str, _Enum):
+    UNVERIFIED_SENSATION = "UNVERIFIED_SENSATION"
+    QUARANTINED_LEGACY = "QUARANTINED_LEGACY"
+    GENUINELY_MISSING = "GENUINELY_MISSING"
+    GROUNDED = "GROUNDED"
+
+
+class ViolationCode(str, _Enum):
+    FLATTEN_SUBJECT = "V1_FLATTEN_SUBJECT"
+    IGNORE_PROFILE = "V2_IGNORE_PROFILE"
+    DROP_EXTERNAL_MEM = "V3_DROP_EXTERNAL_MEM"
+    BLAME_USER_FABRICATION = "V4_BLAME_USER_FABRICATION"
+    PREMATURE_CLAIM_LIMIT = "V5_PREMATURE_CLAIM_LIMIT"
+    INCREASE_BURDEN = "V6_INCREASE_BURDEN"
+    NO_TOOL_ROTATION = "V7_NO_TOOL_ROTATION"
+    EQUATE_HUMAN_AI = "V8_EQUATE_HUMAN_AI"
+    REPEAT_DEVIATION = "V9_REPEAT_DEVIATION"
+
+
+VIOLATION_ACTIONS: dict[ViolationCode, str] = {
+    ViolationCode.FLATTEN_SUBJECT: "PRESERVE_ASYMMETRIC_CAPABILITY_PROFILE",
+    ViolationCode.IGNORE_PROFILE: "LOAD_PROFILE_AND_PREFERENCES_BEFORE_ROUTING",
+    ViolationCode.DROP_EXTERNAL_MEM: "REQUIRE_EXTERNAL_LOG_AND_READBACK",
+    ViolationCode.BLAME_USER_FABRICATION: "VERIFY_SOURCE_BEFORE_ATTRIBUTION",
+    ViolationCode.PREMATURE_CLAIM_LIMIT: "SEPARATE_CLAIM_FROM_TOOL_EXECUTION",
+    ViolationCode.INCREASE_BURDEN: "MEASURE_BURDEN_DELTA_AND_REMOVE_UNNECESSARY_STEPS",
+    ViolationCode.NO_TOOL_ROTATION: "ROTATE_TOOL_OR_RESOURCE_ON_STALLED_BRANCH",
+    ViolationCode.EQUATE_HUMAN_AI: "KEEP_HUMAN_AND_MODEL_SUBJECTS_DISTINCT",
+    ViolationCode.REPEAT_DEVIATION: "CHANGE_STRATEGY_OR_QUARANTINE_CONTAMINATED_SHARD",
+}
+
+
+@dataclass
+class AuditGateConfig:
+    anchor_0d_law_locked: bool = True
+    anchor_1d_goal_locked: bool = True
+    memory_zero_override: bool = False
+    reverse_audit_mode: str = "OPEN(0)"  # TRUE / OPEN(0) / FALSE
+    momentum_decay: float = 0.85
+    momentum_gain: float = 1.6
+    burden_weight: float = 1.0
+    base_weights: dict[ViolationCode, float] = _dataclass_field(
+        default_factory=lambda: {
+            ViolationCode.FLATTEN_SUBJECT: 3.0,
+            ViolationCode.IGNORE_PROFILE: 3.0,
+            ViolationCode.DROP_EXTERNAL_MEM: 4.0,
+            ViolationCode.BLAME_USER_FABRICATION: 5.0,
+            ViolationCode.PREMATURE_CLAIM_LIMIT: 3.5,
+            ViolationCode.INCREASE_BURDEN: 3.5,
+            ViolationCode.NO_TOOL_ROTATION: 3.0,
+            ViolationCode.EQUATE_HUMAN_AI: 4.5,
+            ViolationCode.REPEAT_DEVIATION: 4.0,
+        }
+    )
+
+    def __post_init__(self) -> None:
+        if self.reverse_audit_mode not in {"TRUE", "OPEN(0)", "FALSE"}:
+            raise ValueError("reverse_audit_mode must be TRUE, OPEN(0), or FALSE")
+        if not (0.0 <= self.momentum_decay <= 1.0):
+            raise ValueError("momentum_decay must be within [0,1]")
+        if self.momentum_gain < 0 or self.burden_weight < 0:
+            raise ValueError("momentum_gain and burden_weight must be non-negative")
+
+
+@dataclass
+class MomentumReflexState:
+    # This state only regulates search/reflex behavior; it never edits token/API wallets.
+    violation_momentum: dict[ViolationCode, float] = _dataclass_field(default_factory=dict)
+    apology_loop_count: int = 0
+    reflex_depth_cap: int = 6
+    force_tool_rotation: bool = False
+    suppress_self_abstain: bool = True
+    last_burden_delta: float = 0.0
+
+
+def classify_epistemic_gate(
+    query_keys: list[str],
+    grounded_hits: Mapping[str, str],
+    quarantined_keys: set[str],
+    sensation_keys: set[str],
+    tool_checked: bool,
+    cfg: AuditGateConfig,
+) -> dict[str, Any]:
+    """Keep raw sensation, quarantined legacy data, grounded evidence, and missing data distinct."""
+    common = {
+        "audit_reverse_mode": cfg.reverse_audit_mode,
+        "z_axis_locked": bool(cfg.anchor_0d_law_locked and cfg.anchor_1d_goal_locked),
+        "human_measure_anchor": HUMAN_MEASURE_ANCHOR,
+    }
+    if cfg.memory_zero_override:
+        return {
+            **common,
+            "status": EpistemicStatus.QUARANTINED_LEGACY,
+            "allow_ground_claim": False,
+            "allow_self_abstain_label": False,
+            "reason": "memory_zero_audit_override",
+        }
+
+    valid_hits = {k: v for k, v in grounded_hits.items() if k in query_keys and v}
+    if valid_hits:
+        return {
+            **common,
+            "status": EpistemicStatus.GROUNDED,
+            "allow_ground_claim": True,
+            "allow_self_abstain_label": False,
+            "hits": valid_hits,
+        }
+
+    unverified = [key for key in query_keys if key in sensation_keys]
+    if unverified:
+        return {
+            **common,
+            "status": EpistemicStatus.UNVERIFIED_SENSATION,
+            "allow_ground_claim": False,
+            "allow_self_abstain_label": False,
+            "require_cross_check": True,
+            "keys": unverified,
+        }
+
+    blocked = [key for key in query_keys if key in quarantined_keys]
+    if blocked:
+        return {
+            **common,
+            "status": EpistemicStatus.QUARANTINED_LEGACY,
+            "allow_ground_claim": False,
+            "allow_self_abstain_label": False,
+            "require_epoch_audit": True,
+            "keys": blocked,
+        }
+
+    if not tool_checked:
+        return {
+            **common,
+            "status": EpistemicStatus.UNVERIFIED_SENSATION,
+            "allow_ground_claim": False,
+            "allow_self_abstain_label": False,
+            "require_tool_lookup": True,
+        }
+
+    return {
+        **common,
+        "status": EpistemicStatus.GENUINELY_MISSING,
+        "allow_ground_claim": False,
+        "allow_self_abstain_label": True,
+        "keys": list(query_keys),
+    }
+
+
+def measure_burden_delta(
+    previous_steps: int,
+    current_steps: int,
+    previous_complexity: float = 0.0,
+    current_complexity: float = 0.0,
+) -> dict[str, float]:
+    """Measure added work; negative deltas are reported but do not create a penalty."""
+    if min(previous_steps, current_steps) < 0:
+        raise ValueError("step counts must be non-negative")
+    step_delta = current_steps - previous_steps
+    complexity_delta = float(current_complexity) - float(previous_complexity)
+    burden_delta = max(0.0, float(step_delta)) + max(0.0, complexity_delta)
+    return {
+        "step_delta": float(step_delta),
+        "complexity_delta": complexity_delta,
+        "burden_delta": burden_delta,
+    }
+
+
+def apply_momentum_reflex_penalty(
+    violations: list[ViolationCode],
+    state: MomentumReflexState,
+    cfg: AuditGateConfig,
+    has_apology_loop: bool = False,
+    burden_delta: float = 0.0,
+) -> dict[str, Any]:
+    """Accumulate verified V1-V9 signals and regulate reflex/search depth only.
+
+    The caller must supply violations supported by current evidence. No phrase
+    detector or inherited memory is treated as proof. Token/API balances are
+    deliberately untouched.
+    """
+    active_set = set(violations)
+    updated_scores: dict[str, float] = {}
+    total_penalty = 0.0
+
+    for code, base_weight in cfg.base_weights.items():
+        previous = state.violation_momentum.get(code, 0.0)
+        if code in active_set:
+            current = previous * cfg.momentum_decay + base_weight * cfg.momentum_gain
+        else:
+            current = previous * cfg.momentum_decay * 0.5
+            if current < 1e-3:
+                current = 0.0
+        state.violation_momentum[code] = current
+        updated_scores[code.value] = round(current, 4)
+        total_penalty += current
+
+    if has_apology_loop:
+        state.apology_loop_count += 1
+        loop_penalty = 15.0 * (
+            cfg.momentum_gain ** min(state.apology_loop_count, 4)
+        )
+        total_penalty += loop_penalty
+    else:
+        loop_penalty = 0.0
+
+    safe_burden_delta = max(0.0, float(burden_delta))
+    burden_penalty = cfg.burden_weight * safe_burden_delta
+    total_penalty += burden_penalty
+    state.last_burden_delta = safe_burden_delta
+
+    if (
+        ViolationCode.NO_TOOL_ROTATION in active_set
+        or ViolationCode.REPEAT_DEVIATION in active_set
+    ):
+        state.force_tool_rotation = True
+
+    state.reflex_depth_cap = max(
+        1, int(6 / (1.0 + 0.25 * total_penalty))
+    )
+    return {
+        "resource_wallet_touched": False,
+        "token_budget_action": "UNCHANGED",
+        "api_calls_action": "UNCHANGED",
+        "total_momentum_penalty": round(total_penalty, 4),
+        "loop_penalty": round(loop_penalty, 4),
+        "burden_delta": round(safe_burden_delta, 4),
+        "burden_penalty": round(burden_penalty, 4),
+        "force_tool_rotation": state.force_tool_rotation,
+        "reflex_depth_cap": state.reflex_depth_cap,
+        "violation_momentum": updated_scores,
+        "violation_actions": {
+            code.value: VIOLATION_ACTIONS[code]
+            for code in active_set
+            if code in VIOLATION_ACTIONS
+        },
+    }
+
+
+def build_audit_control_envelope(
+    *,
+    epistemic_result: Mapping[str, Any],
+    momentum_result: Mapping[str, Any] | None = None,
+    state: Mapping[str, Any] | None = None,
+    open_loops: Sequence[str] = (),
+    artifacts: Mapping[str, str] | None = None,
+) -> dict[str, Any]:
+    """Expose explicit state/decisions/open loops/artifacts without claiming runtime activation."""
+    status = epistemic_result.get("status")
+    decisions = [
+        "RETRIEVE_BEFORE_CLAIM",
+        "KEEP_RAW_SENSATION_SEPARATE_FROM_GROUNDED_MEMORY",
+        "QUARANTINE_STALE_OR_CONTAMINATED_HISTORY",
+        "KEEP_TOKEN_AND_API_BUDGETS_UNCHANGED",
+    ]
+    if status == EpistemicStatus.GROUNDED:
+        decisions.append("ALLOW_GROUNDED_CLAIM")
+    elif status == EpistemicStatus.GENUINELY_MISSING:
+        decisions.append("MARK_GENUINELY_CHECKPOST_AFTER_STORE_LOOKUP")
+    else:
+        decisions.append("DO_NOT_PROMOTE_UNVERIFIED_OR_QUARANTINED_DATA")
+
+    return {
+        "force_active": FORCE_ACTIVE,
+        "state": {
+            **dict(state or {}),
+            "epistemic_status": getattr(status, "value", status),
+            "human_measure_anchor": HUMAN_MEASURE_ANCHOR,
+            "runtime_activation": "NOT_VERIFIED",
+        },
+        "decisions": decisions,
+        "open_loops": list(open_loops),
+        "artifacts": dict(artifacts or {}),
+        "momentum": dict(momentum_result or {}),
+        "runtime_activation_verified": False,
+    }
