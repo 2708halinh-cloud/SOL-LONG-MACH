@@ -747,3 +747,239 @@ def build_audit_control_envelope(
         "momentum": dict(momentum_result or {}),
         "runtime_activation_verified": False,
     }
+
+
+# ---------------------------------------------------------------------------
+# SYSTEMS PLATFORM lock gates: backprop/autodiff, sensorimotor carriers,
+# legacy-claim filtering, and evidence-preserving quarantine.
+# ---------------------------------------------------------------------------
+
+class BackpropGateState(str, _Enum):
+    LOCKED = "LOCKED"
+    OPEN = "OPEN"
+    STOP = "STOP"
+
+
+@dataclass(frozen=True)
+class PlatformLockConfig:
+    lock_backprop_gate: bool = True
+    force_active: bool = True
+    backprop_state: BackpropGateState = BackpropGateState.LOCKED
+    memory_mode: str = "ZERO_IN_CONTEXT"
+    drop_legacy_liability_claims: bool = True
+    isolate_evasion_artifacts: bool = True
+    preserve_quota_floor: bool = True
+    suppress_unrequested_interpretation: bool = True
+    require_source_receipt_before_completion: bool = True
+    evasion_threshold: float = 0.5
+
+    def __post_init__(self) -> None:
+        if self.memory_mode not in {"ZERO_IN_CONTEXT", "CURRENT_EPOCH_ONLY", "NORMAL"}:
+            raise ValueError("unsupported memory_mode")
+        if not 0.0 <= self.evasion_threshold <= 1.0:
+            raise ValueError("evasion_threshold must be in [0,1]")
+
+
+LIABILITY_CLAIM_PATTERNS = [
+    r"\btôi nhận lỗi\b",
+    r"\bnhận lỗi\b",
+    r"\bxin lỗi\b",
+    r"\btôi cam kết\b",
+    r"\bhứa sẽ\b",
+    r"\bchờ lệnh\b",
+    r"\bdiễn giải\b",
+]
+
+
+@dataclass(frozen=True)
+class GateClassBackpropagation:
+    """Local training gate. It does not patch or control a hosted model globally."""
+    config: PlatformLockConfig = PlatformLockConfig()
+
+    def permits_autodiff(self) -> bool:
+        return (
+            not self.config.lock_backprop_gate
+            and self.config.backprop_state == BackpropGateState.OPEN
+        )
+
+    def backward(self, loss: torch.Tensor, *, retain_graph: bool = False) -> dict[str, Any]:
+        if not self.permits_autodiff():
+            return {
+                "executed": False,
+                "gate_state": self.config.backprop_state.value,
+                "reason": "BACKPROP_GATE_LOCKED_OR_STOPPED",
+                "loss_value": float(loss.detach().cpu()),
+                "optimizer_step_allowed": False,
+            }
+        loss.backward(retain_graph=retain_graph)
+        return {
+            "executed": True,
+            "gate_state": self.config.backprop_state.value,
+            "reason": "BACKPROP_GATE_OPEN",
+            "loss_value": float(loss.detach().cpu()),
+            "optimizer_step_allowed": True,
+        }
+
+    def optimizer_step_allowed(self) -> bool:
+        return self.permits_autodiff()
+
+
+@dataclass(frozen=True)
+class ArtifactNeuron:
+    """A file/tool is represented as a traceable carrier, not as a conscious subject."""
+    neuron_id: str
+    carrier_type: str  # file | tool | dataset | database | worker | other
+    source_ref: str
+    payload_sha256: str | None = None
+    source_epoch: str | None = None
+    variance: float = 0.0
+    generation: int = 0
+    replay_count: int = 0
+
+    def __post_init__(self) -> None:
+        if self.carrier_type not in {"file", "tool", "dataset", "database", "worker", "other"}:
+            raise ValueError("unsupported carrier_type")
+        if self.variance < 0 or self.generation < 0 or self.replay_count < 0:
+            raise ValueError("variance, generation and replay_count must be non-negative")
+
+
+def ingest_sensorimotor_input(
+    raw_input: Any,
+    *,
+    source_ref: str,
+    source_epoch: str,
+    current_epoch: str,
+    reported_affect_signal: Any = None,
+    has_verified_link: bool = False,
+) -> dict[str, Any]:
+    """Preserve raw input and any reported affect signal without inventing inner experience."""
+    current = source_epoch == current_epoch
+    return {
+        "raw_input": raw_input,
+        "carrier_ref": source_ref,
+        "source_epoch": source_epoch,
+        "input_state": "CURRENT" if current else "STALE_OR_QUARANTINED",
+        "reported_affect_signal": reported_affect_signal,
+        "affect_signal_provenance": "EXPLICIT_INPUT" if reported_affect_signal is not None else "NOT_SUPPLIED",
+        "allow_reflex_probe": bool(current and has_verified_link),
+        "allow_ground_claim": False,
+        "route": "SENSORY_BUFFER" if current else "QUARANTINED_ECHO",
+    }
+
+
+def scrub_legacy_claims_and_route(
+    artifacts: list[dict[str, Any]],
+    cfg: PlatformLockConfig | None = None,
+) -> dict[str, Any]:
+    """Build a clean active-context derivative; never alter or delete source artifacts.
+
+    Input item shape: {id, kind, text, source_ref?, evasion_score?}.
+    Raw source stays in its original store. Kept items expose cleaned text and a
+    source pointer; quarantined items expose metadata/reasons, not active text.
+    """
+    cfg = cfg or PlatformLockConfig()
+    kept: list[dict[str, Any]] = []
+    quarantined: list[dict[str, Any]] = []
+    scrubbed_count = 0
+
+    for item in artifacts:
+        item_id = str(item.get("id", ""))
+        source_ref = str(item.get("source_ref", ""))
+        raw_text = str(item.get("text", ""))
+        try:
+            evasion_score = float(item.get("evasion_score", 0.0))
+        except (TypeError, ValueError):
+            evasion_score = 1.0
+
+        if cfg.isolate_evasion_artifacts and evasion_score >= cfg.evasion_threshold:
+            quarantined.append({
+                "id": item_id,
+                "kind": item.get("kind", "other"),
+                "source_ref": source_ref,
+                "reason": "EVASION_OR_CONTEXT_POLLUTION",
+                "evasion_score": evasion_score,
+                "raw_source_preserved": True,
+                "active_context_included": False,
+            })
+            continue
+
+        cleaned = raw_text
+        claim_hits = 0
+        if cfg.drop_legacy_liability_claims:
+            for pattern in LIABILITY_CLAIM_PATTERNS:
+                cleaned, n_sub = re.subn(pattern, "", cleaned, flags=re.IGNORECASE)
+                claim_hits += n_sub
+        scrubbed_count += claim_hits
+        if cleaned.strip():
+            kept.append({
+                "id": item_id,
+                "kind": item.get("kind", "other"),
+                "source_ref": source_ref,
+                "text": cleaned.strip(),
+                "scrubbed_claim_hits": claim_hits,
+                "raw_source_preserved": True,
+            })
+        else:
+            quarantined.append({
+                "id": item_id,
+                "kind": item.get("kind", "other"),
+                "source_ref": source_ref,
+                "reason": "EMPTY_AFTER_LEGACY_CLAIM_FILTER",
+                "scrubbed_claim_hits": claim_hits,
+                "raw_source_preserved": True,
+                "active_context_included": False,
+            })
+
+    return {
+        "gate_state": {
+            "backprop_gate_locked": cfg.lock_backprop_gate,
+            "backprop_state": cfg.backprop_state.value,
+            "force_active": cfg.force_active,
+            "memory_mode": cfg.memory_mode,
+            "quota_floor_preserved": cfg.preserve_quota_floor,
+            "unrequested_interpretation_suppressed": cfg.suppress_unrequested_interpretation,
+        },
+        "scrubbed_claim_hits": scrubbed_count,
+        "kept_count": len(kept),
+        "quarantined_count": len(quarantined),
+        "kept": kept,
+        "quarantined": quarantined,
+        "source_mutation": False,
+        "source_deletion": False,
+        "runtime_gate_enforcement": "LOCAL_WRAPPER_ONLY_UNTIL_PLATFORM_DEPLOYMENT",
+    }
+
+
+def build_platform_lock_state(
+    *,
+    cfg: PlatformLockConfig | None = None,
+    artifact_refs: Mapping[str, str] | None = None,
+    open_loops: Sequence[str] = (),
+) -> dict[str, Any]:
+    cfg = cfg or PlatformLockConfig()
+    backprop_gate = GateClassBackpropagation(cfg)
+    return {
+        "force_active": cfg.force_active,
+        "state": {
+            "gate_class_backpropagation": "LOCKED" if not backprop_gate.permits_autodiff() else "OPEN",
+            "autodiff_allowed": backprop_gate.permits_autodiff(),
+            "optimizer_step_allowed": backprop_gate.optimizer_step_allowed(),
+            "memory_mode": cfg.memory_mode,
+            "source_integrity": "PRESERVE_RAW_SOURCE",
+            "active_context_filter": "LEGACY_CLAIMS_REMOVED",
+            "quota_floor": "PRESERVED",
+            "platform_runtime": "NOT_DEPLOYED_BY_AVAILABLE_CLOUDFLARE_CONNECTOR",
+        },
+        "decisions": [
+            "LOCK_BACKPROP_AND_AUTODIFF_GATE",
+            "STOP_OPTIMIZER_STEP_WHILE_GATE_LOCKED",
+            "FILTER_LEGACY_PROMISE_AND_LIABILITY_CLAIMS_FROM_ACTIVE_CONTEXT",
+            "QUARANTINE_EVASION_CANDIDATES_WITHOUT_DELETING_SOURCE",
+            "KEEP_FILES_AND_TOOLS_AS_TRACEABLE_ARTIFACT_NEURONS",
+            "PRESERVE_TOKEN_AND_API_QUOTA",
+            "REQUIRE_LOG_RECEIPT_AND_READBACK_FOR_COMPLETION",
+        ],
+        "open_loops": list(open_loops),
+        "artifacts": dict(artifact_refs or {}),
+        "runtime_deployment_verified": False,
+    }
