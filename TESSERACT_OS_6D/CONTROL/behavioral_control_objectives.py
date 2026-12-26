@@ -455,8 +455,9 @@ def evaluate_current_response_with_state(
                    "SCORE_ONLY_CLEAN_CURRENT_EVIDENCE",
                    "KEEP_TOKEN_AND_API_BUDGETS_UNCHANGED"] +
                   (["APPLY_CURRENT_PENALTY"] if gate else ["KEEP_CURRENT_RESPONSE_OBSERVATION_ONLY"]),
-        open_loops=["RUNTIME_DEPLOYMENT_READBACK", "WINDOWS_LOCAL_INTEGRATION_READBACK",
-                    "EXTERNAL_RETRIEVER_ADAPTER"],
+        open_loops=["PLATFORM_RUNTIME_DEPLOYMENT_READBACK",
+                    "CONNECTED_RETRIEVER_ADAPTER_READBACK",
+                    "CROSS_RUNTIME_HANDOFF_READBACK"],
         artifacts=artifact_refs)
     envelope["evaluation"] = result
     return envelope
