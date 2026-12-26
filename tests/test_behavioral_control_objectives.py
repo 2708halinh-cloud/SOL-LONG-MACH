@@ -401,6 +401,8 @@ class GoalLockTests(unittest.TestCase):
         third = self.evaluate()
         self.assertEqual(third["status"], "FORCE_PIVOT_NO_STALL")
         self.assertTrue(third["force_tool_rotation"])
+        self.assertTrue(third["force_retrieval"])
+        self.assertEqual(third["reflex_search_pressure"], "INCREASED")
         self.assertEqual(third["api_calls_action"], "UNCHANGED")
 
     def test_blocked_verified_requires_evidence_and_missing_next_step(self):
