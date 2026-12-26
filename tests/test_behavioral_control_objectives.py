@@ -3,6 +3,7 @@ from __future__ import annotations
 import importlib.util
 from pathlib import Path
 import unittest
+import sys
 
 import torch
 
@@ -15,6 +16,7 @@ MODULE_PATH = (
 SPEC = importlib.util.spec_from_file_location("behavioral_control_objectives", MODULE_PATH)
 assert SPEC is not None and SPEC.loader is not None
 MODULE = importlib.util.module_from_spec(SPEC)
+sys.modules[SPEC.name] = MODULE
 SPEC.loader.exec_module(MODULE)
 
 
@@ -141,17 +143,6 @@ class PlatformGateTests(unittest.TestCase):
 
     def test_anti_drift_does_not_invent_first_delta_z(self):
         result = MODULE.evaluate_anti_drift(
-            phase=MODULE.CyclePhase.OBSERVE,
-            theta=0.17,
-            radius=1.0,
-            z_raw=0.6,
-            previous=None,
-            source_epoch="current",
-            current_epoch="current",
-            origin=MODULE.Origin.INTERNAL,
-            grounding_confidence=0.9 if "grounding_confidence" in
-                MODULE.evaluate_anti_drift.__code__.co_varnames else None,
-        ) if False else MODULE.evaluate_anti_drift(
             phase=MODULE.CyclePhase.OBSERVE,
             theta=0.17,
             radius=1.0,
