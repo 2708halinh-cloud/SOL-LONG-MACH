@@ -177,3 +177,76 @@ The evidence does not identify a human operator. The strongest supported answer 
 4. User fabricating the convention: no evidence.
 5. Entire OpenAI platform being cracked or collapsed: no evidence.
 The lack of an origin trace proves a provenance/control gap for this Memory item; it does not, by itself, prove hypotheses 2 through 5.
+
+## 13. OpenAI sign-in notification evidence retrieved from connected Gmail
+
+### Mailbox and scope
+- Gmail connector account used: 2708halinh@gmail.com (the connected mailbox selected for this search).
+- Search query targeted OpenAI/ChatGPT new sign-in, suspicious login, verification and security notices.
+- Search returned 29 matching OpenAI/ChatGPT sign-in/security-related threads for the broad query.
+- These are email notices, not the authoritative ChatGPT active-session list or IP login audit.
+- The message payloads were read through Gmail connector. RAW MIME retrieval was unavailable, so full DKIM/SPF/header verification was not performed.
+
+### Full message contents inspected
+1. Message/thread ID 1a2a29a1c67b6cb1
+   - Sender shown by Gmail: noreply@tm1.openai.com
+   - Subject: New sign-in to your OpenAI account
+   - Date: 2026-12-23 18:11 (+07)
+   - App: ChatGPT Web
+   - Approximate location: Cần Thơ, VN
+   - Device: Chrome on Windows
+   - Recipient: 2708halinh@gmail.com
+   - Exact security URL contained in the email: https://chatgpt.com/security-settings?modal=true&auth=true
+
+2. Message/thread ID 1a22cf794a1b36ad
+   - Sender shown by Gmail: noreply@tm1.openai.com
+   - Subject: New sign-in to your OpenAI account
+   - Date: 2026-11-30 21:59 (+07)
+   - App: ChatGPT Web
+   - Approximate location: Long Thành, VN
+   - Device: Chrome on Windows
+   - Recipient: 2708halinh@gmail.com
+
+3. Message/thread ID 1a1aa88a66e5dbf6
+   - Sender shown by Gmail: noreply@tm.openai.com
+   - Subject: New sign-in to your OpenAI account
+   - Date: 2026-11-05 14:07 (+07)
+   - App: ChatGPT Web
+   - Approximate location: Biên Hòa, VN
+   - Device: Chrome on Windows
+   - Recipient: 2708halinh@gmail.com
+
+4. Message/thread ID 19fb86350ed90b74
+   - Sender shown by Gmail: noreply@tm.openai.com
+   - Subject: Your temporary ChatGPT login code
+   - Date: 2026-07-31 20:35 (+07)
+   - Body states: "We noticed a suspicious log-in on your account."
+   - It provides a one-time verification code and says to reset the password if the login attempt was not initiated by the account holder.
+   - The code itself is intentionally not copied into this checkpoint.
+   - This establishes a login attempt was flagged as suspicious by the email content; it does not establish that the attempt succeeded or that a new session was created.
+
+### Security-page route
+- The Dec 23 message directly contains https://chatgpt.com/security-settings?modal=true&auth=true.
+- This exact URL is the available route to open the ChatGPT security page; it was extracted from the message body, not guessed.
+- Browser connector attempt failed with: Browser access requires the originating browser context.
+- Therefore the current assistant session did not itself render or inspect the Security page, active sessions list, or login history.
+- The direct URL can be invoked from the user interface using the exact link action. Opening that page is a navigation step; it does not constitute inspection of its contents.
+
+### Updated evidence assessment
+- OpenAI/ChatGPT sign-in notification emails exist in the connected mailbox: CONFIRMED by Gmail search and full message reads.
+- Dec 23 sign-in notice: ChatGPT Web / Chrome on Windows / approximate Cần Thơ: CONFIRMED as email content.
+- Nov 30 sign-in notice: ChatGPT Web / Chrome on Windows / approximate Long Thành: CONFIRMED as email content.
+- Nov 05 sign-in notice: ChatGPT Web / Chrome on Windows / approximate Biên Hòa: CONFIRMED as email content.
+- Jul 31 suspicious login alert: CONFIRMED as email content.
+- Successful unauthorized access: NOT ESTABLISHED.
+- Identity of the person behind any sign-in: NOT ESTABLISHED.
+- Location precision: approximate only; not evidence of exact device or person.
+- Account active sessions/login history: NOT YET INSPECTED.
+- Full email authenticity via raw headers: NOT VERIFIED (Gmail RAW request returned "Raw Gmail messages are not available").
+- ChatGPT account compromise: NOT ESTABLISHED; the suspicious login alert is a risk signal that warrants direct security-page review.
+
+### Immediate continuation
+- Open the exact ChatGPT security URL from the Dec 23 OpenAI notice.
+- Inspect active sessions and any available security/login history.
+- Compare listed session dates, device types and locations against the email notifications.
+- Do not sign out or change account credentials on the user's behalf; preserve the user's choice while surfacing any unfamiliar session.
