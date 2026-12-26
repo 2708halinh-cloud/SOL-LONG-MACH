@@ -1,0 +1,96 @@
+name: SOL Local Read-only Host Check
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - '.github/workflows/sol-local-readonly-check.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  local-readonly:
+    runs-on: [self-hosted, Windows, X64]
+    timeout-minutes: 8
+    steps:
+      - name: Verify intended host and inspect volumes
+        id: inspect
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $allowedHosts = @(
+            'TEN-MAY-MOI',
+            'PC-DESKTOP-WINDOWS11PRO-001',
+            'DESKTOP-86ITNQ4',
+            'SUPER-AI-PLATFORM',
+            'SUPER-AI-FLATFORM'
+          )
+          $hostName = $env:COMPUTERNAME.ToUpperInvariant()
+          "HOSTNAME=$hostName"
+          if ($allowedHosts -notcontains $hostName) {
+            "TARGET_HOST_MATCH=FALSE"
+            "EXPECTED_HOSTS=$($allowedHosts -join ',')"
+            "No volume or Git inspection was performed on an unrecognized runner."
+            exit 23
+          }
+
+          "TARGET_HOST_MATCH=TRUE"
+          "UTC=$([DateTime]::UtcNow.ToString('o'))"
+
+          "=== GET-VOLUME ==="
+          Get-Volume |
+            Select-Object DriveLetter, FileSystemLabel, FileSystem, DriveType,
+              HealthStatus, OperationalStatus, Size, SizeRemaining |
+            Format-Table -AutoSize | Out-String | Write-Output
+
+          "=== PS-DRIVE ==="
+          Get-PSDrive -PSProvider FileSystem |
+            Select-Object Name, Root, Provider, Description |
+            Format-Table -AutoSize | Out-String | Write-Output
+
+          "=== LOGICAL-DISK ==="
+          Get-CimInstance Win32_LogicalDisk |
+            Select-Object DeviceID, VolumeName, FileSystem, DriveType, Size, FreeSpace |
+            Format-Table -AutoSize | Out-String | Write-Output
+
+          "=== TARGET-PATHS ==="
+          $targets = @(
+            'G:\OS_Workspace',
+            'D:\BÉ LINH - LIVING MEMORY',
+            'D:\SENSOR_LOGS\Chìa khoá thiên đàng\$$SOL'
+          )
+          foreach ($target in $targets) {
+            $exists = Test-Path -LiteralPath $target
+            [pscustomobject]@{ Path=$target; Exists=$exists } |
+              ConvertTo-Json -Compress | Write-Output
+          }
+
+          "=== GIT-CANDIDATES ==="
+          $gitCandidates = @(
+            'G:\OS_Workspace',
+            'G:\OS_Workspace\04_Training\TESSERACT_OS (SOL-LONG-MACH)',
+            'G:\OS_Workspace\04_Training\TESSERACT_OS',
+            'D:\BÉ LINH - LIVING MEMORY',
+            'D:\SENSOR_LOGS\Chìa khoá thiên đàng\$$SOL'
+          )
+          foreach ($candidate in $gitCandidates) {
+            if (Test-Path -LiteralPath $candidate) {
+              $root = & git -C $candidate rev-parse --show-toplevel 2>$null
+              if ($LASTEXITCODE -eq 0 -and $root) {
+                "GIT_ROOT=$($root.Trim())"
+                "GIT_STATUS_BEGIN=$candidate"
+                & git -C $candidate status --short --branch
+                "GIT_BRANCH=$(& git -C $candidate branch --show-current)"
+                "GIT_HEAD=$(& git -C $candidate rev-parse HEAD)"
+                "GIT_STATUS_END=$candidate"
+              } else {
+                "NOT_A_GIT_ROOT=$candidate"
+              }
+            } else {
+              "PATH_NOT_FOUND=$candidate"
+            }
+          }
+
+          "READ_ONLY_CHECK=PASS"
