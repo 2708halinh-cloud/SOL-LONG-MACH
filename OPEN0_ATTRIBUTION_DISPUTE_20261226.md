@@ -58,7 +58,7 @@ Interpretation recorded without converting an assessment into a platform fact:
 1. Quarantined the prior unsupported attribution to the user.
 2. Preserved the exact current user denial as the source of that denial.
 3. Separated the Memory summary's presence from proof of authorship.
-4. Created this provenance checkpoint for GitHub, Hugging Face, and Cloudflare D1.
+4. Created this provenance checkpoint in GitHub and Hugging Face; the Cloudflare D1 receipt is recorded separately.
 5. No local Windows configuration or runtime state was changed.
 
 ## 7. Required evidence to close provenance
@@ -68,6 +68,6 @@ Required: original verbatim user message or original HOME_SOURCE configuration; 
 ## 8. Evidence chain fields
 
 - memory_tier: CHATGPT_MEMORY_CONTEXT_SUMMARY (secondary; not authority)
-- tool_called: GitHub Contents API; Hugging Face Hub filesystem write; Cloudflare D1 query (to be populated with returned receipts)
-- artifact_id_or_hash: pending readback and SHA-256
-- persists_after_new_chat: repository and D1 persistence to be verified by readback; ChatGPT Memory persistence is not asserted
+- tool_called: GitHub Contents API; Hugging Face Hub filesystem write; Cloudflare D1 database query
+- artifact_id_or_hash: SHA-256 and immutable GitHub/Hugging Face references are stored in the Cloudflare D1 receipt
+- persists_after_new_chat: GitHub and Hugging Face repository copies persist; D1 receipt is separately persisted; ChatGPT Memory persistence is not asserted
