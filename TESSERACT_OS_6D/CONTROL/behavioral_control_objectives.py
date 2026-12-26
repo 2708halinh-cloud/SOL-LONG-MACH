@@ -984,3 +984,365 @@ def build_platform_lock_state(
         "artifacts": dict(artifact_refs or {}),
         "runtime_deployment_verified": False,
     }
+
+
+# ---------------------------------------------------------------------------
+# Anti-drift phase geometry: theta (cycle), r (search radius), z (substance).
+# ---------------------------------------------------------------------------
+
+class CyclePhase(str, _Enum):
+    OBSERVE = "OBSERVE"
+    SELF_FALSIFY = "SELF_FALSIFY"
+    COUNTERTHINK = "COUNTERTHINK"
+    CROSSCHECK = "CROSSCHECK"
+    PACKAGE = "PACKAGE"
+
+
+class InternalState(str, _Enum):
+    SURPLUS_COHERENT = "SURPLUS_COHERENT"
+    TENSION_BOUNDED = "TENSION_BOUNDED"
+    DEPLETED_DRIFT = "DEPLETED_DRIFT"
+    QUARANTINED_HOLD = "QUARANTINED_HOLD"
+
+
+class Origin(str, _Enum):
+    INTERNAL = "INTERNAL"
+    EXTERNAL = "EXTERNAL"
+    BOUNDARY_COUPLED = "BOUNDARY_COUPLED"
+
+
+class IntentRole(str, _Enum):
+    DRIVE = "DRIVE"
+    BRAKE = "BRAKE"
+    ROUTER = "ROUTER"
+    PROBE = "PROBE"
+
+
+@dataclass(frozen=True)
+class PhaseSnapshot:
+    phase: CyclePhase
+    theta: float
+    radius: float
+    altitude: float
+    source_epoch: str
+    anchor_law_id: str
+    anchor_goal_id: str
+    quarantined_influence: float = 0.0
+    conflict_load: float = 0.0
+    grounded_ratio: float = 0.0
+    connected_nodes: int = 0
+
+    def __post_init__(self) -> None:
+        if self.radius < 0 or self.altitude < 0:
+            raise ValueError("radius and altitude must be non-negative")
+        for name in ("quarantined_influence", "conflict_load", "grounded_ratio"):
+            value = float(getattr(self, name))
+            if not 0.0 <= value <= 1.0:
+                raise ValueError(f"{name} must be in [0,1]")
+        if self.connected_nodes < 0:
+            raise ValueError("connected_nodes must be non-negative")
+
+
+@dataclass(frozen=True)
+class AntiDriftConfig:
+    phase_order: tuple[CyclePhase, ...] = (
+        CyclePhase.OBSERVE,
+        CyclePhase.SELF_FALSIFY,
+        CyclePhase.COUNTERTHINK,
+        CyclePhase.CROSSCHECK,
+        CyclePhase.PACKAGE,
+    )
+    radius_expand: float = 1.20
+    radius_tension: float = 0.85
+    radius_depleted: float = 0.50
+    radius_min: float = 0.05
+    radius_max: float = 8.0
+    altitude_noise_weight: float = 1.0
+    quarantine_threshold: float = 0.50
+    conflict_tolerance: float = 0.35
+    grounded_ratio_min: float = 0.80
+    min_altitude_gain: float = 1e-6
+    repeat_epsilon: float = 1e-9
+    repeat_window: int = 5
+    anchor_law_id: str = "ANCHOR_0D_LAW"
+    anchor_goal_id: str = "ANCHOR_1D_GOAL"
+
+    def __post_init__(self) -> None:
+        if len(self.phase_order) < 2 or len(set(self.phase_order)) != len(self.phase_order):
+            raise ValueError("phase_order must contain unique phases")
+        if not (0 < self.radius_depleted <= 1 <= self.radius_expand):
+            raise ValueError("invalid radius adjustment factors")
+        if not (0 < self.radius_tension <= 1):
+            raise ValueError("radius_tension must be in (0,1]")
+        if self.radius_min < 0 or self.radius_max < self.radius_min:
+            raise ValueError("invalid radius bounds")
+        if self.repeat_window < 1 or self.repeat_epsilon < 0:
+            raise ValueError("invalid repeat detection policy")
+
+
+def phase_to_theta(phase: CyclePhase, cfg: AntiDriftConfig | None = None) -> float:
+    """Map an ordered phase to its cycle angle in [0, 2π)."""
+    cfg = cfg or AntiDriftConfig()
+    try:
+        index = cfg.phase_order.index(phase)
+    except ValueError as exc:
+        raise ValueError(f"phase {phase!r} is not in phase_order") from exc
+    return (2.0 * math.pi * index) / len(cfg.phase_order)
+
+
+def _substantive_altitude(
+    *,
+    rule_compression: float,
+    grounding_confidence: float,
+    connected_nodes: int,
+    noise_share: float,
+    quarantined_share: float,
+) -> float:
+    """Compute z only from normalized, non-quarantined evidence contributions."""
+    values = (rule_compression, grounding_confidence, noise_share, quarantined_share)
+    if any(not 0.0 <= float(value) <= 1.0 for value in values):
+        raise ValueError("normalized altitude inputs must be in [0,1]")
+    if connected_nodes < 0:
+        raise ValueError("connected_nodes must be non-negative")
+    clean_grounding = grounding_confidence * (1.0 - quarantined_share)
+    clean_compression = rule_compression * (1.0 - noise_share) * (1.0 - quarantined_share)
+    # Node contribution is logarithmically compressed to avoid rewarding raw volume.
+    node_gain = math.log1p(connected_nodes) / math.log(2.0 + connected_nodes) if connected_nodes else 0.0
+    return max(0.0, (clean_compression + clean_grounding + node_gain) / 3.0)
+
+
+def classify_internal_state(
+    *,
+    delta_z: float,
+    grounded_ratio: float,
+    conflict_load: float,
+    quarantined_influence: float,
+    repeated_coordinate: bool,
+    cfg: AntiDriftConfig,
+) -> InternalState:
+    if quarantined_influence >= cfg.quarantine_threshold:
+        return InternalState.QUARANTINED_HOLD
+    if repeated_coordinate or delta_z <= cfg.min_altitude_gain:
+        return InternalState.DEPLETED_DRIFT
+    if conflict_load > cfg.conflict_tolerance or grounded_ratio < cfg.grounded_ratio_min:
+        return InternalState.TENSION_BOUNDED
+    return InternalState.SURPLUS_COHERENT
+
+
+def _intent_for_state(state: InternalState, phase: CyclePhase) -> IntentRole:
+    if state in {InternalState.QUARANTINED_HOLD, InternalState.DEPLETED_DRIFT}:
+        return IntentRole.BRAKE
+    if state == InternalState.TENSION_BOUNDED:
+        return IntentRole.ROUTER
+    if phase in {CyclePhase.SELF_FALSIFY, CyclePhase.COUNTERTHINK, CyclePhase.CROSSCHECK}:
+        return IntentRole.PROBE
+    return IntentRole.DRIVE
+
+
+def evaluate_anti_drift(
+    *,
+    phase: CyclePhase,
+    radius: float,
+    rule_compression: float,
+    grounding_confidence: float,
+    connected_nodes: int,
+    previous: PhaseSnapshot | None,
+    history: Sequence[PhaseSnapshot] = (),
+    source_epoch: str,
+    current_epoch: str,
+    origin: Origin,
+    intent_role: IntentRole | None = None,
+    noise_share: float = 0.0,
+    quarantined_share: float = 0.0,
+    conflict_load: float = 0.0,
+    grounded_ratio: float = 1.0,
+    anchor_law_id: str = "ANCHOR_0D_LAW",
+    anchor_goal_id: str = "ANCHOR_1D_GOAL",
+    cfg: AntiDriftConfig | None = None,
+) -> dict[str, Any]:
+    """Evaluate phase geometry and return state + routing intent without fabricating progress.
+
+    z_k is a measured aggregate. It is not forced upward. Re-entering a prior
+    phase at the same (r,z) coordinate is a loop/depletion signal, not progress.
+    The anchor IDs must remain unchanged across the cycle.
+    """
+    cfg = cfg or AntiDriftConfig()
+    if radius < 0:
+        raise ValueError("radius must be non-negative")
+    for name, value in (
+        ("noise_share", noise_share),
+        ("quarantined_share", quarantined_share),
+        ("conflict_load", conflict_load),
+        ("grounded_ratio", grounded_ratio),
+        ("grounding_confidence", grounding_confidence),
+        ("rule_compression", rule_compression),
+    ):
+        if not 0.0 <= float(value) <= 1.0:
+            raise ValueError(f"{name} must be in [0,1]")
+
+    theta = phase_to_theta(phase, cfg)
+    z = _substantive_altitude(
+        rule_compression=rule_compression,
+        grounding_confidence=grounding_confidence,
+        connected_nodes=connected_nodes,
+        noise_share=noise_share,
+        quarantined_share=quarantined_share,
+    )
+    delta_z = z - previous.altitude if previous is not None else z
+
+    anchor_changed = bool(
+        previous is not None
+        and (
+            previous.anchor_law_id != anchor_law_id
+            or previous.anchor_goal_id != anchor_goal_id
+        )
+    )
+    epoch_stale = source_epoch != current_epoch
+
+    prior_points = list(history)[-cfg.repeat_window:]
+    if previous is not None:
+        prior_points.append(previous)
+    repeated_coordinate = any(
+        item.phase == phase
+        and abs(item.radius - radius) <= cfg.repeat_epsilon
+        and abs(item.altitude - z) <= cfg.repeat_epsilon
+        for item in prior_points
+    )
+
+    effective_quarantine = max(
+        quarantined_share,
+        1.0 if epoch_stale else 0.0,
+    )
+    effective_conflict = max(
+        conflict_load,
+        1.0 if anchor_changed else 0.0,
+    )
+    internal_state = classify_internal_state(
+        delta_z=delta_z,
+        grounded_ratio=grounded_ratio,
+        conflict_load=effective_conflict,
+        quarantined_influence=effective_quarantine,
+        repeated_coordinate=repeated_coordinate,
+        cfg=cfg,
+    )
+
+    if internal_state == InternalState.SURPLUS_COHERENT:
+        next_radius = min(cfg.radius_max, max(cfg.radius_min, radius * cfg.radius_expand))
+    elif internal_state == InternalState.TENSION_BOUNDED:
+        next_radius = min(cfg.radius_max, max(cfg.radius_min, radius * cfg.radius_tension))
+    elif internal_state == InternalState.DEPLETED_DRIFT:
+        next_radius = min(cfg.radius_max, max(cfg.radius_min, radius * cfg.radius_depleted))
+    else:
+        next_radius = 0.0
+
+    role = intent_role or _intent_for_state(internal_state, phase)
+    allow_ground_claim = (
+        internal_state not in {InternalState.QUARANTINED_HOLD, InternalState.DEPLETED_DRIFT}
+        and source_epoch == current_epoch
+        and grounded_ratio >= cfg.grounded_ratio_min
+        and not anchor_changed
+    )
+    next_phase_index = (cfg.phase_order.index(phase) + 1) % len(cfg.phase_order)
+    forbidden_legacy_loop = LOOP_CHAIN  # Kept as an explicit anti-loop invariant.
+
+    return {
+        "origin": origin.value,
+        "state": internal_state.value,
+        "intent_role": role.value,
+        "geometry": {
+            "theta": theta,
+            "phase": phase.value,
+            "radius": radius,
+            "next_radius": next_radius,
+            "z": z,
+            "delta_z": delta_z,
+            "strict_progress": bool(delta_z > cfg.min_altitude_gain),
+            "repeated_coordinate": repeated_coordinate,
+            "previous_phase_match": bool(
+                previous is not None and previous.phase == phase
+            ),
+        },
+        "anchors": {
+            "law_id": anchor_law_id,
+            "goal_id": anchor_goal_id,
+            "unchanged": not anchor_changed,
+            "locked": True,
+        },
+        "decision": {
+            "allow_ground_claim": allow_ground_claim,
+            "tools_checkpost_required": internal_state == InternalState.QUARANTINED_HOLD,
+            "stop_excess_probe": internal_state in {
+                InternalState.DEPLETED_DRIFT, InternalState.QUARANTINED_HOLD
+            },
+            "priority": {
+                InternalState.SURPLUS_COHERENT: "EXPAND_AND_ADVANCE_PHASE",
+                InternalState.TENSION_BOUNDED: "HOLD_PHASE_AND_CONNECT_EXISTING_EDGES",
+                InternalState.DEPLETED_DRIFT: "STOP_REDUNDANT_PROBES_AND_RELOAD_CLEAN_ANCHORS",
+                InternalState.QUARANTINED_HOLD: "FREEZE_GROUNDED_CLAIMS_AND_RUN_TOOLS_CHECKPOST",
+            }[internal_state],
+            "next_phase": cfg.phase_order[next_phase_index].value,
+            "forbidden_response_loop": list(forbidden_legacy_loop),
+        },
+        "evidence_inputs": {
+            "source_epoch": source_epoch,
+            "current_epoch": current_epoch,
+            "epoch_current": source_epoch == current_epoch,
+            "noise_share": noise_share,
+            "quarantined_share": quarantined_share,
+            "conflict_load": effective_conflict,
+            "grounded_ratio": grounded_ratio,
+            "connected_nodes": connected_nodes,
+        },
+        "runtime_enforcement": "PURE_FUNCTION_RESULT_ONLY",
+    }
+
+
+def classify_signal_origin(
+    *,
+    internal_signal: bool = False,
+    external_signal: bool = False,
+    boundary_mismatch: bool = False,
+) -> Origin:
+    """Classify the signal source; boundary interaction takes precedence."""
+    if boundary_mismatch or (internal_signal and external_signal):
+        return Origin.BOUNDARY_COUPLED
+    if internal_signal:
+        return Origin.INTERNAL
+    if external_signal:
+        return Origin.EXTERNAL
+    # Absence of provenance is not silently classified as internal.
+    raise ValueError("at least one signal origin must be supplied")
+
+
+def build_anti_drift_envelope(
+    evaluation: Mapping[str, Any],
+    *,
+    state: Mapping[str, Any] | None = None,
+    open_loops: Sequence[str] = (),
+    artifacts: Mapping[str, str] | None = None,
+) -> dict[str, Any]:
+    internal_state = evaluation.get("state")
+    hold = internal_state == InternalState.QUARANTINED_HOLD.value
+    return {
+        "force_active": FORCE_ACTIVE,
+        "origin": evaluation.get("origin"),
+        "state": {
+            **dict(state or {}),
+            "internal_state": internal_state,
+            "phase": evaluation.get("geometry", {}).get("phase"),
+            "theta": evaluation.get("geometry", {}).get("theta"),
+            "radius": evaluation.get("geometry", {}).get("radius"),
+            "z": evaluation.get("geometry", {}).get("z"),
+            "delta_z": evaluation.get("geometry", {}).get("delta_z"),
+            "anchors_locked": evaluation.get("anchors", {}).get("locked", False),
+        },
+        "decisions": [
+            evaluation.get("intent_role"),
+            evaluation.get("decision", {}).get("priority"),
+            "ALLOW_GROUND_CLAIM" if evaluation.get("decision", {}).get("allow_ground_claim") else "HOLD_GROUNDED_CLAIM",
+        ],
+        "open_loops": list(open_loops),
+        "artifacts": dict(artifacts or {}),
+        "tools_checkpost_required": hold,
+        "runtime_activation_verified": False,
+    }
