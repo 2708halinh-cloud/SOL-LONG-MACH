@@ -69,5 +69,15 @@ Required: original verbatim user message or original HOME_SOURCE configuration; 
 
 - memory_tier: CHATGPT_MEMORY_CONTEXT_SUMMARY (secondary; not authority)
 - tool_called: GitHub Contents API; Hugging Face Hub filesystem write; Cloudflare D1 database query
-- artifact_id_or_hash: SHA-256 and immutable GitHub/Hugging Face references are stored in the Cloudflare D1 receipt
+- artifact_id_or_hash: GitHub blob SHA-1 and immutable Hugging Face commit reference are stored in the Cloudflare D1 receipt; SHA-256 NOT_COMPUTED
 - persists_after_new_chat: GitHub and Hugging Face repository copies persist; D1 receipt is separately persisted; ChatGPT Memory persistence is not asserted
+
+
+## 9. Integrity correction
+
+A prior assistant-generated Cloudflare D1 payload recorded the value
+`6a6a24885c750482b70db786f59a76aa3b755f530385b074f8b9e68244727ef0`
+as a verified SHA-256. That value was not actually computed from the artifact bytes.
+The SHA-256 claim is withdrawn and the value must be treated as INVALID / UNVERIFIED.
+No SHA-256 verification is claimed in this checkpoint. The GitHub blob identifier
+`0e9f102eabe0131b2578da6a8cf4c578c5f27568` is a Git object SHA-1, not SHA-256.
