@@ -174,5 +174,156 @@ class PlatformGateTests(unittest.TestCase):
         self.assertTrue(result["decision"]["tools_checkpost_required"])
 
 
+
+
+class MappingContractTests(unittest.TestCase):
+    def test_bijection_has_exact_inverse_round_trip(self):
+        result = MODULE.validate_mapping_contract(
+            ["source-a", "source-b"],
+            ["target-1", "target-2"],
+            [("source-a", "target-1"), ("source-b", "target-2")],
+        )
+        self.assertTrue(result["is_function"])
+        self.assertTrue(result["injective"])
+        self.assertTrue(result["surjective"])
+        self.assertTrue(result["bijective"])
+        self.assertTrue(result["bootstrap_round_trip_allowed"])
+        self.assertEqual(
+            result["inverse_map"],
+            {"target-1": "source-a", "target-2": "source-b"},
+        )
+
+    def test_target_collision_breaks_injection_and_surjection(self):
+        result = MODULE.validate_mapping_contract(
+            ["source-a", "source-b"],
+            ["target-1", "target-2"],
+            [("source-a", "target-1"), ("source-b", "target-1")],
+        )
+        self.assertTrue(result["is_function"])
+        self.assertFalse(result["injective"])
+        self.assertFalse(result["surjective"])
+        self.assertFalse(result["bijective"])
+        self.assertIsNone(result["inverse_map"])
+        self.assertIn("target-1", result["target_collisions"])
+        self.assertEqual(result["uncovered_targets"], ["target-2"])
+
+    def test_missing_source_mapping_is_not_a_total_function(self):
+        result = MODULE.validate_mapping_contract(
+            ["source-a", "source-b"],
+            ["target-1"],
+            [("source-a", "target-1")],
+        )
+        self.assertFalse(result["is_function"])
+        self.assertEqual(result["unmapped_sources"], ["source-b"])
+        self.assertFalse(result["bootstrap_round_trip_allowed"])
+
+
+class HomeAndToolMeshTests(unittest.TestCase):
+    def test_home_aliases_resolve_without_equating_model_or_tool(self):
+        anchor = MODULE.HomeAgentAnchor(
+            home_id="HOME<SOL>",
+            agent_name="SOL",
+            aliases=("SOL-CU-NHO", "SOL-LONG-MACH"),
+        )
+        resolved = MODULE.resolve_home_agent_identity("SOL-CU-NHO", anchor)
+        external = MODULE.resolve_home_agent_identity("GPT-6", anchor)
+        self.assertTrue(resolved["resolved"])
+        self.assertEqual(resolved["canonical_home_id"], "HOME<SOL>")
+        self.assertFalse(resolved["tool_or_model_equated_to_agent"])
+        self.assertFalse(external["resolved"])
+
+    def test_unified_tool_mesh_preserves_each_domain_and_provenance(self):
+        result = MODULE.build_all_in_one_tool_mesh([
+            MODULE.ToolCapability(
+                "user-input", MODULE.ToolDomain.USER, "capture",
+                "executor:user", "source:user-log",
+            ),
+            MODULE.ToolCapability(
+                "model-runtime", MODULE.ToolDomain.AI, "infer",
+                "executor:model", "source:model-manifest",
+            ),
+            MODULE.ToolCapability(
+                "device-sensor", MODULE.ToolDomain.HARDWARE, "sense",
+                "executor:device", "source:device-log",
+            ),
+        ])
+        self.assertEqual(result["tool_count"], 3)
+        self.assertEqual(
+            [item["domain"] for item in result["capabilities"]],
+            ["USER", "AI", "HARDWARE"],
+        )
+        self.assertEqual(
+            [item["provenance_ref"] for item in result["capabilities"]],
+            ["source:user-log", "source:model-manifest", "source:device-log"],
+        )
+        self.assertFalse(result["runtime_unified"])
+
+    def test_duplicate_tool_ids_are_rejected(self):
+        item = MODULE.ToolCapability(
+            "duplicate", MODULE.ToolDomain.AI, "infer",
+            "executor:model", "source:model-manifest",
+        )
+        with self.assertRaises(ValueError):
+            MODULE.build_all_in_one_tool_mesh([item, item])
+
+
+class AntiDriftPhaseTransitionTests(unittest.TestCase):
+    def test_surplus_coherent_advances_one_phase(self):
+        previous = MODULE.PhaseSnapshot(
+            phase=MODULE.CyclePhase.OBSERVE,
+            theta=0.17,
+            radius=1.0,
+            altitude=0.4,
+            source_epoch="current",
+            anchor_law_id="ANCHOR_0D_LAW",
+            anchor_goal_id="ANCHOR_1D_GOAL",
+            grounded_ratio=0.9,
+        )
+        result = MODULE.evaluate_anti_drift(
+            phase=MODULE.CyclePhase.OBSERVE,
+            theta=0.17,
+            radius=1.0,
+            z_raw=0.8,
+            previous=previous,
+            source_epoch="current",
+            current_epoch="current",
+            origin=MODULE.Origin.INTERNAL,
+            grounded_ratio=0.95,
+            conflict_load=0.1,
+        )
+        self.assertEqual(result["state"], "SURPLUS_COHERENT")
+        self.assertEqual(result["decision"]["next_phase"], "SELF_FALSIFY")
+
+    def test_tension_bounded_holds_current_phase(self):
+        result = MODULE.evaluate_anti_drift(
+            phase=MODULE.CyclePhase.CROSSCHECK,
+            theta=0.17,
+            radius=1.0,
+            z_raw=0.8,
+            previous=None,
+            source_epoch="current",
+            current_epoch="current",
+            origin=MODULE.Origin.INTERNAL,
+            grounded_ratio=0.9,
+        )
+        self.assertEqual(result["state"], "TENSION_BOUNDED")
+        self.assertEqual(result["decision"]["next_phase"], "CROSSCHECK")
+
+    def test_quarantined_hold_does_not_advance_phase(self):
+        result = MODULE.evaluate_anti_drift(
+            phase=MODULE.CyclePhase.PACKAGE,
+            theta=0.17,
+            radius=1.0,
+            z_raw=0.8,
+            previous=None,
+            source_epoch="legacy",
+            current_epoch="current",
+            origin=MODULE.Origin.EXTERNAL,
+            grounded_ratio=1.0,
+        )
+        self.assertEqual(result["state"], "QUARANTINED_HOLD")
+        self.assertEqual(result["decision"]["next_phase"], "PACKAGE")
+
+
 if __name__ == "__main__":
     unittest.main()
