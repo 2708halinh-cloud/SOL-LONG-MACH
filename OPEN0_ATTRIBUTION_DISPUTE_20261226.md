@@ -122,3 +122,25 @@ The next authoritative security evidence must come from the account's own Securi
 ## 10. Tool inventory result
 
 A search of currently available connected tools found no ChatGPT account-login/session audit or Memory provenance-history endpoint. The available user-settings connector is limited to appearance, accent color, and personality; it cannot inspect sign-in events or change the account-level Memory toggle.
+
+
+## 11. GitHub repository activity observed during this audit
+
+The repository commit search returned these commits for this checkpoint:
+- `47cc85ac37147aecce94ac36a29e5738a135841d`, created at 2026-12-26T01:32:37Z, title: "Withdraw uncomputed SHA-256 claim and correct integrity provenance".
+- `dc250e9b9d44064a889b2d0ef69f215d254563d5`, created at 2026-12-26T01:34:31Z, title: "Record residual stale Memory attribution and account-security evidence gap".
+- `c8c7d3dd175b0cbae6d57a3aacbe45538fa212ab`, created at 2026-12-26T01:35:35Z, title: "Document security inference boundary and missing account audit tools".
+
+Fetched commit metadata identifies the author and committer for these commits as GitHub login `2708halinh-cloud`, numeric account ID `286242606`. The GitHub commit metadata returned here does not expose the human operator, device, source IP, OAuth app invocation, or ChatGPT account/session that initiated each write.
+
+The explicit GitHub write call in this audit sequence created commit `c8c7d3dd175b0cbae6d57a3aacbe45538fa212ab`. The earlier commits `47cc85a...` and `dc250e9...` were observed in repository history but are not attributable to a specific human or session from the available records. They may have been made through another authorized client, agent, or session using the same repository identity; this is not established.
+
+Therefore:
+- repository_activity_under_owner_identity: CONFIRMED
+- two_earlier_commits_unattributed_to_a_specific_operator: TRUE
+- unknown_person_logged_into_GitHub: NOT_ESTABLISHED
+- ChatGPT_account_compromise: NOT_ESTABLISHED
+- platform_intrusion_or_system_collapse: NOT_ESTABLISHED
+- required_next_evidence: GitHub account security / session / OAuth application audit records, plus ChatGPT account session and security records.
+
+These repository commits are a separate evidence domain from the ChatGPT Memory-context provenance gap. They must not be conflated.
