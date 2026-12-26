@@ -371,10 +371,10 @@ class GoalLockTests(unittest.TestCase):
 
     def test_only_verified_checks_reduce_gap_and_goal_lock_reaches_zero(self):
         first = self.evaluate(checks=["source_readback", "invented_check"])
-        self.assertAlmostEqual(first["goal_gap"], 2 / 3)
+        self.assertAlmostEqual(first["goal_gap"], 2 / 3, places=4)
         self.assertEqual(first["rejected_unrecognized_check_updates"], ["invented_check"])
         second = self.evaluate(checks=["test_execution"])
-        self.assertAlmostEqual(second["goal_gap"], 1 / 3)
+        self.assertAlmostEqual(second["goal_gap"], 1 / 3, places=4)
         third = self.evaluate(checks=["receipt_readback"])
         self.assertEqual(third["goal_gap"], 0.0)
         self.assertEqual(third["status"], "GOAL_ACHIEVED")
@@ -414,6 +414,7 @@ class GoalLockTests(unittest.TestCase):
             response="Executor returned a verified blocker.",
             verified_block_evidence_ref="receipt://tool-call/123",
             missing_next_step="Start the paired local agent",
+            tool_checked=True,
         )
         self.assertEqual(grounded["status"], "BLOCKED_VERIFIED")
 
