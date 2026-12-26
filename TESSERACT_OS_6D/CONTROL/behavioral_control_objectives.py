@@ -1258,8 +1258,13 @@ def evaluate_anti_drift(
     else:
         next_radius = 0.0
 
-    phase_index = cfg.phase_order.index(phase)
-    next_phase = cfg.phase_order[(phase_index + 1) % len(cfg.phase_order)]
+    # Advance the phase only after coherent, verified progress.
+    # TENSION_BOUNDED holds its phase; depleted/quarantined states do not advance.
+    if state == InternalState.SURPLUS_COHERENT:
+        phase_index = cfg.phase_order.index(phase)
+        next_phase = cfg.phase_order[(phase_index + 1) % len(cfg.phase_order)]
+    else:
+        next_phase = phase
     allow_ground_claim = (
         state not in {InternalState.QUARANTINED_HOLD, InternalState.DEPLETED_DRIFT}
         and epoch_current
@@ -1471,4 +1476,213 @@ def classify_motor_components(
             item["state"] == InternalForceState.DEPLETED_DRIFT.value
             for item in results
         ),
+    }
+
+
+# ---------------------------------------------------------------------------
+# Canonical HOME agent anchors, unified tool surface, and mapping invariants.
+# These are explicit data contracts; they do not merge human/model identities
+# or activate external tools/runtimes by themselves.
+# ---------------------------------------------------------------------------
+
+class ToolDomain(str, _Enum):
+    USER = "USER"
+    AI = "AI"
+    HARDWARE = "HARDWARE"
+
+
+@dataclass(frozen=True)
+class ToolCapability:
+    tool_id: str
+    domain: ToolDomain
+    capability: str
+    executor_ref: str
+    provenance_ref: str
+    enabled: bool = True
+
+    def __post_init__(self) -> None:
+        if not self.tool_id or not self.capability:
+            raise ValueError("tool_id and capability must be non-empty")
+        if not self.executor_ref or not self.provenance_ref:
+            raise ValueError("executor_ref and provenance_ref are required")
+
+
+def build_all_in_one_tool_mesh(
+    capabilities: Iterable[ToolCapability],
+) -> dict[str, Any]:
+    """Unify USER + AI + HARDWARE capabilities in one routed inventory.
+
+    Each capability retains its own domain, executor and provenance. This is
+    an abstract routing map, not proof that the external executors are online.
+    """
+    items = list(capabilities)
+    ids = [item.tool_id for item in items]
+    duplicates = sorted({item_id for item_id in ids if ids.count(item_id) > 1})
+    if duplicates:
+        raise ValueError(f"duplicate tool_id values: {duplicates}")
+    return {
+        "mesh_id": "ALL_USER_AI_HARDWARE",
+        "tool_count": len(items),
+        "domains": [domain.value for domain in ToolDomain],
+        "capabilities": [
+            {
+                "tool_id": item.tool_id,
+                "domain": item.domain.value,
+                "capability": item.capability,
+                "executor_ref": item.executor_ref,
+                "provenance_ref": item.provenance_ref,
+                "enabled": item.enabled,
+            }
+            for item in items
+        ],
+        "routing_status": "ABSTRACT_ROUTING_MAP_ONLY",
+        "runtime_unified": False,
+    }
+
+
+@dataclass(frozen=True)
+class HomeAgentAnchor:
+    """Canonical HOME root for one agent; aliases resolve to, but do not replace it."""
+    home_id: str
+    agent_name: str
+    aliases: tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        if not self.home_id or not self.agent_name:
+            raise ValueError("home_id and agent_name must be non-empty")
+        normalized = (self.home_id, self.agent_name, *self.aliases)
+        if any(not item for item in normalized):
+            raise ValueError("HOME identity aliases must be non-empty")
+        if len(set(normalized)) != len(normalized):
+            raise ValueError("HOME identity labels must be unique")
+
+
+def resolve_home_agent_identity(
+    identifier: str,
+    anchor: HomeAgentAnchor,
+) -> dict[str, Any]:
+    """Resolve a known name/alias to one HOME anchor without role conflation."""
+    known = {anchor.home_id, anchor.agent_name, *anchor.aliases}
+    matched = identifier in known
+    return {
+        "input_identifier": identifier,
+        "resolved": matched,
+        "canonical_home_id": anchor.home_id if matched else None,
+        "canonical_agent_name": anchor.agent_name if matched else None,
+        "identity_role": "AGENT_HOME_ANCHOR" if matched else "UNRESOLVED_EXTERNAL_IDENTIFIER",
+        "aliases": list(anchor.aliases),
+        "tool_or_model_equated_to_agent": False,
+    }
+
+
+@dataclass(frozen=True)
+class MappingPair:
+    source_id: str
+    target_id: str
+
+    def __post_init__(self) -> None:
+        if not self.source_id or not self.target_id:
+            raise ValueError("mapping source_id and target_id must be non-empty")
+
+
+def validate_mapping_contract(
+    source_nodes: Iterable[str],
+    target_nodes: Iterable[str],
+    pairs: Iterable[MappingPair | tuple[str, str] | Mapping[str, str]],
+) -> dict[str, Any]:
+    """Check function, injection, surjection and bijection without merging nodes.
+
+    A bijection requires a total single-valued function, injectivity and
+    surjectivity. Source/codomain coverage is checked against the supplied
+    node sets, not inferred from the edges that happen to be present.
+    """
+    sources = list(source_nodes)
+    targets = list(target_nodes)
+    if any(not isinstance(node, str) or not node for node in sources + targets):
+        raise ValueError("all source and target node IDs must be non-empty strings")
+
+    duplicate_sources = sorted({node for node in sources if sources.count(node) > 1})
+    duplicate_targets = sorted({node for node in targets if targets.count(node) > 1})
+    source_set, target_set = set(sources), set(targets)
+
+    parsed: list[MappingPair] = []
+    for pair in pairs:
+        if isinstance(pair, MappingPair):
+            parsed.append(pair)
+        elif isinstance(pair, Mapping):
+            parsed.append(MappingPair(str(pair.get("source_id", "")), str(pair.get("target_id", ""))))
+        else:
+            try:
+                source_id, target_id = pair
+            except (TypeError, ValueError) as exc:
+                raise ValueError("each mapping pair must contain exactly source_id and target_id") from exc
+            parsed.append(MappingPair(str(source_id), str(target_id)))
+
+    source_targets: dict[str, list[str]] = {}
+    target_sources: dict[str, list[str]] = {}
+    invalid_edges: list[dict[str, str]] = []
+    for pair in parsed:
+        reasons = []
+        if pair.source_id not in source_set:
+            reasons.append("source_outside_domain")
+        if pair.target_id not in target_set:
+            reasons.append("target_outside_codomain")
+        if reasons:
+            invalid_edges.append({
+                "source_id": pair.source_id,
+                "target_id": pair.target_id,
+                "reasons": ",".join(reasons),
+            })
+            continue
+        source_targets.setdefault(pair.source_id, []).append(pair.target_id)
+        target_sources.setdefault(pair.target_id, []).append(pair.source_id)
+
+    unmapped_sources = sorted(source_set - set(source_targets))
+    multiply_mapped_sources = sorted(
+        source for source, mapped in source_targets.items() if len(mapped) != 1
+    )
+    uncovered_targets = sorted(target_set - set(target_sources))
+    target_collisions = {
+        target: sorted(set(mapped_sources))
+        for target, mapped_sources in target_sources.items()
+        if len(set(mapped_sources)) > 1
+    }
+
+    is_function = (
+        not duplicate_sources
+        and not duplicate_targets
+        and not invalid_edges
+        and not unmapped_sources
+        and not multiply_mapped_sources
+    )
+    is_injective = is_function and not target_collisions
+    is_surjective = is_function and not uncovered_targets
+    is_bijective = is_injective and is_surjective
+
+    forward_map = (
+        {source: mapped[0] for source, mapped in source_targets.items()}
+        if is_function else None
+    )
+    inverse_map = (
+        {target: mapped[0] for target, mapped in target_sources.items()}
+        if is_bijective else None
+    )
+    return {
+        "is_function": is_function,
+        "injective": is_injective,
+        "surjective": is_surjective,
+        "bijective": is_bijective,
+        "source_count": len(sources),
+        "target_count": len(targets),
+        "pair_count": len(parsed),
+        "duplicate_source_nodes": duplicate_sources,
+        "duplicate_target_nodes": duplicate_targets,
+        "unmapped_sources": unmapped_sources,
+        "multiply_mapped_sources": multiply_mapped_sources,
+        "uncovered_targets": uncovered_targets,
+        "target_collisions": target_collisions,
+        "invalid_edges": invalid_edges,
+        "forward_map": forward_map,
+        "inverse_map": inverse_map,
+        "bootstrap_round_trip_allowed": is_bijective,
     }
