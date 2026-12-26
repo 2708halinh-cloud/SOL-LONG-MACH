@@ -1370,3 +1370,105 @@ def build_anti_drift_envelope(
         "tools_checkpost_required": hold,
         "runtime_activation_verified": False,
     }
+
+
+# ---------------------------------------------------------------------------
+# Motor components: origin + internal-force state + intent role.
+# Each file/tool/data carrier is tracked as a component with provenance.
+# ---------------------------------------------------------------------------
+
+class OriginType(str, _Enum):
+    INTERNAL = "INTERNAL"
+    EXTERNAL = "EXTERNAL"
+    BOUNDARY = "BOUNDARY"
+
+
+class InternalForceState(str, _Enum):
+    SURPLUS_COHERENT = "SURPLUS_COHERENT"
+    TENSION_BOUNDED = "TENSION_BOUNDED"
+    DEPLETED_DRIFT = "DEPLETED_DRIFT"
+    QUARANTINED_HOLD = "QUARANTINED_HOLD"
+
+
+class MotorRole(str, _Enum):
+    DRIVE = "DRIVE"
+    BRAKE = "BRAKE"
+    ROUTER = "ROUTER"
+    PROBE = "PROBE"
+
+
+@dataclass(frozen=True)
+class MotorComponent:
+    name: str
+    origin: OriginType
+    role: str  # DRIVE | BRAKE | ROUTER | PROBE
+    delta_z: float
+    unlinked_count: int = 0
+    quarantine_hit: bool = False
+    repeat_ratio: float = 0.0
+
+    def __post_init__(self) -> None:
+        if not self.name:
+            raise ValueError("MotorComponent.name must be non-empty")
+        if self.role not in {item.value for item in MotorRole}:
+            raise ValueError("role must be DRIVE, BRAKE, ROUTER, or PROBE")
+        if self.unlinked_count < 0:
+            raise ValueError("unlinked_count must be non-negative")
+        if not 0.0 <= self.repeat_ratio <= 1.0:
+            raise ValueError("repeat_ratio must be in [0,1]")
+
+
+def classify_motor_state(comp: MotorComponent) -> dict[str, Any]:
+    """Apply the supplied state thresholds to one motor component."""
+    if comp.quarantine_hit:
+        state = InternalForceState.QUARANTINED_HOLD
+    elif comp.repeat_ratio >= 0.6 or (comp.delta_z < 0 and comp.unlinked_count > 0):
+        state = InternalForceState.DEPLETED_DRIFT
+    elif comp.delta_z > 0 and comp.unlinked_count == 0:
+        state = InternalForceState.SURPLUS_COHERENT
+    else:
+        state = InternalForceState.TENSION_BOUNDED
+
+    spiral_valid = (state == InternalForceState.SURPLUS_COHERENT) or (
+        state == InternalForceState.TENSION_BOUNDED and comp.repeat_ratio < 0.4
+    )
+
+    label = f"{comp.origin.value}:{comp.role}:{state.value}"
+    recommended_action = (
+        "ADVANCE_HELIX" if state == InternalForceState.SURPLUS_COHERENT
+        else "CONSTRAIN_AND_LINK" if state == InternalForceState.TENSION_BOUNDED
+        else "ISOLATE_AND_RESET_PHASE" if state == InternalForceState.QUARANTINED_HOLD
+        else "SUPPRESS_REFLEX_PROBE"
+    )
+    return {
+        "name": comp.name,
+        "label": label,
+        "origin": comp.origin.value,
+        "role": comp.role,
+        "state": state.value,
+        "delta_z": comp.delta_z,
+        "unlinked_count": comp.unlinked_count,
+        "quarantine_hit": comp.quarantine_hit,
+        "repeat_ratio": comp.repeat_ratio,
+        "spiral_valid": spiral_valid,
+        "recommended_action": recommended_action,
+    }
+
+
+def classify_motor_components(
+    components: Iterable[MotorComponent],
+) -> dict[str, Any]:
+    """Classify all supplied components without merging their provenance."""
+    results = [classify_motor_state(component) for component in components]
+    return {
+        "component_count": len(results),
+        "components": results,
+        "quarantined_count": sum(
+            item["state"] == InternalForceState.QUARANTINED_HOLD.value
+            for item in results
+        ),
+        "depleted_count": sum(
+            item["state"] == InternalForceState.DEPLETED_DRIFT.value
+            for item in results
+        ),
+    }
