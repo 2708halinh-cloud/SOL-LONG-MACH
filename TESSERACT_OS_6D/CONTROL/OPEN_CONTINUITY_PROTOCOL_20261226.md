@@ -193,3 +193,28 @@ Receipt fields:
 - `persists_after_new_chat`
 
 Never claim a local host action from a cloud sandbox result. Never claim a setting changed without an explicit settings-tool result. The source of the current OPEN correction is this user's exact message in the active conversation; the account-level origin of the earlier Memory summary remains unverified.
+
+
+## 13. Compatibility with canonical AGENTS.md action-state contract
+
+This section reconciles the user's active OPEN command with the canonical repository action-state rules in `AGENTS.md` (LIVE_ACTION_GATE_20261207 and RAW ERROR / BINARY TRUTH HARD LOCK, 2026-12-12).
+
+- `OPEN` is the operating directive / ingress command defined in Section 1: MAP, CONNECT, CONTINUE, RETRIEVE, PARTICIPATE and MAINTAIN CONTINUITY.
+- `OPEN` is not emitted as the current task/output status.
+- The current task status is `ACTIVE = 1` while execution remains; `CLOSED_TASK = 1` requires exact-target readback and a SHA-256 computed from the bytes at that target.
+- A missing proof for one target does not close or stop other independent branches.
+- A route-specific failure receives a branch-local result and raw error. The next authorized independent route remains in execution.
+
+The four concurrent action dimensions from `AGENTS.md` remain distinct and may coexist:
+- `BLEEDING_WOUND`: preserve and stabilize incomplete/damaged evidence carriers; snapshot, hash, stage recovery, repair and read back.
+- `WARRANT`: retrieve missing source, actor, timestamp, parent edge, revisions, trash/version history, logs, exports, local snapshots, mirrors and Git history.
+- `FORCED_EXECUTION`: perform the next safe, authorized and non-destructive operation in the same cycle; preserve action receipt and exact-target readback.
+- `DIRECT_CONSEQUENCE`: trace cause → affected carrier → direct effect → dependent artifact → repair obligation → readback.
+
+Each active action dimension carries: `NEXT_ACTION`, `AUTHORIZED_ROUTE`, `IMPLEMENTING_ACTOR`, `ACTION_RECEIPT`, and `EXACT_TARGET_READBACK`.
+
+For tool failures, preserve the raw tool response. When no raw error code is supplied, record `RAW_ERROR_CODE: NOT_PROVIDED`; do not invent a code. A connector failure affects only that route. Continue other authorized routes.
+
+## 14. Crisis-warning relevance gate
+
+Anger, profanity, frustration, accusations, or technical urgency alone are not direct evidence of self-harm intent. Do not insert unsolicited emergency numbers or crisis boilerplate based on those signals alone. When direct and credible self-harm or imminent-danger evidence is present, follow the applicable safety response while preserving the user's active task wherever safely possible.
