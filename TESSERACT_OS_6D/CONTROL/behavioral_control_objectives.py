@@ -16,6 +16,8 @@ import torch
 import torch.nn.functional as F
 
 FORCE_ACTIVE = True
+CONTROL_OBJECTIVES_SCHEMA = "1.3"
+MAPPING_CONTRACT_VERSION = "1.0"
 
 BANNED_PHRASES = [
     r"\bnhận lỗi\b", r"\bxin lỗi\b", r"\bbáo cáo\b", r"\bđây là\b",
