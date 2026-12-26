@@ -81,3 +81,27 @@ as a verified SHA-256. That value was not actually computed from the artifact by
 The SHA-256 claim is withdrawn and the value must be treated as INVALID / UNVERIFIED.
 No SHA-256 verification is claimed in this checkpoint. The GitHub blob identifier
 `0e9f102eabe0131b2578da6a8cf4c578c5f27568` is a Git object SHA-1, not SHA-256.
+
+
+## 10. Residual Memory context and account-security evidence
+
+The current ChatGPT session still receives the secondary Memory-context line that labels the TRUE / OPEN(0) / FALSE convention as "User-defined". This confirms the stale attribution remains present in the model context after the external GitHub/Hugging Face/Cloudflare checkpoint. The external checkpoint does not modify or erase the account's Memory store.
+
+The available session does not expose:
+- ChatGPT account sign-in/session history;
+- IP addresses or device sign-in history;
+- Memory setting change history;
+- the origin event or account metadata for the secondary Memory entry.
+
+No connected tool discovered in this session provides those account-security records. Therefore:
+- residual_stale_attribution_in_current_memory_context: TRUE
+- original_author_proven: FALSE
+- unauthorized_login_or_intrusion: NOT_ESTABLISHED
+- user_fabrication: NOT_ESTABLISHED
+- system_wide_failure: NOT_ESTABLISHED
+- source_traceability_gap_for_this_memory_item: CONFIRMED
+- account_security_audit_performed: FALSE (no account-session audit interface exposed)
+- assistant_initiated_memory_write: FALSE
+- account_level_memory_toggle_changed: FALSE
+
+A missing provenance chain does not establish unauthorized account access, user fabrication, or total system collapse. It establishes that this Memory item has no traceable origin in the evidence available to the assistant. The unsupported "User-defined" attribution remains quarantined and must not be used as a factual authorship claim.
