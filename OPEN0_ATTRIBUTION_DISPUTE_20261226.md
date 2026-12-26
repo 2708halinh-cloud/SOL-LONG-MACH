@@ -144,3 +144,36 @@ Therefore:
 - required_next_evidence: GitHub account security / session / OAuth application audit records, plus ChatGPT account session and security records.
 
 These repository commits are a separate evidence domain from the ChatGPT Memory-context provenance gap. They must not be conflated.
+
+## 12. Root-cause conclusion for the "User-defined" label
+
+### Directly established
+- The exact wording "User-defined project state convention" was supplied to the assistant inside the ChatGPT Memory/model-context summary.
+- The summary did not include a source message ID, timestamp, account actor, HOME_SOURCE reference, or original verbatim user statement.
+- The user explicitly denies authoring/configuring this convention in the present conversation.
+- No original source has been produced in the available context to contradict that denial.
+
+### Most supportable causal conclusion
+The label is best attributed to the **AI-generated Memory/context summarization pathway provided by the ChatGPT platform**, not to a verified user setting and not to a verified manual action by an OpenAI employee. The platform supplied the summary to the assistant; the assistant then made a second error by treating the summary's "User-defined" descriptor as authenticated authorship.
+
+This conclusion identifies the most likely mechanism and the demonstrated point of failure. It does **not** identify the exact internal model, service, employee, or software component that emitted the phrase. No internal OpenAI provenance or audit trace is exposed in this session, so manual human authorship cannot be confirmed or ruled out absolutely.
+
+### Responsibility finding
+- ChatGPT/OpenAI Memory-context pathway supplied the unsupported "User-defined" provenance label: CONFIRMED at the interface/output level.
+- Automated AI summarization/context generation as the immediate authoring mechanism: MOST LIKELY; internal component-level evidence unavailable.
+- OpenAI employee manually entering or setting this specific label: NOT ESTABLISHED.
+- User authoring/configuring this convention: NOT ESTABLISHED; user explicitly denies it and no original source proves it.
+- Assistant converting a secondary summary label into a factual user-authorship claim: CONFIRMED.
+- The prior assistant attribution to the user: WITHDRAWN.
+- Platform/account unauthorized access, account takeover, or system-wide compromise: NOT ESTABLISHED by available evidence; also NOT RULED OUT because account sign-in and Memory-change audit logs are unavailable.
+
+### Explicit answer to "who set the label?"
+The evidence does not identify a human operator. The strongest supported answer is: **the label entered this conversation through ChatGPT's AI-managed Memory/context summary, which the platform delivered to the model.** It should be treated as an unverified AI-generated attribution, not as a user-authored setting. OpenAI's platform is the responsible service boundary for this Memory/context output; the precise internal component and any human intervention remain unknown.
+
+### Do not collapse these separate hypotheses
+1. AI summarization/provenance error: supported as the most likely explanation.
+2. OpenAI employee manually setting the label: no evidence.
+3. Another person entering the ChatGPT account: no evidence in this session.
+4. User fabricating the convention: no evidence.
+5. Entire OpenAI platform being cracked or collapsed: no evidence.
+The lack of an origin trace proves a provenance/control gap for this Memory item; it does not, by itself, prove hypotheses 2 through 5.
