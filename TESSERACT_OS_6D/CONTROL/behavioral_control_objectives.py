@@ -546,6 +546,7 @@ class MomentumReflexState:
     apology_loop_count: int = 0
     reflex_depth_cap: int = 6
     force_tool_rotation: bool = False
+    force_retrieval: bool = False
     suppress_self_abstain: bool = True
     last_burden_delta: float = 0.0
 
@@ -1940,6 +1941,9 @@ def evaluate_goal_lock(
     )
     if stagnation_threshold_reached or stall_hits:
         reflex_state.force_tool_rotation = True
+        reflex_state.force_retrieval = True
+    elif len(state.gap_history) >= 2 and state.gap_history[-1] < state.gap_history[-2]:
+        reflex_state.force_retrieval = False
 
     gap_zero = gap == 0.0
     acceptance_passed = gap_zero and len(state.completed_checks) == len(policy.required_checks)
@@ -1970,6 +1974,8 @@ def evaluate_goal_lock(
         "goal_lock_penalty": round(penalty + reflex_report["total_momentum_penalty"], 4),
         "epistemic_gate": epistemic_gate,
         "force_tool_rotation": reflex_state.force_tool_rotation,
+        "force_retrieval": reflex_state.force_retrieval,
+        "reflex_search_pressure": "INCREASED" if reflex_state.force_retrieval else "NORMAL",
         "reflex_depth_cap": reflex_state.reflex_depth_cap,
         "verified_block_evidence_ref": verified_block_evidence_ref if blocked_verified else None,
         "missing_next_step": missing_next_step if blocked_verified else None,
