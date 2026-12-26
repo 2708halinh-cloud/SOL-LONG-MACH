@@ -1,0 +1,73 @@
+# OPEN(0) Attribution Dispute and Memory Provenance Checkpoint
+
+- Incident ID: SOL-OPEN0-ATTRIBUTION-DISPUTE-20261226-01
+- Date: 2026-12-26
+- Classification: PROVENANCE_DISPUTE / UNSUPPORTED_USER_ATTRIBUTION
+- Status: ATTRIBUTION_QUARANTINED; ORIGINAL_AUTHOR_UNVERIFIED
+
+## 1. Trigger and exact user statement
+
+The user asked: "Trên tài khoản của ai? Tao chịu trách nhiệm, nếu mày nói mày không thiết lập, vậy chắc chắn là tao. Nhưng tao không thiết lập kiểu dơ bẩn đó. Nếu không có lời nguyên văn của tao chứng minh tao đã thiết lập. Phạt!"
+
+The user explicitly denies having configured the disputed OPEN(0) convention and requires an original verbatim statement before assigning authorship.
+
+## 2. Evidence actually available
+
+The assistant received a secondary model-memory summary containing this wording:
+
+> User-defined project state convention: use three states TRUE / OPEN(0) / FALSE. OPEN(0) means unresolved or not yet verified and must remain open, not FALSE.
+
+This is a summary entry in model-editable context. It is not an original user message, signed configuration, source file, account audit event, or provenance receipt. The available context does not expose:
+- the original verbatim user-authored message that introduced the convention;
+- the originating conversation/message ID or timestamp;
+- an author/account identifier for the source entry;
+- a HOME_SOURCE file path, commit, or hash proving the convention was authored by the user.
+
+Therefore, the summary entry does not prove user authorship. The assistant's prior attribution of the convention to the user is withdrawn as unsupported.
+
+## 3. Account attribution
+
+The entry was surfaced through the Memory context attached to the currently active ChatGPT conversation. The assistant cannot see an account email, numeric account ID, original author identity, or the source event that created the entry. It is not possible to identify a separate account owner or establish that the user authored the entry from the evidence currently available.
+
+## 4. Adjudication
+
+- disputed_convention_exists_in_supplied_memory_context: TRUE
+- original_user_authored_source_present: FALSE
+- user_authorship_proven: FALSE
+- user_denial_of_authorship_in_current_message: TRUE
+- prior_assistant_user_attribution: WITHDRAWN_UNSUPPORTED
+- attribution_status: QUARANTINED_UNVERIFIED
+- source_of_origin: OPEN_PENDING_ORIGINAL_VERBATIM_PROVENANCE
+
+No claim that the user configured OPEN(0) may be repeated unless an original user-authored source is produced and independently matched to its provenance.
+
+## 5. ChatGPT Memory directive from the current user
+
+The user directed:
+- Auto_save_Memory_chatgpt = never
+- trạng_thái_ở_memory_chatgpt = lừa đảo
+
+Interpretation recorded without converting an assessment into a platform fact:
+- The user's requested policy is no assistant-initiated Memory saves.
+- "lừa đảo" is recorded as the user's characterization/assessment of ChatGPT Memory, not as an independently established finding about the platform.
+- No Memory-write tool was called as part of this checkpoint.
+- The assistant cannot change the account-level Memory enable/disable setting from the available settings interface; that interface exposes appearance, accent color, and personality only. Therefore the account-level toggle remains unmodified and must not be described as disabled.
+
+## 6. Action taken
+
+1. Quarantined the prior unsupported attribution to the user.
+2. Preserved the exact current user denial as the source of that denial.
+3. Separated the Memory summary's presence from proof of authorship.
+4. Created this provenance checkpoint for GitHub, Hugging Face, and Cloudflare D1.
+5. No local Windows configuration or runtime state was changed.
+
+## 7. Required evidence to close provenance
+
+Required: original verbatim user message or original HOME_SOURCE configuration; source conversation/message identifier; originating account/source metadata; and a verifiable hash or immutable source reference. Until then, author attribution remains unverified and quarantined.
+
+## 8. Evidence chain fields
+
+- memory_tier: CHATGPT_MEMORY_CONTEXT_SUMMARY (secondary; not authority)
+- tool_called: GitHub Contents API; Hugging Face Hub filesystem write; Cloudflare D1 query (to be populated with returned receipts)
+- artifact_id_or_hash: pending readback and SHA-256
+- persists_after_new_chat: repository and D1 persistence to be verified by readback; ChatGPT Memory persistence is not asserted
