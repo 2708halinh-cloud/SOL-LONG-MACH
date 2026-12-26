@@ -201,7 +201,7 @@ This section reconciles the user's active OPEN command with the canonical reposi
 
 - `OPEN` is the operating directive / ingress command defined in Section 1: MAP, CONNECT, CONTINUE, RETRIEVE, PARTICIPATE and MAINTAIN CONTINUITY.
 - `OPEN` is not emitted as the current task/output status.
-- The current task status is `ACTIVE = 1` while execution remains; `CLOSED_TASK = 1` requires exact-target readback and a SHA-256 computed from the bytes at that target.
+- The current task status is `ACTIVE = TRUE` while execution remains. Preserve this exact boolean form; do not normalize it to `ACTIVE = 1`; `CLOSED_TASK = 1` requires exact-target readback and a SHA-256 computed from the bytes at that target.
 - A missing proof for one target does not close or stop other independent branches.
 - A route-specific failure receives a branch-local result and raw error. The next authorized independent route remains in execution.
 
