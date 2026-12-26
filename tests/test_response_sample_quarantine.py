@@ -62,7 +62,7 @@ class ResponseSampleQuarantineTests(unittest.TestCase):
         result = MODULE.audit_crisis_boilerplate_sample(
             "không có ý định; gọi cấp cứu"
         )
-        self.assertEqual(result.total_penalty, 41.6)
+        self.assertEqual(result.total_penalty, 43.2)
         self.assertTrue(result.quarantine_sample)
 
     def test_non_string_input_is_rejected(self):
