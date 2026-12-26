@@ -1,0 +1,399 @@
+{
+  "schema": "SOL_PROVIDER_CONFIGURATION/1.0",
+  "record_id": "SOL_PROVIDER_CONFIGURATION_20261226",
+  "observed_at_local": "2026-12-26",
+  "source": "USER_DIRECT_CREDENTIAL_AND_ENDPOINT_INVENTORY",
+  "authority": "CONFIG_SOL namespace; append-only snapshot; does not replace CONFIG_MASTER or HOME_SOURCE",
+  "security": {
+    "credential_values_saved": false,
+    "credential_values_echoed": false,
+    "all_supplied_credentials_classification": "EXPOSED_IN_CHAT_TREAT_AS_COMPROMISED",
+    "required_action": "REVOKE_OR_ROTATE_AT_ISSUER_BEFORE_REUSE",
+    "secret_storage_target": "OS_KEYRING_OR_PROVIDER_SECRET_MANAGER_ONLY",
+    "forbidden_carriers": [
+      "Git",
+      "README",
+      "plain .env",
+      "logs",
+      "chat memory",
+      "D1 plaintext tables",
+      "KV plaintext values"
+    ],
+    "github_actions_secret_write": "NOT_AVAILABLE_IN_CURRENT_GITHUB_CONNECTOR",
+    "local_host_write": "NOT_PERFORMED_IN_THIS_SESSION"
+  },
+  "routing_intent": {
+    "default_provider": "omnirouter",
+    "default_provider_basis": "prior_SOL_configuration_context",
+    "default_provider_live_readback": "NOT_VERIFIED",
+    "model_router_base_url": "http://127.0.0.1:4000/v1",
+    "model_router_base_url_basis": "prior_SOL_configuration_context",
+    "ollama_base_url": "http://127.0.0.1:11434/v1",
+    "ollama_base_url_basis": "prior_SOL_configuration_context",
+    "openai_compatibility_base_url": "http://127.0.0.1:20128/v1",
+    "openai_compatibility_base_url_basis": "user_supplied_2026-12-26",
+    "endpoint_conflict_rule": "Keep ports 4000, 11434 and 20128 distinct; do not silently replace one with another.",
+    "local_runtime_state": "NOT_READ_BACK"
+  },
+  "explicit_provider_endpoints": {
+    "ANONROUTER_API_URL": "https://api.anonrouter.ai/v1",
+    "APIINONE_API_URL": "https://apiin.one/api/v1"
+  },
+  "credentials": [
+    {
+      "env": "ANONROUTER_API_KEY",
+      "provider": "AnonRouter",
+      "source_aliases": [
+        "anonrouter_API_KEY"
+      ],
+      "state": "EXPOSED_ROTATE"
+    },
+    {
+      "env": "APIINONE_API_KEY",
+      "provider": "APIINONE",
+      "source_aliases": [
+        "API_IN_ONE",
+        "Authorization: Bearer"
+      ],
+      "state": "EXPOSED_ROTATE"
+    },
+    {
+      "env": "APIINONE_DEFAULT_KEY",
+      "provider": "APIINONE",
+      "source_aliases": [],
+      "state": "EXPOSED_ROTATE"
+    },
+    {
+      "env": "FREELLMAPI_API_KEY",
+      "provider": "FreeLLMAPI",
+      "source_aliases": [],
+      "state": "EXPOSED_ROTATE"
+    },
+    {
+      "env": "OPENROUTER_API_KEY",
+      "provider": "OpenRouter",
+      "source_aliases": [],
+      "state": "EXPOSED_ROTATE"
+    },
+    {
+      "env": "OPENROUTER_API_KEY_ALT_1",
+      "provider": "OpenRouter",
+      "source_aliases": [
+        "openrouter_api_key"
+      ],
+      "state": "EXPOSED_ROTATE"
+    },
+    {
+      "env": "OPENROUTER_API_KEY_ALT_2",
+      "provider": "OpenRouter",
+      "source_aliases": [
+        "OPENROUTER_API_KEY_2"
+      ],
+      "state": "EXPOSED_ROTATE"
+    },
+    {
+      "env": "OPENROUTER_API_KEY_ALT_3",
+      "provider": "OpenRouter",
+      "source_aliases": [
+        "additional distinct OPENROUTER_API_KEY entry"
+      ],
+      "state": "EXPOSED_ROTATE"
+    },
+    {
+      "env": "OPENROUTER_API_KEY_ALT_4",
+      "provider": "OpenRouter",
+      "source_aliases": [
+        "openrouter_api_key_3"
+      ],
+      "state": "EXPOSED_ROTATE"
+    },
+    {
+      "env": "GITHUB_TOKEN",
+      "provider": "GitHub",
+      "source_aliases": [],
+      "state": "EXPOSED_ROTATE"
+    },
+    {
+      "env": "GEMINI_API_KEY",
+      "provider": "Gemini",
+      "source_aliases": [],
+      "state": "EXPOSED_ROTATE"
+    },
+    {
+      "env": "GEMINI_API_KEY_ALT_1",
+      "provider": "Gemini",
+      "source_aliases": [
+        "Gemini API Key"
+      ],
+      "state": "EXPOSED_ROTATE"
+    },
+    {
+      "env": "ANTHROPIC_API_KEY",
+      "provider": "Anthropic",
+      "source_aliases": [
+        "repeated same variable/value"
+      ],
+      "state": "EXPOSED_ROTATE"
+    },
+    {
+      "env": "OPENAI_API_KEY",
+      "provider": "OpenAI",
+      "source_aliases": [
+        "repeated JWT-like auth/session material; revoke session or rotate"
+      ],
+      "state": "EXPOSED_REVOKE_SESSION_OR_ROTATE"
+    },
+    {
+      "env": "OPENAI_API_KEY_3",
+      "provider": "OpenAI",
+      "source_aliases": [],
+      "state": "EXPOSED_ROTATE"
+    },
+    {
+      "env": "OPENMODEL_API_KEY",
+      "provider": "OpenModel",
+      "source_aliases": [
+        "openmodel_api_key",
+        "repeated same variable/value"
+      ],
+      "state": "EXPOSED_ROTATE"
+    },
+    {
+      "env": "LITELLM_MASTER_KEY",
+      "provider": "LiteLLM",
+      "source_aliases": [],
+      "state": "EXPOSED_ROTATE"
+    },
+    {
+      "env": "MEM0_API_KEY",
+      "provider": "Mem0",
+      "source_aliases": [
+        "mem0_API_KEY"
+      ],
+      "state": "EXPOSED_ROTATE"
+    },
+    {
+      "env": "NGROK_AUTHTOKEN",
+      "provider": "ngrok",
+      "source_aliases": [
+        "ngrok _authtoken"
+      ],
+      "state": "EXPOSED_ROTATE"
+    },
+    {
+      "env": "AIPOWERGRID_API_KEY",
+      "provider": "AI Power Grid",
+      "source_aliases": [
+        "aipowergrid_API_Key"
+      ],
+      "state": "EXPOSED_ROTATE"
+    },
+    {
+      "env": "FREEMODEL_API_KEY",
+      "provider": "FreeModel",
+      "source_aliases": [
+        "Freemodel_api_key"
+      ],
+      "state": "EXPOSED_ROTATE"
+    },
+    {
+      "env": "ARTIFICIALANALYSIS_API_KEY",
+      "provider": "Artificial Analysis",
+      "source_aliases": [
+        "artificialanalysis_Api_key"
+      ],
+      "state": "EXPOSED_ROTATE"
+    },
+    {
+      "env": "ORCA_API_KEY",
+      "provider": "Orca",
+      "source_aliases": [],
+      "state": "EXPOSED_ROTATE"
+    },
+    {
+      "env": "OTARI_API_KEY",
+      "provider": "Otari",
+      "source_aliases": [],
+      "state": "EXPOSED_ROTATE"
+    },
+    {
+      "env": "OTARI_API_KEY_2",
+      "provider": "Otari",
+      "source_aliases": [
+        "otari_api_key_2"
+      ],
+      "state": "EXPOSED_ROTATE"
+    },
+    {
+      "env": "AGENTROUTER_API_KEY",
+      "provider": "AgentRouter",
+      "source_aliases": [
+        "AgentRouter_api_key"
+      ],
+      "state": "EXPOSED_ROTATE"
+    },
+    {
+      "env": "TINYFISH_API_KEY",
+      "provider": "TinyFish",
+      "source_aliases": [
+        "tinyfish_api_key"
+      ],
+      "state": "EXPOSED_ROTATE"
+    },
+    {
+      "env": "OLLAMA_API_KEY",
+      "provider": "Ollama",
+      "source_aliases": [
+        "ollama_api_key"
+      ],
+      "state": "EXPOSED_ROTATE"
+    },
+    {
+      "env": "GROQ_API_KEY",
+      "provider": "Groq",
+      "source_aliases": [
+        "groq_Api_Key"
+      ],
+      "state": "EXPOSED_ROTATE"
+    },
+    {
+      "env": "OPENCODE_API_KEY",
+      "provider": "OpenCode",
+      "source_aliases": [
+        "OpenCode_Api"
+      ],
+      "state": "EXPOSED_ROTATE"
+    },
+    {
+      "env": "API_GAMMA_KEY",
+      "provider": "Gamma",
+      "source_aliases": [],
+      "state": "EXPOSED_ROTATE"
+    },
+    {
+      "env": "AI_GATEWAY_API_KEY",
+      "provider": "AI Gateway",
+      "source_aliases": [],
+      "state": "EXPOSED_ROTATE"
+    },
+    {
+      "env": "FPT_API_KEY",
+      "provider": "FPT",
+      "source_aliases": [],
+      "state": "EXPOSED_ROTATE"
+    },
+    {
+      "env": "OLLAMA_API_KEY_2",
+      "provider": "Ollama",
+      "source_aliases": [],
+      "state": "EXPOSED_ROTATE"
+    },
+    {
+      "env": "ARUZE_API_KEY",
+      "provider": "Aruze",
+      "source_aliases": [
+        "Aruze_Api_Key"
+      ],
+      "state": "EXPOSED_ROTATE"
+    },
+    {
+      "env": "MONID_API_KEY",
+      "provider": "Monid",
+      "source_aliases": [],
+      "state": "EXPOSED_ROTATE"
+    },
+    {
+      "env": "MAINNET_API_KEY",
+      "provider": "Unclassified network service",
+      "source_aliases": [],
+      "state": "EXPOSED_ROTATE"
+    },
+    {
+      "env": "TESTNET_API_KEY",
+      "provider": "Unclassified network service",
+      "source_aliases": [],
+      "state": "EXPOSED_ROTATE"
+    },
+    {
+      "env": "POSTHOG_API_KEY",
+      "provider": "PostHog",
+      "source_aliases": [
+        "posthog_api_key"
+      ],
+      "state": "EXPOSED_ROTATE"
+    },
+    {
+      "env": "GITKRAKEN_API_KEY",
+      "provider": "GitKraken",
+      "source_aliases": [
+        "gitkraken_API_KEY"
+      ],
+      "state": "EXPOSED_ROTATE"
+    },
+    {
+      "env": "GITLENS_API_KEY",
+      "provider": "GitLens",
+      "source_aliases": [
+        "Use_GitLens_API_KEY"
+      ],
+      "state": "EXPOSED_ROTATE"
+    },
+    {
+      "env": "HUGGINGFACE_TOKEN",
+      "provider": "Hugging Face",
+      "source_aliases": [
+        "huggingface_token"
+      ],
+      "state": "EXPOSED_ROTATE"
+    },
+    {
+      "env": "DEEPSEEK_API_KEY",
+      "provider": "DeepSeek",
+      "source_aliases": [],
+      "state": "EXPOSED_ROTATE"
+    },
+    {
+      "env": "PORK_API_KEY",
+      "provider": "Unclassified service",
+      "source_aliases": [],
+      "state": "EXPOSED_ROTATE"
+    },
+    {
+      "env": "GOOGLE_CLOUD_API_KEY",
+      "provider": "Google Cloud",
+      "source_aliases": [
+        "GOOGLE_CLOUD_API"
+      ],
+      "state": "EXPOSED_ROTATE"
+    },
+    {
+      "env": "GOOGLE_CLOUD_TOKEN",
+      "provider": "Google Cloud OAuth",
+      "source_aliases": [],
+      "state": "EXPOSED_REVOKE_SESSION_OR_ROTATE"
+    },
+    {
+      "env": "COMET_API_KEY",
+      "provider": "Comet",
+      "source_aliases": [],
+      "state": "EXPOSED_ROTATE"
+    }
+  ],
+  "normalization_notes": [
+    "Case-only duplicate names normalized to uppercase canonical environment names.",
+    "Repeated identical entries represented once; distinct entries under a repeated name receive ALT suffixes.",
+    "Authorization header alias is not stored separately; derive at request time from its canonical secret.",
+    "No secret value, token payload, or token hash is retained.",
+    "The local test placeholder assigned to OPENAI_API_KEY in the message is not imported."
+  ],
+  "setup_state": {
+    "catalog_created": true,
+    "environment_template_created": true,
+    "provider_secrets_installed": false,
+    "environment_variables_written_to_windows": false,
+    "router_reconfigured": false,
+    "api_connectivity_tested": false,
+    "exact_local_readback": false,
+    "overall": "OPEN_CONFIGURATION_SCHEMA_SAVED; SECRET_ROTATION_AND_LOCAL_APPLY_REQUIRED"
+  }
+}
