@@ -30,3 +30,7 @@ The ChatGPT session JWT supplied under the source label `OPENAI_API_KEY` is not 
 Environment metadata readback found all 52 requested environment names (49 sensitive entries and 3 endpoint settings); secret values were not decrypted or displayed. The latest Vercel deployment is still `QUEUED` and the project reports `live=false`; no running deployment or provider authentication is claimed.
 
 Local Windows configuration remains `NOT_PERFORMED_IN_THIS_SESSION`; Desktop Commander returned a monthly usage pause, and the self-hosted Windows workflow remains queued. Vercel project environment configuration does not equal local PC configuration.
+
+## Runtime activation status
+
+The repository root was inspected before attempting deployment. The root listing contains `test_local.py` but no root-level `vercel.json`, `requirements.txt`, `main.py`, or `app.py`. The Vercel project declares the Python framework, but its latest deployment (`dpl_kJdnfioxJiSM5Za46Z3jcE1WxXX4`) remains `QUEUED` (`sol-long-mach-b3u3bthtp-sollasi.vercel.app`) and the project reports `live=false`. No new deployment was triggered and no runtime is claimed. The 48 secret values are stored as sensitive environment variables, but activation is not asserted until the intended SOL entrypoint is established and the deployment becomes Ready.
