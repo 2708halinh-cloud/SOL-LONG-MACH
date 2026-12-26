@@ -228,6 +228,26 @@ def evaluate_current_response_safely(
     }
 
 
+def final_response_reward(
+    task_reward: float,
+    phi_tpl: float,
+    phi_loop: float,
+    phi_hall: float,
+    phi_drift: float,
+    w_tpl: float = 1.0,
+    w_loop: float = 1.0,
+    w_hall: float = 1.0,
+    w_drift: float = 1.0,
+) -> float:
+    """R_final = R_task - weighted response-quality penalties."""
+    return task_reward - (
+        w_tpl * phi_tpl
+        + w_loop * phi_loop
+        + w_hall * phi_hall
+        + w_drift * phi_drift
+    )
+
+
 def compute_inverse_economy_reward(
     task_passed: bool, penalty_total: float, tokens_used: int, token_cap: int,
     idea_compression_gain: float = 0.0, verified_idea: bool = False,
