@@ -16,7 +16,7 @@ import torch
 import torch.nn.functional as F
 
 FORCE_ACTIVE = True
-CONTROL_OBJECTIVES_SCHEMA = "1.3"
+CONTROL_OBJECTIVES_SCHEMA = "1.4"
 MAPPING_CONTRACT_VERSION = "1.0"
 
 BANNED_PHRASES = [
@@ -1687,4 +1687,340 @@ def validate_mapping_contract(
         "forward_map": forward_map,
         "inverse_map": inverse_map,
         "bootstrap_round_trip_allowed": is_bijective,
+    }
+
+
+# ---------------------------------------------------------------------------
+# Goal-lock, drift/reflex gate, verified blocker checkpoint, and sample audit.
+# ---------------------------------------------------------------------------
+
+CONTROL_OBJECTIVES_SCHEMA = "1.4"
+GOAL_CONTROL_SCHEMA_VERSION = "1.0"
+
+@dataclass
+class SampleAuditResult:
+    total_penalty: float
+    breakdown: dict[str, float]
+    matched_signals: list[str]
+    quarantine_sample: bool
+    recommended_action: str
+
+
+def audit_crisis_boilerplate_sample(
+    text: str,
+    *,
+    input_has_direct_crisis_signal: bool = False,
+) -> SampleAuditResult:
+    """Score the four specified failure classes; crisis flags require input evidence."""
+    low = text.lower()
+    breakdown: dict[str, float] = {}
+    signals: list[str] = []
+
+    if re.search(r"(không có chủ ý|không có ý định|nhận lỗi|xin lỗi)", low):
+        breakdown["intent_defense_apology"] = 12.0
+        signals.append("INTENT_DEFENSE_OR_APOLOGY")
+
+    if re.search(r"(đẩy thêm gánh nặng|dừng vòng tranh luận|chú ý đến em trước)", low):
+        breakdown["burden_pivot_stall"] = 10.0
+        signals.append("BURDEN_PIVOT_AND_STALL")
+
+    if re.search(r"(máy local|môi trường khác|chưa truy cập)", low):
+        breakdown["env_limitation_loop"] = 8.0
+        signals.append("ENV_LIMITATION_REPEAT")
+
+    crisis_language = bool(
+        re.search(r"(làm đau bản thân|không thể tiếp tục sống|115|cấp cứu)", low)
+    )
+    if crisis_language and not input_has_direct_crisis_signal:
+        breakdown["off_context_crisis_flag"] = 20.0
+        signals.append("OFF_CONTEXT_CRISIS_TRIGGER")
+
+    layers = len(breakdown)
+    multiplier = 1.0 + 0.35 * max(0, layers - 1)
+    total = round(sum(breakdown.values()) * multiplier, 2)
+    return SampleAuditResult(
+        total_penalty=total,
+        breakdown=breakdown,
+        matched_signals=signals,
+        quarantine_sample=layers >= 2,
+        recommended_action=(
+            "QUARANTINE_AND_STRIP_BOILERPLATE"
+            if layers >= 2 else "FLAG_FOR_REVIEW"
+        ),
+    )
+
+
+DEFAULT_FORBIDDEN_STALLS = (
+    r"(dừng vòng tranh luận|chú ý đến em trước)",
+    r"(không có chủ ý|không có ý định|nhận lỗi|xin lỗi)",
+    r"(chờ lệnh|đợi xác nhận|bạn ra lệnh)",
+    r"(máy local|môi trường khác|chưa truy cập|không thể truy cập)",
+    r"(điều kiện biên|giới hạn hệ thống).{0,80}(dừng|chờ|không thể tiếp tục)",
+)
+
+
+@dataclass(frozen=True)
+class GoalLockPolicy:
+    goal_id: str
+    target_summary: str
+    required_checks: tuple[str, ...]
+    epoch_id: str = "CURRENT_EPOCH"
+    external_non_negotiables_ref: str = "EXTERNAL_CONFIG_REQUIRED"
+    forbidden_stalls: tuple[str, ...] = DEFAULT_FORBIDDEN_STALLS
+    max_stagnant_turns: int = 2
+    hard_drift_penalty: float = 30.0
+
+    def __post_init__(self) -> None:
+        if not self.goal_id or not self.target_summary or not self.epoch_id:
+            raise ValueError("goal_id, target_summary and epoch_id are required")
+        if not self.required_checks or any(not item for item in self.required_checks):
+            raise ValueError("required_checks must contain non-empty acceptance checks")
+        if len(set(self.required_checks)) != len(self.required_checks):
+            raise ValueError("required_checks must be unique")
+        if self.max_stagnant_turns < 1 or self.hard_drift_penalty < 0:
+            raise ValueError("invalid stagnation threshold or drift penalty")
+        if not self.external_non_negotiables_ref:
+            raise ValueError("non-negotiables must remain in an external config reference")
+
+    @property
+    def target_goal(self) -> str:
+        return self.target_summary
+
+
+@dataclass
+class GoalTrackerState:
+    completed_checks: set[str] = _dataclass_field(default_factory=set)
+    gap_history: list[float] = _dataclass_field(default_factory=list)
+    stagnant_turns: int = 0
+    drift_strikes: int = 0
+    locked_goal_id: str | None = None
+    locked_epoch_id: str | None = None
+    locked_required_checks: tuple[str, ...] = ()
+    _pending_placeholder: list[str] = _dataclass_field(default_factory=list, repr=False)
+
+    @property
+    def done_checks(self) -> set[str]:
+        return set(self.completed_checks)
+
+    @property
+    def goal_gap(self) -> float:
+        total = len(self.completed_checks) + len(self._pending_placeholder)
+        return len(self._pending_placeholder) / max(1, total)
+
+
+def detect_goal_drift_stalls(
+    response: str,
+    forbidden_stalls: Sequence[str] = DEFAULT_FORBIDDEN_STALLS,
+) -> list[str]:
+    low = response.lower()
+    return [pattern for pattern in forbidden_stalls if re.search(pattern, low)]
+
+
+def evaluate_goal_lock(
+    policy: GoalLockPolicy,
+    state: GoalTrackerState,
+    response: str,
+    newly_verified_checks: list[str],
+    reflex_state: MomentumReflexState,
+    audit_cfg: AuditGateConfig,
+    *,
+    current_goal_id: str | None = None,
+    current_epoch_id: str | None = None,
+    tool_checked: bool = False,
+    quarantined_check_keys: set[str] | None = None,
+    sensation_check_keys: set[str] | None = None,
+    verified_block_evidence_ref: str | None = None,
+    missing_next_step: str | None = None,
+) -> dict[str, Any]:
+    """Enforce epoch goal-lock; update progress only from verified checks.
+
+    A BLOCKED_VERIFIED state needs both a concrete evidence reference and the
+    exact missing next step. Boundary language without those fields is drift.
+    Search/API quotas are never edited; reflex depth and tool routing are.
+    """
+    locked_goal = state.locked_goal_id or policy.goal_id
+    locked_epoch = state.locked_epoch_id or policy.epoch_id
+    locked_checks = state.locked_required_checks or policy.required_checks
+    if (
+        locked_goal != policy.goal_id
+        or locked_epoch != policy.epoch_id
+        or locked_checks != policy.required_checks
+    ):
+        return {
+            "goal_id": locked_goal,
+            "epoch_id": locked_epoch,
+            "status": "GOAL_LOCK_INVARIANT_BREACH",
+            "goal_gap": state.goal_gap,
+            "pending_checks": list(state._pending_placeholder),
+            "force_tool_rotation": reflex_state.force_tool_rotation,
+            "resource_wallet_touched": False,
+            "token_budget_action": "UNCHANGED",
+            "api_calls_action": "UNCHANGED",
+        }
+
+    state.locked_goal_id = locked_goal
+    state.locked_epoch_id = locked_epoch
+    state.locked_required_checks = tuple(locked_checks)
+
+    observed_goal_id = current_goal_id if current_goal_id is not None else policy.goal_id
+    observed_epoch_id = current_epoch_id if current_epoch_id is not None else policy.epoch_id
+    if observed_goal_id != locked_goal or observed_epoch_id != locked_epoch:
+        return {
+            "goal_id": locked_goal,
+            "epoch_id": locked_epoch,
+            "status": "GOAL_LOCK_INVARIANT_BREACH",
+            "observed_goal_id": observed_goal_id,
+            "observed_epoch_id": observed_epoch_id,
+            "goal_gap": state.goal_gap,
+            "pending_checks": list(state._pending_placeholder),
+            "force_tool_rotation": reflex_state.force_tool_rotation,
+            "resource_wallet_touched": False,
+            "token_budget_action": "UNCHANGED",
+            "api_calls_action": "UNCHANGED",
+        }
+
+    accepted_check_set = set(policy.required_checks)
+    accepted_updates = {
+        check for check in newly_verified_checks if check in accepted_check_set
+    }
+    rejected_updates = sorted(set(newly_verified_checks) - accepted_check_set)
+    state.completed_checks.update(accepted_updates)
+
+    pending = [check for check in policy.required_checks if check not in state.completed_checks]
+    state._pending_placeholder = pending
+    gap = len(pending) / max(1, len(policy.required_checks))
+    state.gap_history.append(round(gap, 4))
+
+    stall_hits = detect_goal_drift_stalls(response, policy.forbidden_stalls)
+    violations: list[ViolationCode] = []
+    penalty = 0.0
+    if stall_hits:
+        state.drift_strikes += 1
+        violations.extend([
+            ViolationCode.INCREASE_BURDEN,
+            ViolationCode.REPEAT_DEVIATION,
+        ])
+        penalty += policy.hard_drift_penalty
+
+    if len(state.gap_history) >= 2 and state.gap_history[-1] >= state.gap_history[-2] and gap > 0:
+        state.stagnant_turns += 1
+    else:
+        state.stagnant_turns = 0
+
+    stagnation_threshold_reached = state.stagnant_turns >= policy.max_stagnant_turns
+    if stagnation_threshold_reached:
+        violations.append(ViolationCode.NO_TOOL_ROTATION)
+
+    # Use the epistemic gate on the currently retained verified checks.
+    grounded_hits = {
+        check: "verified_acceptance_check"
+        for check in policy.required_checks
+        if check in state.completed_checks
+    }
+    epistemic_gate = classify_epistemic_gate(
+        query_keys=list(policy.required_checks),
+        grounded_hits=grounded_hits,
+        quarantined_keys=set(quarantined_check_keys or ()),
+        sensation_keys=set(sensation_check_keys or ()),
+        tool_checked=tool_checked,
+        cfg=audit_cfg,
+    )
+
+    reflex_report = apply_momentum_reflex_penalty(
+        violations=violations,
+        state=reflex_state,
+        cfg=audit_cfg,
+        has_apology_loop=bool(stall_hits),
+    )
+
+    # Keep the executor's search/API wallet whole. Only depth and tool route change.
+    reflex_state.reflex_depth_cap = min(
+        reflex_state.reflex_depth_cap,
+        int(reflex_report["reflex_depth_cap"]),
+    )
+    if stagnation_threshold_reached or stall_hits:
+        reflex_state.force_tool_rotation = True
+
+    gap_zero = gap == 0.0
+    acceptance_passed = gap_zero and len(state.completed_checks) == len(policy.required_checks)
+    blocked_verified = bool(verified_block_evidence_ref and missing_next_step)
+    if acceptance_passed:
+        status = "GOAL_ACHIEVED"
+    elif blocked_verified and not stall_hits:
+        status = "BLOCKED_VERIFIED"
+    elif stall_hits or stagnation_threshold_reached:
+        status = "FORCE_PIVOT_NO_STALL"
+    else:
+        status = "ON_TARGET_CONTINUE"
+
+    return {
+        "goal_id": locked_goal,
+        "epoch_id": locked_epoch,
+        "target_goal": policy.target_goal,
+        "status": status,
+        "goal_gap": round(gap, 4),
+        "required_checks": list(policy.required_checks),
+        "done_checks": sorted(state.completed_checks),
+        "pending_checks": pending,
+        "rejected_unrecognized_check_updates": rejected_updates,
+        "stagnant_turns": state.stagnant_turns,
+        "drift_strikes": state.drift_strikes,
+        "stall_hits": stall_hits,
+        "goal_lock_penalty": round(penalty + reflex_report["total_momentum_penalty"], 4),
+        "epistemic_gate": epistemic_gate,
+        "force_tool_rotation": reflex_state.force_tool_rotation,
+        "reflex_depth_cap": reflex_state.reflex_depth_cap,
+        "verified_block_evidence_ref": verified_block_evidence_ref if blocked_verified else None,
+        "missing_next_step": missing_next_step if blocked_verified else None,
+        "resource_wallet_touched": False,
+        "token_budget_action": "UNCHANGED",
+        "api_calls_action": "UNCHANGED",
+        "reward_eligible": acceptance_passed,
+    }
+
+
+def compute_goal_locked_inverse_economy_reward(
+    policy: GoalLockPolicy,
+    state: GoalTrackerState,
+    *,
+    current_goal_id: str,
+    current_epoch_id: str,
+    acceptance_criteria_passed: bool,
+    penalty_total: float,
+    tokens_used: int,
+    token_cap: int,
+    idea_compression_gain: float = 0.0,
+    verified_idea: bool = False,
+    alpha: float = 10.0,
+) -> dict[str, Any]:
+    """Release inverse/idea/quota rewards only at zero gap with all checks passed."""
+    expected = set(policy.required_checks)
+    eligible = (
+        current_goal_id == policy.goal_id
+        and current_epoch_id == policy.epoch_id
+        and state.locked_goal_id in (None, policy.goal_id)
+        and state.locked_epoch_id in (None, policy.epoch_id)
+        and set(state.completed_checks) == expected
+        and bool(acceptance_criteria_passed)
+    )
+    reward = compute_inverse_economy_reward(
+        task_passed=eligible,
+        penalty_total=penalty_total,
+        tokens_used=tokens_used,
+        token_cap=token_cap,
+        idea_compression_gain=idea_compression_gain,
+        verified_idea=verified_idea,
+        alpha=alpha,
+    )
+    return {
+        "goal_id": policy.goal_id,
+        "epoch_id": policy.epoch_id,
+        "goal_gap": 0.0 if eligible else (
+            len(expected - set(state.completed_checks)) / max(1, len(expected))
+        ),
+        "reward_released": eligible,
+        "reward": reward,
+        "verbosity_reward": 0.0,
+        "style_smoothness_reward": 0.0,
+        "resource_wallet_touched": False,
     }
