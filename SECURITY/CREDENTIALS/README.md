@@ -34,3 +34,9 @@ Local Windows configuration remains `NOT_PERFORMED_IN_THIS_SESSION`; Desktop Com
 ## Runtime activation status
 
 The repository root was inspected before attempting deployment. The root listing contains `test_local.py` but no root-level `vercel.json`, `requirements.txt`, `main.py`, or `app.py`. The Vercel project declares the Python framework, but its latest deployment (`dpl_kJdnfioxJiSM5Za46Z3jcE1WxXX4`) remains `QUEUED` (`sol-long-mach-b3u3bthtp-sollasi.vercel.app`) and the project reports `live=false`. No new deployment was triggered and no runtime is claimed. The 48 secret values are stored as sensitive environment variables, but activation is not asserted until the intended SOL entrypoint is established and the deployment becomes Ready.
+
+## Secret value readback limitation
+
+Vercel accepted 51 environment-variable writes with zero failures. A subsequent metadata readback found all 52 expected names and confirmed `sensitive` type, secret visibility and target scopes. A value readback was attempted with decryption requested; Vercel still returned `decrypted=false` and empty values for sensitive entries. Therefore the original submitted payload was accepted by Vercel, but byte-for-byte equality of encrypted values cannot be independently read back through this connector. No raw secrets are copied into repository receipts.
+
+The SOL Âm–Dương platform server in the repository is explicitly loopback-only (`127.0.0.1`) and declares no automatic model/cloud invocation. It has not been deployed as a public cloud service. The Vercel deployment remains queued, and local Windows remains unconfigured.
