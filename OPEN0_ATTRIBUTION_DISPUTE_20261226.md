@@ -37,7 +37,7 @@ The entry was surfaced through the Memory context attached to the currently acti
 - user_denial_of_authorship_in_current_message: TRUE
 - prior_assistant_user_attribution: WITHDRAWN_UNSUPPORTED
 - attribution_status: QUARANTINED_UNVERIFIED
-- source_of_origin: OPEN_PENDING_ORIGINAL_VERBATIM_PROVENANCE
+- source_of_origin: UNRESOLVED_PENDING_ORIGINAL_VERBATIM_PROVENANCE
 
 No claim that the user configured OPEN(0) may be repeated unless an original user-authored source is produced and independently matched to its provenance.
 
