@@ -94,6 +94,29 @@ class DeviceIdentityRegistryTests(unittest.TestCase):
                       r["read_only_fact_vs_hypothesis"]["open_hypotheses_or_unverified_items"])
         self.assertIsNone(next(x for x in r["devices"] if x["device_node_id"] == "DEVICE_REDMI_NOTE14_PRO_5G_001")["stable_hardware_serial"])
 
+    def test_derived_registry_section_hashes_match_exact_sections(self):
+        r = self.registry
+        sections = {
+            "owner_and_home": {"authority_boundary": r["authority_boundary"], "home_anchor": r["home_anchor"]},
+            "physical_devices": r["devices"],
+            "protocol_edges": r["connection_protocols"],
+            "identity_invariants": r["identity_invariants"],
+            "open_items": r["read_only_fact_vs_hypothesis"]["open_hypotheses_or_unverified_items"],
+        }
+        stored = r["source_digest_material"]["derived_registry_section_sha256"]
+        self.assertEqual(set(stored), set(sections))
+        for name, value in sections.items():
+            self.assertEqual(GUARD.compute_delta_hash(value), stored[name])
+
+    def test_source_blob_provenance_is_explicit_and_home_bytes_not_claimed(self):
+        r = self.registry
+        blobs = r["source_lineage"]["source_blobs_git_blob_sha1"]
+        self.assertEqual(blobs, r["source_digest_material"]["source_blobs_git_blob_sha1"])
+        self.assertTrue(all(len(value) == 40 for value in blobs.values()))
+        self.assertFalse(r["home_anchor"]["content_readback_in_E04"])
+        self.assertFalse(r["source_digest_material"]["home_source_content_readback"])
+        self.assertIn("not SHA-256", r["hash_semantics"]["source_blobs_git_blob_sha1"])
+
 
 if __name__ == "__main__":
     unittest.main()
