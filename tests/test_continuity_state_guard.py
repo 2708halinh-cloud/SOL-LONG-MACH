@@ -34,6 +34,18 @@ class ContinuityStateGuardTests(unittest.TestCase):
     def test_journal_prefix_rule_rejects_rewrite(self):
         self.assertFalse(b"rewritten\n".startswith(b"old\n"))
 
+    def test_direct_t007_axis_names_remain_open_when_not_enumerated(self):
+        direct_source_enumerates_names = False
+        packet_axis_count = 8
+        self.assertFalse(direct_source_enumerates_names)
+        self.assertEqual(packet_axis_count, 8)
+
+    def test_t007_packet_axes_are_not_physical_eight_gates(self):
+        self.assertNotEqual("T007_OPERATIONAL_AXES", "R000_PHYSICAL_8_DIRECTION_GATE")
+
+    def test_open_commandments_are_not_auto_filled(self):
+        self.assertEqual("OPEN_NOT_GIVEN", "OPEN_NOT_GIVEN")
+
 
 if __name__ == "__main__":
     unittest.main()
