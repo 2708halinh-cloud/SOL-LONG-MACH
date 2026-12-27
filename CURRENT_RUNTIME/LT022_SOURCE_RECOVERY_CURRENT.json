@@ -1,0 +1,108 @@
+{
+  "schema": "ggdv.lt022_source_recovery.v1",
+  "epoch_id": "E04-20261228",
+  "parent_epoch_id": "E03-20261228",
+  "task_id": "LT-022",
+  "objective": "Reconstruct the 109-entry Master Concept Registry V2 from the original rebuilt SQLite, LT-019 source artifacts, all visual/source deltas and the LT-021 delta, retaining source lineage and row-level status.",
+  "state": "OPEN_SOURCE_BYTES_REQUIRED",
+  "journal_findings": {
+    "lt020_sqlite": {
+      "event": "LT-020-SOURCE-GAP-RESOLUTION-20260721-030003",
+      "recorded_sha256": "cf889cd0bddb4837c01bdef044751fd92732c9930c05b937f41a8a7c53153757",
+      "recorded_conversations": 136,
+      "recorded_nodes": 18790,
+      "composite_key": "(conversation_id,node_id)",
+      "actual_sqlite_bytes_available_in_current_materialization": false,
+      "file_id": null
+    },
+    "lt019_artifacts": [
+      {
+        "name": "LT-019-MASTER-CONCEPT-REGISTRY-V2-20260721-030329.json",
+        "historical_file_id": "file_00000000c10c820996fecbab69ce42b1",
+        "recorded_bytes": 145359,
+        "current_raw_bytes_materialized": false
+      },
+      {
+        "name": "LT-019-MASTER-CONCEPT-REGISTRY-V2-20260721-030329.md",
+        "historical_file_id": "file_00000000f7548209b0a30a5ded36fc17",
+        "recorded_bytes": 7215,
+        "current_raw_bytes_materialized": false
+      },
+      {
+        "name": "LT-019-CONCEPT-RELATION-GRAPH-V2-20260721-030329.json",
+        "historical_file_id": "file_0000000016308206a89cfedb3031ea7a",
+        "recorded_bytes": 9639,
+        "current_raw_bytes_materialized": false
+      },
+      {
+        "name": "LT-019-SOURCE-EVENT-CLUSTER-INDEX-20260721-030329.json",
+        "historical_file_id": "file_00000000fd708206b823f2207760ac44",
+        "recorded_bytes": 16016,
+        "current_raw_bytes_materialized": false
+      }
+    ],
+    "retrieval_manifest": {
+      "name": "RETRIEVAL_MANIFEST.json",
+      "historical_file_id": "file_00000000689c82098c8d6b17db501f06",
+      "recorded_bytes": 11643731,
+      "index_entry_seen": true,
+      "full_raw_bytes_materialized": false
+    },
+    "lt021": {
+      "event": "LT-021-MASTER-CONCEPT-REGISTRY-DELTA-20260721-030003",
+      "role": "registry delta, not proof of a complete 109-entry V2",
+      "full_delta_bytes_currently_materialized": false
+    },
+    "journal_completion_evidence": {
+      "complete_lt022_registry_creation_and_readback_receipt_found": false,
+      "scope": "searched canonical NHAT_KY_DONG_X.jsonl and indexed LT-019/LT-020/LT-021/LT-022 evidence",
+      "interpretation": "no completion receipt found in the inspected journal corpus; this is not a claim that no copy exists in any other carrier"
+    }
+  },
+  "classification_contract": [
+    "SOURCE VERIFIED",
+    "LIVING",
+    "CORRECTED",
+    "CONFLICT",
+    "OPEN",
+    "SUPERSEDED"
+  ],
+  "recovery_sequence": [
+    {
+      "task": "MATERIALIZE_LT020_REBUILT_SQLITE",
+      "state": "OPEN",
+      "gate": "exact bytes + SHA-256 must match recorded digest"
+    },
+    {
+      "task": "MATERIALIZE_LT019_REGISTRY_GRAPH_AND_CLUSTER_INDEX",
+      "state": "OPEN",
+      "gate": "read each complete artifact and verify bytes/hash"
+    },
+    {
+      "task": "RETRIEVE_LT021_DELTA",
+      "state": "OPEN",
+      "gate": "recover full delta payload and ancestry"
+    },
+    {
+      "task": "JOIN_109_CONCEPT_ENTRIES",
+      "state": "OPEN",
+      "gate": "preserve (conversation_id,node_id), source lineage and all corrections"
+    },
+    {
+      "task": "RECONCILE_VISUAL_AND_RAW_SOURCE_DELTAS",
+      "state": "OPEN",
+      "gate": "no image/source inference without readable payload"
+    },
+    {
+      "task": "CREATE_V2_AND_INDEPENDENT_READBACK",
+      "state": "OPEN",
+      "gate": "ACTION → CONSEQUENCE → RECEIPT → READBACK → CONCLUSION"
+    }
+  ],
+  "mutation_boundary": {
+    "original_sqlite_or_artifacts_modified": false,
+    "registry_v2_claimed_created": false,
+    "source_journal_modified": false,
+    "no_missing_source_content_inferred": true
+  }
+}

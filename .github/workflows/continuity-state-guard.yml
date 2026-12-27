@@ -1,0 +1,35 @@
+name: Continuity State Guard
+on:
+  push:
+    paths:
+      - 'runtime/continuity_state_guard.py'
+      - 'tests/test_continuity_state_guard.py'
+      - 'tests/test_device_identity_registry.py'
+      - 'CONFIG_SOL/DEVICE_IDENTITY_REGISTRY_CURRENT.json'
+      - 'docs/CONTINUITY_STATE_GUARD.md'
+      - 'CURRENT_RUNTIME/SOURCE_POINTERS_CURRENT.md'
+      - '.github/workflows/continuity-state-guard.yml'
+  pull_request:
+    paths:
+      - 'runtime/continuity_state_guard.py'
+      - 'tests/test_continuity_state_guard.py'
+      - 'tests/test_device_identity_registry.py'
+      - 'CONFIG_SOL/DEVICE_IDENTITY_REGISTRY_CURRENT.json'
+      - 'docs/CONTINUITY_STATE_GUARD.md'
+      - 'CURRENT_RUNTIME/SOURCE_POINTERS_CURRENT.md'
+      - '.github/workflows/continuity-state-guard.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test continuity package state guard
+        run: python -m unittest discover -s tests -p 'test_continuity_state_guard.py' -v
+      - name: Test E04 canonical device identity graph
+        run: python -m unittest discover -s tests -p 'test_device_identity_registry.py' -v
