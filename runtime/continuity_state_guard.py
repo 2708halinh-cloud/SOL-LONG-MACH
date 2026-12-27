@@ -94,7 +94,39 @@ def validate_identity_registry(root: Path) -> dict[str, Any]:
     for device in devices:
         require(device.get("owner_ref") == owner.get("canonical_owner_ref"),
                 f"DEVICE_OWNER_EDGE_INVALID:{device.get('device_node_id')}")
-    return {"status": "PASS", "owner_nodes": 1, "home_nodes": 1, "physical_devices": 3}
+
+    # Verify the E04 derived-state digest against the exact registry sections.
+    # Source blob IDs are Git blob identifiers; they are not asserted as
+    # SHA-256 hashes of HOME_SOURCE or live device bytes.
+    lineage = registry.get("source_lineage", {})
+    material = registry.get("source_digest_material", {})
+    blobs = lineage.get("source_blobs_git_blob_sha1", {})
+    require(material.get("source_blobs_git_blob_sha1") == blobs,
+            "IDENTITY_SOURCE_BLOB_PROVENANCE_MISMATCH")
+    require(material.get("source_tip_commit_sha1") == lineage.get("base_commit"),
+            "IDENTITY_SOURCE_TIP_MISMATCH")
+    require(material.get("source_repository") == "2708halinh-cloud/SOL-LONG-MACH",
+            "IDENTITY_SOURCE_REPOSITORY_MISMATCH")
+    require(material.get("home_source_content_readback") is False,
+            "HOME_SOURCE_READBACK_OVERCLAIM")
+    derived = material.get("derived_registry_section_sha256", {})
+    sections = {
+        "owner_and_home": {"authority_boundary": owner, "home_anchor": home},
+        "physical_devices": devices,
+        "protocol_edges": registry.get("connection_protocols", []),
+        "identity_invariants": registry.get("identity_invariants", {}),
+        "open_items": registry.get("read_only_fact_vs_hypothesis", {}).get(
+            "open_hypotheses_or_unverified_items", []
+        ),
+    }
+    require(set(derived) == set(sections), "IDENTITY_DERIVED_HASH_SECTION_SET_MISMATCH")
+    for section_name, section_value in sections.items():
+        require(compute_delta_hash(section_value) == derived[section_name],
+                f"IDENTITY_DERIVED_SECTION_HASH_MISMATCH:{section_name}")
+    require(compute_delta_hash(material) == registry.get("delta_hash"),
+            "IDENTITY_DELTA_HASH_MISMATCH")
+    return {"status": "PASS", "owner_nodes": 1, "home_nodes": 1,
+            "physical_devices": 3, "derived_sections_hash_checked": len(sections)}
 
 
 def validate_connection_edges(root: Path) -> dict[str, Any]:
