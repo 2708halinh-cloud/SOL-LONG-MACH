@@ -117,6 +117,14 @@ class DeviceIdentityRegistryTests(unittest.TestCase):
         self.assertFalse(r["source_digest_material"]["home_source_content_readback"])
         self.assertIn("not SHA-256", r["hash_semantics"]["source_blobs_git_blob_sha1"])
 
+    def test_full_e04_validator_accepts_current_registry(self):
+        result = GUARD.validate_e04_identity_registry(ROOT)
+        self.assertEqual(result["status"], "PASS")
+        self.assertEqual(result["physical_devices"], 3)
+        self.assertEqual(result["protocol_edges"], 4)
+        self.assertEqual(result["derived_sections_hash_checked"], 5)
+        self.assertFalse(result["home_source_content_readback"])
+
 
 if __name__ == "__main__":
     unittest.main()
