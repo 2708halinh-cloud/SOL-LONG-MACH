@@ -13,4 +13,5 @@ Pointer ≠ content đã đọc. Khi connector khả dụng phải fetch canonic
 DERIVED_DEVICE_IDENTITY_REGISTRY=`CONFIG_SOL/DEVICE_IDENTITY_REGISTRY_CURRENT.json` @ `continuity/e02-state-guard-20261228` (E04-20261228).
 REGISTRY_GIT_BLOB_SHA1=`b6fa1a99f7c3eaff5f9b8c99640c0a9b63c55b05`.
 E04_DELTA_SHA256=`71dedc7dde6d270b48bcb4d24a35a6ee55a0fe275e0cc7705c5fcce577db2ab5`.
+LT022_SOURCE_RECOVERY=`CURRENT_RUNTIME/LT022_SOURCE_RECOVERY_CURRENT.json` (OPEN_SOURCE_BYTES_REQUIRED).
 HOME_SOURCE remains the canonical content source; this Git branch file is only a derived graph/readback carrier. It does not replace or move the HOME_SOURCE object.
