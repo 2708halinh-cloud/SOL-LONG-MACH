@@ -78,6 +78,7 @@ def validate_epoch(root: Path) -> dict[str, Any]:
 
 
 def validate_identity_registry(root: Path) -> dict[str, Any]:
+    """Validate the E03 parent registry without imposing E04 overlay fields."""
     registry = read_json(root / "devices/DEVICE_IDENTITY_REGISTRY.json")
     owner, home, devices = registry.get("owner", {}), registry.get("home", {}), registry.get("devices", [])
     ids = [item.get("device_node_id") for item in devices]
@@ -94,21 +95,57 @@ def validate_identity_registry(root: Path) -> dict[str, Any]:
     for device in devices:
         require(device.get("owner_ref") == owner.get("canonical_owner_ref"),
                 f"DEVICE_OWNER_EDGE_INVALID:{device.get('device_node_id')}")
+    return {"status": "PASS", "owner_nodes": 1, "home_nodes": 1, "physical_devices": 3}
 
-    # Verify the E04 derived-state digest against the exact registry sections.
-    # Source blob IDs are Git blob identifiers; they are not asserted as
-    # SHA-256 hashes of HOME_SOURCE or live device bytes.
+
+def validate_e04_identity_registry(root: Path) -> dict[str, Any]:
+    """Validate the E04 overlay, including its own derived-section hashes."""
+    path = root / "CONFIG_SOL/DEVICE_IDENTITY_REGISTRY_CURRENT.json"
+    registry = read_json(path)
+    owner = registry.get("authority_boundary", {})
+    home = registry.get("home_anchor", {})
+    devices = registry.get("devices", [])
+    ids = [item.get("device_node_id") for item in devices]
+    require(registry.get("epoch_id") == "E04-20261228", "E04_EPOCH_ID_MISMATCH")
+    require(registry.get("parent_epoch_id") == "E03-20261228", "E04_PARENT_EPOCH_MISMATCH")
+    require(owner.get("canonical_owner_id") == "OWNER_HOME_0001", "E04_OWNER_ID_INVALID")
+    require(owner.get("owner_count") == 1, "E04_OWNER_COUNT_INVALID")
+    require(owner.get("disposition_right") == "SOLE_OWNER_DISPOSITION", "E04_DISPOSITION_RIGHT_INVALID")
+    require(home.get("logical_home_id") == "HOME_SOL_0001", "E04_HOME_ID_INVALID")
+    require(home.get("canonical_label") == "HOME_SOURCE", "E04_HOME_SOURCE_LABEL_INVALID")
+    require(home.get("aliases") == ["HOME_SOL"], "E04_HOME_ALIAS_INVALID")
+    require(home.get("owner_ref") == owner.get("canonical_owner_id"), "E04_HOME_OWNER_EDGE_INVALID")
+    require(len(devices) == 3 and len(set(ids)) == 3, "E04_PHYSICAL_DEVICE_COUNT_OR_COLLISION")
+    require(all(item.get("owner_ref") == owner.get("canonical_owner_id") for item in devices),
+            "E04_DEVICE_OWNER_EDGE_INVALID")
+    protocols = {edge.get("protocol") for edge in registry.get("connection_protocols", [])}
+    require(protocols == {"FTP", "USB", "ADB", "Bluetooth"}, "E04_PROTOCOL_SET_MISMATCH")
+    require(len(registry.get("connection_protocols", [])) == 4, "E04_PROTOCOL_EDGE_COUNT_INVALID")
+    for edge in registry["connection_protocols"]:
+        require("device_node_id" not in edge and "new_device_id" not in edge,
+                f"E04_PROTOCOL_AS_DEVICE:{edge.get('protocol')}")
+    bluetooth = next(edge for edge in registry["connection_protocols"] if edge["protocol"] == "Bluetooth")
+    require(bluetooth.get("from_device_id") is None and bluetooth.get("to_device_id") is None,
+            "E04_BLUETOOTH_ENDPOINT_INVENTED")
+    ftp = next(edge for edge in registry["connection_protocols"] if edge["protocol"] == "FTP")
+    require(ftp.get("port_default_from_source_script") == 21, "E04_FTP_SOURCE_PORT_MISMATCH")
+    require("NOT_EXECUTED" in ftp.get("state", ""), "E04_FTP_EXECUTION_OVERCLAIM")
+    require(home.get("content_readback_in_E04") is False, "E04_HOME_CONTENT_READBACK_OVERCLAIM")
+
     lineage = registry.get("source_lineage", {})
     material = registry.get("source_digest_material", {})
     blobs = lineage.get("source_blobs_git_blob_sha1", {})
     require(material.get("source_blobs_git_blob_sha1") == blobs,
-            "IDENTITY_SOURCE_BLOB_PROVENANCE_MISMATCH")
+            "E04_SOURCE_BLOB_PROVENANCE_MISMATCH")
     require(material.get("source_tip_commit_sha1") == lineage.get("base_commit"),
-            "IDENTITY_SOURCE_TIP_MISMATCH")
+            "E04_SOURCE_TIP_MISMATCH")
     require(material.get("source_repository") == "2708halinh-cloud/SOL-LONG-MACH",
-            "IDENTITY_SOURCE_REPOSITORY_MISMATCH")
+            "E04_SOURCE_REPOSITORY_MISMATCH")
     require(material.get("home_source_content_readback") is False,
-            "HOME_SOURCE_READBACK_OVERCLAIM")
+            "E04_HOME_SOURCE_READBACK_OVERCLAIM")
+    require(blobs and all(isinstance(value, str) and len(value) == 40 for value in blobs.values()),
+            "E04_GIT_BLOB_SHA1_FORMAT_INVALID")
+
     derived = material.get("derived_registry_section_sha256", {})
     sections = {
         "owner_and_home": {"authority_boundary": owner, "home_anchor": home},
@@ -119,14 +156,23 @@ def validate_identity_registry(root: Path) -> dict[str, Any]:
             "open_hypotheses_or_unverified_items", []
         ),
     }
-    require(set(derived) == set(sections), "IDENTITY_DERIVED_HASH_SECTION_SET_MISMATCH")
+    require(set(derived) == set(sections), "E04_DERIVED_HASH_SECTION_SET_MISMATCH")
     for section_name, section_value in sections.items():
         require(compute_delta_hash(section_value) == derived[section_name],
-                f"IDENTITY_DERIVED_SECTION_HASH_MISMATCH:{section_name}")
+                f"E04_DERIVED_SECTION_HASH_MISMATCH:{section_name}")
     require(compute_delta_hash(material) == registry.get("delta_hash"),
-            "IDENTITY_DELTA_HASH_MISMATCH")
-    return {"status": "PASS", "owner_nodes": 1, "home_nodes": 1,
-            "physical_devices": 3, "derived_sections_hash_checked": len(sections)}
+            "E04_DELTA_HASH_MISMATCH")
+    return {
+        "status": "PASS",
+        "epoch_id": registry["epoch_id"],
+        "owner_nodes": 1,
+        "home_nodes": 1,
+        "physical_devices": 3,
+        "protocol_edges": 4,
+        "derived_sections_hash_checked": len(sections),
+        "delta_hash": registry["delta_hash"],
+        "home_source_content_readback": False,
+    }
 
 
 def validate_connection_edges(root: Path) -> dict[str, Any]:
@@ -268,6 +314,9 @@ def validate_package(root: Path) -> dict[str, Any]:
         "six_stones": validate_six_stones(root),
         "master_teacher_open": validate_master_teacher_open(root),
     }
+    e04_registry_path = root / "CONFIG_SOL/DEVICE_IDENTITY_REGISTRY_CURRENT.json"
+    if e04_registry_path.is_file():
+        checks["e04_identity_registry"] = validate_e04_identity_registry(root)
     return {"status": "PASS", "epoch_id": checks["epoch"]["epoch_id"], "checks": checks}
 
 
