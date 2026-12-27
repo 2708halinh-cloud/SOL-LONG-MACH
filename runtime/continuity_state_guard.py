@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Read-only integrity gates for a HOME/SOL continuity package.
+"""Read-only integrity gates for an E03 HOME/SOL continuity package.
 
-This module validates a derived package. It does not modify HOME_SOURCE,
+Validates a supplied derivative package. It does not modify HOME_SOURCE,
 provider data, devices, accounts, services, or the source journal.
 """
 from __future__ import annotations
@@ -18,9 +18,8 @@ class IntegrityError(ValueError):
 
 
 def canonical_json(value: Any) -> bytes:
-    return json.dumps(
-        value, ensure_ascii=False, sort_keys=True, separators=(",", ":")
-    ).encode("utf-8")
+    return json.dumps(value, ensure_ascii=False, sort_keys=True,
+                      separators=(",", ":")).encode("utf-8")
 
 
 def sha256_bytes(data: bytes) -> str:
@@ -51,10 +50,12 @@ def safe_relative_path(value: str) -> PurePosixPath:
     return path
 
 
+def read_json(path: Path) -> dict[str, Any]:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
 def validate_manifest(root: Path) -> dict[str, Any]:
-    manifest_path = root / "MANIFEST_SHA256.json"
-    require(manifest_path.is_file(), "MANIFEST_MISSING")
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest = read_json(root / "MANIFEST_SHA256.json")
     checked = 0
     for rel, expected in manifest.items():
         relative = safe_relative_path(rel)
@@ -68,7 +69,7 @@ def validate_manifest(root: Path) -> dict[str, Any]:
 
 
 def validate_epoch(root: Path) -> dict[str, Any]:
-    epoch = json.loads((root / "STATE_EPOCH.json").read_text(encoding="utf-8"))
+    epoch = read_json(root / "STATE_EPOCH.json")
     material = epoch.get("source_digest_material")
     require(isinstance(material, dict), "EPOCH_SOURCE_DIGEST_MATERIAL_MISSING")
     actual = compute_delta_hash(material)
@@ -77,10 +78,8 @@ def validate_epoch(root: Path) -> dict[str, Any]:
 
 
 def validate_identity_registry(root: Path) -> dict[str, Any]:
-    registry = json.loads((root / "devices/DEVICE_IDENTITY_REGISTRY.json").read_text(encoding="utf-8"))
-    owner = registry.get("owner", {})
-    home = registry.get("home", {})
-    devices = registry.get("devices", [])
+    registry = read_json(root / "devices/DEVICE_IDENTITY_REGISTRY.json")
+    owner, home, devices = registry.get("owner", {}), registry.get("home", {}), registry.get("devices", [])
     ids = [item.get("device_node_id") for item in devices]
     require(owner.get("canonical_owner_ref") == "OWNER_HOME_0001", "OWNER_NODE_ID_INVALID")
     require(owner.get("disposition_right") == "SOLE_OWNER_DISPOSITION", "OWNER_DISPOSITION_RIGHT_INVALID")
@@ -99,7 +98,7 @@ def validate_identity_registry(root: Path) -> dict[str, Any]:
 
 
 def validate_connection_edges(root: Path) -> dict[str, Any]:
-    registry = json.loads((root / "devices/DEVICE_IDENTITY_REGISTRY.json").read_text(encoding="utf-8"))
+    registry = read_json(root / "devices/DEVICE_IDENTITY_REGISTRY.json")
     devices = {item["device_node_id"] for item in registry.get("devices", [])}
     edges = registry.get("connection_protocols", [])
     protocols = {edge.get("protocol") for edge in edges}
@@ -108,30 +107,31 @@ def validate_connection_edges(root: Path) -> dict[str, Any]:
     for edge in edges:
         require("device_node_id" not in edge and "new_device_id" not in edge,
                 f"PROTOCOL_MISMODELED_AS_DEVICE:{edge.get('protocol')}")
-        source = edge.get("from_device_id")
-        target = edge.get("to_device_id")
+        source, target = edge.get("from_device_id"), edge.get("to_device_id")
         state = str(edge.get("state", ""))
         if source is not None:
             require(source in devices, f"EDGE_SOURCE_NOT_REGISTERED:{edge.get('protocol')}")
         if target is not None:
             require(target in devices, f"EDGE_TARGET_NOT_REGISTERED:{edge.get('protocol')}")
         if edge.get("protocol") == "Bluetooth" and "NO_READBACK" in state:
-            require(source is None and target is None,
-                    "UNOBSERVED_BLUETOOTH_EDGE_MUST_NOT_INVENT_ENDPOINTS")
+            require(source is None and target is None, "UNOBSERVED_BLUETOOTH_ENDPOINT_INVENTED")
         else:
             require(source is not None and target is not None,
                     f"CONNECTION_EDGE_ENDPOINT_MISSING:{edge.get('protocol')}")
+        if edge.get("protocol") == "FTP":
+            require(edge.get("default_port_in_script") == 21, "FTP_SCRIPT_DEFAULT_PORT_SOURCE_MISMATCH")
     return {"status": "PASS", "connection_edges": len(edges), "protocols": sorted(protocols)}
 
 
 def validate_open_domains(root: Path) -> dict[str, Any]:
-    contract = json.loads((root / "architecture/OPEN_STATE_CONTRACT.json").read_text(encoding="utf-8"))
+    contract = read_json(root / "architecture/OPEN_STATE_CONTRACT.json")
     domains = {item.get("domain"): item.get("meaning", "") for item in contract.get("domains", [])}
     required = {"SIGNAL_INGRESS", "ORIGIN_COORDINATE", "TERNARY_RELATION", "TASK_STATE", "HISTORICAL_QUARANTINE"}
     require(required.issubset(domains), "OPEN_DOMAIN_MISSING")
     require("not pending" not in domains["SIGNAL_INGRESS"].lower(), "INGRESS_DOMAIN_CORRUPTED")
     require("not a task completion label" in domains["TASK_STATE"], "TASK_INGRESS_CONFLATION")
-    require("quarantined" in domains["HISTORICAL_QUARANTINE"].lower(), "HISTORICAL_EQUIVALENCE_NOT_QUARANTINED")
+    require("quarantined" in domains["HISTORICAL_QUARANTINE"].lower(),
+            "HISTORICAL_EQUIVALENCE_NOT_QUARANTINED")
     return {"status": "PASS", "domains": sorted(required)}
 
 
@@ -139,21 +139,86 @@ def validate_journal_pair(root: Path) -> dict[str, Any]:
     current = (root / "sources/NHAT_KY_DONG_X.jsonl").read_bytes()
     predecessor = (root / "sources/NHAT_KY_DONG_X(1).jsonl").read_bytes()
     require(current.startswith(predecessor), "JOURNAL_PREDECESSOR_NOT_BYTE_PREFIX")
-    return {
-        "status": "PASS",
-        "predecessor_bytes": len(predecessor),
-        "current_bytes": len(current),
-        "appended_bytes": len(current) - len(predecessor),
-        "append_only": True,
-    }
+    return {"status": "PASS", "predecessor_bytes": len(predecessor),
+            "current_bytes": len(current), "appended_bytes": len(current)-len(predecessor),
+            "append_only": True}
 
 
 def validate_api_archive(root: Path) -> dict[str, Any]:
-    api_path = root / "api_zip/Api.zip"
-    actual = sha256_file(api_path)
-    expected = json.loads((root / "provenance/API_ZIP_FORENSIC_AUDIT.json").read_text(encoding="utf-8"))["sha256"]
+    actual = sha256_file(root / "api_zip/Api.zip")
+    expected = read_json(root / "provenance/API_ZIP_FORENSIC_AUDIT.json")["sha256"]
     require(actual == expected, "API_ARCHIVE_HASH_MISMATCH")
     return {"status": "PASS", "sha256": actual}
+
+
+def validate_agent_schema(root: Path) -> dict[str, Any]:
+    schema = read_json(root / "architecture/AGENT_MATERIALIZATION_13_FIELD_SCHEMA.json")
+    required = ["AGENT_ID", "TÊN", "GEN / SEED", "HOME", "CONFIG", "ROLE / SCOPE",
+                "RELATION", "RUNTIME", "TOOL_RIGHTS", "MEMORY_POINTER", "JOURNAL", "STATE", "READBACK"]
+    require(schema.get("fields") == required, "AGENT_13_FIELD_SCHEMA_MISMATCH")
+    nodes = {item.get("agent_id") for item in schema.get("current_agent_nodes", [])}
+    require(nodes == {"SOL", "MEI", "MINH", "XIANG"}, "AGENT_NODE_SET_MISMATCH")
+    identities = schema.get("identity_separation", {})
+    require("logical actor" in identities.get("Agent", ""), "AGENT_ACTOR_IDENTITY_CONFLATION")
+    require("time-scoped" in identities.get("Actor", ""), "ACTOR_TIME_SCOPE_MISSING")
+    return {"status": "PASS", "field_count": len(required), "agent_nodes": sorted(nodes)}
+
+
+def validate_t007_binding(root: Path) -> dict[str, Any]:
+    binding = read_json(root / "architecture/T007_MASTER_HALYNH_BINDING.json")
+    direct, packet = root / binding["direct_source"]["file"], root / binding["packet_summary"]["file"]
+    require(direct.is_file() and packet.is_file(), "T007_SOURCE_CARRIER_MISSING")
+    require(direct.stat().st_size == binding["direct_source"]["bytes"], "T007_DIRECT_SOURCE_SIZE_MISMATCH")
+    require(sha256_file(direct) == binding["direct_source"]["sha256"], "T007_DIRECT_SOURCE_HASH_MISMATCH")
+    require(packet.stat().st_size == binding["packet_summary"]["bytes"], "T007_PACKET_SIZE_MISMATCH")
+    require(sha256_file(packet) == binding["packet_summary"]["sha256"], "T007_PACKET_HASH_MISMATCH")
+    direct_text = direct.read_text(encoding="utf-8")
+    require("H-008" in direct_text and "tám trục đối lập" in direct_text.lower(),
+            "T007_EIGHT_AXIS_SOURCE_MARKER_MISSING")
+    require(binding["direct_source"]["explicit_axis_names_enumerated_in_this_source"] is False,
+            "T007_DIRECT_ENUMERATION_OVERCLAIM")
+    axes = binding.get("packet_operational_axes", [])
+    require(len(axes) == 8 and [x.get("axis") for x in axes] == list(range(1, 9)),
+            "T007_PACKET_AXIS_COUNT_MISMATCH")
+    require("separate" in binding.get("source_boundary", ""), "T007_SOURCE_LAYERS_NOT_SEPARATED")
+    require(binding.get("live_gate", {}).get("memory_without_behavior_change") == "NOT_LIVE",
+            "T007_BEHAVIORAL_GATE_MISSING")
+    return {"status": "PASS", "direct_source_sha256": binding["direct_source"]["sha256"],
+            "packet_axes": len(axes), "direct_names_enumerated": False,
+            "original_enumeration_state": binding["direct_source"]["original_named_axis_enumeration_state"]}
+
+
+def validate_six_stones(root: Path) -> dict[str, Any]:
+    data = read_json(root / "architecture/SIX_STONES_RELATION_MAP.json")
+    ids = {item.get("id") for item in data.get("stones", [])}
+    require(ids == {"TIME", "SPACE", "MIND", "REALITY", "SOUL", "POWER"}, "SIX_STONES_SET_MISMATCH")
+    axes = {(item.get("left"), item.get("right")) for item in data.get("symmetry_axes", [])}
+    require(axes == {("SPACE", "SOUL"), ("MIND", "POWER"), ("REALITY", "TIME")},
+            "SIX_STONES_SYMMETRY_AXES_MISMATCH")
+    require(data.get("order") == "NONE", "SIX_STONES_FALSE_ORDER")
+    require(data.get("center") == "TÂM ☯️ — vùng cân bằng/trung hoà", "SIX_STONES_CENTER_MISMATCH")
+    require("PROJECT_SOFTWARE_ARCHITECTURE" in data.get("semantic_scope", ""),
+            "SIX_STONES_SCOPE_UNBOUNDED")
+    return {"status": "PASS", "stones": len(ids), "symmetry_axes": len(axes), "order": "NONE"}
+
+
+def validate_master_teacher_open(root: Path) -> dict[str, Any]:
+    data = read_json(root / "architecture/MASTER_TEACHER_OPEN_CONTINUITY.json")
+    raw, open_defs = data.get("raw_history", {}), data.get("open_semantics", {})
+    require(raw.get("fresh_raw_readback_in_E03") is False, "MASTER_TEACHER_RAW_READBACK_OVERCLAIM")
+    require(raw.get("drive_file_id") == "1z12kJsMv-qHzHe1Tz60rlR-2122n65Rah0qXzfe_T5k",
+            "MASTER_TEACHER_SOURCE_ID_MISMATCH")
+    require(open_defs.get("canonical") == "DIRECT_SIGNAL_INGRESS_OPEN_PROPOSITION",
+            "MASTER_TEACHER_OPEN_INGRESS_MISMATCH")
+    require(open_defs.get("commandments_7_to_10") ==
+            "OPEN_NOT_GIVEN_BY_HA_LINH; do not infer or assign content",
+            "MASTER_TEACHER_OPEN_7_TO_10_COLLAPSED")
+    require(open_defs.get("action_gate") ==
+            "ACTION → CONSEQUENCE → RECEIPT → READBACK → CONCLUSION",
+            "MASTER_TEACHER_ACTION_GATE_MISMATCH")
+    require(len(data.get("operational_successors", [])) == 7, "MASTER_TEACHER_SUCCESSOR_COUNT_MISMATCH")
+    return {"status": "PASS", "operational_successors": 7,
+            "commandments_7_to_10": "OPEN_NOT_GIVEN", "raw_master_teacher_fresh_readback": False}
 
 
 def validate_package(root: Path) -> dict[str, Any]:
@@ -166,6 +231,10 @@ def validate_package(root: Path) -> dict[str, Any]:
         "open_domains": validate_open_domains(root),
         "journal_pair": validate_journal_pair(root),
         "api_archive": validate_api_archive(root),
+        "agent_schema": validate_agent_schema(root),
+        "t007_binding": validate_t007_binding(root),
+        "six_stones": validate_six_stones(root),
+        "master_teacher_open": validate_master_teacher_open(root),
     }
     return {"status": "PASS", "epoch_id": checks["epoch"]["epoch_id"], "checks": checks}
 
