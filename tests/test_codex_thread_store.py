@@ -9,6 +9,7 @@ from runtime.codex_thread_store import (
     IdentityConflict,
     MissingReference,
     StaleParent,
+    StoreIntegrityError,
 )
 
 
@@ -239,7 +240,7 @@ class CodexThreadStoreTests(unittest.TestCase):
         )
         self.assertEqual([row["event_id"] for row in delta["events"]], ["event-3"])
         self.assertEqual(delta["cursor"], 3)
-        with self.assertRaises(MissingReference):
+        with self.assertRaises(StoreIntegrityError):
             self.store.reconnect(
                 thread_id="thread-A", branch_id="main",
                 after_sequence=2, after_event_id="not-event-2"
