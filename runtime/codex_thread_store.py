@@ -294,8 +294,8 @@ class CodexThreadStore:
         actor = self._validate_text("actor", actor)
         source_ref = self._validate_text("source_ref", source_ref)
         branch_id = self._validate_text("branch_id", branch_id)
-        event_id = event_id or str(uuid.uuid4())
-        occurred_at = occurred_at or utc_now()
+        event_id = self._validate_text("event_id", event_id or str(uuid.uuid4()))
+        occurred_at = self._validate_text("occurred_at", occurred_at or utc_now())
         authored = self._authored(
             event_id=event_id,
             thread_id=thread_id,
@@ -319,8 +319,15 @@ class CodexThreadStore:
                 row = conn.execute(
                     "SELECT * FROM events WHERE event_id=?", (existing["created_event_id"],)
                 ).fetchone()
-                if row and row["event_id"] == event_id and row["event_json"] == canonical_json(authored).decode("utf-8"):
-                    return self._row_record(row)
+                if row and row["event_id"] == event_id:
+                    prior = self._row_record(row)
+                    if (
+                        prior.get("event_type") == "thread.created"
+                        and prior.get("actor") == actor
+                        and prior.get("source_ref") == source_ref
+                        and prior.get("branch_id") == branch_id
+                    ):
+                        return prior
                 raise IdentityConflict(f"THREAD_ID_ALREADY_EXISTS:{thread_id}")
 
             conn.execute(
@@ -362,11 +369,30 @@ class CodexThreadStore:
         actor = self._validate_text("actor", actor)
         source_ref = self._validate_text("source_ref", source_ref)
         new_branch_id = self._validate_text("new_branch_id", new_branch_id)
-        event_id = event_id or str(uuid.uuid4())
-        occurred_at = occurred_at or utc_now()
+        event_id = self._validate_text("event_id", event_id or str(uuid.uuid4()))
+        occurred_at = self._validate_text("occurred_at", occurred_at or utc_now())
 
         with self._transaction() as conn:
-            if conn.execute("SELECT 1 FROM threads WHERE thread_id=?", (new_thread_id,)).fetchone():
+            existing_thread = conn.execute(
+                "SELECT created_event_id FROM threads WHERE thread_id=?", (new_thread_id,)
+            ).fetchone()
+            if existing_thread:
+                existing = conn.execute(
+                    "SELECT * FROM events WHERE event_id=?",
+                    (existing_thread["created_event_id"],),
+                ).fetchone()
+                prior = self._row_record(existing) if existing else None
+                if (
+                    prior
+                    and prior.get("event_id") == event_id
+                    and prior.get("event_type") == "thread.forked"
+                    and prior.get("parent_thread_id") == source_thread_id
+                    and prior.get("parent_event_id") == source_event_id
+                    and prior.get("branch_id") == new_branch_id
+                    and prior.get("actor") == actor
+                    and prior.get("source_ref") == source_ref
+                ):
+                    return prior
                 raise IdentityConflict(f"THREAD_ID_ALREADY_EXISTS:{new_thread_id}")
             source = conn.execute(
                 "SELECT thread_id FROM events WHERE event_id=?", (source_event_id,)
@@ -430,8 +456,8 @@ class CodexThreadStore:
         new_branch_id = self._validate_text("new_branch_id", new_branch_id)
         actor = self._validate_text("actor", actor)
         source_ref = self._validate_text("source_ref", source_ref)
-        event_id = event_id or str(uuid.uuid4())
-        occurred_at = occurred_at or utc_now()
+        event_id = self._validate_text("event_id", event_id or str(uuid.uuid4()))
+        occurred_at = self._validate_text("occurred_at", occurred_at or utc_now())
 
         with self._transaction() as conn:
             existing_branch = conn.execute(
@@ -542,8 +568,8 @@ class CodexThreadStore:
         self._validate_payload(payload_ref, payload_sha256)
         if source_ref is not None:
             source_ref = self._validate_text("source_ref", source_ref)
-        event_id = event_id or str(uuid.uuid4())
-        occurred_at = occurred_at or utc_now()
+        event_id = self._validate_text("event_id", event_id or str(uuid.uuid4()))
+        occurred_at = self._validate_text("occurred_at", occurred_at or utc_now())
         data = {} if data is None else data
         if not isinstance(data, dict):
             raise ValueError("data must be an object")
