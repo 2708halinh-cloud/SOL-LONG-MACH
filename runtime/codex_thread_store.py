@@ -787,6 +787,8 @@ class CodexThreadStore:
     def _verify_conn(self, conn: sqlite3.Connection) -> bool:
         previous = GENESIS_HASH
         seen: dict[str, int] = {}
+        seen_threads: dict[str, str] = {}
+        expected_threads: dict[str, tuple[str | None, str | None, str, str]] = {}
         expected_heads: dict[tuple[str, str], tuple[str, str | None, str]] = {}
         for expected_sequence, row in enumerate(
             conn.execute("SELECT * FROM events ORDER BY sequence"), 1
@@ -810,6 +812,15 @@ class CodexThreadStore:
                 parent_id not in seen or seen[parent_id] >= expected_sequence
             ):
                 return False
+            event_type = authored.get("event_type")
+            thread_id = authored.get("thread_id")
+            if parent_id is not None:
+                parent_thread_id = seen_threads.get(parent_id)
+                if event_type == "thread.forked":
+                    if parent_thread_id != authored.get("parent_thread_id"):
+                        return False
+                elif parent_thread_id != thread_id:
+                    return False
             body = {
                 "sequence": expected_sequence,
                 "event": authored,
@@ -818,9 +829,25 @@ class CodexThreadStore:
             digest = sha256_bytes(canonical_json(body))
             if digest != row["record_hash"]:
                 return False
-            event_type = authored.get("event_type")
-            thread_id = authored.get("thread_id")
             branch_id = authored.get("branch_id")
+            if event_type == "thread.created":
+                if thread_id in expected_threads or parent_id is not None or authored.get("parent_thread_id") is not None:
+                    return False
+                expected_threads[thread_id] = (None, None, row["event_id"], authored.get("occurred_at"))
+            elif event_type == "thread.forked":
+                parent_thread_id = authored.get("parent_thread_id")
+                if (
+                    thread_id in expected_threads
+                    or parent_thread_id not in expected_threads
+                    or parent_id is None
+                ):
+                    return False
+                expected_threads[thread_id] = (
+                    parent_thread_id, parent_id, row["event_id"], authored.get("occurred_at")
+                )
+            elif thread_id not in expected_threads:
+                return False
+
             if event_type in {"thread.created", "thread.forked"}:
                 key = (thread_id, branch_id)
                 if key in expected_heads:
@@ -851,12 +878,22 @@ class CodexThreadStore:
                         return False
                     expected_heads[key] = (row["event_id"], current[1], current[2])
             seen[row["event_id"]] = expected_sequence
+            seen_threads[row["event_id"]] = thread_id
             previous = digest
 
         meta = conn.execute(
             "SELECT value FROM store_meta WHERE key='last_hash'"
         ).fetchone()
         if meta is None or meta["value"] != previous:
+            return False
+        actual_threads = {
+            row["thread_id"]: (
+                row["parent_thread_id"], row["forked_from_event_id"],
+                row["created_event_id"], row["created_at"]
+            )
+            for row in conn.execute("SELECT * FROM threads")
+        }
+        if actual_threads != expected_threads:
             return False
         actual_heads = {
             (row["thread_id"], row["branch_id"]): (
