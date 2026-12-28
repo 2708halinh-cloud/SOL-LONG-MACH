@@ -1,0 +1,28 @@
+name: Codex Thread Store
+on:
+  push:
+    branches:
+      - 'continuity/codex-thread-store-20261229'
+    paths:
+      - 'runtime/codex_thread_store.py'
+      - 'tests/test_codex_thread_store.py'
+      - 'docs/CODEX_THREAD_EVENT_STORE.md'
+      - '.github/workflows/codex-thread-store.yml'
+  pull_request:
+    paths:
+      - 'runtime/codex_thread_store.py'
+      - 'tests/test_codex_thread_store.py'
+      - 'docs/CODEX_THREAD_EVENT_STORE.md'
+      - '.github/workflows/codex-thread-store.yml'
+permissions:
+  contents: read
+jobs:
+  focused-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run Codex thread store tests
+        run: python -m unittest discover -s tests -p 'test_codex_thread_store.py' -v
