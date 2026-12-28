@@ -879,11 +879,28 @@ class CodexThreadStore:
                 event_type = authored.get("event_type")
                 thread_id = authored.get("thread_id")
                 branch_id = authored.get("branch_id")
-                if event_type in {"thread.created", "thread.forked", "branch.forked"}:
+                if event_type in {"thread.created", "thread.forked"}:
                     key = (thread_id, branch_id)
                     if key in expected_heads:
                         raise StoreIntegrityError("DUPLICATE_BRANCH_CREATION_EVENT")
                     expected_heads[key] = (row["event_id"], parent_id, row["event_id"])
+                elif event_type == "branch.forked":
+                    data = authored.get("data", {})
+                    source_branch = data.get("source_branch_id")
+                    new_branch = data.get("new_branch_id")
+                    source_key = (thread_id, source_branch)
+                    new_key = (thread_id, new_branch)
+                    if not source_branch or not new_branch or new_key in expected_heads:
+                        raise StoreIntegrityError("BRANCH_FORK_METADATA_INVALID")
+                    if data.get("forked_at_source_head") is True:
+                        current = expected_heads.get(source_key)
+                        if current is None or current[0] != parent_id:
+                            raise StoreIntegrityError("BRANCH_FORK_SOURCE_HEAD_MISMATCH")
+                        expected_heads[source_key] = (row["event_id"], current[1], current[2])
+                    else:
+                        if source_key not in expected_heads or branch_id != new_branch:
+                            raise StoreIntegrityError("HISTORICAL_BRANCH_FORK_METADATA_INVALID")
+                    expected_heads[new_key] = (row["event_id"], parent_id, row["event_id"])
                 else:
                     for member in authored.get("branch_ids", []):
                         key = (thread_id, member)
