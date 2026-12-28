@@ -438,6 +438,23 @@ class CodexThreadStore:
                 "SELECT created_event_id FROM branch_heads WHERE thread_id=? AND branch_id=?",
                 (thread_id, new_branch_id),
             ).fetchone()
+            if existing_branch:
+                existing = conn.execute(
+                    "SELECT * FROM events WHERE event_id=?",
+                    (existing_branch["created_event_id"],),
+                ).fetchone()
+                existing_record = self._row_record(existing) if existing else None
+                existing_data = existing_record.get("data", {}) if existing_record else {}
+                if (
+                    existing_record
+                    and existing_record.get("event_id") == event_id
+                    and existing_record.get("event_type") == "branch.forked"
+                    and existing_record.get("parent_event_id") == source_event_id
+                    and existing_data.get("source_branch_id") == source_branch_id
+                    and existing_data.get("new_branch_id") == new_branch_id
+                ):
+                    return existing_record
+                raise IdentityConflict(f"BRANCH_ID_ALREADY_EXISTS:{thread_id}:{new_branch_id}")
             source = conn.execute(
                 "SELECT thread_id FROM events WHERE event_id=?", (source_event_id,)
             ).fetchone()
@@ -476,15 +493,6 @@ class CodexThreadStore:
                     "forked_at_source_head": fork_at_tip,
                 },
             )
-            if existing_branch:
-                existing = conn.execute(
-                    "SELECT * FROM events WHERE event_id=?",
-                    (existing_branch["created_event_id"],),
-                ).fetchone()
-                if existing and existing["event_id"] == event_id and existing["event_json"] == canonical_json(authored).decode("utf-8"):
-                    return self._row_record(existing)
-                raise IdentityConflict(f"BRANCH_ID_ALREADY_EXISTS:{thread_id}:{new_branch_id}")
-
             record = self._append_record(conn, authored)
             if fork_at_tip:
                 updated = conn.execute(
@@ -528,6 +536,8 @@ class CodexThreadStore:
             "expected_parent_event_id", expected_parent_event_id
         )
         event_type = self._validate_text("event_type", event_type)
+        if event_type in {"thread.created", "thread.forked", "branch.forked"}:
+            raise ValueError("reserved event type; use the dedicated thread/branch operation")
         actor = self._validate_text("actor", actor)
         self._validate_payload(payload_ref, payload_sha256)
         if source_ref is not None:
