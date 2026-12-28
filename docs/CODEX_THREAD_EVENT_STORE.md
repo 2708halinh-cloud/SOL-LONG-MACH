@@ -44,6 +44,8 @@ database and provider-side receipts.
 - `create_thread`: create a thread and its initial branch.
 - `append_event`: append a message/tool/state event against an expected branch head.
 - `fork_branch`: create a branch at a historical event without copying the prefix.
+  A fork at the current head records one shared fork event in both branch timelines;
+  a fork from an older event records a branch-local fork event at that historical point.
 - `fork_thread`: create a new thread whose parent points to a source thread event.
 - `timeline`: reconstruct the ordered ancestry by following parent event IDs.
 - `reconnect`: return events after a verified sequence/event cursor for one branch.
@@ -53,9 +55,13 @@ database and provider-side receipts.
 ## Example
 
 ```python
+from hashlib import sha256
+
 from runtime.codex_thread_store import CodexThreadStore
 
 store = CodexThreadStore("state/codex-threads.sqlite3")
+raw_message = b"example user message"
+message_hash = sha256(raw_message).hexdigest()
 
 created = store.create_thread(
     thread_id="codex-thread-001",
@@ -71,7 +77,7 @@ message = store.append_event(
     actor="user",
     source_ref="codex://source-session/message-001",
     payload_ref="archive://message-001",
-    payload_sha256="<64-character SHA-256 of exact payload bytes>",
+    payload_sha256=message_hash,
     data={"message_ref": "message-001"},
 )
 
@@ -84,7 +90,7 @@ receipt = store.verify()
 Run the focused regression tests:
 
 ```powershell
-python -m unittest tests.test_codex_thread_store -v
+python -m unittest discover -s tests -p 'test_codex_thread_store.py' -v
 ```
 
 The tests cover branch and thread forks, inherited history, stale-writer rejection,
