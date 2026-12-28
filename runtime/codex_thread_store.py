@@ -331,6 +331,7 @@ class CodexThreadStore:
                 """,
                 (thread_id, event_id, occurred_at),
             )
+            record = self._append_record(conn, authored)
             conn.execute(
                 """
                 INSERT INTO branch_heads(
@@ -339,7 +340,6 @@ class CodexThreadStore:
                 """,
                 (thread_id, branch_id, event_id, event_id),
             )
-            record = self._append_record(conn, authored)
             return record
 
     def fork_thread(
@@ -401,6 +401,7 @@ class CodexThreadStore:
                 """,
                 (new_thread_id, source_thread_id, source_event_id, event_id, occurred_at),
             )
+            record = self._append_record(conn, authored)
             conn.execute(
                 """
                 INSERT INTO branch_heads(
@@ -409,7 +410,7 @@ class CodexThreadStore:
                 """,
                 (new_thread_id, new_branch_id, source_event_id, event_id, event_id),
             )
-            return self._append_record(conn, authored)
+            return record
 
     def fork_branch(
         self,
@@ -463,6 +464,7 @@ class CodexThreadStore:
                 branch_ids=[new_branch_id],
                 data={"forked_from_event_id": source_event_id, "source_branch_id": source_branch_id},
             )
+            record = self._append_record(conn, authored)
             conn.execute(
                 """
                 INSERT INTO branch_heads(
@@ -471,7 +473,7 @@ class CodexThreadStore:
                 """,
                 (thread_id, new_branch_id, source_event_id, event_id, event_id),
             )
-            return self._append_record(conn, authored)
+            return record
 
     def append_event(
         self,
