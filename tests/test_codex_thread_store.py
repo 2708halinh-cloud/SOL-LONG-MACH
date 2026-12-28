@@ -144,6 +144,12 @@ class CodexThreadStoreTests(unittest.TestCase):
             source_event_id=first["event_id"], new_branch_id="analysis",
             actor="user", source_ref="journal://fork", event_id="event-3",
         )
+        retried_fork = self.store.fork_branch(
+            thread_id="thread-A", source_branch_id="main",
+            source_event_id=first["event_id"], new_branch_id="analysis",
+            actor="user", source_ref="journal://fork", event_id="event-3",
+        )
+        self.assertEqual(fork, retried_fork)
         shared = self.store.append_event(
             thread_id="thread-A", branch_id="main",
             expected_parent_event_id=fork["event_id"],
@@ -157,6 +163,9 @@ class CodexThreadStoreTests(unittest.TestCase):
         self.assertEqual(branch_ids, main_ids)
         self.assertEqual(shared["event_id"], "event-4")
         self.assertTrue(self.store.verify()["verified"])
+        rebuilt = self.store.rebuild_branch_heads()
+        self.assertTrue(rebuilt["verified"])
+        self.assertEqual(self.store.timeline("thread-A", "main"), self.store.timeline("thread-A", "analysis"))
 
     def test_branch_heads_can_be_rebuilt_from_the_event_chain(self):
         self.create_base()
