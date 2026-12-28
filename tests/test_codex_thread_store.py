@@ -129,6 +129,51 @@ class CodexThreadStoreTests(unittest.TestCase):
         self.assertEqual(branch_message["event_id"], "event-5")
         self.assertEqual(self.store.verify()["verified"], True)
 
+    def test_fork_at_current_head_shares_a_single_later_event_across_branches(self):
+        root = self.store.create_thread(
+            thread_id="thread-A", actor="user", source_ref="journal://A", event_id="event-1"
+        )
+        first = self.store.append_event(
+            thread_id="thread-A", branch_id="main",
+            expected_parent_event_id=root["event_id"],
+            event_type="message.user", actor="user",
+            source_ref="journal://A#1", event_id="event-2",
+        )
+        fork = self.store.fork_branch(
+            thread_id="thread-A", source_branch_id="main",
+            source_event_id=first["event_id"], new_branch_id="analysis",
+            actor="user", source_ref="journal://fork", event_id="event-3",
+        )
+        shared = self.store.append_event(
+            thread_id="thread-A", branch_id="main",
+            expected_parent_event_id=fork["event_id"],
+            branch_ids=["main", "analysis"],
+            event_type="message.user", actor="user",
+            source_ref="journal://shared-turn", event_id="event-4",
+        )
+        main_ids = [row["event_id"] for row in self.store.timeline("thread-A", "main")]
+        branch_ids = [row["event_id"] for row in self.store.timeline("thread-A", "analysis")]
+        self.assertEqual(main_ids, ["event-1", "event-2", "event-3", "event-4"])
+        self.assertEqual(branch_ids, main_ids)
+        self.assertEqual(shared["event_id"], "event-4")
+        self.assertTrue(self.store.verify()["verified"])
+
+    def test_branch_heads_can_be_rebuilt_from_the_event_chain(self):
+        self.create_base()
+        conn = sqlite3.connect(self.db)
+        try:
+            conn.execute(
+                "UPDATE branch_heads SET head_event_id='event-2' WHERE thread_id='thread-A' AND branch_id='main'"
+            )
+            conn.commit()
+        finally:
+            conn.close()
+        self.assertFalse(self.store.verify()["verified"])
+        rebuilt = self.store.rebuild_branch_heads()
+        self.assertTrue(rebuilt["verified"])
+        self.assertEqual(rebuilt["branches_rebuilt"], 1)
+        self.assertEqual(self.store.branch_head("thread-A", "main"), "event-3")
+
     def test_stale_parent_is_rejected_for_second_writer(self):
         root = self.store.create_thread(
             thread_id="thread-A", actor="user", source_ref="journal://A", event_id="event-1"
