@@ -122,7 +122,7 @@ class CodexThreadStore:
                     event_json TEXT NOT NULL,
                     previous_hash TEXT NOT NULL,
                     record_hash TEXT NOT NULL,
-                    FOREIGN KEY(thread_id) REFERENCES threads(thread_id),
+                    FOREIGN KEY(thread_id) REFERENCES threads(thread_id) DEFERRABLE INITIALLY DEFERRED,
                     FOREIGN KEY(parent_event_id) REFERENCES events(event_id)
                 );
 
@@ -330,6 +330,7 @@ class CodexThreadStore:
                         return prior
                 raise IdentityConflict(f"THREAD_ID_ALREADY_EXISTS:{thread_id}")
 
+            record = self._append_record(conn, authored)
             conn.execute(
                 """
                 INSERT INTO threads(
@@ -338,7 +339,6 @@ class CodexThreadStore:
                 """,
                 (thread_id, event_id, occurred_at),
             )
-            record = self._append_record(conn, authored)
             conn.execute(
                 """
                 INSERT INTO branch_heads(
@@ -419,6 +419,7 @@ class CodexThreadStore:
                 branch_ids=[new_branch_id],
                 data={"forked_from_event_id": source_event_id, "source_branch_id": source_branch_id},
             )
+            record = self._append_record(conn, authored)
             conn.execute(
                 """
                 INSERT INTO threads(
@@ -427,7 +428,6 @@ class CodexThreadStore:
                 """,
                 (new_thread_id, source_thread_id, source_event_id, event_id, occurred_at),
             )
-            record = self._append_record(conn, authored)
             conn.execute(
                 """
                 INSERT INTO branch_heads(
