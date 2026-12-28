@@ -434,26 +434,33 @@ class CodexThreadStore:
         occurred_at = occurred_at or utc_now()
 
         with self._transaction() as conn:
-            if conn.execute(
-                "SELECT 1 FROM branch_heads WHERE thread_id=? AND branch_id=?",
+            existing_branch = conn.execute(
+                "SELECT created_event_id FROM branch_heads WHERE thread_id=? AND branch_id=?",
                 (thread_id, new_branch_id),
-            ).fetchone():
-                raise IdentityConflict(f"BRANCH_ID_ALREADY_EXISTS:{thread_id}:{new_branch_id}")
+            ).fetchone()
             source = conn.execute(
                 "SELECT thread_id FROM events WHERE event_id=?", (source_event_id,)
             ).fetchone()
             if source is None or source["thread_id"] != thread_id:
                 raise MissingReference("BRANCH_FORK_SOURCE_NOT_IN_THREAD")
-            if source_event_id not in {
-                item["event_id"] for item in self._timeline_conn(conn, thread_id, source_branch_id)
-            }:
+            source_timeline = self._timeline_conn(conn, thread_id, source_branch_id)
+            if source_event_id not in {item["event_id"] for item in source_timeline}:
                 raise MissingReference("BRANCH_FORK_SOURCE_NOT_IN_SOURCE_TIMELINE")
 
+            source_head = conn.execute(
+                "SELECT head_event_id FROM branch_heads WHERE thread_id=? AND branch_id=?",
+                (thread_id, source_branch_id),
+            ).fetchone()
+            if source_head is None:
+                raise MissingReference(f"BRANCH_NOT_FOUND:{thread_id}:{source_branch_id}")
+            fork_at_tip = source_head["head_event_id"] == source_event_id
+            event_branch = source_branch_id if fork_at_tip else new_branch_id
+            memberships = [source_branch_id, new_branch_id] if fork_at_tip else [new_branch_id]
             authored = self._authored(
                 event_id=event_id,
                 thread_id=thread_id,
                 parent_thread_id=None,
-                branch_id=new_branch_id,
+                branch_id=event_branch,
                 parent_event_id=source_event_id,
                 event_type="branch.forked",
                 occurred_at=occurred_at,
@@ -461,10 +468,34 @@ class CodexThreadStore:
                 source_ref=source_ref,
                 payload_ref=None,
                 payload_sha256=None,
-                branch_ids=[new_branch_id],
-                data={"forked_from_event_id": source_event_id, "source_branch_id": source_branch_id},
+                branch_ids=memberships,
+                data={
+                    "forked_from_event_id": source_event_id,
+                    "source_branch_id": source_branch_id,
+                    "new_branch_id": new_branch_id,
+                    "forked_at_source_head": fork_at_tip,
+                },
             )
+            if existing_branch:
+                existing = conn.execute(
+                    "SELECT * FROM events WHERE event_id=?",
+                    (existing_branch["created_event_id"],),
+                ).fetchone()
+                if existing and existing["event_id"] == event_id and existing["event_json"] == canonical_json(authored).decode("utf-8"):
+                    return self._row_record(existing)
+                raise IdentityConflict(f"BRANCH_ID_ALREADY_EXISTS:{thread_id}:{new_branch_id}")
+
             record = self._append_record(conn, authored)
+            if fork_at_tip:
+                updated = conn.execute(
+                    """
+                    UPDATE branch_heads SET head_event_id=?
+                    WHERE thread_id=? AND branch_id=? AND head_event_id=?
+                    """,
+                    (event_id, thread_id, source_branch_id, source_event_id),
+                )
+                if updated.rowcount != 1:
+                    raise StaleParent(f"BRANCH_HEAD_CHANGED_DURING_FORK:{thread_id}:{source_branch_id}")
             conn.execute(
                 """
                 INSERT INTO branch_heads(
@@ -754,11 +785,28 @@ class CodexThreadStore:
             event_type = authored.get("event_type")
             thread_id = authored.get("thread_id")
             branch_id = authored.get("branch_id")
-            if event_type in {"thread.created", "thread.forked", "branch.forked"}:
+            if event_type in {"thread.created", "thread.forked"}:
                 key = (thread_id, branch_id)
                 if key in expected_heads:
                     return False
                 expected_heads[key] = (row["event_id"], authored.get("parent_event_id"), row["event_id"])
+            elif event_type == "branch.forked":
+                data = authored.get("data", {})
+                source_branch = data.get("source_branch_id")
+                new_branch = data.get("new_branch_id")
+                source_key = (thread_id, source_branch)
+                new_key = (thread_id, new_branch)
+                if not source_branch or not new_branch or new_key in expected_heads:
+                    return False
+                if data.get("forked_at_source_head") is True:
+                    current = expected_heads.get(source_key)
+                    if current is None or current[0] != parent_id:
+                        return False
+                    expected_heads[source_key] = (row["event_id"], current[1], current[2])
+                else:
+                    if source_key not in expected_heads or branch_id != new_branch:
+                        return False
+                expected_heads[new_key] = (row["event_id"], parent_id, row["event_id"])
             else:
                 for member in authored.get("branch_ids", []):
                     key = (thread_id, member)
