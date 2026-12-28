@@ -78,6 +78,17 @@ class CodexThreadStoreTests(unittest.TestCase):
             event_id="event-4",
             occurred_at="2026-12-29T00:00:03Z",
         )
+        retried_fork = self.store.fork_thread(
+            source_thread_id="thread-A",
+            source_branch_id="main",
+            source_event_id=assistant["event_id"],
+            new_thread_id="thread-B",
+            actor="user",
+            source_ref="journal://handoff",
+            event_id="event-4",
+            occurred_at="2026-12-29T00:00:03Z",
+        )
+        self.assertEqual(fork, retried_fork)
         child_message = self.store.append_event(
             thread_id="thread-B",
             branch_id="main",
