@@ -2,6 +2,7 @@ import json
 import sqlite3
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from runtime.codex_thread_store import (
@@ -212,6 +213,36 @@ class CodexThreadStoreTests(unittest.TestCase):
                 event_type="message.agent", actor="agent:SOL",
                 source_ref="journal://A#2", event_id="event-3",
             )
+
+    def test_two_clients_competing_on_one_parent_serialize_without_timeline_loss(self):
+        root = self.store.create_thread(
+            thread_id="thread-A", actor="user",
+            source_ref="journal://A", event_id="event-1"
+        )
+
+        def writer(index):
+            client = CodexThreadStore(self.db)
+            try:
+                client.append_event(
+                    thread_id="thread-A",
+                    branch_id="main",
+                    expected_parent_event_id=root["event_id"],
+                    event_type="message.user",
+                    actor=f"user-client-{index}",
+                    source_ref=f"journal://A/client-{index}",
+                    event_id=f"event-{index + 2}",
+                )
+                return "APPENDED"
+            except StaleParent:
+                return "STALE_PARENT"
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            outcomes = list(pool.map(writer, (0, 1)))
+
+        self.assertEqual(outcomes.count("APPENDED"), 1)
+        self.assertEqual(outcomes.count("STALE_PARENT"), 1)
+        self.assertEqual(len(self.store.timeline("thread-A", "main")), 2)
+        self.assertTrue(self.store.verify()["verified"])
 
     def test_event_id_retry_is_idempotent_and_conflict_is_rejected(self):
         root = self.store.create_thread(
