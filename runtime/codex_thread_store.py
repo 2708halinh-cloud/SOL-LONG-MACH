@@ -506,9 +506,13 @@ class CodexThreadStore:
         data = {} if data is None else data
         if not isinstance(data, dict):
             raise ValueError("data must be an object")
-        memberships = list(dict.fromkeys(branch_ids or [branch_id]))
-        if branch_id not in memberships or any(not isinstance(x, str) or not x.strip() for x in memberships):
-            raise ValueError("branch_ids must contain branch_id and only non-empty strings")
+        if branch_ids is not None and not isinstance(branch_ids, (list, tuple)):
+            raise ValueError("branch_ids must be a list or tuple")
+        memberships = list(dict.fromkeys(
+            self._validate_text("branch_id", item) for item in (branch_ids or [branch_id])
+        ))
+        if branch_id not in memberships:
+            raise ValueError("branch_ids must contain branch_id")
 
         authored = self._authored(
             event_id=event_id,
@@ -779,6 +783,78 @@ class CodexThreadStore:
         if actual_heads != expected_heads:
             return False
         return True
+
+    def rebuild_branch_heads(self) -> dict[str, Any]:
+        """Rebuild branch-head projections from the immutable event sequence."""
+        with self._transaction() as conn:
+            previous = GENESIS_HASH
+            seen: dict[str, int] = {}
+            expected_heads: dict[tuple[str, str], tuple[str, str | None, str]] = {}
+            for expected_sequence, row in enumerate(
+                conn.execute("SELECT * FROM events ORDER BY sequence"), 1
+            ):
+                try:
+                    authored = json.loads(row["event_json"])
+                except (TypeError, json.JSONDecodeError) as exc:
+                    raise StoreIntegrityError("EVENT_JSON_INVALID_DURING_REBUILD") from exc
+                if row["sequence"] != expected_sequence or row["previous_hash"] != previous:
+                    raise StoreIntegrityError("EVENT_SEQUENCE_OR_PREVIOUS_HASH_INVALID")
+                if authored.get("event_id") != row["event_id"]:
+                    raise StoreIntegrityError("EVENT_ID_COLUMN_MISMATCH")
+                if authored.get("thread_id") != row["thread_id"]:
+                    raise StoreIntegrityError("THREAD_ID_COLUMN_MISMATCH")
+                parent_id = authored.get("parent_event_id")
+                if parent_id != row["parent_event_id"]:
+                    raise StoreIntegrityError("PARENT_EVENT_COLUMN_MISMATCH")
+                if parent_id is not None and (
+                    parent_id not in seen or seen[parent_id] >= expected_sequence
+                ):
+                    raise StoreIntegrityError("PARENT_EVENT_ORDER_INVALID")
+                body = {
+                    "sequence": expected_sequence,
+                    "event": authored,
+                    "previous_hash": previous,
+                }
+                digest = sha256_bytes(canonical_json(body))
+                if digest != row["record_hash"]:
+                    raise StoreIntegrityError("EVENT_HASH_MISMATCH")
+                event_type = authored.get("event_type")
+                thread_id = authored.get("thread_id")
+                branch_id = authored.get("branch_id")
+                if event_type in {"thread.created", "thread.forked", "branch.forked"}:
+                    key = (thread_id, branch_id)
+                    if key in expected_heads:
+                        raise StoreIntegrityError("DUPLICATE_BRANCH_CREATION_EVENT")
+                    expected_heads[key] = (row["event_id"], parent_id, row["event_id"])
+                else:
+                    for member in authored.get("branch_ids", []):
+                        key = (thread_id, member)
+                        current = expected_heads.get(key)
+                        if current is None or current[0] != parent_id:
+                            raise StoreIntegrityError("EVENT_BRANCH_PARENT_MISMATCH")
+                        expected_heads[key] = (row["event_id"], current[1], current[2])
+                seen[row["event_id"]] = expected_sequence
+                previous = digest
+
+            meta = conn.execute(
+                "SELECT value FROM store_meta WHERE key='last_hash'"
+            ).fetchone()
+            if meta is None or meta["value"] != previous:
+                raise StoreIntegrityError("JOURNAL_TAIL_HASH_MISMATCH")
+
+            conn.execute("DELETE FROM branch_heads")
+            for (thread_id, branch_id), (head_event_id, forked_from, created_event_id) in expected_heads.items():
+                conn.execute(
+                    """
+                    INSERT INTO branch_heads(
+                        thread_id, branch_id, forked_from_event_id, created_event_id, head_event_id
+                    ) VALUES (?, ?, ?, ?, ?)
+                    """,
+                    (thread_id, branch_id, forked_from, created_event_id, head_event_id),
+                )
+            if not self._verify_conn(conn):
+                raise StoreIntegrityError("REBUILT_BRANCH_PROJECTION_FAILED_VERIFICATION")
+            return {"verified": True, "branches_rebuilt": len(expected_heads), "event_count": len(seen)}
 
     def verify(self) -> dict[str, Any]:
         conn = self._connect()
