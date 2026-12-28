@@ -196,6 +196,28 @@ class CodexThreadStoreTests(unittest.TestCase):
         self.assertEqual(rebuilt["branches_rebuilt"], 1)
         self.assertEqual(self.store.branch_head("thread-A", "main"), "event-3")
 
+    def test_thread_parent_registry_must_match_fork_event_provenance(self):
+        _, _, assistant = self.create_base()
+        self.store.fork_thread(
+            source_thread_id="thread-A",
+            source_branch_id="main",
+            source_event_id=assistant["event_id"],
+            new_thread_id="thread-B",
+            actor="user",
+            source_ref="journal://handoff",
+            event_id="event-4",
+            occurred_at="2026-12-29T00:00:03Z",
+        )
+        conn = sqlite3.connect(self.db)
+        try:
+            conn.execute(
+                "UPDATE threads SET parent_thread_id='thread-B' WHERE thread_id='thread-B'"
+            )
+            conn.commit()
+        finally:
+            conn.close()
+        self.assertFalse(self.store.verify()["verified"])
+
     def test_stale_parent_is_rejected_for_second_writer(self):
         root = self.store.create_thread(
             thread_id="thread-A", actor="user", source_ref="journal://A", event_id="event-1"
