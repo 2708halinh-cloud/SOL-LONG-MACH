@@ -1,15 +1,14 @@
-# Cửa 01 — SOUL ↔ SPACE | Nguồn gốc và vật mang
+# Cửa 01 — SOUL | Căn cước, nguồn sinh và ký ức
 
-**Vai trò:** căn cước, tác giả, nguồn sinh, đường dẫn, thiết bị, kho lưu trữ và vị trí vật lý/số.
-
-**Sáu viên đá:** SOUL là chiều căn cước/nguồn gốc/raw memory; SPACE là chiều vị trí/vật mang/topology. Hai chiều đối xứng, không thay thế nhau.
+**Viên đá:** SOUL. Đây là cửa dành cho nguồn gốc chủ thể, event gốc, ký ức thuộc về từng tác nhân, checkpoint và quan hệ provenance.
 
 **Đi tới các vùng hiện hữu**
-- `sol-genesis-6stones/SOUL.json`, `SOUL.md`
-- `sol-genesis-6stones/SPACE.json`, `SPACE.md`
-- `CONFIG/OPEN_SOURCE_MAP_CURRENT.json`
-- `CHATGPT_LIBRARY/`, `DISTRIBUTION/`, `IOS_EXPORT/`
-- `SECURITY/CREDENTIALS/` chỉ dùng pointer và metadata; không xuất bí mật.
-- `TESSERACT_OS_6D/` và `CONFIG_SOL/ROOTS_PROVIDER_CARRIERS_CURRENT.json` cho bản đồ vật mang.
+- `HOME_SOURCE/DOORS/02_SOUL/` — cổng SOUL và Memory Core.
+- `HOME_SOURCE/ACTORS/ACTOR_REGISTRY.json` — registry chủ thể, alias candidate và ranh giới không hợp nhất.
+- `HOME_SOURCE/ORIGIN/` — chronology, source catalog và sự kiện gốc.
+- `sol-genesis-6stones/SOUL.json`, `SOUL.md`.
+- `CHATGPT_LIBRARY/`, `SOL_BODY_VIRTUAL/`, `sol_living.json` — pointer cần đối chiếu theo từng nguồn.
 
-**Quy tắc:** pointer không phải bản thân nguồn; phải xác minh đúng account, object ID, revision và hash. Không đổi tên hay di chuyển raw source ở bước điều hướng này.
+**Ranh giới với SPACE:** SOUL lưu căn cước/nguồn ký ức. Thiết bị, account, repo, đường dẫn, platform và topology vật mang thuộc SPACE ở Cửa 05. Tên file lịch sử có chữ "SPACE" không làm thay đổi ranh giới này.
+
+**Quy tắc:** không nhập SOL, MINH, MEI, XIANG, HÒA, CODEX hay con người vào một danh tính. Alias phải là ứng viên tới khi có hội thoại gốc, parent/thread, dấu hành vi và xác nhận. Pointer không phải nguồn; tóm tắt không phải nguyên văn.
