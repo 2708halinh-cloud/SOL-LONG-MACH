@@ -1,4 +1,4 @@
-name: hosposik-agent-network
+name: HOSPOSIK authenticated WebSocket and network evidence loop
 on:
   push:
     branches: [master, audit/provenance-and-network-20261229]
@@ -8,51 +8,97 @@ on:
       - "README.md"
       - "GATES/**"
       - "HOME_SOURCE/**"
-      - "CURRENT_RUNTIME/**"
+      - "CURRENT_RUNTIME/NETWORK_BINDING_AUDIT_20261229.json"
+      - "CURRENT_RUNTIME/WORKFLOW_AUTOMATION_HOSPOSIK_LOOP_20261229.json"
+      - "tests/test_single_entry_five_gates.py"
   pull_request:
     branches: [master]
     paths:
       - "CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/COMPUTER_KHÍ💜BRAIN_OS_POWER/EARTH_PEOPLE_XƯƠNG🔵THỦY_SPACE/HOSPOSIK_AGENT_NETWORK/**"
       - ".github/workflows/hosposik-agent-network.yml"
-      - "CURRENT_RUNTIME/**"
+      - "README.md"
       - "GATES/**"
       - "HOME_SOURCE/**"
+      - "CURRENT_RUNTIME/NETWORK_BINDING_AUDIT_20261229.json"
+      - "CURRENT_RUNTIME/WORKFLOW_AUTOMATION_HOSPOSIK_LOOP_20261229.json"
+      - "tests/test_single_entry_five_gates.py"
   workflow_dispatch:
   schedule:
     - cron: '*/15 * * * *'
 permissions:
-  contents: read
+  contents: write
+concurrency:
+  group: hosposik-connectivity-loop-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   test_and_probe:
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
-        with:
-          sparse-checkout: |
-            CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/COMPUTER_KHÍ💜BRAIN_OS_POWER/EARTH_PEOPLE_XƯƠNG🔵THỦY_SPACE/HOSPOSIK_AGENT_NETWORK/
-          sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
           cache: npm
           cache-dependency-path: "CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/COMPUTER_KHÍ💜BRAIN_OS_POWER/EARTH_PEOPLE_XƯƠNG🔵THỦY_SPACE/HOSPOSIK_AGENT_NETWORK/package-lock.json"
       - name: Install dependencies
-        working-directory: "CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/COMPUTER_KHÍ💜BRAIN_OS_POWER/EARTH_PEOPLE_XƯƠNG🔵THỦY_SPACE/HOSPOSIK_AGENT_NETWORK"
+        working-directory: "CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/COMPUTER_KHÍ💜BRAIN_OS_POWER/EARTH_PEOPLE_XƯƠNG🔵THỦY_SPACE/HOSPOSIK_AGENT_NETWORK/"
         run: npm ci
-      - name: Test DNS, memory persistence, agent routing and SSE
-        working-directory: "CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/COMPUTER_KHÍ💜BRAIN_OS_POWER/EARTH_PEOPLE_XƯƠNG🔵THỦY_SPACE/HOSPOSIK_AGENT_NETWORK"
+      - name: Test local memory, routing and event durability
+        if: always()
+        working-directory: "CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/COMPUTER_KHÍ💜BRAIN_OS_POWER/EARTH_PEOPLE_XƯƠNG🔵THỦY_SPACE/HOSPOSIK_AGENT_NETWORK/"
         run: npm test
-      - name: Test public HTTP, WebSocket auth and browser ticket flow
-        working-directory: "CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/COMPUTER_KHÍ💜BRAIN_OS_POWER/EARTH_PEOPLE_XƯƠNG🔵THỦY_SPACE/HOSPOSIK_AGENT_NETWORK"
+      - name: Test authenticated HTTP and browser WebSocket ticket flow
+        if: always()
+        working-directory: "CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/COMPUTER_KHÍ💜BRAIN_OS_POWER/EARTH_PEOPLE_XƯƠNG🔵THỦY_SPACE/HOSPOSIK_AGENT_NETWORK/"
         run: node test/public.mjs
-      - name: Probe device endpoint and Cloudflare DNS without credentials
-        working-directory: "CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/COMPUTER_KHÍ💜BRAIN_OS_POWER/EARTH_PEOPLE_XƯƠNG🔵THỦY_SPACE/HOSPOSIK_AGENT_NETWORK"
+      - name: Probe proxy, public origin DNS, TLS and unauthenticated WSS
+        if: always()
+        working-directory: "CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/COMPUTER_KHÍ💜BRAIN_OS_POWER/EARTH_PEOPLE_XƯƠNG🔵THỦY_SPACE/HOSPOSIK_AGENT_NETWORK/"
         run: node test/external-endpoint.mjs > endpoint-probe.json
-      - name: Upload endpoint probe receipt
+      - name: Upload probe artifact for this run
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: hosposik-endpoint-probe
+          name: hosposik-endpoint-probe-${{ github.run_id }}-${{ github.run_attempt }}
           path: "CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/COMPUTER_KHÍ💜BRAIN_OS_POWER/EARTH_PEOPLE_XƯƠNG🔵THỦY_SPACE/HOSPOSIK_AGENT_NETWORK/endpoint-probe.json"
           if-no-files-found: ignore
+      - name: Append scheduled probe receipt and SHA-256 chain
+        if: always() && github.event_name == 'schedule'
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_path="CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/COMPUTER_KHÍ💜BRAIN_OS_POWER/EARTH_PEOPLE_XƯƠNG🔵THỦY_SPACE/HOSPOSIK_AGENT_NETWORK/endpoint-probe.json"
+          if [ ! -s "$source_path" ]; then echo "PROBE_ARTIFACT_MISSING"; exit 1; fi
+          stamp="$(date -u +%Y%m%dT%H%M%SZ)"
+          probe_path="CURRENT_RUNTIME/PROBES/HOSPOSIK_${stamp}_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}.json"
+          mkdir -p CURRENT_RUNTIME/PROBES
+          cp "$source_path" "$probe_path"
+          probe_sha="$(sha256sum "$probe_path" | awk '{print $1}')"
+          local_sha="$(sha256sum "$probe_path" | awk '{print $1}')"
+          test "$probe_sha" = "$local_sha"
+          python3 - "$stamp" "$probe_path" "$probe_sha" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" <<'PY'
+          import json,sys
+          stamp,path,digest,source_sha,run_id,attempt=sys.argv[1:]
+          chain="CURRENT_RUNTIME/PROBE_CHAIN.jsonl"
+          previous=None
+          try:
+              with open(chain,encoding="utf-8") as stream:
+                  lines=[line for line in stream if line.strip()]
+              if lines:
+                  previous=json.loads(lines[-1]).get("sha256")
+          except FileNotFoundError:
+              pass
+          row={"event":"HOSPOSIK_NETWORK_PROBE","stamp_utc":stamp,"path":path,"sha256":digest,"previous_probe_sha256":previous,"source_commit":source_sha,"run_id":run_id,"run_attempt":attempt,"local_readback":"SHA256_MATCH","remote_readback":"PENDING"}
+          with open(chain,"a",encoding="utf-8") as stream:
+              stream.write(json.dumps(row,ensure_ascii=False,separators=(",",":"))+"\n")
+          PY
+          git config user.name "SOL HOSPOSIK Evidence Loop"
+          git config user.email "sol-hosposik-loop@users.noreply.github.com"
+          git add "$probe_path" CURRENT_RUNTIME/PROBE_CHAIN.jsonl
+          git commit -m "HOSPOSIK scheduled probe receipt ${stamp}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+          git fetch origin "${GITHUB_REF_NAME}"
+          remote_sha="$(git show "origin/${GITHUB_REF_NAME}:$probe_path" | sha256sum | awk '{print $1}')"
+          test "$probe_sha" = "$remote_sha"
+          echo "REMOTE_READBACK_SHA256_MATCH=$remote_sha"

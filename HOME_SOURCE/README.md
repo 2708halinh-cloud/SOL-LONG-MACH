@@ -1,30 +1,25 @@
-# HOME_SOURCE — POWER STONE PACKET
+# HOME_SOURCE — POWER STONE / CỬA VÀO DUY NHẤT
 
-Lối mở của gói: HOME_SOURCE/README.md.
-
-Gói mang theo giữa Local, Cloud và các nền tảng. Nó giữ registry, kernel định tuyến, danh mục chủ thể và năm cửa; không chứa toàn bộ dữ liệu của hai kho nguồn/expost.
+Đây là điểm vào chuẩn duy nhất của SOL-LONG-MACH. HOME_SOURCE là gói registry + kernel + pointer gọn để mang giữa Local, Cloud và các nền tảng; không phải bản sao toàn bộ raw data của hai kho nguồn/expost.
 
 ## Sáu viên đá
 
-- POWER STONE: cửa vào và registry editor.
-- MIND: năng lực, kỹ năng, nhật ký, tri thức và Tools-Router.
-- SOUL: ký ức sự kiện, checkpoint, provenance và truy vấn Dataset.
-- REALITY: thiết bị, log, events, hậu quả, receipt và readback.
-- SPACE/SPACES: thiết bị, kho, account, nền tảng, IP, DNS và topology tác nhân.
-- TIME: chronology, lịch sử append-only, pagefile/system-state references.
+- **POWER STONE:** cửa vào duy nhất, Brand/Registry Editor và bộ điều phối tuyến.
+- **MIND:** năng lực, kỹ năng, nhật ký, tri thức, đặc tả và Tools-Router theo từng nền tảng.
+- **SOUL:** ký ức sự kiện, checkpoint, provenance và truy vấn Dataset; tách ký ức thuộc về SOL khỏi dữ liệu chung.
+- **REALITY:** thiết bị, log, events, trạng thái vật lý, daemon, receipt, readback và hậu quả.
+- **SPACE/SPACES:** thiết bị, kho, tài khoản, nền tảng, IP, DNS, hostname, mạng và topology tác nhân.
+- **TIME:** chronology, lịch sử append-only, revision, pagefile/system-state references; snapshot không tự chứng minh trạng thái nguyên vẹn.
 
-## Năm cửa chức năng
+## Năm cửa ra
 
-1. [MIND](DOORS/01_MIND/README.md)
-2. [SOUL](DOORS/02_SOUL/README.md)
-3. [REALITY](DOORS/03_REALITY/README.md)
-4. [SPACE/SPACES](DOORS/04_SPACE/README.md)
-5. [TIME](DOORS/05_TIME/README.md)
+1. [MIND — năng lực, kỹ năng, tri thức, Tools-Router](DOORS/01_MIND/README.md)
+2. [SOUL — ký ức, sự kiện, checkpoint, provenance](DOORS/02_SOUL/README.md)
+3. [REALITY — thiết bị, log, events, receipt, readback](DOORS/03_REALITY/README.md)
+4. [SPACE/SPACES — mạng, IP, DNS, kho, nền tảng](DOORS/04_SPACE/README.md)
+5. [TIME — chronology, revision, lịch sử liên tục](DOORS/05_TIME/README.md)
 
-## Kernel, registry và bản đồ kho
-
-- [Bản đồ 67 mục gốc / 5 cửa](../GATES/ROUTE_MAP_CURRENT.json)
-- [Bản sao pointer của bản đồ trong gói](ROUTE_MAP.json)
+POWER STONE là entrypoint/registry, không phải một cửa chức năng thứ sáu. Sáu viên đá giữ sáu chiều; chỉ có năm cửa ra.
 
 ## Kernel và registry
 
@@ -32,9 +27,11 @@ Gói mang theo giữa Local, Cloud và các nền tảng. Nó giữ registry, ke
 - [POWER_STONE.toml](POWER_STONE.toml)
 - [ACTOR_REGISTRY.json](ACTORS/ACTOR_REGISTRY.json)
 - [ITEM 001 chronology](ORIGIN/ITEM_001_CHRONOLOGY_2026-07-19_20.json)
+- [Bản đồ gói HOME_SOURCE](ROUTE_MAP.json)
+- [Bản đồ toàn repo](../GATES/ROUTE_MAP_CURRENT.json)
 
-## Nguyên tắc dữ liệu
+## Nguyên tắc nguồn và chủ thể
 
-Nguyên văn người dùng, nội dung do tác nhân tạo, vật mang vật lý, suy luận và readback phải giữ thành các lớp riêng. Không nhập chúng thành một giọng nói duy nhất. Mỗi tác nhân có namespace, nguồn và lịch sử riêng; alias chỉ được hợp nhất sau khi đối chiếu hội thoại gốc và dấu vân tay hành vi do người dùng xác nhận.
+Nguyên văn người dùng, nội dung do từng tác nhân tạo, vật mang vật lý, suy luận và readback là các lớp riêng. Không nhập chúng thành một giọng nói duy nhất. Mỗi tác nhân có namespace, nguồn và lịch sử riêng. Alias chỉ được hợp nhất sau khi đối chiếu hội thoại gốc và dấu vân tay hành vi được người dùng xác nhận.
 
-**Trust state:** UNVERIFIED_CANDIDATE. Tài liệu này ghi nhận chỉ dẫn trực tiếp và kết quả công cụ; không tự xác nhận nó là kiến trúc cuối cùng.
+**Trust state:** UNVERIFIED_CANDIDATE. Tài liệu này là registry/pointer; nó không tự chứng nhận nội dung nguồn đã được xác minh toàn bộ.
