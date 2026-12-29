@@ -17,6 +17,7 @@ VERIFY = CORE / "verify.py"
 SCHEMA = CORE / "schema.sql"
 ACTORS = ROOT / "HOME_SOURCE" / "ACTORS" / "ACTOR_REGISTRY.json"
 PLATFORMS = ROOT / "HOME_SOURCE" / "DOORS" / "04_SPACE" / "PLATFORM_REGISTRY.json"
+LEXICON = ROOT / "HOME_SOURCE" / "DOORS" / "01_MIND" / "USER_LANGUAGE_REGISTRY_CANDIDATES.json"
 
 
 def run(*args: str) -> subprocess.CompletedProcess[str]:
@@ -88,10 +89,14 @@ class MemoryCoreTests(unittest.TestCase):
             str(SEED), "--db", str(self.db),
             "--actors", str(ACTORS),
             "--platforms", str(PLATFORMS),
+            "--lexicon", str(LEXICON),
         )
         self.assertEqual(seeded.returncode, 0, seeded.stderr or seeded.stdout)
         result = json.loads(seeded.stdout)
         self.assertEqual(result["aliases_auto_merged"], 0)
+        self.assertGreater(result["language_terms_inserted"], 0)
+        self.assertEqual(result["langbrand_profiles_inserted"], 1)
+        self.assertTrue(result["lexicon_source_id"])
         with self.connect() as conn:
             actors = {r[0] for r in conn.execute("SELECT actor_id FROM actors")}
             platforms = {r[0] for r in conn.execute("SELECT platform_id FROM platforms")}
@@ -102,6 +107,11 @@ class MemoryCoreTests(unittest.TestCase):
             self.assertIn("XIANG", actors)
             self.assertIn("DEEPSEEK", platforms)
             self.assertNotIn("DEEPSEEK", actors)
+            language = dict(conn.execute("SELECT exact_token, definition_state FROM lexicon_terms"))
+            self.assertEqual(language["LANGBRAND"], "USER_DIRECT_CURRENT_TURN")
+            self.assertEqual(language["THEATH"], "UNRESOLVED_NOT_INTERPRETED")
+            langbrand = conn.execute("SELECT profile_name, owner_actor_id FROM langbrand_profiles").fetchone()
+            self.assertEqual(langbrand, ("LANGBRAND", "HUMAN_HALINH"))
 
     def test_import_hashes_source_and_preserves_unknown_speaker(self) -> None:
         imported = run(
