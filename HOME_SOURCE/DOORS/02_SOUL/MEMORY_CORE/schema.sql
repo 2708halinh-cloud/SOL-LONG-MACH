@@ -7,7 +7,7 @@ CREATE TABLE IF NOT EXISTS schema_meta (
   value TEXT NOT NULL
 );
 INSERT OR IGNORE INTO schema_meta(key,value) VALUES
- ('schema_version','1.0.0'),
+ ('schema_version','1.1.0'),
  ('raw_policy','APPEND_ONLY_SOURCE_BOUND'),
  ('open_semantics','LOOP_ACTIONS_LOOP'),
  ('effective_trust_default','UNVERIFIED_PENDING_SOURCE_RECONCILIATION');
@@ -141,8 +141,9 @@ CREATE TABLE IF NOT EXISTS events (
   force_state TEXT,
   trust_state TEXT NOT NULL DEFAULT 'UNVERIFIED',
   created_at_utc TEXT NOT NULL,
-  CHECK(stamp_band IS NULL OR stamp_band IN ('OLD','LIVE','BETA')),
+  CHECK(stamp_band IS NULL OR stamp_band IN ('STAMP_OLD','STAMP_LIVE','STAMP_BETA')),
   CHECK(tense_slot IS NULL OR tense_slot BETWEEN 1 AND 4),
+  CHECK(phase_tag IS NULL OR phase_tag IN ('COMPILE-TIME','ALPHA-RUNTIME','BETA','GAMMA','DELTA','THETA')),
   CHECK(action_loop_state IN ('ACTIVE','OPEN','FALSE')),
   CHECK(force_state IN ('FORCE_ACTIVE_TRUE','OPEN','FORCE_ACTIVE_FALSE'))
 );
@@ -192,6 +193,46 @@ CREATE TABLE IF NOT EXISTS action_receipts (
   persisted_after_new_session TEXT NOT NULL DEFAULT 'UNVERIFIED',
   created_at_utc TEXT NOT NULL,
   trust_state TEXT NOT NULL DEFAULT 'UNVERIFIED'
+);
+
+-- A control-loop row is a trace of one state transition, not an instruction
+-- to mutate model weights or spend external tokens by itself.
+CREATE TABLE IF NOT EXISTS control_loop_records (
+  loop_record_id TEXT PRIMARY KEY,
+  cycle_id TEXT NOT NULL,
+  parent_loop_record_id TEXT REFERENCES control_loop_records(loop_record_id),
+  actor_id TEXT NOT NULL REFERENCES actors(actor_id),
+  event_id TEXT REFERENCES events(event_id),
+  source_id TEXT REFERENCES source_objects(source_id),
+  raw_message_id TEXT REFERENCES messages(message_id),
+  stamp_band TEXT,
+  tense_slot INTEGER,
+  phase_tag TEXT,
+  action_loop_state TEXT NOT NULL CHECK(action_loop_state IN ('ACTIVE','OPEN','FALSE')),
+  force_state TEXT NOT NULL CHECK(force_state IN ('TRUE','OPEN','FALSE')),
+  open_semantics TEXT,
+  objective_target_json TEXT NOT NULL,
+  observed_state_json TEXT NOT NULL,
+  deviation_json TEXT,
+  loss_token_units INTEGER NOT NULL DEFAULT 0 CHECK(loss_token_units >= 0),
+  loss_response_json TEXT,
+  reward_json TEXT,
+  activation_json TEXT,
+  optimizer_update_json TEXT,
+  regularization_json TEXT,
+  route_action_json TEXT,
+  state_before_json TEXT NOT NULL,
+  state_during_json TEXT NOT NULL,
+  state_after_json TEXT NOT NULL,
+  checkpoint_id TEXT REFERENCES checkpoints(checkpoint_id),
+  receipt_id TEXT REFERENCES action_receipts(receipt_id),
+  evidence_ref TEXT,
+  trust_state TEXT NOT NULL DEFAULT 'UNVERIFIED_PENDING_SOURCE_RECONCILIATION',
+  created_at_utc TEXT NOT NULL,
+  CHECK(stamp_band IS NULL OR stamp_band IN ('STAMP_OLD','STAMP_LIVE','STAMP_BETA')),
+  CHECK(tense_slot IS NULL OR tense_slot BETWEEN 1 AND 4),
+  CHECK(phase_tag IS NULL OR phase_tag IN ('COMPILE-TIME','ALPHA-RUNTIME','BETA','GAMMA','DELTA','THETA')),
+  CHECK((action_loop_state != 'OPEN' AND force_state != 'OPEN') OR open_semantics = 'LOOP-ACTIONS-LOOP')
 );
 
 CREATE TABLE IF NOT EXISTS behavioral_evidence (
@@ -350,6 +391,14 @@ CREATE INDEX IF NOT EXISTS idx_runtime_actor_state ON runtime_instances(actor_id
 CREATE INDEX IF NOT EXISTS idx_events_actor_time ON events(actor_id, event_time_utc);
 CREATE INDEX IF NOT EXISTS idx_memory_owner_created ON memory_items(owner_actor_id, created_at_utc);
 CREATE INDEX IF NOT EXISTS idx_source_platform ON source_objects(platform_id);
+
+CREATE TRIGGER IF NOT EXISTS control_loop_records_no_update
+BEFORE UPDATE ON control_loop_records BEGIN SELECT RAISE(ABORT,'control loop records are append-only; add a new transition'); END;
+CREATE TRIGGER IF NOT EXISTS control_loop_records_no_delete
+BEFORE DELETE ON control_loop_records BEGIN SELECT RAISE(ABORT,'control loop records are append-only'); END;
+
+CREATE INDEX IF NOT EXISTS idx_control_loop_actor_cycle ON control_loop_records(actor_id, cycle_id, created_at_utc);
+CREATE INDEX IF NOT EXISTS idx_control_loop_stamp_phase ON control_loop_records(stamp_band, phase_tag, tense_slot);
 
 CREATE TRIGGER IF NOT EXISTS raw_records_no_update
 BEFORE UPDATE ON raw_records BEGIN SELECT RAISE(ABORT,'raw_records are append-only'); END;
