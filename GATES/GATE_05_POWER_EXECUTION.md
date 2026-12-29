@@ -1,3 +1,6 @@
+<!-- PORTABLE_MEMORY ROUTE RECONCILIATION -->
+> **PORTABLE_MEMORY ROUTE RECONCILIATION:** LEGACY_POWER_NOTES; POWER is the HOME_SOURCE sole entry and is not an active functional door. Route execution pointers through HOME_SOURCE/README.md.
+
 # Cửa 05 — POWER | Runtime và hành động
 
 **Vai trò:** tiến trình, công cụ, workflow, adapter, API, bridge, ứng dụng và triển khai.

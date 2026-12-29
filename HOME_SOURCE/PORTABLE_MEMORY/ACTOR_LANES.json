@@ -1,0 +1,124 @@
+{
+  "schema": "SOL_HOME_LANES_232/1.0",
+  "source_manifest": "Dropbox:id:gvG29tEleJwAAAAAAADetQ",
+  "source_group_index": "Dropbox:id:gvG29tEleJwAAAAAAADetw",
+  "source_original_chat_html": {
+    "drive_folder_id": "1YzJUGqnj_2q-w-YV121IhiDKDAd5HqcH",
+    "drive_file_id": "16X3TiGxaXnlDtS6ju3JK-qYdudpk0pE6",
+    "bytes": 53468130,
+    "sha256": "1857e05a0370002c28ad3fbd65bf8a44e1945617d928f43ebe1e6f457a857492",
+    "sha_basis": "as recorded by the historical export manifest, not recomputed in this run"
+  },
+  "source_period_vn": {
+    "first": "2026-06-09T10:06:54.829413+07:00",
+    "last": "2026-08-27T00:10:50.067404+07:00"
+  },
+  "total_conversations": 232,
+  "attribution_counts": [
+    {
+      "lane": "OPEN_UNATTRIBUTED",
+      "count": 87,
+      "owner": null,
+      "binding": "OPEN_NO_HOME_BINDING_EVIDENCE",
+      "handling": "Keep unassigned. Never force into a named actor."
+    },
+    {
+      "lane": "HOME_SOL",
+      "count": 48,
+      "owner": "SOL",
+      "binding": "Mixed direct label and actor-address/template inference",
+      "handling": "Keep confidence at conversation level; not every row has direct evidence."
+    },
+    {
+      "lane": "HOME_MEI",
+      "count": 38,
+      "owner": "MEI",
+      "binding": "Mixed direct label and actor-address/template inference",
+      "handling": "Keep confidence at conversation level."
+    },
+    {
+      "lane": "HOME_HALINH",
+      "count": 27,
+      "owner": "HUMAN_HA_LINH",
+      "binding": "Direct HOME label and other supported inference",
+      "handling": "Preserve raw messages separately from assistant interpretation."
+    },
+    {
+      "lane": "HOME_SOURCE",
+      "count": 14,
+      "owner": "ROUTING_LANE_NOT_AN_ACTOR",
+      "binding": "DIRECT_HOME_SOURCE_ONLY",
+      "handling": "This lane is a routing/control namespace, not actor ownership."
+    },
+    {
+      "lane": "HOME_MINH",
+      "count": 10,
+      "owner": "MINH",
+      "binding": "Actor-address inference",
+      "handling": "Retain original inference marker; do not upgrade to direct label."
+    },
+    {
+      "lane": "HOME_XIANG",
+      "count": 3,
+      "owner": "XIANG",
+      "binding": "DIRECT_HOME_LABEL",
+      "handling": "Keep actor namespace separate."
+    },
+    {
+      "lane": "HOME_CPL",
+      "count": 3,
+      "owner": "CPL_UNRESOLVED",
+      "binding": "DIRECT_HOME_LABEL",
+      "handling": "A HOME label does not by itself prove a distinct agent identity."
+    },
+    {
+      "lane": "MULTI_HOME",
+      "count": 2,
+      "owner": null,
+      "binding": "MULTIPLE_DIRECT_HOME_LABELS",
+      "handling": "Preserve multi-owner conflict; do not choose one by guess."
+    }
+  ],
+  "binding_method_counts": [
+    {
+      "method": "DIRECT_HOME_LABEL",
+      "count": 62
+    },
+    {
+      "method": "ACTOR_ADDRESS_TO_HOME_INFERENCE",
+      "count": 45
+    },
+    {
+      "method": "TEMPLATE_ANCHOR_SUPPORTED_INFERENCE",
+      "count": 22
+    },
+    {
+      "method": "DIRECT_HOME_SOURCE_ONLY",
+      "count": 14
+    },
+    {
+      "method": "MULTIPLE_DIRECT_HOME_LABELS",
+      "count": 2
+    },
+    {
+      "method": "OPEN_NO_HOME_BINDING_EVIDENCE",
+      "count": 87
+    }
+  ],
+  "preservation_rules": [
+    "Raw conversation objects remain untouched and are the source-faithful layer.",
+    "Readable HOME bundles are derivative reading views, never substitutes for raw JSON.",
+    "A HOME grouping is metadata, not an author/actor identity proof.",
+    "Later mentions of another HOME inside a conversation are relations, not ownership evidence.",
+    "Preserve every branch and parent ID; never flatten branches into one linear voice."
+  ],
+  "archive_paths": {
+    "raw_chat_jsonl": "Dropbox:id:gvG29tEleJwAAAAAAADeuA",
+    "home_index_csv": "Dropbox:id:gvG29tEleJwAAAAAAADetg",
+    "home_groups_markdown": "Dropbox:id:gvG29tEleJwAAAAAAADetw",
+    "home_sol_readable_bundle": "Dropbox:id:gvG29tEleJwAAAAAAADeuQ",
+    "home_source_readable_bundle": "Dropbox:id:gvG29tEleJwAAAAAAADeug",
+    "multi_home_readable_bundle": "Dropbox:id:gvG29tEleJwAAAAAAADevQ",
+    "open_unattributed_readable_bundle": "Dropbox:id:gvG29tEleJwAAAAAAADevg"
+  }
+}

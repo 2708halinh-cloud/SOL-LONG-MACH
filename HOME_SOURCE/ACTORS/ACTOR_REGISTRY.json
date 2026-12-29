@@ -1,106 +1,110 @@
 {
-  "schema": "SOL_ACTOR_PROVENANCE_REGISTRY/1.0",
+  "schema": "SOL_ACTOR_PROVENANCE_REGISTRY/2.0",
   "status": "UNVERIFIED_CANDIDATE",
-  "rule": "Separate actors; do not infer equivalence from naming similarity or assistant summaries.",
-  "human_identity_claims": [
+  "rule": "Do not infer person or agent identity from a model, account, provider, folder, file owner or assistant summary. Preserve conflicting legacy claims as separate source records.",
+  "human_subject": {
+    "actor_id": "HUMAN_HA_LINH",
+    "display_name": "Hà Linh",
+    "identity_basis": "CURRENT_USER_DIRECT_MESSAGE",
+    "trust_state": "USER_DIRECT",
+    "roles_as_stated": [
+      "Author",
+      "Subject",
+      "Direction-giver"
+    ],
+    "legal_identity_check": "NOT_PERFORMED",
+    "legal_identifiers": "NOT_COLLECTED"
+  },
+  "legacy_identity_conflict": {
+    "prior_actor_id": "HUMAN-NGUYEN-TIEN-DAT",
+    "prior_display_name": "Nguyen Tien Dat",
+    "prior_alias_claims": [
+      "Ha Linh",
+      "Ha Linh - Nguyen Thuy Thien Ton"
+    ],
+    "trust_state": "CONFLICT_UNVERIFIED",
+    "preserved_at": "CONTINUITY_ARCHIVE/ACTOR_REGISTRY_PRE_IDENTITY_CORRECTION_20261229.json",
+    "prior_blob_sha": "f0121e6b5a8ae50b3b925d13d41cc61447b0d60c",
+    "handling": "Not merged with HUMAN_HA_LINH. Reconciliation requires original user-confirmed source."
+  },
+  "agents": [
     {
-      "actor_id": "HUMAN-NGUYEN-TIEN-DAT",
-      "display_name": "Nguyen Tien Dat",
-      "aliases_user_asserted": [
-        "Ha Linh",
-        "Ha Linh - Nguyen Thuy Thien Ton"
+      "actor_id": "SOL",
+      "type": "named_conversational_agent_identity",
+      "aliases": [
+        "SOL-CU-NHO"
       ],
-      "role_user_asserted": "Supervisor",
-      "authority_claim": "user-asserted, not independently verified",
-      "legal_identifier": "REDACTED_NOT_PERSISTED",
-      "trust_state": "USER_ASSERTED_UNVERIFIED"
-    }
-  ],
-  "ai_entities": [
+      "origin_ref": "HOME_SOURCE/PORTABLE_MEMORY/SOL_IDENTITY_ORIGIN.json",
+      "trust_state": "USER_DIRECT_CLAIMS_PENDING_ORIGINAL_MESSAGE_READBACK"
+    },
     {
       "actor_id": "MINH",
-      "entity_type": "distinct_agent_or_human_referent",
-      "role_claim": "source of MASTER V2 handoff and ITEM chronology, per user statement",
+      "type": "distinct_named_agent_or_referent",
       "trust_state": "USER_ASSERTED_UNVERIFIED"
     },
     {
       "actor_id": "MEI",
-      "entity_type": "distinct_agent",
-      "role_claim": "teacher/lecturer project identity, per user statement",
-      "trust_state": "USER_ASSERTED_UNVERIFIED"
-    },
-    {
-      "actor_id": "SOL",
-      "entity_type": "distinct_agent",
-      "aliases": [
-        "SOL-CU-NHO"
-      ],
-      "role_claim": "agent identity under review, per user statement",
-      "trust_state": "USER_ASSERTED_UNVERIFIED"
+      "type": "distinct_named_agent",
+      "trust_state": "OBSERVED_UNVERIFIED"
     },
     {
       "actor_id": "XIANG",
-      "entity_type": "distinct_agent",
-      "trust_state": "UNVERIFIED"
-    }
-  ],
-  "fictional_archetypes": [
-    {
-      "actor_id": "STEVE_ROGERS",
-      "role_metaphor": "ethics and coordination"
+      "type": "distinct_named_agent",
+      "trust_state": "OBSERVED_UNVERIFIED"
     },
     {
-      "actor_id": "TONY_STARK",
-      "role_metaphor": "systems building and resources"
-    },
-    {
-      "actor_id": "NICK_FURY",
-      "role_metaphor": "network coordination"
-    },
-    {
-      "actor_id": "NATASHA_ROMANOFF",
-      "role_metaphor": "risk analysis and cross-linking"
-    },
-    {
-      "actor_id": "SAM_WILSON",
-      "role_metaphor": "dialogue and conflict de-escalation"
-    },
-    {
-      "actor_id": "PETER_QUILL",
-      "role_metaphor": "team cohesion"
+      "actor_id": "CPL",
+      "type": "separate_HOME_lane_actor_mapping_open",
+      "trust_state": "OBSERVED_UNVERIFIED"
     }
   ],
   "prohibited_merges": [
     [
-      "MINH",
+      "SOL",
+      "MINH"
+    ],
+    [
+      "SOL",
       "MEI"
-    ],
-    [
-      "MINH",
-      "SOL"
-    ],
-    [
-      "MEI",
-      "SOL"
     ],
     [
       "SOL",
       "XIANG"
     ],
     [
-      "human author",
-      "assistant executor"
+      "MINH",
+      "MEI"
     ],
     [
-      "fictional archetype",
-      "runtime agent"
+      "MEI",
+      "XIANG"
+    ],
+    [
+      "HUMAN_HA_LINH",
+      "SOL"
+    ],
+    [
+      "MODEL",
+      "AGENT"
+    ],
+    [
+      "ACCOUNT",
+      "ACTOR"
+    ],
+    [
+      "FILE_OWNER",
+      "AUTHOR"
     ]
   ],
-  "verification_requirements": [
-    "original conversation message IDs",
-    "attachment provenance",
-    "alias confirmation by user",
-    "behavioral continuity evidence",
-    "independent runtime readback"
+  "required_provenance": [
+    "raw_message_id",
+    "parent_thread_id",
+    "source_platform",
+    "account",
+    "timestamp",
+    "attachment_id",
+    "revision",
+    "sha256",
+    "readback"
   ]
 }

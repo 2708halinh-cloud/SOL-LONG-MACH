@@ -1,3 +1,6 @@
+<!-- PORTABLE_MEMORY ROUTE RECONCILIATION -->
+> **PORTABLE_MEMORY ROUTE RECONCILIATION:** LEGACY_CROSS_REFERENCE; active route is HOME_SOURCE/DOORS/05_TIME/README.md.
+
 # Cửa 04 — TIME | Lịch sử và liên tục
 
 **Vai trò:** event history, chronology, checkpoint, session/thread lineage, append-only correction và tái dựng luồng.

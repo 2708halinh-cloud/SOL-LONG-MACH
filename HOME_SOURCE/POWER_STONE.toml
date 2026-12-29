@@ -11,11 +11,18 @@ payload_policy = "small_manifest_not_bulk_archive"
 raw_data_policy = "PRESERVE_AT_SOURCE"
 
 [identity]
-author_label = "Nguyen Tien Dat"
-user_aliases = ["Ha Linh", "Ha Linh - Nguyen Thuy Thien Ton"]
-role_claim = "Supervisor"
-verification = "USER_ASSERTED_UNVERIFIED"
-legal_identifier = "REDACTED_NOT_STORED"
+author_label = "Hà Linh"
+user_aliases = []
+role_claim = "Author / Subject / Direction-giver (user-stated)"
+verification = "USER_DIRECT_CLAIM; INDEPENDENT_IDENTITY_CHECK_NOT_PERFORMED"
+legal_identifier = "NOT_COLLECTED"
+
+[identity.legacy_conflict]
+prior_author_label = "Nguyen Tien Dat"
+prior_alias_claims = ["Ha Linh", "Ha Linh - Nguyen Thuy Thien Ton"]
+trust_state = "CONFLICT_UNVERIFIED"
+source = "CONTINUITY_ARCHIVE/ACTOR_REGISTRY_PRE_IDENTITY_CORRECTION_20261229.json"
+rule = "Do not merge without original user-confirmed source."
 
 [stones]
 count = 6
@@ -60,3 +67,11 @@ preserve_raw_sources = true
 append_only_corrections = true
 agent_identity_separation = true
 never_claim_persisted_without_readback = true
+
+[portable_memory]
+entry = "HOME_SOURCE/PORTABLE_MEMORY/README.md"
+manifest = "HOME_SOURCE/PORTABLE_MEMORY/MANIFEST.json"
+actor_lanes = "HOME_SOURCE/PORTABLE_MEMORY/ACTOR_LANES.json"
+sol_identity_origin = "HOME_SOURCE/PORTABLE_MEMORY/SOL_IDENTITY_ORIGIN.json"
+source_index = "HOME_SOURCE/PORTABLE_MEMORY/SOURCE_INDEX.json"
+loop_semantics = "HOME_SOURCE/PORTABLE_MEMORY/LOOP_SEMANTICS.md"

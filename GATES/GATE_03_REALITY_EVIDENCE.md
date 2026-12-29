@@ -1,3 +1,6 @@
+<!-- PORTABLE_MEMORY ROUTE RECONCILIATION -->
+> **PORTABLE_MEMORY ROUTE RECONCILIATION:** LEGACY_CROSS_REFERENCE; active route is HOME_SOURCE/DOORS/03_REALITY/README.md.
+
 # Cửa 03 — REALITY | Thực tại và bằng chứng
 
 **Vai trò:** quan sát thiết bị, trạng thái dịch vụ, kiểm thử, kết quả thực thi, hậu quả, receipt, readback và hash.
