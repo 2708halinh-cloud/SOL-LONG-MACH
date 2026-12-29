@@ -45,6 +45,7 @@ def main() -> int:
     conn.execute("PRAGMA foreign_keys=ON")
     inserted_actors = inserted_platforms = alias_candidates = 0
     inserted_terms = inserted_profiles = 0
+    lexicon_source_id = None
     try:
         with conn:
             for actor in actors:
@@ -84,6 +85,7 @@ def main() -> int:
                 raw_lexicon = args.lexicon.read_bytes()
                 lexicon_hash = sha256_bytes(raw_lexicon)
                 source_id = stable_id("SRC_LANGLEX",str(args.lexicon),lexicon_hash)
+                lexicon_source_id = source_id
                 conn.execute("""INSERT OR IGNORE INTO platforms
                   (platform_id,provider_name,surface_name,export_format,trust_state)
                   VALUES(?,?,?,?,?)""", (
@@ -141,6 +143,7 @@ def main() -> int:
         "platforms_inserted":inserted_platforms,
         "alias_candidates_inserted":alias_candidates,
         "language_terms_inserted":inserted_terms,
+        "lexicon_source_id":lexicon_source_id,
         "langbrand_profiles_inserted":inserted_profiles,
         "aliases_auto_merged":0
     },ensure_ascii=False))
