@@ -68,3 +68,28 @@ node bin/agent.mjs ack router 1
 ```
 
 CLI đọc token từ file local, gọi HTTP router thật và không ghi tệp giả vào chat/GitHub. Tin nhắn chưa được ACK sẽ còn trong SQLite để tác nhân nhận lại.
+## Multi-route continuity client
+
+Use `bin/resilient-agent.mjs` for route selection and a local durable outbox. It does not require a Cloudflare domain to exist before the local route can be tested.
+
+Route order is explicit:
+1. Local HOSPOSIK, default `http://127.0.0.1:8788`.
+2. Cloudflare-managed HTTPS hostname, enabled only when `HOSPOSIK_CLOUDFLARE_URL` is set to a real, externally verified origin.
+3. Optional `HOSPOSIK_BACKUP_1_URL`.
+4. Optional `HOSPOSIK_BACKUP_2_URL`.
+
+Set each route's credential in the OS secret store, using `HOSPOSIK_LOCAL_TOKEN`, `HOSPOSIK_CLOUDFLARE_TOKEN`, `HOSPOSIK_BACKUP_1_TOKEN` and `HOSPOSIK_BACKUP_2_TOKEN`. The legacy `HOSPOSIK_TOKEN` can be used as a shared secret. Do not put credentials in route JSON, Git, shell history or query strings.
+
+```bash
+node bin/resilient-agent.mjs probe
+node bin/resilient-agent.mjs remember sol observation "event text"
+node bin/resilient-agent.mjs history sol 0
+node bin/resilient-agent.mjs outbox
+node bin/resilient-agent.mjs flush
+```
+
+The outbox is append-only JSONL at `data/outbox.jsonl` by default (override with `HOSPOSIK_OUTBOX_FILE`) and is created with owner-only file permissions. It records the stable event ID before network delivery. If every health probe fails, the event stays queued and `flush` can replay the same event ID after a route returns.
+
+**Failover boundary:** route changes are allowed before a memory write, while health checks or the idempotent agent-registration preflight fail. Once a memory POST has been attempted, a timeout, connection reset or non-success response becomes `DELIVERY_UNKNOWN`. The client will not write the same event to a second independent database automatically. Reconcile that event by its stable dedupe ID and readback first. This prevents split-brain copies when the first server may have committed but its response was lost.
+
+This client currently provides HTTP health, append and history failover. It does not claim active WSS/SSE failover or a configured public Cloudflare origin; those require an externally verified hostname and their own readback.
