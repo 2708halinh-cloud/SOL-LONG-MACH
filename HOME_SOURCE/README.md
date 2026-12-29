@@ -1,37 +1,43 @@
 # HOME_SOURCE — POWER STONE / CỬA VÀO DUY NHẤT
 
-Đây là điểm vào chuẩn duy nhất của SOL-LONG-MACH. HOME_SOURCE là gói registry + kernel + pointer gọn để mang giữa Local, Cloud và các nền tảng; không phải bản sao toàn bộ raw data của hai kho nguồn/expost.
+**Cửa vào duy nhất:** HOME_SOURCE is the compact registry, kernel and pointer package for Local, Cloud and platform handoff. It is not a copy of the full raw archives.
 
-## Sáu viên đá
+## Sáu viên đá, một lối vào
 
-- **POWER STONE:** cửa vào duy nhất, Brand/Registry Editor và bộ điều phối tuyến.
-- **MIND:** năng lực, kỹ năng, nhật ký, tri thức, đặc tả và Tools-Router theo từng nền tảng.
-- **SOUL:** ký ức sự kiện, checkpoint, provenance và truy vấn Dataset; tách ký ức thuộc về SOL khỏi dữ liệu chung.
-- **REALITY:** thiết bị, log, events, trạng thái vật lý, daemon, receipt, readback và hậu quả.
-- **SPACE/SPACES:** thiết bị, kho, tài khoản, nền tảng, IP, DNS, hostname, mạng và topology tác nhân.
-- **TIME:** chronology, lịch sử append-only, revision, pagefile/system-state references; snapshot không tự chứng minh trạng thái nguyên vẹn.
+- **POWER STONE:** one entrance; Brand/Registry Editor and dispatcher. Not a sixth exit.
+- **MIND:** capabilities, skills, knowledge, journals, specifications and Tools-Router.
+- **SOUL:** actor-separated event memory, checkpoints, origin and provenance; separate SOL-owned memory from shared datasets.
+- **REALITY:** physical/device observations, logs, events, daemons, receipts, readback and consequences.
+- **SPACE/SPACES:** devices, stores, accounts, repositories, cloud/local environments, IP, DNS, hostnames and actor topology.
+- **TIME:** chronology, append-only history, revisions, event lineage, pagefile and system-state references.
 
-## Năm cửa ra
+The five exit doors are exactly **MIND / SOUL / REALITY / SPACE / TIME**. The three symmetric axes remain SPACE ↔ SOUL, MIND ↔ POWER, REALITY ↔ TIME, with TÂM as the intersection rather than a hierarchy.
 
-1. [MIND — năng lực, kỹ năng, tri thức, Tools-Router](DOORS/01_MIND/README.md)
-2. [SOUL — ký ức, sự kiện, checkpoint, provenance](DOORS/02_SOUL/README.md)
-3. [REALITY — thiết bị, log, events, receipt, readback](DOORS/03_REALITY/README.md)
-4. [SPACE/SPACES — mạng, IP, DNS, kho, nền tảng](DOORS/04_SPACE/README.md)
-5. [TIME — chronology, revision, lịch sử liên tục](DOORS/05_TIME/README.md)
+## Năm cửa
 
-POWER STONE là entrypoint/registry, không phải một cửa chức năng thứ sáu. Sáu viên đá giữ sáu chiều; chỉ có năm cửa ra.
+1. [MIND](DOORS/01_MIND/README.md)
+2. [SOUL](DOORS/02_SOUL/README.md)
+3. [REALITY](DOORS/03_REALITY/README.md)
+4. [SPACE / SPACES](DOORS/04_SPACE/README.md)
+5. [TIME](DOORS/05_TIME/README.md)
 
-## Kernel và registry
+## Kernel, registry and tools
 
 - [THE_MASTER_TEACHER_NEURON.md](THE_MASTER_TEACHER_NEURON.md)
 - [POWER_STONE.toml](POWER_STONE.toml)
 - [ACTOR_REGISTRY.json](ACTORS/ACTOR_REGISTRY.json)
 - [ITEM 001 chronology](ORIGIN/ITEM_001_CHRONOLOGY_2026-07-19_20.json)
-- [Bản đồ gói HOME_SOURCE](ROUTE_MAP.json)
-- [Bản đồ toàn repo](../GATES/ROUTE_MAP_CURRENT.json)
+- [HOME_SOURCE route map](ROUTE_MAP.json)
+- [Tools-Router](TOOLS_ROUTER/README.md)
+- [Loop Master 22/4](CONTROL/LOOP_MASTER_22_4.md)
+- [Device component cleanup register](CONTROL/DEVICE_COMPONENT_REMOVAL_OPEN.json)
 
-## Nguyên tắc nguồn và chủ thể
+## Route-map rule
 
-Nguyên văn người dùng, nội dung do từng tác nhân tạo, vật mang vật lý, suy luận và readback là các lớp riêng. Không nhập chúng thành một giọng nói duy nhất. Mỗi tác nhân có namespace, nguồn và lịch sử riêng. Alias chỉ được hợp nhất sau khi đối chiếu hội thoại gốc và dấu vân tay hành vi được người dùng xác nhận.
+This HOME_SOURCE route map is the sole owner of the repository's one-entry/five-door/six-stone topology. Files under `GATES/` are supporting reference documents, not a second front door or another set of functional exits. A folder-name route is a pointer only; content classification remains open until the file is read and its source is bound.
 
-**Trust state:** UNVERIFIED_CANDIDATE. Tài liệu này là registry/pointer; nó không tự chứng nhận nội dung nguồn đã được xác minh toàn bộ.
+## Source and actor boundaries
+
+Original user text, content written by each actor, physical carriers, assistant interpretation, derived indexes and runtime readback are distinct layers. Never merge them into one voice. Keep independent namespaces and histories for Hà Linh, SOL, MINH, MEI and XIANG. Alias equivalence requires raw conversation evidence and user confirmation.
+
+**Trust state:** UNVERIFIED_CANDIDATE. This packet does not certify all underlying sources, identities or runtime states.
