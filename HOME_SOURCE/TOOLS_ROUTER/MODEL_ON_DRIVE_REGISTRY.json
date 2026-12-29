@@ -1,0 +1,103 @@
+{
+  "schema": "HOME_SOURCE_MODEL_ON_DRIVE_REGISTRY/1.0",
+  "status": "USER_PATHS_RECORDED; DEVICE_READBACK_OPEN(0)",
+  "source": "USER_DIRECT_CURRENT_CONVERSATION_AND_ARCHIVE_DOC_READBACK",
+  "paths": [
+    {
+      "path_literal": "\\Agents_Local",
+      "owner_scope": "Windows device target not resolved",
+      "trust_state": "USER_DIRECT_PATH_CANDIDATE",
+      "exists_on_device": "OPEN(0)",
+      "purpose_claim": "Local agents, tools and model integration directory",
+      "required_readback": [
+        "absolute resolved path",
+        "directory tree and exact object IDs",
+        "publisher/version/dependency map",
+        "content scan of AGENTS/skills/configs",
+        "SHA-256 manifest"
+      ]
+    },
+    {
+      "path_literal": "D:\\Model",
+      "owner_scope": "Windows drive D:",
+      "trust_state": "USER_DIRECT_PATH_CANDIDATE",
+      "exists_on_device": "OPEN(0)",
+      "purpose_claim": "Model on-drive storage",
+      "required_readback": [
+        "drive mount and free space",
+        "exact model files and formats",
+        "model names/quantization/context size",
+        "runtime/config references",
+        "SHA-256 of each model object where practicable"
+      ]
+    },
+    {
+      "path_literal": "D:\\Model\\codex-custom-provider",
+      "trust_state": "LEGACY_USER_REPORTED_CONFIGURATION_NOT_REVERIFIED",
+      "purpose_claim": "Local model-router provider configuration",
+      "previous_claims": {
+        "base_url": "http://127.0.0.1:4000/v1",
+        "ports": [
+          4000,
+          11434
+        ]
+      },
+      "exists_on_device": "OPEN(0)",
+      "running_state": "OPEN(0)"
+    },
+    {
+      "path_literal": "G:\\OS_Workspace\\models\\qwen2.5-0.5b-instruct-q4_k_m.gguf",
+      "trust_state": "LEGACY_USER_REPORTED_MODEL_PATH_NOT_REVERIFIED",
+      "model_label": "qwen2.5:0.5b-instruct-q4_K_M",
+      "exists_on_device": "OPEN(0)",
+      "sha256": "NOT_READ"
+    },
+    {
+      "path_literal": "%USERPROFILE%\\llama.cpp\\build\\bin\\llama-server",
+      "trust_state": "OBSERVED_IN_TERMUX_SCRIPT_SOURCE; NOT_WINDOWS_INSTALL_PROOF",
+      "source_script": {
+        "name": "start_local_model.sh",
+        "dropbox_file_id": "id:jwCaXHsG76sAAAAAAAJz_Q",
+        "source_path": "/SOL LONG MẠCH - HẬU THIÊN TĨNH/Redmi Note 14 Pro 5G/PHÒNG CHỈ HUY/LOCUS TRAO ĐỔI/LOCUS MEI/03_PROJECT BỔ SUNG — MEI/MEI_ULTRA_LINH_LIVE/90_GOM_DAU_VET_MEI_20260902/01_MEI_OWNED_IMPORTED/MEI_TERMUX_LOCAL_AGENTSS_v1/MEI_TERMUX_LOCAL_AGENTSS_v1/start_local_model.sh"
+      },
+      "script_behavior": "Expects MODEL_GGUF env; default port 8080; invokes Termux llama-server bound to 127.0.0.1. It is an Android/Termux artifact."
+    },
+    {
+      "path_literal": "%USERPROFILE%\\.litert-lm\\models\\gemma4-26b\\model.litertlm",
+      "trust_state": "DOCUMENTATION_EXAMPLE_ONLY",
+      "source_file_id": "id:jwCaXHsG76sAAAAAAAE_Vg",
+      "source_kind": "Google Antigravity SDK local_models.md reference in backup snapshot",
+      "exists_on_device": "OPEN(0)"
+    }
+  ],
+  "observed_local_model_documentation": [
+    {
+      "name": "local_models.md",
+      "dropbox_file_id": "id:jwCaXHsG76sAAAAAAAE_Vg",
+      "path": "/SOL LONG MẠCH - HẬU THIÊN TĨNH/00_BACKUP_MAY_TINH_LOCAL — C_USERS_HALIN/04_AGENT_CONFIGS_AND_RULES/.gemini_config/plugins/google-antigravity-sdk/skills/google-antigravity-sdk/references/local_models.md",
+      "kind": "SDK documentation in backup tree, not installed runtime evidence"
+    },
+    {
+      "name": "start_local_model.sh",
+      "dropbox_file_id": "id:jwCaXHsG76sAAAAAAAJz_Q",
+      "kind": "Android Termux local llama.cpp startup script, not Windows device state"
+    }
+  ],
+  "inventory_scope": {
+    "device_label": "Ten-May-Moi",
+    "device_id": "950eeac9-df14-4fd1-a74f-0c1a08259455",
+    "last_remote_link": "link_6b307c67504c8191b615bf0ae133076b",
+    "last_device_presence": "ONLINE_AT_LAST_LIST_READBACK",
+    "remote_commander_quota_left_pct": 0,
+    "windows_filesystem_readback": "OPEN(0)_QUOTA_EXHAUSTED",
+    "installed_model_inventory": "OPEN(0)",
+    "running_model_servers": "OPEN(0)",
+    "no_deletion_performed": true
+  },
+  "do_not_infer": [
+    "Do not treat documentation as proof of installation.",
+    "Do not treat an old config or port as current listening state.",
+    "Do not move a model payload until its exact source/destination, hash and dependencies are known.",
+    "Do not copy large model binaries into HOME_SOURCE; only pointers, metadata and checksums belong there."
+  ]
+}
