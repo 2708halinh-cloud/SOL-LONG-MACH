@@ -129,7 +129,13 @@ function streamEvent(event){
    try{stream.res.write('id: '+event.id+'\nevent: memory\ndata: '+JSON.stringify(event)+'\n\n');stream.after=event.id;}catch {}
   }
  }
- for(const stream of websocketStreams)if(stream.agent===event.agent)sendWsEvent(stream,event);
+ for(const stream of websocketStreams) {
+  if(stream.agent!==event.agent||event.id<=stream.after)continue;
+  if(stream.replaying){
+   if(stream.pendingEvents.size>=1000){closeWs(stream,1013,'replay event queue full');continue;}
+   stream.pendingEvents.set(event.id,event);
+  }else sendWsEvent(stream,event);
+ }
 }
 const http=createServer(async(req,res)=>{
  try {
@@ -239,9 +245,8 @@ http.on('upgrade',(req,socket,head)=>{
   const accept=createHash('sha1').update(key+'258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64');
   socket.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: '+accept+'\r\n\r\n');
   socket.setKeepAlive(true,20000);
-  const stream={agent,after,socket,closed:false,buffer:Buffer.alloc(0),lastPongAt:Date.now()};
+  const stream={agent,after,socket,closed:false,buffer:Buffer.alloc(0),lastPongAt:Date.now(),replaying:true,pendingEvents:new Map()};
   websocketStreams.add(stream);
-  for(const event of recentMemory.all(after,agent))sendWsEvent(stream,trimEvent(event));
   stream.pingTimer=setInterval(()=>{
    if(stream.closed)return;
    if(Date.now()-stream.lastPongAt>65000){closeWs(stream,1001,'heartbeat timeout');return;}
@@ -251,6 +256,24 @@ http.on('upgrade',(req,socket,head)=>{
   socket.on('close',()=>closeWs(stream,1000,'socket closed',false));
   socket.on('error',()=>closeWs(stream,1011,'socket error',false));
   if(head?.length){stream.buffer=Buffer.concat([stream.buffer,head]);consumeWsFrames(stream);}
+  let replayCursor=after;
+  while(!stream.closed){
+   const page=recentMemory.all(replayCursor,agent);
+   if(!page.length)break;
+   for(const row of page){
+    const event=trimEvent(row);
+    replayCursor=event.id;
+    if(event.id>stream.after)sendWsEvent(stream,event);
+    if(stream.closed)break;
+   }
+   if(page.length<100)break;
+  }
+  while(!stream.closed){
+   const pending=[...stream.pendingEvents.values()].sort((a,b)=>a.id-b.id);
+   stream.pendingEvents.clear();
+   if(!pending.length){stream.replaying=false;break;}
+   for(const event of pending)sendWsEvent(stream,event);
+  }
  }catch{reject(400,'bad_websocket_request');}
 });
 const known=new Set(['router.hosposik.test','memory.hosposik.test','agent.hosposik.test','hosposik.test']);
