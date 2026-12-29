@@ -1,0 +1,72 @@
+{
+  "schema": "SOL_WORKFLOW_AUTOMATION_RECIPE/1.0",
+  "created_at": "2026-12-29",
+  "deployment_status": "DESIGN_ONLY_NOT_EXECUTED_BY_WORKFLOW_AUTOMATION_SERVICE",
+  "purpose": "Bounded WebSocket and tunnel health routing; stop repeated 407 and missing-origin loops.",
+  "workflow_automation_output": {
+    "trigger": "webhook",
+    "actions": [
+      "branch",
+      "branch",
+      "create_task",
+      "save_file",
+      "notify_team"
+    ],
+    "error_handling": false,
+    "duplicate_key": "payload.event_id"
+  },
+  "guard_policy": {
+    "automatic_retries": 0,
+    "manual_rearm_only": true,
+    "positive_handshake": "HTTP 101 Switching Protocols",
+    "terminal_no_retry": [
+      401,
+      403,
+      407,
+      404,
+      502,
+      503,
+      504
+    ],
+    "stop_conditions": [
+      "origin listener absent",
+      "hostname route absent",
+      "HF Space is static when a backend is required",
+      "Worker has no WebSocket Upgrade handler",
+      "proxy authentication required"
+    ],
+    "dedupe_key": "payload.event_id",
+    "required_receipt": [
+      "raw_probe_output",
+      "timestamp",
+      "source_device",
+      "target_host_port",
+      "handshake_status",
+      "sha256",
+      "readback"
+    ]
+  },
+  "branches": [
+    {
+      "condition": "HTTP 101 and TLS/origin verified",
+      "route": "HEALTHY; save receipt; do not restart"
+    },
+    {
+      "condition": "HTTP 407",
+      "route": "STOP; classify proxy/auth boundary; create repair task; no retry"
+    },
+    {
+      "condition": "no local origin listener",
+      "route": "STOP; identify authorized service and configured port"
+    },
+    {
+      "condition": "Cloudflare tunnel HA connections > 0",
+      "route": "KEEP TUNNEL; do not restart connector"
+    },
+    {
+      "condition": "HF Space sdk=static but backend required",
+      "route": "use a separate Docker backend; do not misidentify static frontend as WebSocket server"
+    }
+  ],
+  "error_handling": "Disabled. The explicit circuit-breaker policy above supersedes generic retry defaults."
+}
