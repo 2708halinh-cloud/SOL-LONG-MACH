@@ -1,3 +1,6 @@
+<!-- PORTABLE_MEMORY ROUTE RECONCILIATION -->
+> **PORTABLE_MEMORY ROUTE RECONCILIATION:** LEGACY_CROSS_REFERENCE; not an active functional door. Route SOUL to HOME_SOURCE/DOORS/02_SOUL/README.md and SPACE to HOME_SOURCE/DOORS/04_SPACE/README.md.
+
 # Cửa 01 — SOUL ↔ SPACE | Nguồn gốc và vật mang
 
 **Vai trò:** căn cước, tác giả, nguồn sinh, đường dẫn, thiết bị, kho lưu trữ và vị trí vật lý/số.
