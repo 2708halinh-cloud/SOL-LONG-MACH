@@ -20,7 +20,7 @@ def main() -> int:
     try:
         version = conn.execute("SELECT value FROM schema_meta WHERE key='schema_version'").fetchone()
         tables = ("actors","actor_alias_candidates","platforms","source_objects","raw_records","conversations","messages","artifacts","events","memory_items",
-                  "checkpoints","action_receipts","vector_refs","cache_carriers","connection_routes",
+                  "checkpoints","action_receipts","control_loop_records","vector_refs","cache_carriers","connection_routes",
                   "langbrand_profiles","lexicon_terms","runtime_instances","behavioral_evidence","coaching_relations")
         counts = {table: conn.execute(f"SELECT count(*) FROM {table}").fetchone()[0] for table in tables}
         fk = conn.execute("PRAGMA foreign_key_check").fetchall()
