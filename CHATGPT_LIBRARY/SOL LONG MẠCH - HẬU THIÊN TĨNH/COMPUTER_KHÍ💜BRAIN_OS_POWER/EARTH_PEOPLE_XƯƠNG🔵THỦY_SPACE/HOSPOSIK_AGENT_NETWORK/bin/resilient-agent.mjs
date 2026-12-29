@@ -159,24 +159,44 @@ export async function writeMemory({agent,kind,text,meta={},eventId=randomUUID(),
   const path=outboxPath(env);
   const event={agent,kind,text,meta,dedupe:eventId};
   durableAppend(path,{type:'EVENT',event_id:eventId,event,created_at:new Date().toISOString()});
-  const {route,probes}=await chooseRoute(routes,env,fetcher);
-  if(!route)return {status:'QUEUED_OFFLINE',event_id:eventId,outbox:path,probes,delivery_unknown:false};
-
-  let token;
-  try{token=tokenFor(route,env);}catch(error){
-    return {status:'QUEUED_CREDENTIAL_MISSING',event_id:eventId,outbox:path,route_id:route.id,error:error.message,probes};
-  }
-  let registration;
-  try{registration=await registerOn(route,agent,token);}
-  catch(error){
-    // Registration is an idempotent upsert. Try the next healthy route.
-    return {status:'QUEUED_REGISTRATION_FAILED',event_id:eventId,outbox:path,route_id:route.id,error:error.cause?.code||error.message,probes};
-  }
-  if(registration.status!==200){
+  const probes=[];
+  let route=null,token=null;
+  // Route selection includes an idempotent agent-registration preflight.
+  // A registration may be retried on another route; a memory POST may not.
+  for(const candidate of routes){
+    let health;
+    try{health=await fetcher(candidate,'/health',{timeoutMs:3500});}
+    catch(error){
+      probes.push({route_id:candidate.id,stage:'HEALTH',error:error.cause?.code||error.name||String(error)});
+      continue;
+    }
+    probes.push({route_id:candidate.id,stage:'HEALTH',status:health.status});
+    if(health.status!==200){
+      if(health.status===401||health.status===403)
+        return {status:'AUTH_BLOCKED',event_id:eventId,route_id:candidate.id,http_status:health.status,outbox:path,probes};
+      continue;
+    }
+    let candidateToken;
+    try{candidateToken=tokenFor(candidate,env);}
+    catch(error){
+      probes.push({route_id:candidate.id,stage:'CREDENTIAL',error:error.message});
+      continue;
+    }
+    let registration;
+    try{registration=await registerOn(candidate,agent,candidateToken);}
+    catch(error){
+      probes.push({route_id:candidate.id,stage:'REGISTER',error:error.cause?.code||error.name||String(error)});
+      continue;
+    }
+    if(registration.status===200){
+      route=candidate;token=candidateToken;break;
+    }
+    probes.push({route_id:candidate.id,stage:'REGISTER',status:registration.status,raw_response:registration.raw});
     if(registration.status===401||registration.status===403)
-      return {status:'AUTH_BLOCKED',event_id:eventId,route_id:route.id,http_status:registration.status,probes};
-    return {status:'REGISTRATION_REJECTED',event_id:eventId,route_id:route.id,http_status:registration.status,raw_response:registration.raw,probes};
+      return {status:'AUTH_BLOCKED',event_id:eventId,route_id:candidate.id,http_status:registration.status,outbox:path,probes};
+    // Registration is an idempotent upsert; trying a separate route is safe.
   }
+  if(!route)return {status:'QUEUED_OFFLINE_OR_UNAUTHORIZED',event_id:eventId,outbox:path,probes};
 
   // From this point onward the memory request may have reached an independent DB.
   // Never switch to a second route on ambiguous failure; that risks split-brain writes.
