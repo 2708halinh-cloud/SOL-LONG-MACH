@@ -141,6 +141,22 @@ CREATE INDEX IF NOT EXISTS idx_message_thread_parent
 CREATE INDEX IF NOT EXISTS idx_message_actor_time
   ON message(attributed_actor_id, created_at_epoch);
 
+-- Optional exact-text index. It is derived from private message rows and can be rebuilt.
+-- The source message remains authoritative; FTS is never the only memory copy.
+CREATE VIRTUAL TABLE IF NOT EXISTS message_fts USING fts5(
+  body_text_private,
+  content='message',
+  content_rowid='rowid',
+  tokenize='unicode61 remove_diacritics 2'
+);
+
+CREATE TRIGGER IF NOT EXISTS message_fts_ai
+AFTER INSERT ON message
+BEGIN
+  INSERT INTO message_fts(rowid, body_text_private)
+  VALUES (new.rowid, new.body_text_private);
+END;
+
 CREATE TABLE IF NOT EXISTS attachment (
   attachment_id TEXT PRIMARY KEY,
   message_id TEXT REFERENCES message(message_id),
