@@ -33,12 +33,12 @@ Create the SQLite database on the local project store, not in HOME_SOURCE and no
 
 ```bash
 python ingest.py init --db "<LOCAL_PROJECT_MEMORY_ROOT>/memory.sqlite"
-python seed_registry.py --db "<LOCAL_PROJECT_MEMORY_ROOT>/memory.sqlite" --actors "../../../ACTORS/ACTOR_REGISTRY.json" --platforms "../../04_SPACE/PLATFORM_REGISTRY.json"
+python seed_registry.py --db "<LOCAL_PROJECT_MEMORY_ROOT>/memory.sqlite" --actors "../../../ACTORS/ACTOR_REGISTRY.json" --platforms "../../04_SPACE/PLATFORM_REGISTRY.json" --lexicon "../../01_MIND/USER_LANGUAGE_REGISTRY_CANDIDATES.json"
 python ingest.py ingest-jsonl --db "<LOCAL_PROJECT_MEMORY_ROOT>/memory.sqlite" --platform OPENAI_CHATGPT --source-ref "<RAW_EXPORT_ID_OR_PATH>" --file "<RAW_JSONL_FILE>"
 python verify.py --db "<LOCAL_PROJECT_MEMORY_ROOT>/memory.sqlite" --source "<RAW_JSONL_FILE>"
 ```
 
-The importer accepts JSONL records in a generic ChatGPT-like `mapping` or `messages` shape. User-defined language tokens belong in the [MIND lexicon](../../01_MIND/USER_LANGUAGE_REGISTRY_CANDIDATES.json); unexpanded terms remain exact strings with no guessed normalization. `LANGBRAND` can be stored as an actor-owned lexicon/profile, while `THEATH`, `TRAIFAST`, `VISSIONS` and `WLL` remain unresolved candidates until their original definitions are recovered. It has been tested with a local two-record fixture only. Gemini, Claude, DeepSeek and Codex-native SQLite/JSONL layouts still require platform-specific adapters and source-level verification before ingest.
+The importer accepts JSONL records in a generic ChatGPT-like `mapping` or `messages` shape. User-defined language tokens belong in the [MIND lexicon](../../01_MIND/USER_LANGUAGE_REGISTRY_CANDIDATES.json); unexpanded terms remain exact strings with no guessed normalization. `LANGBRAND` and the exact-token candidates are seeded into `lexicon_terms`; a source-bound `langbrand_profiles` row is created for the current author-owned lexicon. `THEATH`, `TRAIFAST`, `VISSIONS` and `WLL` remain unresolved candidates until their original definitions are recovered. It has been tested with a local two-record fixture only. Gemini, Claude, DeepSeek and Codex-native SQLite/JSONL layouts still require platform-specific adapters and source-level verification before ingest.
 
 ## Actor ownership and identity
 
