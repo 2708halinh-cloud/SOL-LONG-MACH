@@ -1,6 +1,6 @@
 {
-  "schema": "HOME_SOURCE_TOOLS_ROUTER_CONNECTOR_REGISTRY/1.0",
-  "status": "OBSERVED_CONNECTOR_CATALOG_NOT_DEVICE_INSTALL_INVENTORY",
+  "schema": "HOME_SOURCE_TOOLS_ROUTER_CONNECTOR_REGISTRY/1.1",
+  "status": "OBSERVED_CONNECTOR_CATALOG_PLUS_SOURCE_POINTERS_NOT_DEVICE_INSTALL_INVENTORY",
   "observed_at": "2026-12-29",
   "principle": "Connector functions exposed to this conversation are remote capabilities and do not prove corresponding software or extensions are installed on a personal device.",
   "connectors": [
@@ -97,9 +97,15 @@
     "device_list_status": "ONLINE_AT_LAST_LIST_READBACK",
     "remote_calls_left_percent": 0,
     "other_link_device_count": 0,
-    "filesystem_inventory_this_pass": "NOT_RUN_REMOTE_QUOTA_EXHAUSTED",
+    "filesystem_inventory_this_pass": "OPEN(0)_REMOTE_QUOTA_EXHAUSTED",
     "software_installed_inventory": "OPEN(0)",
-    "removals_completed": 0
+    "removals_completed": 0,
+    "current_device_installed_apps": "NOT_READ",
+    "current_device_processes": "NOT_READ",
+    "current_device_paths_agents_local": "NOT_READ",
+    "current_device_path_d_model": "NOT_READ",
+    "browser_extensions_hooks_worktrees_mcp_plugins_skills": "NOT_READ",
+    "no_local_state_claim": "Do not infer absence or presence from Dropbox/backup source listings."
   },
   "routing_invariants": [
     "Choose a connector from the source owner, not from a generated summary.",
@@ -108,5 +114,51 @@
     "Every write requires exact destination, receipt and readback.",
     "Secrets stay outside the portable packet.",
     "Cloud connector presence does not imply local app installation."
-  ]
+  ],
+  "source_store_routes": [
+    {
+      "store_id": "EXPOST-HALINH-01",
+      "folder_id": "id:ybBRszo1ipAAAAAAAAABqA",
+      "path": "/PC NAY·ÀY/Ổ ĐĨA D/BÉ LINH - LIVING MEMORY",
+      "raw_sources": "VAT_LIEU_01_NEN_TANG_DU_LIEU_HANH_VI_HA_LINH/00_RAW_SOURCE_PRESERVED",
+      "normalized_indices": "VAT_LIEU_01_NEN_TANG_DU_LIEU_HANH_VI_HA_LINH/01_NORMALIZED_INDICES",
+      "readback": "Dropbox folder metadata and immediate child listings observed; full recursive byte-level inventory open"
+    },
+    {
+      "store_id": "EXPOST-SOL-LONG-MACH-02",
+      "folder_id": "id:gvG29tEleJwAAAAAAAABIQ",
+      "path": "/SOL LONG MẠCH - HẬU THIÊN TĨNH",
+      "readback": "Dropbox folder metadata observed; root parent read-only at last metadata readback; child inventories partial"
+    }
+  ],
+  "storage_classes": [
+    "BACKUP_ARCHIVE",
+    "EXTRACTED_UNIFIED"
+  ],
+  "model_routing": {
+    "registry": "HOME_SOURCE/TOOLS_ROUTER/MODEL_ON_DRIVE_REGISTRY.json",
+    "user_reported_targets": [
+      "\\Agents_Local",
+      "D:\\Model"
+    ],
+    "current_device_exists": "OPEN(0)",
+    "installed_model_inventory": "OPEN(0)",
+    "running_server_inventory": "OPEN(0)",
+    "documentation_candidates": [
+      {
+        "name": "local_models.md",
+        "dropbox_file_id": "id:jwCaXHsG76sAAAAAAAE_Vg",
+        "class": "BACKUP_ARCHIVE_REFERENCE_ONLY",
+        "claim": "Google Antigravity SDK documentation for local models; not installation proof"
+      },
+      {
+        "name": "start_local_model.sh",
+        "dropbox_file_id": "id:jwCaXHsG76sAAAAAAAJz_Q",
+        "class": "BACKUP_ARCHIVE_SOURCE_SCRIPT",
+        "claim": "Android/Termux llama.cpp startup script; not Windows install or runtime proof"
+      }
+    ]
+  },
+  "failover_matrix": "HOME_SOURCE/TOOLS_ROUTER/FAILOVER_MATRIX.json",
+  "device_cleanup_script": "HOME_SOURCE/TOOLS_ROUTER/scripts/Invoke-HOME_SOURCE-DeviceInventory.ps1"
 }
