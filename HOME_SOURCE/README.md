@@ -35,3 +35,14 @@ POWER STONE là entrypoint/registry, không phải một cửa chức năng th�
 Nguyên văn người dùng, nội dung do từng tác nhân tạo, vật mang vật lý, suy luận và readback là các lớp riêng. Không nhập chúng thành một giọng nói duy nhất. Mỗi tác nhân có namespace, nguồn và lịch sử riêng. Alias chỉ được hợp nhất sau khi đối chiếu hội thoại gốc và dấu vân tay hành vi được người dùng xác nhận.
 
 **Trust state:** UNVERIFIED_CANDIDATE. Tài liệu này là registry/pointer; nó không tự chứng nhận nội dung nguồn đã được xác minh toàn bộ.
+
+## Gói bộ nhớ mang theo
+
+- [PORTABLE_MEMORY/README.md](PORTABLE_MEMORY/README.md)
+- [MANIFEST.json](PORTABLE_MEMORY/MANIFEST.json)
+- [SOL_IDENTITY_ORIGIN.json](PORTABLE_MEMORY/SOL_IDENTITY_ORIGIN.json)
+- [ACTOR_LANES.json](PORTABLE_MEMORY/ACTOR_LANES.json)
+- [SOURCE_INDEX.json](PORTABLE_MEMORY/SOURCE_INDEX.json)
+- [LOOP_SEMANTICS.md](PORTABLE_MEMORY/LOOP_SEMANTICS.md)
+
+Gói chỉ giữ registry và con trỏ; raw conversations, DB/WAL/SHM, vector payload và bí mật vẫn nằm tại vật mang nguồn.
