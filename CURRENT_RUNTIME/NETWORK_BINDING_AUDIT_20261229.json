@@ -1,7 +1,7 @@
 {
   "schema": "SOL_NETWORK_BINDING_AUDIT/1.0",
   "observed_at": "2026-12-29",
-  "status": "SOURCE_PATCH_STAGED_RECURRING_EVIDENCE_LOOP; PUBLIC_ORIGIN_OPEN0",
+  "status": "PUBLIC_ORIGIN_DNS_UNBOUND; PROXY_CONNECT_502; SOURCE_PATCH_STAGED",
   "endpoint": {
     "host": "160.187.171.100",
     "port": 29400,
@@ -17,11 +17,13 @@
     "effect": "all destinations are routed through the same HTTP forward proxy"
   },
   "network_observation": {
-    "tcp": "TCP connection to 160.187.171.100:29400 succeeds from the GitHub-hosted runner",
-    "proxy_connect": "HTTP 407 Proxy Authentication Required with Proxy-Authenticate Basic",
-    "origin": "not proven reachable through the proxy",
-    "dns": "Cloudflare DNS-over-HTTPS lookup for gambbrazil.gambbrazil.fun has no A/CNAME origin answer; TXT says public_endpoint=pending",
-    "interpretation": "TCP reachability is to the forward proxy. HTTP 407 belongs to the proxy-authentication boundary, not to the HOSPOSIK WebSocket origin."
+    "tcp": "TCP connection to 160.187.171.100:29400 succeeds from the GitHub-hosted runner; this is the PAC forward proxy.",
+    "proxy_connect": "Latest CONNECT request returned HTTP 502 Bad Gateway. An earlier run returned 407. Both are intermediary-proxy responses, not origin HTTP/WebSocket responses.",
+    "origin": "Hostname gambbrazil.gambbrazil.fun does not resolve to an origin address from the GitHub runner.",
+    "dns": "Cloudflare DNS-over-HTTPS returned NOERROR with no A, AAAA or CNAME answers; TXT remains public_endpoint=pending. The runtime resolver returned ENOTFOUND.",
+    "tls": "ENOTFOUND before a TLS handshake could begin.",
+    "websocket": "ENOTFOUND before the WebSocket upgrade request could reach an origin.",
+    "interpretation": "The forward proxy is reachable but cannot open a CONNECT path to an origin that currently has no published A/AAAA/CNAME answer. The HOSPOSIK origin has not been reached."
   },
   "huggingface": {
     "repo": "2708h/assistant-interaction-loop-audit",
@@ -90,7 +92,11 @@
           5,
           15
         ],
-        "never_retry_http_407": true
+        "never_retry_http_statuses": [
+          407,
+          502
+        ],
+        "retry_only_transient_network_errors": true
       },
       "checks": [
         "proxy TCP",
@@ -106,9 +112,37 @@
         "zip_sha256": "227d204430fcf207dcd0692aeb1c7bbf5bca1f966b565bdbd4468c3c29d4f4c0",
         "probe_json_sha256": "a37c2f84cba59f1878c176362eca43662aa1a444ee68c3ff9e32bd0f4db8a49d",
         "observed_status": 407,
-        "meaning": "proxy authentication required; origin not verified"
+        "meaning": "earlier forward-proxy authentication-required response; origin was not verified"
       },
-      "state": "SOURCE_STAGED_CI_AND_SCHEDULE_AFTER_MERGE"
+      "state": "PROBE_SOURCE_AND_FIRST_RECEIPT_STAGED; ORIGIN_DNS_OPEN0",
+      "latest_observed": {
+        "observed_at": "2026-12-29T08:49:04.581Z",
+        "run_id": 52484957118,
+        "artifact_id": 18129620930,
+        "artifact_url": "https://github.com/2708halinh-cloud/SOL-LONG-MACH/actions/runs/52484957118/artifacts/18129620930",
+        "artifact_zip_sha256": "b9c54019e3d54ccc64625b9f2015dbd820212b4f6f0eb33b2e2b8918dc275b51",
+        "probe_json_sha256": "0fbf4cac7088f116db940f0fbe3994cac0b20132f5792f7f0318dbe29182b5a1",
+        "observations": {
+          "proxy_tcp_connected": true,
+          "proxy_connect_status": 502,
+          "proxy_connect_response": "HTTP/1.0 502 Bad Gateway",
+          "proxy_authenticate_header": null,
+          "origin_dns_A_answers": 0,
+          "origin_dns_AAAA_answers": 0,
+          "origin_dns_CNAME_answers": 0,
+          "origin_dns_status": 0,
+          "origin_dns_TXT": [
+            "v=HOSPOSIK1; service=agent-dns-memory-router; scope=local; public_endpoint=pending",
+            "v=spf1 include:_spf.mail.hostinger.com ~all"
+          ],
+          "origin_tcp": "ENOTFOUND",
+          "origin_tls": "ENOTFOUND",
+          "unauthenticated_websocket": "ENOTFOUND"
+        },
+        "classification": "HOSPOSIK_PUBLIC_DNS_UNBOUND",
+        "evidence_scope": "GitHub-hosted runner only; no device-local network probe was available.",
+        "credentials_sent": false
+      }
     },
     "cloudflare_connector": {
       "resources": {
@@ -148,11 +182,15 @@
       "reason": "Desktop Commander device Ten-May-Moi is online but its account reports 0% monthly remote calls remaining; primary account has no registered device."
     },
     "live_public_route": {
-      "A_record": "no answer observed",
-      "CNAME_record": "no answer observed",
-      "TXT": "Hostinger SPF plus HOSPOSIK discovery marker; marker says public_endpoint=pending",
-      "tunnel": "not configured/read back through available Cloudflare connector",
-      "huggingface": "2708h Space inventory contains only the static assistant-interaction-loop-audit Space; it is not the HOSPOSIK WebSocket process"
+      "A_record": "NO ANSWERS",
+      "AAAA_record": "NO ANSWERS",
+      "CNAME_record": "NO ANSWERS",
+      "TXT": "v=HOSPOSIK1; service=agent-dns-memory-router; scope=local; public_endpoint=pending",
+      "tls": "NOT_REACHED_ENOTFOUND",
+      "proxy_connect": "502 Bad Gateway",
+      "websocket": "NOT_REACHED_ENOTFOUND",
+      "tunnel": "not configured/read back",
+      "huggingface": "static audit Space only; not a WebSocket origin"
     },
     "production_state": "NOT_DEPLOYED_FROM_AUDIT_BRANCH; public origin and TLS route remain OPEN0",
     "render_manifest": {
@@ -176,8 +214,9 @@
   },
   "domain": {
     "hostname": "gambbrazil.gambbrazil.fun",
-    "authoritative_provider": "Hostinger",
-    "existing_records": "TXT discovery only; no A/AAAA/CNAME origin route read back",
+    "authoritative_provider": "Hostinger (repository source declares this zone provider)",
+    "A_AAAA_CNAME": "NO ANSWERS",
+    "TXT": "public_endpoint=pending",
     "tls": "NOT_CONFIGURED",
     "cloudflare_zone_binding": "NOT_READ_BACK"
   },
@@ -188,20 +227,21 @@
     "dns_and_tunnel_tools": "not exposed in current connector toolset"
   },
   "diagnosis": [
-    "PAC sends every destination through one HTTP proxy; it returns 407 when proxy authentication is absent or rejected.",
-    "The inspected HF Space is static, not the WebSocket backend.",
-    "HOSPOSIK exposes local HTTP and SSE, not a WebSocket server; public route and TLS are absent from the inspected manifest.",
-    "The declared domain DNS provider is Hostinger; a Cloudflare Worker does not prove Cloudflare DNS ownership or hostname routing.",
-    "HOSPOSIK source now has a WebSocket implementation candidate on the audit branch, but the running Termux and public services have not been updated."
+    "The PAC file directs every URL through 160.187.171.100:29400; this address is a forward proxy, not the verified HOSPOSIK origin or device IP.",
+    "The latest CONNECT probe returned 502 Bad Gateway. An earlier run returned 407. These indicate failure at the proxy boundary and do not prove an origin response.",
+    "Cloudflare DNS-over-HTTPS returned NOERROR with zero A, AAAA and CNAME answers for gambbrazil.gambbrazil.fun; the TXT discovery marker still says public_endpoint=pending.",
+    "Origin TCP, TLS and WebSocket checks stop at ENOTFOUND. No HTTP 101 handshake has occurred.",
+    "The inspected Hugging Face Space is SDK static and is not the HOSPOSIK WebSocket backend.",
+    "The inspected Cloudflare Worker is a D1-backed JSON API; the current Cloudflare connector exposes no DNS-zone or Tunnel route mutation operations.",
+    "The audit branch contains authenticated WebSocket source and tests; production Termux and a public origin have not been deployed/read back."
   ],
   "repair": [
-    "Do not use 160.187.171.100:29400 as the HOSPOSIK origin; the PAC file identifies it as the forward proxy for all URLs.",
-    "A 407 indicates the proxy-authentication boundary. Do not retry a deterministic 407; use an authorized credential path without storing credentials in PAC or logs.",
-    "The current public hostname is declared Hostinger-authoritative and has TXT discovery records only; a public origin A/AAAA/CNAME and TLS route are absent.",
-    "The Cloudflare connector exposes Workers/D1/R2/KV resources but no DNS-zone or Tunnel route mutation actions.",
-    "The inspected Hugging Face Space is static and is not the HOSPOSIK WebSocket backend.",
-    "The HOSPOSIK audit branch contains authenticated WebSocket source, 30-second one-use browser tickets, SQLite WAL/FULL and a Render persistent-disk manifest; it is not yet deployed/read back.",
-    "Connect Render to inspect and deploy the configured origin, then bind the verified service hostname through the actual authoritative DNS/Tunnel provider."
+    "Publish an origin hostname only after the HOSPOSIK service is deployed and reachable on a verified private/local listener.",
+    "Keep 160.187.171.100:29400 classified as the forward proxy; do not set it as the Cloudflare Tunnel service origin.",
+    "Create the A/CNAME route at the actual authoritative DNS provider, or migrate the zone deliberately to Cloudflare while preserving mail and NS records.",
+    "Configure one Cloudflare Tunnel connector on the same device/network as the origin and publish the hostname to the private origin service.",
+    "Run authenticated WSS and event readback from an independent client; require HTTP 101 and a matching persisted event ID.",
+    "Do not retry deterministic 407/502 responses; repair the proxy route or origin DNS boundary first."
   ],
   "secret_policy": "No proxy credentials, API tokens, cookies, private keys, biometric data or legal identifiers stored.",
   "trust_state": "OBSERVED_WITH_OPEN_EDGES"
