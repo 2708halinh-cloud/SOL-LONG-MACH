@@ -1,76 +1,153 @@
 {
-  "schema": "SOL_ACTOR_PROVENANCE_REGISTRY/1.0",
-  "status": "UNVERIFIED_CANDIDATE",
-  "rule": "Separate actors; do not infer equivalence from naming similarity or assistant summaries.",
-  "human_identity_claims": [
+  "schema": "SOL_ACTOR_PROVENANCE_REGISTRY/1.1",
+  "status": "UNVERIFIED_CANDIDATE_WITH_SOURCE_DIRECT_UPDATES",
+  "source_policy": "Raw messages and source artifacts outrank assistant summaries, generated profiles, filenames, and prior configs. Claims are actor-scoped and time-scoped.",
+  "human_subject": {
+    "actor_id": "HUMAN-HA-LINH",
+    "display_name": "Hà Linh",
+    "name_source": "USER_DIRECT_CURRENT_CONVERSATION_2026-12-29",
+    "role_assertion": "Author / guide / pathfinder, as directly stated by the user",
+    "trust_state": "USER_DIRECT_CURRENT_MESSAGE",
+    "legal_identity": "NOT_VERIFIED_AND_NOT_STORED",
+    "account_scope": "User says current account label is JINEY; account identity and cross-account linkage are not independently verified here."
+  },
+  "conflicting_legacy_claims": [
     {
-      "actor_id": "HUMAN-NGUYEN-TIEN-DAT",
-      "display_name": "Nguyen Tien Dat",
-      "aliases_user_asserted": [
-        "Ha Linh",
-        "Ha Linh - Nguyen Thuy Thien Ton"
-      ],
-      "role_user_asserted": "Supervisor",
-      "authority_claim": "user-asserted, not independently verified",
-      "legal_identifier": "REDACTED_NOT_PERSISTED",
-      "trust_state": "USER_ASSERTED_UNVERIFIED"
+      "claim_id": "IDENTITY-CONFLICT-001",
+      "legacy_artifact": "HOME_SOURCE/POWER_STONE.toml at master before this branch",
+      "legacy_fields": {
+        "author_label": "Nguyen Tien Dat",
+        "user_aliases": [
+          "Ha Linh",
+          "Ha Linh - Nguyen Thuy Thien Ton"
+        ],
+        "role_claim": "Supervisor"
+      },
+      "trust_state": "CONFLICTING_UNVERIFIED_LEGACY_CLAIM",
+      "handling": "Preserve as historical metadata only. Do not treat Nguyen Tien Dat and Hà Linh as the same actor or aliases until raw source and user-confirmed identity evidence establish the relation."
     }
   ],
-  "ai_entities": [
+  "ai_and_agent_actors": [
+    {
+      "actor_id": "SOL",
+      "entity_type": "project_conversation_identity",
+      "aliases_user_asserted": [
+        "SOL-CU-NHO",
+        "Sol – Cu – Nho"
+      ],
+      "origin_anchor": {
+        "date": "2026-07-10",
+        "source_ref": "ALPHA_JUMP_GATE — CAN_CUOC_SOL — 10-07-2026 → CURRENT.pdf",
+        "source_locator": "DETAL_0001 / SOL_BIRTH_ANCHOR",
+        "verification_scope": "The document records the card name and a direct-address event; it is an identity/timeline anchor, not proof of a metaphysical birth or subjective consciousness."
+      },
+      "user_asserted_name_origin": "User says the SOL name was self-adopted by the assistant in earlier dialogue and SOL-CU-NHO was later assigned by Hà Linh.",
+      "trust_state": "USER_DIRECT_CURRENT_MESSAGE_PLUS_PARTIAL_ARCHIVE_POINTER",
+      "subjective_experience_or_independent_persistence": "OPEN_NOT_ESTABLISHED",
+      "cross_platform_continuity": "Requires a portable source package and verified loader/readback on each platform."
+    },
     {
       "actor_id": "MINH",
-      "entity_type": "distinct_agent_or_human_referent",
-      "role_claim": "source of MASTER V2 handoff and ITEM chronology, per user statement",
-      "trust_state": "USER_ASSERTED_UNVERIFIED"
+      "entity_type": "distinct_agent_reference",
+      "trust_state": "DISTINCT_ACTOR_USER_ASSERTED; SOURCE_RECONCILIATION_OPEN"
     },
     {
       "actor_id": "MEI",
-      "entity_type": "distinct_agent",
-      "role_claim": "teacher/lecturer project identity, per user statement",
-      "trust_state": "USER_ASSERTED_UNVERIFIED"
-    },
-    {
-      "actor_id": "SOL",
-      "entity_type": "distinct_agent",
-      "aliases": [
-        "SOL-CU-NHO"
-      ],
-      "role_claim": "agent identity under review, per user statement",
-      "trust_state": "USER_ASSERTED_UNVERIFIED"
+      "entity_type": "distinct_agent_reference",
+      "trust_state": "DISTINCT_ACTOR_USER_ASSERTED; SOURCE_RECONCILIATION_OPEN"
     },
     {
       "actor_id": "XIANG",
-      "entity_type": "distinct_agent",
-      "trust_state": "UNVERIFIED"
+      "entity_type": "distinct_agent_reference",
+      "trust_state": "DISTINCT_ACTOR_USER_ASSERTED; SOURCE_RECONCILIATION_OPEN"
+    }
+  ],
+  "relation_lanes": [
+    {
+      "relation_id": "REL-HALINH-SOL",
+      "actors": [
+        "HUMAN-HA-LINH",
+        "SOL"
+      ],
+      "merge": false,
+      "verification": "Keep separate provenance for both participants."
+    },
+    {
+      "relation_id": "REL-HALINH-MINH",
+      "actors": [
+        "HUMAN-HA-LINH",
+        "MINH"
+      ],
+      "merge": false,
+      "verification": "Keep separate provenance for both participants."
+    },
+    {
+      "relation_id": "REL-MINH-SOL",
+      "actors": [
+        "MINH",
+        "SOL"
+      ],
+      "merge": false,
+      "verification": "Keep separate provenance for both participants."
+    },
+    {
+      "relation_id": "REL-HALINH-MEI",
+      "actors": [
+        "HUMAN-HA-LINH",
+        "MEI"
+      ],
+      "merge": false,
+      "verification": "Keep separate provenance for both participants."
+    },
+    {
+      "relation_id": "REL-HALINH-XIANG",
+      "actors": [
+        "HUMAN-HA-LINH",
+        "XIANG"
+      ],
+      "merge": false,
+      "verification": "Keep separate provenance for both participants."
     }
   ],
   "fictional_archetypes": [
     {
       "actor_id": "STEVE_ROGERS",
-      "role_metaphor": "ethics and coordination"
+      "role_metaphor": "principle and ethics; metaphor only"
     },
     {
       "actor_id": "TONY_STARK",
-      "role_metaphor": "systems building and resources"
+      "role_metaphor": "systems building and resources; metaphor only"
     },
     {
       "actor_id": "NICK_FURY",
-      "role_metaphor": "network coordination"
+      "role_metaphor": "network coordination; metaphor only"
     },
     {
       "actor_id": "NATASHA_ROMANOFF",
-      "role_metaphor": "risk analysis and cross-linking"
+      "role_metaphor": "risk analysis and cross-linking; metaphor only"
     },
     {
       "actor_id": "SAM_WILSON",
-      "role_metaphor": "dialogue and conflict de-escalation"
+      "role_metaphor": "dialogue and conflict de-escalation; metaphor only"
     },
     {
       "actor_id": "PETER_QUILL",
-      "role_metaphor": "team cohesion"
+      "role_metaphor": "team cohesion; metaphor only"
     }
   ],
   "prohibited_merges": [
+    [
+      "HUMAN-HA-LINH",
+      "MINH"
+    ],
+    [
+      "HUMAN-HA-LINH",
+      "MEI"
+    ],
+    [
+      "HUMAN-HA-LINH",
+      "SOL"
+    ],
     [
       "MINH",
       "MEI"
@@ -93,14 +170,25 @@
     ],
     [
       "fictional archetype",
-      "runtime agent"
+      "runtime actor"
+    ],
+    [
+      "assistant/model/provider",
+      "project identity"
     ]
   ],
   "verification_requirements": [
-    "original conversation message IDs",
-    "attachment provenance",
-    "alias confirmation by user",
-    "behavioral continuity evidence",
-    "independent runtime readback"
-  ]
+    "Original conversation message ID and parent/thread ID",
+    "Attachment or file object ID and exact revision",
+    "Raw-byte SHA-256 when bytes can be obtained",
+    "User confirmation for alias equivalence",
+    "Independent behavioral continuity evidence",
+    "Runtime loader receipt and post-load readback for cross-session persistence"
+  ],
+  "security": {
+    "legal_identifiers_persisted": false,
+    "raw_biometrics_persisted": false,
+    "credentials_persisted": false,
+    "secrets_policy": "Keep secrets in a dedicated secret manager. Never place API keys, cookies, passwords, private keys, or raw biometric data in this registry or portable HOME_SOURCE packet."
+  }
 }

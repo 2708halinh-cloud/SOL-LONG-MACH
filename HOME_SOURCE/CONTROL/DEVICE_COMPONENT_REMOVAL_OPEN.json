@@ -1,0 +1,71 @@
+{
+  "schema": "HOME_SOURCE_DEVICE_COMPONENT_CLEANUP/1.1",
+  "status": "OPEN(0)_DEVICE_READBACK_UNAVAILABLE_NO_REMOVAL",
+  "source": "HÀ LINH — DIRECT CURRENT CONVERSATION 2026-12-29",
+  "target_device": {
+    "label": "Ten-May-Moi",
+    "device_id": "950eeac9-df14-4fd1-a74f-0c1a08259455"
+  },
+  "user_requested_categories": [
+    "OpenAI embedded tools/boards and hidden tool components",
+    "Google embedded tools/boards and hidden tool components",
+    "Microsoft embedded tools/boards and hidden tool components",
+    "browser extensions and Computer Use components",
+    "hooks and Git worktrees",
+    "model-on-drive and model runtimes",
+    "multi-agent and sub-agent packages",
+    "multithreading and vector services",
+    "MCP servers and client registrations",
+    "plugins and plugin runtime directories",
+    "skills and skill packs including Agents_Skill_2.md",
+    "AppData vendor folders and application caches",
+    "Agents_Local",
+    "D:\\Model"
+  ],
+  "observed_access": {
+    "remote_commander_device_list": "ONLINE_AT_LAST_LIST_READBACK",
+    "remote_commander_link": "link_6b307c67504c8191b615bf0ae133076b",
+    "monthly_remote_calls_left_pct": 0,
+    "other_remote_commander_link_device_count": 0,
+    "current_device_filesystem_readback": "UNAVAILABLE_IN_THIS_PASS_REMOTE_CALL_QUOTA_0_PERCENT",
+    "installed_packages_and_extensions": "NOT_INVENTORIED",
+    "running_processes": "NOT_INVENTORIED",
+    "registry_and_startup_tasks": "NOT_INVENTORIED",
+    "removals_completed": 0,
+    "path_Agents_Local": "OPEN(0)_NOT_READ",
+    "path_D_Model": "OPEN(0)_NOT_READ"
+  },
+  "safety_gate": {
+    "inventory_before_removal": true,
+    "preserve_user_data": true,
+    "preserve_shared_runtime_dependencies": true,
+    "require_exact_path_or_package_id": true,
+    "require_publisher_version_and_owner": true,
+    "require_dependency_map": true,
+    "require_backup_or_recovery_point": true,
+    "require_post_removal_readback": true,
+    "do_not_kill_process_by_name_only": true,
+    "do_not_delete_cache_until_owner_and_dependency_are_known": true,
+    "do_not_remove_system_browser_engine_or_shared_runtime_as_a_guess": true,
+    "require_route_replacement_verified_before_disabling_current_connector": true
+  },
+  "target_workflow": [
+    "Run read-only inventory and save the JSON receipt outside the scanned source trees.",
+    "Inspect exact file content and source provenance for AGENTS.md, AGENTS_LOCAL, skill/skills metadata, MCP/plugin manifests, hook configs and worktree metadata; do not export secret values.",
+    "Classify each component as app, extension, shared runtime, project-local tool, model payload, cache, user data or system dependency.",
+    "Bind each component to exact path/package ID, publisher, version, install source, owner, dependencies and SHA-256 (large model files may use provider hash or staged hashing).",
+    "Map an equivalent authorized route into HOME_SOURCE/TOOLS_ROUTER and test it before disabling an existing route.",
+    "Remove only exact items confirmed to be unwanted and not required by another application; preserve a rollback route.",
+    "Read back installed package state, remaining dependencies, app startup, local model health and network reachability."
+  ],
+  "route_target": "HOME_SOURCE/TOOLS_ROUTER/README.md",
+  "explicit_boundary": "No local component has been confirmed present or removed in this pass. A connector catalogue or backup copy is not evidence of local installation. Do not convert OPEN(0) to FALSE.",
+  "inventory_tool": {
+    "path": "HOME_SOURCE/TOOLS_ROUTER/scripts/Invoke-HOME_SOURCE-DeviceInventory.ps1",
+    "status": "CREATED_ON_REVIEW_BRANCH_NOT_RUN_ON_DEVICE",
+    "purpose": "Read-only inventory of candidate folders, files, hashes for smaller files, selected text signals, apps, AppX packages, processes, listeners, matching services/tasks, startup entries and Git worktrees.",
+    "writes_only": "JSON inventory report path selected by the local operator",
+    "destructive_actions": 0,
+    "secret_handling": "Secret detectors return boolean/pattern classes only. They never export matched secret strings or source file content."
+  }
+}

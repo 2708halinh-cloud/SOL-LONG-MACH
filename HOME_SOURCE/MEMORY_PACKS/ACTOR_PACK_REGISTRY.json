@@ -1,0 +1,678 @@
+{
+  "schema": "SOL_ACTOR_MEMORY_PACK_REGISTRY/1.1",
+  "status": "PARTIAL_MULTI_SOURCE_INDEXED_RAW_RECONCILIATION_OPEN",
+  "portable_packet_target": "HOME_SOURCE/MEMORY_PACKS",
+  "target_project_label_user_reported": "Project làm Bộ nhớ trong",
+  "target_project_id_or_path": "OPEN(0)_NOT_LOCATED",
+  "raw_archive_policy": "Keep original raw conversation and attachment bytes in their source/expost stores; this file is only the compact route index.",
+  "actor_packs": [
+    {
+      "actor_id": "HUMAN-HA-LINH",
+      "pack_id": "PACK-HUMAN-HA-LINH-CANDIDATE",
+      "status": "PARTIAL_SOURCE_CORPUS_INDEXED",
+      "sources": [
+        {
+          "name": "NHAT_KY_DONG_X.jsonl",
+          "dropbox_file_id": "id:ybBRszo1ipAAAAAAAAAcmw",
+          "source_kind": "RAW_SOURCE_PRESERVED_JSONL",
+          "size_bytes": 29245609,
+          "sha256": "f719e1f472f014887c8ba0b6d871b782d10275599f3ac429fcd054eb7ad403bc",
+          "source_manifest": "VAT_LIEU_01_NEN_TANG_DU_LIEU_HANH_VI_HA_LINH/01_NORMALIZED_INDICES/SOURCE_MANIFEST.json",
+          "actor_assignment": "PER_MESSAGE_ATTRIBUTION_REQUIRED; mixed actor labels may exist"
+        },
+        {
+          "name": "CONVERSATIONS_004__RECOVERED_JOURNAL_LINES.jsonl",
+          "dropbox_file_id": "id:ybBRszo1ipAAAAAAAAAcSw",
+          "source_kind": "RAW_RECOVERED_JOURNAL_LINES",
+          "size_bytes": 3909788,
+          "sha256": "5bf0d37383c7e652803cbb250f584e9faab9f31a0c3df485dc4c1ad2b5e6ac90",
+          "actor_assignment": "PER_MESSAGE_ATTRIBUTION_REQUIRED"
+        },
+        {
+          "name": "BEHAVIORAL_OBSERVATIONS_FACT_INFERENCE_UNKNOWN.md",
+          "dropbox_file_id": "id:ybBRszo1ipAAAAAAAAAcSg",
+          "source_kind": "DERIVED_BEHAVIORAL_INDEX",
+          "size_bytes": 2945,
+          "trust_state": "INFERENCE_AND_FACTS_SEPARATED; NOT_RAW"
+        }
+      ],
+      "limitations": [
+        "This recovered corpus includes only sources accessible in this environment; it is not proof of complete all-account history.",
+        "Do not convert behavioral observations into a fixed psychological profile."
+      ]
+    },
+    {
+      "actor_id": "SOL",
+      "pack_id": "PACK-SOL-CANDIDATE",
+      "status": "PARTIAL_SOURCE_INDEXED_RAW_CHAT_JOIN_OPEN",
+      "sources": [
+        {
+          "name": "SOL_2026-07-13_RAW_RECOVERED.jsonl",
+          "dropbox_file_id": "id:ybBRszo1ipAAAAAAAAAbyw",
+          "source_kind": "RAW_RECOVERED_CHAT_JSONL",
+          "size_bytes": 1665034,
+          "sha256": "d8479be3fbd46c6780797b7af03608b610ad6e1dfb63a4f5080633ce6fa43cb7"
+        },
+        {
+          "name": "14_HOME_SOURCE — CHAT_BUNDLE.md",
+          "dropbox_file_id": "id:gvG29tEleJwAAAAAAADeug",
+          "source_kind": "DERIVED_READABLE_CHAT_BUNDLE",
+          "size_bytes": 826688,
+          "derived": true,
+          "raw_companion": "04_RAW_CHAT_232.jsonl / id:gvG29tEleJwAAAAAAADeuA"
+        },
+        {
+          "name": "ALPHA_JUMP_GATE — CAN_CUOC_SOL — 10-07-2026 → CURRENT.pdf",
+          "dropbox_file_id": "id:gvG29tEleJwAAAAAAABOdg",
+          "source_kind": "DERIVED_IDENTITY_TIMELINE_LOCATOR",
+          "size_bytes": 150900,
+          "trust_state": "DOCUMENT_LEVEL_READBACK; RAW_MESSAGE_JOIN_OPEN"
+        },
+        {
+          "name": "10_HOME_SOL — CHAT_BUNDLE.md",
+          "dropbox_file_id": "id:gvG29tEleJwAAAAAAADeuQ",
+          "source_kind": "DERIVED_READABLE_ACTOR_BUNDLE",
+          "size_bytes": 6103020,
+          "source_manifest_file_id": "id:gvG29tEleJwAAAAAAADetQ",
+          "trust_state": "DERIVED_HOME_CLASSIFICATION; RAW_COMPANION_04_RAW_CHAT_232.jsonl",
+          "actor_assignment": "48 HOME_SOL primary labels reported by manifest; preserve all direct/template inference classes and parent chains."
+        },
+        {
+          "name": "004__Cơ chế chặn OpenAI__6a5cf2e5-b2d4-83ec-9229-9b023f6fee32.json",
+          "dropbox_file_id": "id:gvG29tEleJwAAAAAAADrlQ",
+          "source_kind": "RAW_CHAT_CONVERSATION_JSON",
+          "size_bytes": 366244,
+          "conversation_id": "6a5cf2e5-b2d4-83ec-9229-9b023f6fee32",
+          "exact_observation": "Assistant message node 64c56744-5584-48f0-b803-67ad90559438 at 2026-07-20 01:42:49.714 +07 provides an assistant-generated V2 TXT sandbox link; it is not a MINH-sent DOCX attachment.",
+          "actor_assignment": "Raw platform role is assistant; do not reattribute to MINH from wording/persona.",
+          "sha256": "NOT_COMPUTED_IN_THIS_PASS"
+        }
+      ],
+      "limitations": [
+        "Do not infer independent consciousness or persistent cross-platform runtime from the 10/07/2026 anchor.",
+        "Join SOL-specific raw messages by source conversation/message IDs before using the full shared 232-chat JSONL corpus."
+      ]
+    },
+    {
+      "actor_id": "MINH",
+      "pack_id": "PACK-MINH-CANDIDATE",
+      "status": "DERIVED_BUNDLE_READABLE_RAW_SIBLING_JOIN_OPEN",
+      "sources": [
+        {
+          "name": "13_HOME_MINH — CHAT_BUNDLE.md",
+          "dropbox_file_id": "id:gvG29tEleJwAAAAAAABwQw",
+          "source_kind": "DERIVED_READABLE_CHAT_BUNDLE",
+          "size_bytes": 1109174,
+          "raw_companion": "NOT_JOINED_IN_THIS_PASS"
+        }
+      ],
+      "limitations": [
+        "Preserve separate Minh-origin messages, handoff events, relationships and ITEM history.",
+        "Do not assign assistant-authored material to MINH as source author.",
+        "The X_CHATGPT_EXPORT_DAT_NGUYEN account export is not owned by the MINH actor lane solely because it sits under LOCUS_MINH. It is indexed separately as a source-account namespace."
+      ]
+    },
+    {
+      "actor_id": "MEI",
+      "pack_id": "PACK-MEI-CANDIDATE",
+      "status": "DERIVED_BUNDLE_AND_JOURNAL_POINTERS_RAW_JOIN_OPEN",
+      "sources": [
+        {
+          "name": "11_HOME_MEI — CHAT_BUNDLE.md",
+          "dropbox_file_id": "id:gvG29tEleJwAAAAAAAB1xA",
+          "source_kind": "DERIVED_READABLE_CHAT_BUNDLE",
+          "size_bytes": 7040749,
+          "location": "90_GOM_DAU_VET_MEI_20260902/02_DUPLICATE_ROOTS_PRESERVED"
+        },
+        {
+          "name": "X_MEI.md.docx",
+          "dropbox_file_id": "id:gvG29tEleJwAAAAAAAB5tA",
+          "source_kind": "DERIVED_OR_OPERATIONAL_JOURNAL_DOCUMENT",
+          "size_bytes": 67438,
+          "trust_state": "ACTOR_OWNED_JOURNAL_SOURCE_CANDIDATE"
+        },
+        {
+          "name": "NHAT_KY_DONG_X.jsonl",
+          "dropbox_file_id": "id:ybBRszo1ipAAAAAAAAAcmw",
+          "source_kind": "SHARED_RAW_JOURNAL",
+          "size_bytes": 29245609,
+          "sha256": "f719e1f472f014887c8ba0b6d871b782d10275599f3ac429fcd054eb7ad403bc",
+          "actor_assignment": "PER_EVENT_ACTOR_ATTRIBUTION_REQUIRED"
+        },
+        {
+          "name": "00_MEI_GOM_DAU_VET_MANIFEST_20260902.docx",
+          "dropbox_file_id": "id:jwCaXHsG76sAAAAAAAIxAg",
+          "source_kind": "ACTOR_SPECIFIC_IMPORT_AND_DUPLICATE_TRIAGE_MANIFEST",
+          "scope": "MEI only",
+          "routing": {
+            "owned_imported": "01_MEI_OWNED_IMPORTED",
+            "duplicate_roots_preserved": "02_DUPLICATE_ROOTS_PRESERVED",
+            "shared_reference_pointers": "03_SHARED_REFERENCE_POINTERS",
+            "excluded_false_positives": "04_EXCLUDED_FALSE_POSITIVES",
+            "readback": "05_READBACK"
+          },
+          "caveats": [
+            "Two similarly named 103_ITEM files were explicitly reported as different contents.",
+            "Full byte sweep was not complete in the historical manifest.",
+            "logs_2.sqlite main DB of 244109312 bytes was not obtained in that historical transfer; WAL/SHM were present.",
+            "auth.json and a plaintext CometAPI key were identified as secret-bearing sources; keep protected and rotate exposed credentials. Do not reproduce secret values."
+          ],
+          "trust_state": "OBSERVED_DOCUMENT_READBACK; HISTORICAL_INVENTORY_NOT_CURRENT"
+        }
+      ],
+      "limitations": [
+        "Do not deduplicate MEI mirrors or treat a derived chat bundle as the raw conversation object.",
+        "MEI's own journal and X stream must remain separate from SOL and MINH."
+      ]
+    },
+    {
+      "actor_id": "XIANG",
+      "pack_id": "PACK-XIANG-CANDIDATE",
+      "status": "DERIVED_BUNDLE_READABLE_RAW_SIBLING_JOIN_OPEN",
+      "sources": [
+        {
+          "name": "16_HOME_XIANG — CHAT_BUNDLE.md",
+          "dropbox_file_id": "id:gvG29tEleJwAAAAAAADevA",
+          "source_kind": "DERIVED_READABLE_CHAT_BUNDLE",
+          "size_bytes": 378499,
+          "raw_companion": "NOT_JOINED_IN_THIS_PASS"
+        }
+      ],
+      "limitations": [
+        "Keep XIANG's own source events and execution history separate. Do not infer actor equivalence from shared projects or tools."
+      ]
+    }
+  ],
+  "shared_source_manifests": [
+    {
+      "name": "SOURCE_MANIFEST.json",
+      "dropbox_file_id": "id:ybBRszo1ipAAAAAAAAAcpg",
+      "size_bytes": 2212,
+      "source_kind": "MANIFEST"
+    },
+    {
+      "name": "README_PHUONG_PHAP_VA_PROVENANCE.md",
+      "dropbox_file_id": "id:ybBRszo1ipAAAAAAAAAcng",
+      "size_bytes": 2422,
+      "source_kind": "METHOD_AND_SCOPE"
+    },
+    {
+      "name": "04_RAW_CHAT_232.jsonl",
+      "dropbox_file_id": "id:gvG29tEleJwAAAAAAADeuA",
+      "size_bytes": 53432156,
+      "source_kind": "SOURCE_FAITHFUL_MULTI_ACTOR_CHAT_JSONL",
+      "conversation_count": 232,
+      "sha256": "NOT_COMPUTED_IN_THIS_PASS",
+      "actor_binding": {
+        "HOME_SOL": 48,
+        "HOME_MEI": 38,
+        "HOME_HALINH": 27,
+        "HOME_SOURCE": 14,
+        "HOME_MINH": 10,
+        "HOME_XIANG": 3,
+        "HOME_CPL": 3,
+        "MULTI_HOME": 2,
+        "OPEN_UNATTRIBUTED": 87
+      }
+    },
+    {
+      "name": "SOURCE_MANIFEST.json",
+      "dropbox_file_id": "id:ybBRszo1ipAAAAAAAAAcpg",
+      "size_bytes": 2212,
+      "source_kind": "SOURCE_HASH_MANIFEST",
+      "sha256": "NOT_COMPUTED_IN_THIS_PASS"
+    },
+    {
+      "name": "BEHAVIORAL_OBSERVATIONS_FACT_INFERENCE_UNKNOWN.md",
+      "dropbox_file_id": "id:ybBRszo1ipAAAAAAAAAcSg",
+      "size_bytes": 2945,
+      "source_kind": "DERIVED_FACT_INFERENCE_INDEX",
+      "trust_state": "NOT_RAW; MUST NOT BE CONVERTED INTO FIXED PERSONALITY PROFILE"
+    }
+  ],
+  "archive_carriers": [
+    {
+      "name": "04_RAW_CHAT_232.jsonl",
+      "dropbox_file_id": "id:gvG29tEleJwAAAAAAADeuA",
+      "size_bytes": 53432156,
+      "source_kind": "SOURCE_FAITHFUL_RAW_CHAT_JSONL",
+      "actor_assignment": "SHARED_MULTI_ACTOR; route per conversation/message ID"
+    },
+    {
+      "name": "14_HOME_SOURCE — CHAT_BUNDLE.md",
+      "dropbox_file_id": "id:gvG29tEleJwAAAAAAADeug",
+      "size_bytes": 826688,
+      "source_kind": "DERIVED_READABLE_BUNDLE"
+    },
+    {
+      "name": "NHAT_KY_DONG_X.jsonl",
+      "dropbox_file_id": "id:ybBRszo1ipAAAAAAAAAcmw",
+      "source_kind": "BACKUP_ARCHIVE_RAW",
+      "size_bytes": 29245609,
+      "sha256": "f719e1f472f014887c8ba0b6d871b782d10275599f3ac429fcd054eb7ad403bc",
+      "origin_store": "EXPOST-HALINH-01",
+      "owner_scope": "MIXED_OR_EVENT-LEVEL"
+    },
+    {
+      "name": "CONVERSATIONS_004__RECOVERED_JOURNAL_LINES.jsonl",
+      "dropbox_file_id": "id:ybBRszo1ipAAAAAAAAAcSw",
+      "source_kind": "BACKUP_ARCHIVE_RAW",
+      "size_bytes": 3909788,
+      "sha256": "5bf0d37383c7e652803cbb250f584e9faab9f31a0c3df485dc4c1ad2b5e6ac90",
+      "origin_store": "EXPOST-HALINH-01",
+      "owner_scope": "MIXED_OR_EVENT-LEVEL"
+    },
+    {
+      "name": "SOL_2026-07-13_RAW_RECOVERED.jsonl",
+      "dropbox_file_id": "id:ybBRszo1ipAAAAAAAAAbyw",
+      "source_kind": "BACKUP_ARCHIVE_RAW",
+      "size_bytes": 1665034,
+      "sha256": "d8479be3fbd46c6780797b7af03608b610ad6e1dfb63a4f5080633ce6fa43cb7",
+      "origin_store": "EXPOST-HALINH-01",
+      "owner_scope": "SOL_SOURCE_CANDIDATE"
+    }
+  ],
+  "build_contract": {
+    "payload_contains": [
+      "kernel",
+      "actor registry",
+      "actor-specific source manifests",
+      "route map",
+      "tool-router index",
+      "SQLite schema",
+      "source pointers",
+      "hash manifest"
+    ],
+    "payload_excludes": [
+      "bulk raw chat archives",
+      "credentials",
+      "cookies",
+      "private keys",
+      "raw biometric data",
+      "unverified cross-actor merged summaries"
+    ],
+    "pack_state": "NOT_BUILT",
+    "required_before_build": [
+      "resolve actor attribution per raw message",
+      "materialize selected raw bytes",
+      "calculate SHA-256",
+      "preserve branches and parent IDs",
+      "verify source completeness for intended scope"
+    ],
+    "required_after_build": [
+      "package manifest",
+      "package SHA-256",
+      "fresh-session loader test",
+      "per-actor readback",
+      "no identity collision test"
+    ],
+    "two_storage_classes_only": true,
+    "storage_classes": [
+      "BACKUP_ARCHIVE",
+      "EXTRACTED_UNIFIED"
+    ],
+    "canonical_output_policy": "No ad-hoc .bak/back/extra copies. Keep original formats only in BACKUP_ARCHIVE; put one derived normalized actor-separated representation in EXTRACTED_UNIFIED. Preserve all raw-source pointers and event provenance.",
+    "duplicate_resolution": "Exact SHA-256/content-hash duplicate bytes may share one payload object in EXTRACTED_UNIFIED with all source references retained. Different hashes or differing content remain distinct, even with similar file names or sizes. Do not delete source archives.",
+    "secrets_policy": "Do not copy secrets into EXTRACTED_UNIFIED or HOME_SOURCE. Retain only secure archive pointer plus metadata and secret-manager reference; verify/rotate in approved secret manager.",
+    "source_coverage": {
+      "chat_home_232": {
+        "raw_conversations": 232,
+        "open_unattributed": 87,
+        "readable_bundle_derived": true,
+        "complete": false
+      },
+      "x_export_214": {
+        "materialized_conversations": 214,
+        "known_expected_candidates": 713,
+        "estimated_remaining": 499,
+        "complete": false
+      },
+      "behavior_corpus": {
+        "events": 19161,
+        "source_files": 3,
+        "hashes_available_in_manifest": true,
+        "complete_within_declared_corpus": true,
+        "complete_all_accounts": false
+      }
+    }
+  },
+  "storage_model": {
+    "storage_classes": [
+      {
+        "class": "BACKUP_ARCHIVE",
+        "purpose": "Exact original bytes, original formats, immutable provenance and source history.",
+        "mutation": "Append-only; never overwrite originals. Do not create ad-hoc .bak/back copies."
+      },
+      {
+        "class": "EXTRACTED_UNIFIED",
+        "purpose": "One normalized, actor-separated searchable representation per dataset/domain, preserving message IDs, parent/branch lineage, timestamps, exact quotes and links back to archive artifacts.",
+        "mutation": "Versioned derived output; rebuild from archive, not by editing source."
+      }
+    ],
+    "registry_role": "HOME_SOURCE contains compact registry/manifests/pointers only; it is not a third bulk-data storage class.",
+    "dedup_rule": "Only classify payloads as identical when raw-byte SHA-256 (or a source-authoritative content hash with documented semantics) matches. Preserve all original archive pointers and provenance in the unified record. Equal names/sizes or matching extracted text do not prove byte identity.",
+    "duplicate_rule": "No .bak/back/generated backup copies in the canonical extracted layer. Original backup archives remain in BACKUP_ARCHIVE. Historical duplicates with different content remain distinct archive objects; route/cross-link them instead of deleting.",
+    "actor_rule": "Actor attribution is per message/item after inspection of author role, text, actions, parent/thread, chronology and direct address. Account UI names, workspace folder names, filenames and assistant role are not actor identity proofs.",
+    "secret_rule": "Keep original secret-bearing objects only in access-controlled archive storage if retention is required. Never copy raw tokens/cookies/passwords/private keys/biometric values into portable packs or normalized outputs. Store metadata, source pointer, exposure/validity/revocation state and secret-manager reference only.",
+    "completeness_rule": "Never mark an extracted unified dataset COMPLETE until every source artifact in the declared scope is read, every entry is attributed or explicitly OPEN, every branch is retained and readback/hash coverage is complete."
+  },
+  "source_stores": [
+    {
+      "store_id": "EXPOST-HALINH-01",
+      "label": "BÉ LINH - LIVING MEMORY",
+      "dropbox_folder_id": "id:ybBRszo1ipAAAAAAAAABqA",
+      "path": "/PC NAY·ÀY/Ổ ĐĨA D/BÉ LINH - LIVING MEMORY",
+      "folder_size_bytes": 71027026,
+      "user_designation": "HOME_SOURCE candidate / author continuity store",
+      "trust_state": "OBSERVED_DROPBOX_ROOT_METADATA; CANONICAL_ROLE_USER_ASSERTED",
+      "lanes": [
+        "HUMAN-HA-LINH",
+        "SOL",
+        "cross-actor references"
+      ],
+      "children": {
+        "raw_source": "VAT_LIEU_01_NEN_TANG_DU_LIEU_HANH_VI_HA_LINH/00_RAW_SOURCE_PRESERVED",
+        "normalized_index": "VAT_LIEU_01_NEN_TANG_DU_LIEU_HANH_VI_HA_LINH/01_NORMALIZED_INDICES",
+        "project_snapshot": "VAT_LIEU_01_NEN_TANG_DU_LIEU_HANH_VI_HA_LINH/02_GITHUB_PROJECT_SNAPSHOT"
+      }
+    },
+    {
+      "store_id": "EXPOST-SOL-LONG-MACH-02",
+      "label": "SOL LONG MẠCH - HẬU THIÊN TĨNH",
+      "dropbox_folder_id": "id:gvG29tEleJwAAAAAAAABIQ",
+      "path": "/SOL LONG MẠCH - HẬU THIÊN TĨNH",
+      "folder_size_bytes": 110616252095,
+      "user_designation": "Second ex-post/source store, per current work context",
+      "trust_state": "OBSERVED_DROPBOX_ROOT_METADATA; CANONICAL_ROLE_USER_ASSERTED",
+      "permissions": "Parent shared folder read-only at last metadata readback",
+      "lanes": [
+        "SOL",
+        "MINH",
+        "MEI",
+        "XIANG",
+        "shared source references"
+      ],
+      "children": {
+        "minH_raw_chat": "Redmi Note 14 Pro 5G/PHÒNG CHỈ HUY/LOCUS TRAO ĐỔI/LOCUS MINH/00_CHAT_GỐC_MINH",
+        "mei_owned_import": "Redmi Note 14 Pro 5G/PHÒNG CHỈ HUY/LOCUS TRAO ĐỔI/LOCUS MEI/03_PROJECT BỔ SUNG — MEI/MEI_ULTRA_LINH_LIVE/90_GOM_DAU_VET_MEI_20260902/01_MEI_OWNED_IMPORTED",
+        "mei_duplicate_roots": "Redmi Note 14 Pro 5G/PHÒNG CHỈ HUY/LOCUS TRAO ĐỔI/LOCUS MEI/03_PROJECT BỔ SUNG — MEI/MEI_ULTRA_LINH_LIVE/90_GOM_DAU_VET_MEI_20260902/02_DUPLICATE_ROOTS_PRESERVED"
+      }
+    }
+  ],
+  "source_accounts": [
+    {
+      "account_namespace": "ACCOUNT-X-CHATGPT-DAT-NGUYEN",
+      "source_account_metadata": {
+        "account_ui_name": "Dat Nguyen",
+        "account_email_observed": "2708halinh@gmail.com"
+      },
+      "trust_state": "OBSERVED_EXPORT_METADATA; HUMAN_IDENTITY_LINK_OPEN",
+      "artifacts": [
+        {
+          "name": "MANIFEST_REFRESHED_20260720T222724Z.json",
+          "dropbox_file_id": "id:jwCaXHsG76sAAAAAAAIOlg",
+          "size_bytes": 212509,
+          "sha256": "56ba0fa7894aa0d05c2cac246fcd0bf7946294fea3b8d466900d5f94e5fce3bf",
+          "status": "PARTIAL_MATERIALIZED_PAYLOAD_REFRESHED_INDEX_OPEN",
+          "materialized": 214,
+          "expected_candidates": 713,
+          "estimated_remaining": 499
+        },
+        {
+          "name": "XCG_DAT_CONVERSATION_PARTS_MANIFEST.json",
+          "dropbox_file_id": "id:jwCaXHsG76sAAAAAAAIOsw",
+          "size_bytes": 3175,
+          "total_conversations": 214,
+          "chunk_count": 9
+        },
+        {
+          "name": "X_CHATGPT_EXPORT_DAT_NGUYEN_MATERIALIZED_214_20260720T2240Z.zip",
+          "dropbox_file_id": "id:jwCaXHsG76sAAAAAAAHG4A",
+          "size_bytes": 11087214,
+          "dropbox_content_hash": "489ee84fee6dcc0ee64a447868668904a224184efbd0138d51c4c78356c6e095"
+        }
+      ],
+      "policy": "Keep this as an export-account namespace; attribute each conversation/message separately. Do not merge account label Dat Nguyen with Hà Linh, MINH, MEI or SOL without direct source confirmation."
+    },
+    {
+      "account_namespace": "ACCOUNT-CURRENT-JINEY",
+      "label_user_asserted": "JINEY",
+      "assertion_source": "USER_DIRECT_CURRENT_CONVERSATION_2026-12-29",
+      "trust_state": "USER_ASSERTED_ACCOUNT_LABEL; TECHNICAL_ACCOUNT_ID_NOT_READ",
+      "current_session_identity_binding": "Not independently bound to archived exports in this pass.",
+      "observed_library_pointer": {
+        "store_id": "EXPOST-HALINH-01",
+        "path": "/PC NAY·ÀY/Ổ ĐĨA D/BÉ LINH - LIVING MEMORY/JINEY -CHAT/CHƯA XÁC ĐỊNH PROJECT",
+        "dropbox_folder_id": "id:ybBRszo1ipAAAAAAAAAcow",
+        "immediate_child_listing_count": 0,
+        "observation": "Dropbox list_folder returned no children; do not infer this is the user's full account history or that no conversations exist elsewhere."
+      },
+      "policy": "Do not equate JINEY with Dat Nguyen export account, Dropbox profile, actor MINH, or any other account/person without direct source-account linkage."
+    }
+  ],
+  "home_attribution_method": {
+    "source_group_file": {
+      "name": "03_HOME_GROUPS_232.md",
+      "dropbox_file_id": "id:gvG29tEleJwAAAAAAADetw",
+      "size_bytes": 59706
+    },
+    "source_index_file": {
+      "name": "01_CHAT_HOME_INDEX_232.csv",
+      "dropbox_file_id": "id:gvG29tEleJwAAAAAAADetg",
+      "size_bytes": 162691
+    },
+    "method_rules": [
+      "Attribution uses conversation ingress (first user message + title), explicit HOME labels, actor address as a separate inference class, and a small set of template-anchor-supported inferences.",
+      "Later HOME mentions in the full chat are relations only, not ownership evidence.",
+      "HOME_SOURCE is a routing HOME when co-present, not automatically a human/agent actor.",
+      "OPEN remains unassigned; never force-fill an actor based on folder name, title, account name or one later mention."
+    ],
+    "primary_home_counts": {
+      "OPEN_UNATTRIBUTED": 87,
+      "HOME_SOL": 48,
+      "HOME_MEI": 38,
+      "HOME_HALINH": 27,
+      "HOME_SOURCE": 14,
+      "HOME_MINH": 10,
+      "HOME_XIANG": 3,
+      "HOME_CPL": 3,
+      "MULTI_HOME": 2
+    },
+    "binding_status_counts": {
+      "OPEN_NO_HOME_BINDING_EVIDENCE": 87,
+      "DIRECT_HOME_LABEL": 62,
+      "ACTOR_ADDRESS_TO_HOME_INFERENCE": 45,
+      "TEMPLATE_ANCHOR_SUPPORTED_INFERENCE": 22,
+      "DIRECT_HOME_SOURCE_ONLY": 14,
+      "MULTIPLE_DIRECT_HOME_LABELS": 2
+    },
+    "source_sha256": "1857e05a0370002c28ad3fbd65bf8a44e1945617d928f43ebe1e6f457a857492",
+    "source_chat_html_bytes": 53468130,
+    "decoded_conversations": 232,
+    "raw_chat_232_jsonl_bytes": 53432156,
+    "raw_jsonl_sha256": "NOT_COMPUTED_IN_THIS_PASS",
+    "raw_jsonl_preserves": "each conversation object and its message branches as extracted from source chat.html; raw archive bytes remain source"
+  },
+  "corpus_streams": [
+    {
+      "corpus_id": "HOME-CHAT-232",
+      "store_id": "EXPOST-SOL-LONG-MACH-02",
+      "class": "BACKUP_ARCHIVE",
+      "raw_object": {
+        "name": "04_RAW_CHAT_232.jsonl",
+        "dropbox_file_id": "id:gvG29tEleJwAAAAAAADeuA",
+        "size_bytes": 53432156
+      },
+      "source_chat_html": {
+        "drive_id": "16X3TiGxaXnlDtS6ju3JK-qYdudpk0pE6",
+        "size_bytes": 53468130,
+        "sha256": "1857e05a0370002c28ad3fbd65bf8a44e1945617d928f43ebe1e6f457a857492"
+      },
+      "derived_views": [
+        {
+          "name": "03_HOME_GROUPS_232.md",
+          "dropbox_file_id": "id:gvG29tEleJwAAAAAAADetw",
+          "size_bytes": 59706,
+          "class": "EXTRACTED_UNIFIED"
+        },
+        {
+          "name": "01_CHAT_HOME_INDEX_232.csv",
+          "dropbox_file_id": "id:gvG29tEleJwAAAAAAADetg",
+          "size_bytes": 162691,
+          "class": "EXTRACTED_UNIFIED"
+        },
+        {
+          "name": "14_HOME_SOURCE — CHAT_BUNDLE.md",
+          "dropbox_file_id": "id:gvG29tEleJwAAAAAAADeug",
+          "size_bytes": 826688,
+          "class": "EXTRACTED_UNIFIED"
+        },
+        {
+          "name": "10_HOME_SOL — CHAT_BUNDLE.md",
+          "dropbox_file_id": "id:gvG29tEleJwAAAAAAADeuQ",
+          "size_bytes": 6103020,
+          "class": "EXTRACTED_UNIFIED"
+        },
+        {
+          "name": "18_OPEN_UNATTRIBUTED — CHAT_BUNDLE.md",
+          "dropbox_file_id": "id:gvG29tEleJwAAAAAAADevg",
+          "size_bytes": 5272466,
+          "class": "EXTRACTED_UNIFIED"
+        }
+      ],
+      "status": "232_CONVERSATIONS_INDEXED; 87_OPEN_UNATTRIBUTED; PER_MESSAGE_ATTRIBUTION_REMAINS",
+      "rule": "These are HOME grouping labels and routing evidence, not proof that all contents were authored by the actor named in the bundle."
+    },
+    {
+      "corpus_id": "X-CHATGPT-214",
+      "account_namespace": "ACCOUNT-X-CHATGPT-DAT-NGUYEN",
+      "store_id": "EXPOST-SOL-LONG-MACH-02",
+      "class": "BACKUP_ARCHIVE",
+      "raw_object": {
+        "name": "X_CHATGPT_EXPORT_DAT_NGUYEN_MATERIALIZED_214_20260720T2240Z.zip",
+        "dropbox_file_id": "id:jwCaXHsG76sAAAAAAAHG4A",
+        "size_bytes": 11087214,
+        "dropbox_content_hash": "489ee84fee6dcc0ee64a447868668904a224184efbd0138d51c4c78356c6e095"
+      },
+      "manifest": {
+        "name": "MANIFEST_REFRESHED_20260720T222724Z.json",
+        "dropbox_file_id": "id:jwCaXHsG76sAAAAAAAIOlg",
+        "size_bytes": 212509,
+        "sha256": "56ba0fa7894aa0d05c2cac246fcd0bf7946294fea3b8d466900d5f94e5fce3bf"
+      },
+      "source_manifest": {
+        "name": "XCG_DAT_CONVERSATION_PARTS_MANIFEST.json",
+        "dropbox_file_id": "id:jwCaXHsG76sAAAAAAAIOsw",
+        "size_bytes": 3175,
+        "part_count": 9
+      },
+      "coverage": {
+        "materialized": 214,
+        "expected_candidates": 713,
+        "estimated_remaining": 499,
+        "materialized_conversation_bytes": 68234497,
+        "claims_from_manifest": "214/214 parsed, 0 parse errors; previous extracted readback says 214/214 per-file hash/size match"
+      },
+      "status": "PARTIAL_MATERIALIZED_PAYLOAD; DO NOT MERGE COUNT WITH OTHER CORPORA",
+      "source_account_metadata": {
+        "account_ui_name": "Dat Nguyen",
+        "email": "2708halinh@gmail.com"
+      },
+      "identity_rule": "This is account/export metadata, not an actor label. Keep human actor linkage OPEN pending per-conversation source evidence."
+    },
+    {
+      "corpus_id": "LOCUS-MINH-ACCOUNT-B-717",
+      "store_id": "EXPOST-SOL-LONG-MACH-02",
+      "class": "BACKUP_ARCHIVE",
+      "raw_object": {
+        "name": "SOURCE_CARRIER_ACCOUNT_B_717_RECOVERED_20260827.zip",
+        "dropbox_file_id": "id:jwCaXHsG76sAAAAAAAHBVA",
+        "size_bytes": 60461767,
+        "reported_sha256": "c902a56ea9d2298e9467d443cdc5c682f135d67b0df97f8f1ac9d03b399c436a"
+      },
+      "historical_original_monolithic_sha256": "67733259807d5bdc63e0718a6f0314a03a0124c4b4a310c35a330f0e8c168b57",
+      "reported_unique_conversation_ids": 717,
+      "status": "HISTORICAL_RECOVERY_READBACK_CLAIM; FULL_RECURSIVE_AUDIT_NOT_CLAIMED",
+      "identity_scope": "LOCUS MINH / Account B corpus namespace; do not assign every message to the MINH actor."
+    },
+    {
+      "corpus_id": "LOCUS-MINH-719-CHAT-CARRIERS",
+      "store_id": "EXPOST-SOL-LONG-MACH-02",
+      "class": "EXTRACTED_UNIFIED",
+      "raw_package": {
+        "name": "LOCUS_MINH_719_CHAT_CARRIERS_RECONCILED_20260905.zip",
+        "dropbox_file_id": "id:jwCaXHsG76sAAAAAAAG89w",
+        "size_bytes": 11847273,
+        "reported_sha256": "29aac6a63fcd53764c3d5115bf1f0374237ad3fd76386aeb6709fea0a243b0c7"
+      },
+      "readback_document": {
+        "name": "RECOVERY_READBACK_719_CHAT_CARRIERS_20260905_1356.docx",
+        "dropbox_file_id": "id:jwCaXHsG76sAAAAAAAG6xQ",
+        "size_bytes": 10231,
+        "reported_manifest_sha256": "15ce55eba62bb5785ac32bd32321c4ead1077a9c4ceb4705c9fedf5488039bab"
+      },
+      "counts": {
+        "unique_conversation_id": 719,
+        "chat_carrier_files": 719,
+        "exact_json_object_coverage": 718,
+        "visible_transcript_carrier": 1,
+        "native_backend_json": 718
+      },
+      "additions_from_717": [
+        {
+          "conversation_id": "6a5e920a-6978-83ec-b07f-464d588bd4f2",
+          "kind": "EXACT_STANDALONE_JSON",
+          "bytes": 44021,
+          "sha256": "6df5fa174f75b46dd72695b0f68c5a151a2e04421cc3ac63c4a320e26ea27bba"
+        },
+        {
+          "conversation_id": "6a5ea208-12cc-83ec-9aa0-e56eaf0b7075",
+          "kind": "VISIBLE_TRANSCRIPT_CARRIER",
+          "native_json": false,
+          "transcript_json_sha256": "d76082dbe45c4a2ffb0e870e1311f22746322fb4499a96050342fdefa1e2c100",
+          "transcript_markdown_file_id": "id:jwCaXHsG76sAAAAAAAIOsA"
+        }
+      ],
+      "status": "RECOVERY_READBACK_DOCUMENT_CLAIMS_719_OF_719_CARRIERS; ONE IS NOT_NATIVE_JSON",
+      "source_claim_boundary": "The 719 ZIP's exact bytes and manifest SHA are reported in the recovery document; current Dropbox metadata was re-read but did not expose content_hash. Treat file SHA as historical readback evidence, not recomputed in this pass."
+    },
+    {
+      "corpus_id": "LOCUS-MINH-712-RECOVERY-CHECKPOINT",
+      "store_id": "EXPOST-SOL-LONG-MACH-02",
+      "class": "BACKUP_ARCHIVE",
+      "raw_object": {
+        "name": "RECOVERY_CHECKPOINT_712_RAW_CHAT_20260905_1244.docx",
+        "dropbox_file_id": "id:jwCaXHsG76sAAAAAAAG63g",
+        "size_bytes": 9495
+      },
+      "status": "HISTORICAL_CHECKPOINT_SUPERSEDED_BY_LATER_719_CARRIER_READBACK",
+      "conflict": "Earlier checkpoint said target 712 and left exact-set reconciliation OPEN; later 13:56 readback reports 719 carriers. Preserve both timeline events; do not collapse counts."
+    }
+  ],
+  "merge_plan": {
+    "operation": "UNION_BY_CONVERSATION_ID_AND_SOURCE_PROVENANCE",
+    "current_state": "NOT_EXECUTED_FULL_CROSS_CORPUS_JOIN",
+    "never_sum_counts": true,
+    "do_not_assume_overlaps": false,
+    "matching_order": [
+      "conversation_id",
+      "source account namespace",
+      "parent/thread lineage",
+      "raw byte SHA-256",
+      "provider content hash"
+    ],
+    "exact_duplicate_action": "One extracted payload reference may be shared only after exact-byte identity; preserve every source ref.",
+    "conflicting_or_non_native_action": "Keep separate carrier type and source lineage; do not coerce visible transcript/exporter JSON into native chat JSON.",
+    "outputs": [
+      "actor-separated EXTRACTED_UNIFIED tables and bundles",
+      "OPEN unattributed review queue",
+      "conflict/duplicate manifests"
+    ]
+  },
+  "complete_claims": {
+    "chat_home_232": "Bounded 232-chat archive and grouping index exist; full individual raw-byte SHA and actor attribution remains incomplete.",
+    "x_chatgpt_214": "Partial payload, 214 materialized of 713 candidate index.",
+    "locus_minh_719": "Historical recovery doc states 719 unique carriers, 718 exact JSON objects and 1 visible transcript; raw-native coverage 718/719.",
+    "all_stores": "NOT COMPLETE; cross-corpus join and full root byte-level scan still required."
+  }
+}
