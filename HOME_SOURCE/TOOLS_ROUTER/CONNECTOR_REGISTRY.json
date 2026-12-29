@@ -1,0 +1,112 @@
+{
+  "schema": "HOME_SOURCE_TOOLS_ROUTER_CONNECTOR_REGISTRY/1.0",
+  "status": "OBSERVED_CONNECTOR_CATALOG_NOT_DEVICE_INSTALL_INVENTORY",
+  "observed_at": "2026-12-29",
+  "principle": "Connector functions exposed to this conversation are remote capabilities and do not prove corresponding software or extensions are installed on a personal device.",
+  "connectors": [
+    {
+      "family": "FILES",
+      "tool_namespace": "files__",
+      "tool_count": 11,
+      "route_for": "ChatGPT conversation uploads and Library retrieval"
+    },
+    {
+      "family": "DROPBOX",
+      "tool_namespace": "mcp__Dropbox__",
+      "tool_count": 39,
+      "route_for": "Dropbox files, folders, revisions, Paper, sharing and signatures"
+    },
+    {
+      "family": "GITHUB",
+      "tool_namespace": "mcp__GitHub__",
+      "tool_count": 89,
+      "route_for": "Repositories, commits, files, branches, pull requests and CI evidence"
+    },
+    {
+      "family": "HUGGING_FACE",
+      "tool_namespace": "mcp__huggingface__",
+      "tool_count": 25,
+      "route_for": "Hub repositories, Spaces, jobs and sandbox tools; not a generic WebSocket server guarantee"
+    },
+    {
+      "family": "CLOUDFLARE",
+      "tool_namespace": "mcp___cloudflare__",
+      "tool_count": 23,
+      "available_surface": [
+        "Workers",
+        "KV",
+        "R2",
+        "D1",
+        "Hyperdrive",
+        "documentation"
+      ],
+      "unavailable_in_observed_surface": [
+        "DNS zone records",
+        "Cloudflare Tunnel routes"
+      ],
+      "route_for": "Worker/storage code and data surfaces"
+    },
+    {
+      "family": "REMOTE_DESKTOP_COMMANDER",
+      "tool_namespace": "mcp__Remote_Desktop_Commander__",
+      "tool_count": 33,
+      "route_for": "Authorized local device filesystem, process and shell readback; quota and device-link bound"
+    },
+    {
+      "family": "WORKFLOW_AUTOMATION",
+      "tool_namespace": "mcp__Workflow_Automation__",
+      "tool_count": 5,
+      "available_surface": [
+        "service check",
+        "workflow map",
+        "ROI calculation",
+        "recipe design",
+        "app builder link"
+      ],
+      "execution_state": "DESIGN_ONLY_CONNECTOR_DOES_NOT_DEPLOY_OR_RUN_RECIPE"
+    },
+    {
+      "family": "NOTION",
+      "tool_namespace": "mcp__Notion__",
+      "tool_count": 78,
+      "route_for": "Notion workspace sources, pages, databases and sessions"
+    },
+    {
+      "family": "MICROSOFT_SHAREPOINT",
+      "tool_namespace": "mcp__Microsoft_SharePoint__",
+      "tool_count": 20,
+      "route_for": "SharePoint/OneDrive files and drives"
+    },
+    {
+      "family": "MICROSOFT_OUTLOOK_EMAIL",
+      "tool_namespace": "mcp__Microsoft_Outlook_Email__",
+      "tool_count": 39,
+      "route_for": "Outlook messages, contacts, drafts and mail actions"
+    },
+    {
+      "family": "MULTICA",
+      "tool_namespace": "mcp__multica__",
+      "tool_count": 14,
+      "route_for": "Connected workspace search, docs, projects and issues"
+    }
+  ],
+  "device_link_readback": {
+    "device_label": "Ten-May-Moi",
+    "device_id": "950eeac9-df14-4fd1-a74f-0c1a08259455",
+    "observed_account_with_device": "link_6b307c67504c8191b615bf0ae133076b",
+    "device_list_status": "ONLINE_AT_LAST_LIST_READBACK",
+    "remote_calls_left_percent": 0,
+    "other_link_device_count": 0,
+    "filesystem_inventory_this_pass": "NOT_RUN_REMOTE_QUOTA_EXHAUSTED",
+    "software_installed_inventory": "OPEN(0)",
+    "removals_completed": 0
+  },
+  "routing_invariants": [
+    "Choose a connector from the source owner, not from a generated summary.",
+    "Keep actor/account namespaces separate.",
+    "Do not copy, move, delete or overwrite raw archive sources during indexing.",
+    "Every write requires exact destination, receipt and readback.",
+    "Secrets stay outside the portable packet.",
+    "Cloud connector presence does not imply local app installation."
+  ]
+}
