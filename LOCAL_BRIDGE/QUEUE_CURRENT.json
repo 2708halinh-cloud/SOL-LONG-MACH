@@ -1,8 +1,8 @@
 {
   "schema": "TESSERACT_LOCAL_BRIDGE_QUEUE/1.8",
-  "task_id": "STATUS_PROBE_20261215_01",
+  "task_id": "STATUS_PROBE_20261230_01",
   "action": "STATUS",
-  "purpose": "Read-only liveness probe for the existing TESSERACT_LOCAL_BRIDGE daemon. Emit bridge_alive receipt only. Do not invoke PowerShell, WSL commands, file mutations, installers, or scheduled-task changes.",
+  "purpose": "READ-ONLY liveness probe of the existing TESSERACT_LOCAL_BRIDGE on TEN-MAY-MOI. No shell or PowerShell/WSL, no file content reads, no file writes or mutations, no installers, no scheduled-task changes.",
   "invariants": {
     "read_only": true,
     "no_host_mutation": true,
