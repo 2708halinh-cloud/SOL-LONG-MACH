@@ -25,10 +25,10 @@ POWER STONE là entrypoint/registry, không phải một cửa chức năng th�
 
 - [THE_MASTER_TEACHER_NEURON.md](THE_MASTER_TEACHER_NEURON.md)
 - [POWER_STONE.toml](POWER_STONE.toml)
+- [POWER execution reference](POWER_EXECUTION_REFERENCE.md)
 - [ACTOR_REGISTRY.json](ACTORS/ACTOR_REGISTRY.json)
 - [Platform Registry](DOORS/04_SPACE/PLATFORM_REGISTRY.json)
 - [User Language Registry](DOORS/01_MIND/USER_LANGUAGE_REGISTRY_CANDIDATES.json)
-- [POWER Stone execution reference](../GATES/GATE_05_POWER_EXECUTION.md)
 - [Source Catalog](ORIGIN/SOURCE_CATALOG_CURRENT.json)
 - [ITEM 001 chronology](ORIGIN/ITEM_001_CHRONOLOGY_2026-07-19_20.json)
 - [LOOP-MASTER 22/4 semantics](ORIGIN/LOOP_MASTER_22_4_SEMANTICS.json)
