@@ -34,23 +34,6 @@
           "source_kind": "DERIVED_BEHAVIORAL_INDEX",
           "size_bytes": 2945,
           "trust_state": "INFERENCE_AND_FACTS_SEPARATED; NOT_RAW"
-        },
-        {
-          "name": "04_RAW_CHAT_232.jsonl",
-          "dropbox_file_id": "id:gvG29tEleJwAAAAAAADeuA",
-          "source_kind": "RAW_MULTI_ACTOR_CHAT_ARCHIVE",
-          "size_bytes": 53432156,
-          "source_manifest_file_id": "id:gvG29tEleJwAAAAAAADetQ",
-          "source_manifest_note": "232 conversations, 87 OPEN_UNATTRIBUTED, per-message actor binding required; account and actor lanes not conflated.",
-          "actor_assignment": "NOT_HUMAN_ONLY; each conversation/message must be attributed from raw role, home labels and source evidence"
-        },
-        {
-          "name": "00_MANIFEST — KHAI_QUAT_CHAT_HOME_232.md",
-          "dropbox_file_id": "id:gvG29tEleJwAAAAAAADetQ",
-          "source_kind": "SOURCE_MANIFEST",
-          "size_bytes": 1586,
-          "sha256": "NOT_COMPUTED_IN_THIS_PASS",
-          "provenance": "232-conversation corpus manifest; reports source chat.html SHA-256 1857e05a0370002c28ad3fbd65bf8a44e1945617d928f43ebe1e6f457a857492"
         }
       ],
       "limitations": [
@@ -121,48 +104,12 @@
           "source_kind": "DERIVED_READABLE_CHAT_BUNDLE",
           "size_bytes": 1109174,
           "raw_companion": "NOT_JOINED_IN_THIS_PASS"
-        },
-        {
-          "name": "MANIFEST_REFRESHED_20260720T222724Z.json",
-          "dropbox_file_id": "id:jwCaXHsG76sAAAAAAAIOlg",
-          "source_kind": "SOURCE_EXPORT_MANIFEST",
-          "size_bytes": 212509,
-          "source_account_metadata": {
-            "account_ui_name": "Dat Nguyen",
-            "account_email_observed": "2708halinh@gmail.com"
-          },
-          "status": "PARTIAL_MATERIALIZED_PAYLOAD_REFRESHED_INDEX_OPEN",
-          "total_conversations_materialized": 214,
-          "known_expected_total": 713,
-          "remaining_expected_estimate": 499,
-          "conversations_total_bytes": 68234497,
-          "manifest_sha256": "56ba0fa7894aa0d05c2cac246fcd0bf7946294fea3b8d466900d5f94e5fce3bf",
-          "actor_assignment": "ACCOUNT_EXPORT_NAMESPACE; do not infer this account label is the human actor MINH or Hà Linh without additional evidence."
-        },
-        {
-          "name": "XCG_DAT_CONVERSATION_PARTS_MANIFEST.json",
-          "dropbox_file_id": "id:jwCaXHsG76sAAAAAAAIOsw",
-          "source_kind": "NINE_PART_ARCHIVE_MANIFEST",
-          "size_bytes": 3175,
-          "total_conversations": 214,
-          "chunk_count": 9,
-          "source_account_name": "Dat Nguyen",
-          "trust_state": "OBSERVED_MANIFEST_READBACK; RAW_CONVERSATION_AUTHOR_ATTRIBUTION_PER_MESSAGE_REQUIRED"
-        },
-        {
-          "name": "X_CHATGPT_EXPORT_DAT_NGUYEN_MATERIALIZED_214_20260720T2240Z.zip",
-          "dropbox_file_id": "id:jwCaXHsG76sAAAAAAAHG4A",
-          "source_kind": "BACKUP_ARCHIVE",
-          "size_bytes": 11087214,
-          "dropbox_content_hash": "489ee84fee6dcc0ee64a447868668904a224184efbd0138d51c4c78356c6e095",
-          "raw_sha256": "NOT_COMPUTED_FROM_FILE_BYTES_IN_THIS_PASS",
-          "status": "214_CONVERSATIONS_PARTIAL_ARCHIVE",
-          "remaining_expected_estimate": 499
         }
       ],
       "limitations": [
         "Preserve separate Minh-origin messages, handoff events, relationships and ITEM history.",
-        "Do not assign assistant-authored material to MINH as source author."
+        "Do not assign assistant-authored material to MINH as source author.",
+        "The X_CHATGPT_EXPORT_DAT_NGUYEN account export is not owned by the MINH actor lane solely because it sits under LOCUS_MINH. It is indexed separately as a source-account namespace."
       ]
     },
     {
@@ -233,22 +180,6 @@
       ],
       "limitations": [
         "Keep XIANG's own source events and execution history separate. Do not infer actor equivalence from shared projects or tools."
-      ]
-    },
-    {
-      "actor_id": "ACCOUNT-X-CHATGPT-DAT-NGUYEN",
-      "pack_id": "PACK-ACCOUNT-X-CHATGPT-DAT-NGUYEN",
-      "status": "ACCOUNT_EXPORT_SOURCE_NAMESPACE_NOT_HUMAN_ACTOR_EQUIVALENCE",
-      "sources": [
-        {
-          "name": "04_RAW_CHAT_232? no",
-          "dropbox_file_id": null,
-          "source_kind": "NOT_APPLICABLE"
-        }
-      ],
-      "limitations": [
-        "The X export manifest reports account UI name Dat Nguyen and account email 2708halinh@gmail.com. Preserve this as source-account metadata only.",
-        "No merge to HUMAN-HA-LINH, MINH or any other actor without a direct, source-backed alias confirmation."
       ]
     }
   ],
@@ -466,6 +397,42 @@
         "mei_owned_import": "Redmi Note 14 Pro 5G/PHÒNG CHỈ HUY/LOCUS TRAO ĐỔI/LOCUS MEI/03_PROJECT BỔ SUNG — MEI/MEI_ULTRA_LINH_LIVE/90_GOM_DAU_VET_MEI_20260902/01_MEI_OWNED_IMPORTED",
         "mei_duplicate_roots": "Redmi Note 14 Pro 5G/PHÒNG CHỈ HUY/LOCUS TRAO ĐỔI/LOCUS MEI/03_PROJECT BỔ SUNG — MEI/MEI_ULTRA_LINH_LIVE/90_GOM_DAU_VET_MEI_20260902/02_DUPLICATE_ROOTS_PRESERVED"
       }
+    }
+  ],
+  "source_accounts": [
+    {
+      "account_namespace": "ACCOUNT-X-CHATGPT-DAT-NGUYEN",
+      "source_account_metadata": {
+        "account_ui_name": "Dat Nguyen",
+        "account_email_observed": "2708halinh@gmail.com"
+      },
+      "trust_state": "OBSERVED_EXPORT_METADATA; HUMAN_IDENTITY_LINK_OPEN",
+      "artifacts": [
+        {
+          "name": "MANIFEST_REFRESHED_20260720T222724Z.json",
+          "dropbox_file_id": "id:jwCaXHsG76sAAAAAAAIOlg",
+          "size_bytes": 212509,
+          "sha256": "56ba0fa7894aa0d05c2cac246fcd0bf7946294fea3b8d466900d5f94e5fce3bf",
+          "status": "PARTIAL_MATERIALIZED_PAYLOAD_REFRESHED_INDEX_OPEN",
+          "materialized": 214,
+          "expected_candidates": 713,
+          "estimated_remaining": 499
+        },
+        {
+          "name": "XCG_DAT_CONVERSATION_PARTS_MANIFEST.json",
+          "dropbox_file_id": "id:jwCaXHsG76sAAAAAAAIOsw",
+          "size_bytes": 3175,
+          "total_conversations": 214,
+          "chunk_count": 9
+        },
+        {
+          "name": "X_CHATGPT_EXPORT_DAT_NGUYEN_MATERIALIZED_214_20260720T2240Z.zip",
+          "dropbox_file_id": "id:jwCaXHsG76sAAAAAAAHG4A",
+          "size_bytes": 11087214,
+          "dropbox_content_hash": "489ee84fee6dcc0ee64a447868668904a224184efbd0138d51c4c78356c6e095"
+        }
+      ],
+      "policy": "Keep this as an export-account namespace; attribute each conversation/message separately. Do not merge account label Dat Nguyen with Hà Linh, MINH, MEI or SOL without direct source confirmation."
     }
   ]
 }
