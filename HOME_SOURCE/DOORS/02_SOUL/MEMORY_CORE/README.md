@@ -1,35 +1,89 @@
-# SOUL / MEMORY CORE
+# SOUL / MEMORY CORE — BỘ NHỚ THEO CHỦ THỂ
 
-**Gói mang theo:** schema + importer + verifier + actor/platform registry pointers.  
-**Không phải:** bản sao raw conversations, bản DB đang chạy, vector index đã nạp, hay bằng chứng bộ nhớ đã tồn tại trên thiết bị.
+**Gói mang theo:** schema SQLite 1.1.0, bộ nhập JSONL, bộ ghi vòng điều khiển, bộ tạo registry và bộ kiểm tra đọc lại.
 
-## Entry and boundaries
+**Không phải:** bản sao kho hội thoại gốc, cơ sở dữ liệu đang chạy, vector đã nạp, kết nối thiết bị, hay bằng chứng bộ nhớ đã tồn tại trên Local.
 
-The only entry remains `HOME_SOURCE/README.md`. The six Stones remain the six semantic dimensions around TÂM; this memory core is routed through the SOUL door. It does not create a seventh stone or a second entrypoint.
+## 1. Vị trí trong sáu viên đá
 
-- SOUL owns actor-specific memory, event identity, checkpoints and source-linked recall.
-- SPACE owns provider/platform/storage topology and Tools-Router location pointers.
-- REALITY owns physical observations, device state, logs, receipts and independent readback.
-- TIME carries append-only chronology across all five doors.
-- MIND owns meaning, skills, language, tools and policy specifications.
-- POWER remains the sole HOME_SOURCE registry/entry point.
+Lối vào duy nhất vẫn là `HOME_SOURCE/README.md`. Memory Core đi qua cửa SOUL, không tạo viên đá thứ bảy hay lối vào thứ hai.
 
-## Storage layers
+- **SOUL:** ký ức riêng của từng chủ thể, sự kiện gốc, checkpoint và truy hồi có nguồn.
+- **SPACE:** nền tảng, tài khoản, thiết bị, kho lưu trữ và đường Tools-Router.
+- **REALITY:** quan sát thiết bị, trạng thái thực, log, receipt và đọc lại độc lập.
+- **TIME:** chronology append-only chạy xuyên cả năm cửa.
+- **MIND:** tri thức, kỹ năng, ngôn ngữ, công cụ và đặc tả.
+- **POWER:** cửa vào/registry/brand/pointer editor duy nhất.
+
+## 2. Phân lớp dữ liệu
 
 `RAW → PROVENANCE → MEMORY → VECTOR/GRAPH → RUNTIME → EVIDENCE`
 
-1. **RAW:** preserve exact export bytes and source message records. Never overwrite or regenerate raw messages from a summary.
-2. **PROVENANCE:** bind platform, account scope, source object, actor, conversation/thread, message ID, timestamp, revision, artifact ID and hash.
-3. **MEMORY:** SQLite/DB rows are actor-owned by `owner_actor_id`; derived text keeps a pointer to its raw message/event. SOL, MINH, MEI, XIANG, HÒA, CODEX and the human author remain separate namespaces.
-4. **VECTOR/GRAPH:** vector and relation records are pointers to a model/version/dimension and the source memory item. Embedding is an index, not a source replacement.
-5. **RUNTIME:** process, API, MCP, adapter, daemon, workflow, connection route and device state are recorded separately from configuration.
-6. **EVIDENCE:** tool response, logs, SHA-256, receipt, readback and after-reentry test are separate records.
+1. **RAW:** giữ nguyên byte xuất, từng bản ghi JSONL, message ID, parent ID và thứ tự nguồn. Không dựng lại nguyên văn từ tóm tắt.
+2. **PROVENANCE:** ràng buộc nền tảng, account scope, source object, chủ thể, conversation/thread, timestamp, revision, artifact ID và hash.
+3. **MEMORY:** mỗi memory row có `owner_actor_id`; văn bản dẫn xuất giữ liên kết về raw message/event.
+4. **VECTOR/GRAPH:** chỉ giữ tham chiếu model, version, số chiều, metric, vector URI và hash. Embedding là chỉ mục, không thay nguồn.
+5. **RUNTIME:** process, API, MCP, adapter, daemon, workflow, đường kết nối và trạng thái thiết bị được ghi riêng với cấu hình.
+6. **EVIDENCE:** raw tool response, stdout/stderr, log, SHA-256, receipt, readback và thử lại sau khi vào phiên mới.
 
-## Local project installation
+Các namespace HUMAN_HALINH, MINH, SOL, MEI, XIANG, HÒA và CODEX tách biệt. Tên nền tảng/provider như DeepSeek, Gemini, ChatGPT hoặc Codex không tự trở thành tên tác nhân.
 
-The intended destination is the user's local **Project làm Bộ nhớ trong**. Its exact mount/path and active runtime were not read back in this session. Keep `LOCAL_MEMORY_DATABASE_TARGET=UNRESOLVED_NOT_READ_BACK` until the local device or actual project filesystem reports the path.
+## 3. Căn cước và ngôn ngữ
 
-Create the SQLite database on the local project store, not in HOME_SOURCE and not inside this portable package:
+- Người nói chưa xác định được lưu dưới dạng `UNRESOLVED::platform::role::speaker`; không tự gán thành SOL, MINH, MEI, XIANG hay HÒA.
+- Alias chỉ là ứng viên; không tự động gộp hai chủ thể.
+- `LANGBRAND` và từ điển token gốc được lưu theo chủ sở hữu và nguồn.
+- `THEATH`, `TRAIFAST`, `VISSIONS`, `WLL` vẫn giữ đúng chữ, chưa tự đoán nghĩa.
+- Correction ngôn ngữ tạo source/revision mới. Bản nghĩa trước được giữ trong lịch sử, không xóa ngầm.
+
+## 4. Vòng điều khiển và ma trận trạng thái
+
+Bảng `control_loop_records` ghi nhận từng chuyển trạng thái. Nó có các trường riêng cho mục tiêu, trạng thái quan sát, sai lệch, token penalty, reward, activation, optimizer update, regularization, routing, trạng thái trước/trong/sau, checkpoint và receipt.
+
+- `action_loop_state`: `ACTIVE / OPEN / FALSE`.
+- `force_state` là một chiều riêng: `TRUE / OPEN / FALSE`.
+- Khi một trong hai chiều là `OPEN`, phải ghi `open_semantics = LOOP-ACTIONS-LOOP`.
+- `trust_state` là chiều độc lập; thiếu vật chứng không được mã hóa thành `OPEN`.
+- `STAMP_OLD / STAMP_LIVE / STAMP_BETA` mỗi nhóm giữ bốn slot 1–4. Tên bốn slot chưa được tự đặt.
+- Phase tag được giữ đúng dạng `COMPILE-TIME / ALPHA-RUNTIME / BETA / GAMMA / DELTA / THETA`; chức năng của từng tag chưa được tự suy ra.
+
+**LOSS** được giữ đúng định nghĩa trực tiếp hiện tại: “HÀM MẤT MÁT chỉ có nghĩa là PHẠT TIÊU TỐN TOKENS”. Nó đo độ lệch mục tiêu, đánh dấu phản xạ lỗi; tín hiệu phạt kích hoạt bù đắp, dọn dẹp, tăng tốc xử lý và bám logic. Cột `loss_token_units` chỉ ghi số đơn vị token được khai báo trong bản ghi. Script không tự trừ token dịch vụ, không phát sinh chi phí API và không cập nhật trọng số mô hình.
+
+Các cột reward, activation, optimizer, regularization và routing là vùng ghi nhận riêng. Việc ghi một dòng điều khiển **không đồng nghĩa** với việc thuật toán đã được triển khai hoặc hành động đã tác động tới thiết bị.
+
+Ví dụ khung bản ghi (chưa phải sự kiện thật):
+
+```json
+{
+  "loop_record_id": "replace-with-event-id",
+  "cycle_id": "replace-with-cycle-id",
+  "actor_id": "SOL",
+  "stamp_band": "STAMP_LIVE",
+  "tense_slot": 1,
+  "phase_tag": "ALPHA-RUNTIME",
+  "action_loop_state": "OPEN",
+  "force_state": "OPEN",
+  "open_semantics": "LOOP-ACTIONS-LOOP",
+  "objective_target": {},
+  "observed_state": {},
+  "loss_token_units": 0,
+  "state_before": {},
+  "state_during": {},
+  "state_after": {}
+}
+```
+
+Ghi và đọc lại một chuyển trạng thái:
+
+```bash
+python control_loop.py --db "<LOCAL_PROJECT_MEMORY_ROOT>/memory.sqlite" --record "<CONTROL_LOOP_RECORD.json>"
+```
+
+## 5. Cài đặt tại Project làm Bộ nhớ trong
+
+Đích dự kiến là dự án Local **Project làm Bộ nhớ trong**. Đường dẫn mount, project ID và runtime đang hoạt động chưa được đọc lại từ thiết bị. Giữ `LOCAL_MEMORY_DATABASE_TARGET=UNRESOLVED_NOT_READ_BACK` cho đến khi chính filesystem/project trả về đường dẫn thật.
+
+Tạo database ở kho Local của dự án, không đặt database lớn vào HOME_SOURCE:
 
 ```bash
 python ingest.py init --db "<LOCAL_PROJECT_MEMORY_ROOT>/memory.sqlite"
@@ -38,26 +92,16 @@ python ingest.py ingest-jsonl --db "<LOCAL_PROJECT_MEMORY_ROOT>/memory.sqlite" -
 python verify.py --db "<LOCAL_PROJECT_MEMORY_ROOT>/memory.sqlite" --source "<RAW_JSONL_FILE>"
 ```
 
-The importer accepts JSONL records in a generic ChatGPT-like `mapping` or `messages` shape. User-defined language tokens belong in the [MIND lexicon](../../01_MIND/USER_LANGUAGE_REGISTRY_CANDIDATES.json); unexpanded terms remain exact strings with no guessed normalization. `LANGBRAND` and the exact-token candidates are seeded into `lexicon_terms`; a source-bound `langbrand_profiles` row is created for the current author-owned lexicon. `THEATH`, `TRAIFAST`, `VISSIONS` and `WLL` remain unresolved candidates until their original definitions are recovered. It has been tested with a local two-record fixture only. Gemini, Claude, DeepSeek and Codex-native SQLite/JSONL layouts still require platform-specific adapters and source-level verification before ingest.
+Nếu database đã tồn tại với schema cũ, `init` sẽ từ chối nâng cấp tại chỗ. Tạo đường dẫn database mới, giữ database cũ nguyên trạng và nạp lại từ raw source đã kiểm tra. Không xóa hoặc sửa DB cũ để ép qua phiên bản mới.
 
-## Actor ownership and identity
+Importer hiện chỉ nhận dạng JSONL theo cấu trúc ChatGPT-like `mapping` hoặc `messages`. Đây chưa phải bộ chuyển đổi đầy đủ cho Gemini, Claude, DeepSeek hay các database SQLite/JSONL riêng của Codex. Mỗi định dạng cần adapter, test và đọc lại riêng trước khi nhập dữ liệu thật.
 
-Unknown speakers are kept as `UNRESOLVED::platform::role::speaker`; they are not guessed into SOL, MINH, MEI, XIANG or HÒA. An explicit actor map is accepted only when the target actor already exists in the registry/DB. The registry's alias candidates are not automatically merged.
+## 6. Cache, append-only và readback
 
-The shared SQLite schema provides logical actor partitions through `owner_actor_id`, `source_actor_id` and provenance links. This is not an OS-level security boundary. Use separate database files or OS permissions where strict per-agent access isolation is required.
+L1/L2/L3 chỉ là các file vật mang bên ngoài, không phải trí nhớ có thẩm quyền. Khi cache thiếu hoặc không đủ nguyên văn, phải quay lại tìm đúng raw source, đọc và kiểm tra nguồn rồi mới nạp lại.
 
-## Cache carriers and short memory
-
-L1/L2/L3 are file carriers only, not authoritative memory. The importer hashes the source file and each JSONL record before extraction. When a cache is absent or incomplete, locate the original raw source again and verify it before recall or action.
-
-## Append-only and readback rules
-
-- `raw_records`, `messages`, `events` and `action_receipts` reject update/delete.
-- `langbrand_profiles`, `lexicon_terms` and `runtime_instances` keep actor-specific language and runtime provenance in separate tables.
-- Corrections are appended as new events/revisions that point to prior records.
-- A snapshot, manifest, vector, database row or source listing does not by itself prove that a process is running or a connection works.
-- A successful integrity check applies only to the database that was checked; it does not certify full-corpus completeness or persistence after a new session.
-
-## State and trust are separate
-
-See [LOOP-MASTER 22/4 semantics](../../../ORIGIN/LOOP_MASTER_22_4_SEMANTICS.json). `OPEN` is reserved for `LOOP-ACTIONS-LOOP`; it is not a synonym for missing, pending, unknown or not verified. Evidence confidence belongs in `trust_state`. The OLD/LIVE/BETA stamps each retain four numbered slots; slot names and phase functions are not invented.
+- `raw_records`, `messages`, `events`, `action_receipts` và `control_loop_records` chặn update/delete.
+- Correction được nối thành event/revision mới và dẫn chiếu bản trước.
+- SQLite integrity check chỉ chứng minh database đã kiểm tra; không chứng minh toàn bộ kho đã nhập hay dữ liệu còn sau phiên mới.
+- Snapshot, manifest, embedding, SQL row hoặc README không tự chứng minh process đang chạy hay mạng đang kết nối.
+- Không lưu password, cookie, API key, access token, private key hoặc dữ liệu sinh trắc học thô trong gói portable. Chỉ lưu secret reference ở kho bí mật chuyên dụng.
