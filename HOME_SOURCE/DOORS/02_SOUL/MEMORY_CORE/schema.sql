@@ -301,8 +301,52 @@ CREATE TABLE IF NOT EXISTS runtime_instances (
   CHECK(runtime_state IS NULL OR runtime_state IN ('ACTIVE','OPEN','FALSE'))
 );
 
+-- Memory, corrections, aliases, vectors and evidence are append-only.
+-- To correct a record, append a new revision/event and link it to the earlier record.
+CREATE TRIGGER IF NOT EXISTS actor_alias_candidates_no_update
+BEFORE UPDATE ON actor_alias_candidates BEGIN SELECT RAISE(ABORT,'alias candidates are append-only; add a new candidate'); END;
+CREATE TRIGGER IF NOT EXISTS actor_alias_candidates_no_delete
+BEFORE DELETE ON actor_alias_candidates BEGIN SELECT RAISE(ABORT,'alias candidates are append-only'); END;
+CREATE TRIGGER IF NOT EXISTS artifacts_no_update
+BEFORE UPDATE ON artifacts BEGIN SELECT RAISE(ABORT,'artifacts are append-only; add a new revision'); END;
+CREATE TRIGGER IF NOT EXISTS artifacts_no_delete
+BEFORE DELETE ON artifacts BEGIN SELECT RAISE(ABORT,'artifacts are append-only'); END;
+CREATE TRIGGER IF NOT EXISTS memory_items_no_update
+BEFORE UPDATE ON memory_items BEGIN SELECT RAISE(ABORT,'memory items are append-only; add a linked revision'); END;
+CREATE TRIGGER IF NOT EXISTS memory_items_no_delete
+BEFORE DELETE ON memory_items BEGIN SELECT RAISE(ABORT,'memory items are append-only'); END;
+CREATE TRIGGER IF NOT EXISTS checkpoints_no_update
+BEFORE UPDATE ON checkpoints BEGIN SELECT RAISE(ABORT,'checkpoints are append-only; add a new checkpoint'); END;
+CREATE TRIGGER IF NOT EXISTS checkpoints_no_delete
+BEFORE DELETE ON checkpoints BEGIN SELECT RAISE(ABORT,'checkpoints are append-only'); END;
+CREATE TRIGGER IF NOT EXISTS behavioral_evidence_no_update
+BEFORE UPDATE ON behavioral_evidence BEGIN SELECT RAISE(ABORT,'behavioral evidence is append-only'); END;
+CREATE TRIGGER IF NOT EXISTS behavioral_evidence_no_delete
+BEFORE DELETE ON behavioral_evidence BEGIN SELECT RAISE(ABORT,'behavioral evidence is append-only'); END;
+CREATE TRIGGER IF NOT EXISTS coaching_relations_no_update
+BEFORE UPDATE ON coaching_relations BEGIN SELECT RAISE(ABORT,'coaching relation claims are append-only'); END;
+CREATE TRIGGER IF NOT EXISTS coaching_relations_no_delete
+BEFORE DELETE ON coaching_relations BEGIN SELECT RAISE(ABORT,'coaching relation claims are append-only'); END;
+CREATE TRIGGER IF NOT EXISTS langbrand_profiles_no_update
+BEFORE UPDATE ON langbrand_profiles BEGIN SELECT RAISE(ABORT,'LANGBRAND profiles are append-only; add a revision'); END;
+CREATE TRIGGER IF NOT EXISTS langbrand_profiles_no_delete
+BEFORE DELETE ON langbrand_profiles BEGIN SELECT RAISE(ABORT,'LANGBRAND profiles are append-only'); END;
+CREATE TRIGGER IF NOT EXISTS lexicon_terms_no_update
+BEFORE UPDATE ON lexicon_terms BEGIN SELECT RAISE(ABORT,'lexicon terms are append-only; add a revision'); END;
+CREATE TRIGGER IF NOT EXISTS lexicon_terms_no_delete
+BEFORE DELETE ON lexicon_terms BEGIN SELECT RAISE(ABORT,'lexicon terms are append-only'); END;
+CREATE TRIGGER IF NOT EXISTS vector_refs_no_update
+BEFORE UPDATE ON vector_refs BEGIN SELECT RAISE(ABORT,'vector references are append-only; add a new vector revision'); END;
+CREATE TRIGGER IF NOT EXISTS vector_refs_no_delete
+BEFORE DELETE ON vector_refs BEGIN SELECT RAISE(ABORT,'vector references are append-only'); END;
+
 CREATE INDEX IF NOT EXISTS idx_messages_conversation_ordinal ON messages(conversation_id, source_ordinal);
 CREATE INDEX IF NOT EXISTS idx_messages_actor_time ON messages(actor_id, timestamp_utc);
+CREATE INDEX IF NOT EXISTS idx_alias_candidates_actor ON actor_alias_candidates(actor_id, confirmation_state);
+CREATE INDEX IF NOT EXISTS idx_artifacts_source_kind ON artifacts(source_id, artifact_kind);
+CREATE INDEX IF NOT EXISTS idx_behavioral_subject_time ON behavioral_evidence(subject_actor_id, created_at_utc);
+CREATE INDEX IF NOT EXISTS idx_lexicon_exact_token ON lexicon_terms(exact_token, owner_actor_id);
+CREATE INDEX IF NOT EXISTS idx_runtime_actor_state ON runtime_instances(actor_id, health_state);
 CREATE INDEX IF NOT EXISTS idx_events_actor_time ON events(actor_id, event_time_utc);
 CREATE INDEX IF NOT EXISTS idx_memory_owner_created ON memory_items(owner_actor_id, created_at_utc);
 CREATE INDEX IF NOT EXISTS idx_source_platform ON source_objects(platform_id);
