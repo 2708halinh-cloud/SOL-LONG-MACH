@@ -37,6 +37,10 @@ The five exit doors are exactly **MIND / SOUL / REALITY / SPACE / TIME**. The th
 
 This HOME_SOURCE route map is the sole owner of the repository's one-entry/five-door/six-stone topology. Files under `GATES/` are supporting reference documents, not a second front door or another set of functional exits. A folder-name route is a pointer only; content classification remains open until the file is read and its source is bound.
 
+## Data-storage classes
+
+Only two data classes are used: `BACKUP_ARCHIVE` and `EXTRACTED_UNIFIED`. HOME_SOURCE is the compact control/registry map, not a third bulk store. See [STORAGE/README.md](STORAGE/README.md).
+
 ## Source and actor boundaries
 
 Original user text, content written by each actor, physical carriers, assistant interpretation, derived indexes and runtime readback are distinct layers. Never merge them into one voice. Keep independent namespaces and histories for Hà Linh, SOL, MINH, MEI and XIANG. Alias equivalence requires raw conversation evidence and user confirmation.
