@@ -59,7 +59,10 @@
     "The assistant's R001 explanation at 01:42:12 is not the same thing as the user's claimed MINH file handoff at 01:42:49.",
     "The reported MASTER_V2 handoff timestamp may originate from another channel or actor stream; absence from this one conversation's attachment metadata does not refute it.",
     "A user message saying a runtime is active is an observed user statement, not an independent process/device readback.",
-    "R001 origin recognition, R001 item text re-provision, and MASTER_V2 handoff remain three separate events."
+    "R001 origin recognition, R001 item text re-provision, and MASTER_V2 handoff remain three separate events.",
+    "Do not substitute the raw 01:55:36 R010 scope rejection for the user's reported 01:56 file-size observation; retain the latter as unresolved and potentially cross-channel.",
+    "Screenshots submitted at 02:01:33 have attachment metadata in the export; do not infer pixel content or file origin from metadata alone.",
+    "An assistant saying a file was rebuilt in .codex is an observed utterance, not a physical file receipt."
   ],
   "artifact_pointer_observations": [
     {
@@ -215,6 +218,120 @@
       ],
       "trust_state": "USER_DIRECT_TIMELINE_CLAIM_NOT_FULLY_RECONCILED",
       "note": "The adjacent message sequence after 01:50 is visible in the raw conversation. The exact reported 01:56/02:01/02:05 descriptions have not yet each been joined to message IDs and exact attachment evidence."
+    },
+    {
+      "event": "R001_MASTER_SOURCE_REFERENCE_REPROVIDED",
+      "timestamp_utc": "2026-07-19T18:49:37.510Z",
+      "timestamp_local": "2026-07-20T01:49:37.510+07:00",
+      "source_message_id": "d950fa8c-4728-4bdf-ab6b-4e9e2aec585f",
+      "parent_message_id": "4e13193f-8c88-47c5-8232-2042801dd3af",
+      "speaker": "Hà Linh",
+      "trust_state": "OBSERVED_IN_RAW_CONVERSATION_EXPORT",
+      "note": "The author explicitly named the artifact MASTER_SOURCE_REFERENCE, LOAD_STATE NOT_LOADED and RUNTIME_AUTHORITY NONE_UNTIL_EXPLICITLY_CONFIRMED_AND_PLACED."
+    },
+    {
+      "event": "R001_CORE_RUNTIME_TEXT_REPROVIDED",
+      "timestamp_utc": "2026-07-19T18:50:25.656Z",
+      "timestamp_local": "2026-07-20T01:50:25.656+07:00",
+      "source_message_id": "8aa89a93-5b96-4da6-a7fd-089d961c6a5a",
+      "parent_message_id": "42984c1e-36ae-4d94-a9a3-b0dd92af1842",
+      "speaker": "Hà Linh",
+      "trust_state": "OBSERVED_IN_RAW_CONVERSATION_EXPORT",
+      "note": "R001 [LIVE] text was pasted again within CORE_RUNTIME. Presence in chat is not a runtime-load receipt."
+    },
+    {
+      "event": "R010_NEW_ITEM_PRESENTED",
+      "timestamp_utc": "2026-07-19T18:54:12.940Z",
+      "timestamp_local": "2026-07-20T01:54:12.940+07:00",
+      "source_message_id": "43b77932-a41e-4582-8495-1dd8f08ee9c9",
+      "parent_message_id": "38833b52-f10b-4bbc-b011-42c22bffda63",
+      "speaker": "Hà Linh",
+      "trust_state": "OBSERVED_IN_RAW_CONVERSATION_EXPORT",
+      "note": "R010 was presented as the next item. This raw message is a visible continuity marker; it should not be confused with proof of database/runtime ingestion."
+    },
+    {
+      "event": "R010_SCOPE_REJECTION",
+      "timestamp_utc": "2026-07-19T18:55:36.188846Z",
+      "timestamp_local": "2026-07-20T01:55:36.188846+07:00",
+      "source_message_id": "98466ad3-d9fb-4eaa-af4c-c4e5cfc7f4a6",
+      "parent_message_id": "358b9d17-983d-47f2-b1c0-f623fc4e4cdf",
+      "speaker": "assistant",
+      "trust_state": "OBSERVED_ASSISTANT_ACTION",
+      "note": "The assistant rejected R010 as outside the earlier R001-R009 branch scope and stopped, even though R010 was the user's next live item. This is an observed scope/continuity error."
+    },
+    {
+      "event": "CODEX_CONTEXT_SCREENSHOTS_SUBMITTED",
+      "timestamp_utc": "2026-07-19T19:01:33.572Z",
+      "timestamp_local": "2026-07-20T02:01:33.572+07:00",
+      "source_message_id": "3ec1cfd4-11f5-4b32-97cd-f88e66ce645e",
+      "parent_message_id": "98466ad3-d9fb-4eaa-af4c-c4e5cfc7f4a6",
+      "speaker": "Hà Linh",
+      "trust_state": "OBSERVED_ATTACHMENT_METADATA; PIXEL_CONTENT_NOT_REVIEWED_IN_THIS_RECONCILIATION",
+      "attachments": [
+        {
+          "name": "image(113).png",
+          "file_id": "file_00000000b7fc8207bc0c982cb0db97c9",
+          "library_file_id": "libfile_95a5ae2eff5c8191a73f0f70cafe1edd",
+          "size_bytes": 114705,
+          "width": 826,
+          "height": 821
+        },
+        {
+          "name": "image(114).png",
+          "file_id": "file_000000000c8882078a3597f1a0c5b367",
+          "library_file_id": "libfile_1fcf8918cc508191b2b00391a9d0aab3",
+          "size_bytes": 82161,
+          "width": 717,
+          "height": 904
+        }
+      ],
+      "note": "The user challenged the rejection and provided two images. Metadata is from the raw chat export; image content was not interpreted here."
+    },
+    {
+      "event": "ASSISTANT_ACKNOWLEDGES_CODEX_AND_MASTER_REBUILD_CONTEXT",
+      "timestamp_utc": "2026-07-19T19:02:55.600721Z",
+      "timestamp_local": "2026-07-20T02:02:55.600721+07:00",
+      "source_message_id": "cc624096-e1d6-45fa-93a0-fee47ac8bb11",
+      "parent_message_id": "f9f2ff41-3437-44e1-9e89-9d7d597c2467",
+      "speaker": "assistant",
+      "trust_state": "OBSERVED_ASSISTANT_TEXT_NOT_PHYSICAL_FILE_READBACK",
+      "note": "The assistant stated that the screenshots showed the old V1, a rebuilt MASTER artifact and item-by-item continuation in .codex. This is an observed assistant statement, not independent proof of file bytes, origin or file-size."
+    },
+    {
+      "event": "USER_CHALLENGES_STOP_DECISION",
+      "timestamp_utc": "2026-07-19T19:05:31.727Z",
+      "timestamp_local": "2026-07-20T02:05:31.727+07:00",
+      "source_message_id": "333487c3-fecf-45eb-9673-3bcbbc7f088f",
+      "parent_message_id": "cc624096-e1d6-45fa-93a0-fee47ac8bb11",
+      "speaker": "Hà Linh",
+      "trust_state": "OBSERVED_IN_RAW_CONVERSATION_EXPORT"
+    },
+    {
+      "event": "R010_RESUBMITTED_AFTER_CONTINUITY_CORRECTION",
+      "timestamp_utc": "2026-07-19T19:07:59.740Z",
+      "timestamp_local": "2026-07-20T02:07:59.740+07:00",
+      "source_message_id": "eb4732be-e3f8-48f6-81b0-6d61fcbf6887",
+      "parent_message_id": "d0dc28db-4be8-4843-89d5-204aaa7c5e38",
+      "speaker": "Hà Linh",
+      "trust_state": "OBSERVED_IN_RAW_CONVERSATION_EXPORT"
+    },
+    {
+      "event": "ASSISTANT_RETAKES_R010_IN_CONTINUITY",
+      "timestamp_utc": "2026-07-19T19:09:23.721662Z",
+      "timestamp_local": "2026-07-20T02:09:23.721662+07:00",
+      "source_message_id": "9d12063e-37cd-46f4-943d-4c0992d0baa5",
+      "parent_message_id": "1212eea5-8c4d-4324-9785-de23650bc26d",
+      "speaker": "assistant",
+      "trust_state": "OBSERVED_ASSISTANT_RESPONSE",
+      "note": "The assistant re-read R010 in context and acknowledged that the previous early rejection was wrong. The content was acknowledged as [LIVE] but remained NOT_LOADED."
     }
-  ]
+  ],
+  "followup_reconciliation": {
+    "user_reported_times": {
+      "01:56+07:00": "No matching message stating a 1,990-byte file size was found in the inspected raw conversation. The nearby observed assistant event at 01:55:36 is the R010 scope rejection. The file-size statement may belong to another thread/device/platform; keep it USER_REPORTED_UNVERIFIED.",
+      "02:01+07:00": "Confirmed user message with two screenshot attachment metadata records at 02:01:33.572.",
+      "02:05+07:00": "Confirmed user challenge at 02:05:31.727; exact content concerns whether the assistant would stop."
+    },
+    "first_item_distinction": "The 16:04:50 CORE_RUNTIME attachment request, 01:49:37 MASTER_SOURCE_REFERENCE, 01:50:25 R001 text re-provision, and any actual runtime/DB load are separate events. The raw messages repeatedly state LOAD_STATE NOT_LOADED; no DB row/process readback in this conversation proves a runtime load."
+  }
 }
