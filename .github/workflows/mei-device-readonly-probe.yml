@@ -15,7 +15,7 @@ jobs:
     runs-on: [self-hosted, Windows, X64]
     timeout-minutes: 5
     steps:
-      - name: Verify target host and inspect only the requested G drive paths
+      - name: Verify target host and inspect user-specified deployment roots
         shell: powershell
         run: |
           $ErrorActionPreference = 'Stop'
@@ -25,33 +25,45 @@ jobs:
             throw "HOST_MISMATCH: expected=$expectedHost actual=$actualHost; no target path inspected"
           }
 
-          $parent = 'G:\OS_Workspace\04_Training\Dataset\TRAINING_MEMORY_SQL'
-          $target = Join-Path $parent '.codex_Sql'
-          $sqliteDir = Join-Path $target 'sqlite'
-          $paths = @(
-            $parent,
-            $target,
-            $sqliteDir,
-            (Join-Path $target 'logs_2.sqlite'),
-            (Join-Path $target 'logs_2.sqlite-wal'),
-            (Join-Path $target 'queue_1.sqlite'),
-            (Join-Path $target 'state_5.sqlite'),
-            (Join-Path $sqliteDir 'codex.db'),
-            (Join-Path $sqliteDir 'codex.db-wal'),
-            (Join-Path $target '.codex-global-state.json')
+          # Canonical drive-letter map from ROOTS_LEVER_0:
+          # D:\ = ROOTS_LEVER_0.2; G:\ = ROOTS_LEVER_0.5.
+          # Drive anchors locate carriers only; they do not establish authority.
+          $driveLetters = @('D', 'G')
+          $volumes = foreach ($letter in $driveLetters) {
+            Get-Volume -DriveLetter $letter -ErrorAction SilentlyContinue |
+              Select-Object DriveLetter, FileSystemLabel, FileSystem, DriveType,
+                HealthStatus, OperationalStatus, Size, SizeRemaining,
+                @{n='roots_lever_id';e={if($letter -eq 'D'){'ROOTS_LEVER_0.2'}else{'ROOTS_LEVER_0.5'}}}
+          }
+
+          # Direct user-specified paths are kept verbatim.
+          # Relative/unqualified roots are probed as clearly labelled candidates;
+          # no candidate is promoted to canonical without provider/path readback.
+          $targets = @(
+            @{role='ROOT_MENTORING_HYBRID'; path='G:\OS_Workspace\02_METORING\Hybrid AI'; status='CANDIDATE_FROM_USER_RELATIVE_ROOT'},
+            @{role='ROOT_TRAINING_EXACT_CASE'; path='G:\OS_Workspace\04_TRAINING'; status='CANDIDATE_FROM_USER_RELATIVE_ROOT'},
+            @{role='ROOT_TRAINING_HISTORICAL_CASE'; path='G:\OS_Workspace\04_Training'; status='HISTORICAL_CASE_VARIANT'},
+            @{role='ROOT_TRAINING_MEMORY_SQL'; path='G:\OS_Workspace\04_Training\Dataset\TRAINING_MEMORY_SQL'; status='KNOWN_FROM_PRIOR_USER_PATH'},
+            @{role='ROOT_TRAINING_MEMORY_SQL_EXACT_CASE'; path='G:\OS_Workspace\04_TRAINING\Dataset\TRAINING_MEMORY_SQL'; status='CANDIDATE_FROM_USER_RELATIVE_ROOT'},
+            @{role='ROOT_TOOLS_ROUTER_UNDER_MENTORING'; path='G:\OS_Workspace\02_METORING\Hybrid AI\Tools-Router'; status='CANDIDATE_FROM_USER_RELATIVE_ROOT'},
+            @{role='ROOT_TOOLS_ROUTER_WORKSPACE'; path='G:\OS_Workspace\Hybrid AI\Tools-Router'; status='CANDIDATE_FROM_USER_RELATIVE_ROOT'},
+            @{role='ROOT_MODEL'; path='D:\Model'; status='USER_DIRECT_ABSOLUTE_PATH'},
+            @{role='ROOT_GATE_AUDIT'; path='D:\00_GATE MA TRẬN 152 ITEM - TRƯỜNG QUAN HỆ GỐC'; status='USER_DIRECT_ABSOLUTE_PATH'},
+            @{role='ROOT_AGENT_HUB'; path='D:\PHÒNG TRỢ LÝ (AISSTANGT)'; status='USER_DIRECT_ABSOLUTE_PATH'},
+            @{role='ROOT_HOME_TO_LOCUS_UNDER_AGENT_HUB'; path='D:\PHÒNG TRỢ LÝ (AISSTANGT)\HOME TO LOCUS'; status='CANDIDATE_FOR_USER_PARTIAL_PATH'},
+            @{role='ROOT_HOME_TO_LOCUS_D_ROOT'; path='D:\HOME TO LOCUS'; status='CANDIDATE_FOR_USER_PARTIAL_PATH'}
           )
 
-          $volume = Get-Volume -DriveLetter G -ErrorAction SilentlyContinue |
-            Select-Object DriveLetter, FileSystemLabel, FileSystem, DriveType,
-              HealthStatus, OperationalStatus, Size, SizeRemaining
-
-          $pathResults = foreach ($path in $paths) {
-            $item = Get-Item -LiteralPath $path -Force -ErrorAction SilentlyContinue
+          $pathResults = foreach ($target in $targets) {
+            $item = Get-Item -LiteralPath $target.path -Force -ErrorAction SilentlyContinue
             if ($null -eq $item) {
-              [pscustomobject]@{ path=$path; exists=$false; kind=$null; bytes=$null; last_write_utc=$null }
+              [pscustomobject]@{
+                role=$target.role; locator_status=$target.status; path=$target.path
+                exists=$false; kind=$null; bytes=$null; last_write_utc=$null
+              }
             } else {
               [pscustomobject]@{
-                path=$path
+                role=$target.role; locator_status=$target.status; path=$target.path
                 exists=$true
                 kind=if($item.PSIsContainer){'DIRECTORY'}else{'FILE'}
                 bytes=if($item.PSIsContainer){$null}else{$item.Length}
@@ -60,32 +72,47 @@ jobs:
             }
           }
 
-          $children = @()
-          if (Test-Path -LiteralPath $parent -PathType Container) {
-            $children = @(Get-ChildItem -LiteralPath $parent -Force -ErrorAction Stop |
-              Select-Object Name, @{n='kind';e={if($_.PSIsContainer){'DIRECTORY'}else{'FILE'}}},
-                @{n='bytes';e={if($_.PSIsContainer){$null}else{$_.Length}}},
-                @{n='last_write_utc';e={$_.LastWriteTimeUtc.ToString('o')}})
+          # Metadata-only, direct-child inventory. Never read file contents.
+          $rootChildren = foreach ($target in $targets) {
+            $item = Get-Item -LiteralPath $target.path -Force -ErrorAction SilentlyContinue
+            if ($null -ne $item -and $item.PSIsContainer) {
+              $entries = @(Get-ChildItem -LiteralPath $target.path -Force -ErrorAction Stop |
+                Sort-Object Name |
+                Select-Object -First 100 Name,
+                  @{n='kind';e={if($_.PSIsContainer){'DIRECTORY'}else{'FILE'}}},
+                  @{n='bytes';e={if($_.PSIsContainer){$null}else{$_.Length}}},
+                  @{n='last_write_utc';e={$_.LastWriteTimeUtc.ToString('o')}})
+              $count = @(Get-ChildItem -LiteralPath $target.path -Force -ErrorAction Stop).Count
+              [pscustomobject]@{
+                role=$target.role; path=$target.path; listed_count=$entries.Count
+                observed_child_count=$count; truncated=($count -gt 100); children=@($entries)
+              }
+            }
           }
 
           $receipt = [ordered]@{
-            schema = 'MEI_DEVICE_READONLY_PROBE/1.0'
+            schema = 'MEI_DEVICE_READONLY_PROBE/1.1'
             observed_at_utc = [DateTime]::UtcNow.ToString('o')
             host = $actualHost
-            drive_g = @($volume)
+            drive_roots = @($volumes)
             path_results = @($pathResults)
-            parent_children = @($children)
-            access_mode = 'READ_ONLY'
-            content_read = $false
+            direct_child_inventory = @($rootChildren)
+            access_mode = 'READ_ONLY_METADATA'
+            file_contents_read = $false
+            database_contents_read = $false
             source_modified = $false
+            source_copy_made = $false
+            agent_files_moved = $false
             protected_F_drive_touched = $false
             minh_private_folder_touched = $false
+            checkpoint_policy = 'AGENT_HUB_AND_HOME_TO_LOCUS_CHECKPOINT_AND_DISTRIBUTION_ONLY; NO_BULK_SOURCE_STORAGE'
+            root_authority = 'LOCATOR_ONLY'
           }
 
           $outDir = Join-Path $env:GITHUB_WORKSPACE 'mei-readback'
           New-Item -ItemType Directory -Force -Path $outDir | Out-Null
           $outPath = Join-Path $outDir 'MEI_DEVICE_READONLY_PROBE.json'
-          $receipt | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $outPath -Encoding UTF8
+          $receipt | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $outPath -Encoding UTF8
           Get-Content -LiteralPath $outPath -Raw
 
       - name: Preserve readback receipt
