@@ -291,6 +291,9 @@ async function main(){
   if(command==='outbox'){
     console.log(JSON.stringify({outbox:outboxPath(),pending:pendingOutbox()},null,2));return;
   }
+  if(command==='flush'){
+    console.log(JSON.stringify(await flushOutbox({routes}),null,2));return;
+  }
   fail('Usage: node bin/resilient-agent.mjs {probe|remember|history|outbox|flush}');
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
