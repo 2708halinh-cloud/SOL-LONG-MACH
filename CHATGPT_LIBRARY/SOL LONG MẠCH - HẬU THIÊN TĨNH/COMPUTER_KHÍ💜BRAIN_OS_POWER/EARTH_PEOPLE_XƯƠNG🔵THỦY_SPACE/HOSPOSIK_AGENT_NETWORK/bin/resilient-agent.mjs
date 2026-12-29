@@ -139,8 +139,8 @@ async function chooseRoute(routes,env,fetcher){
   }
   return {route:null,probes};
 }
-async function registerOn(route,agent,token){
-  return requestJson(route,'/v1/agents/register',{method:'POST',token,body:{agent,capabilities:['memory','messages','routing']}});
+async function registerOn(route,agent,token,fetcher=requestJson){
+  return fetcher(route,'/v1/agents/register',{method:'POST',token,body:{agent,capabilities:['memory','messages','routing']}});
 }
 function appendReceipt(path,eventId,routeId,serverEventId,response){
   durableAppend(path,{
@@ -174,7 +174,7 @@ async function deliverQueuedEvent({eventId,event,path,routes,env,fetcher}){
       continue;
     }
     let registration;
-    try{registration=await registerOn(candidate,event.agent,candidateToken);}
+    try{registration=await registerOn(candidate,event.agent,candidateToken,fetcher);}
     catch(error){
       probes.push({route_id:candidate.id,stage:'REGISTER',error:error.cause?.code||error.name||String(error)});
       continue;
