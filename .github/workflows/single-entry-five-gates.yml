@@ -1,0 +1,28 @@
+name: Single Entry Five Gates
+on:
+  pull_request:
+    paths:
+      - 'README.md'
+      - 'GATES/**'
+      - 'tests/test_single_entry_five_gates.py'
+      - '.github/workflows/single-entry-five-gates.yml'
+  push:
+    branches:
+      - 'architecture/one-entry-five-gates-20261229'
+    paths:
+      - 'README.md'
+      - 'GATES/**'
+      - 'tests/test_single_entry_five_gates.py'
+      - '.github/workflows/single-entry-five-gates.yml'
+permissions:
+  contents: read
+jobs:
+  route-map-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify one entry, five gates, six Stones and preserved axes
+        run: python -m unittest discover -s tests -p 'test_single_entry_five_gates.py' -v
