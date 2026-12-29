@@ -1,32 +1,117 @@
 {
-  "schema": "SOL_NETWORK_BINDING_READBACK/1.0",
+  "schema": "SOL_NETWORK_BINDING_READBACK/1.1",
   "recorded_at": "2026-12-29",
-  "record_state": "PARTIAL_SOURCE_READBACK_DEVICE_AND_DNS_READBACK_OPEN",
-  "trust_overlay": {
-    "overlay_id": "GT-20261229-ALL-PRIOR-SETTINGS-001",
-    "scope": "ALL_PRIOR_SETTINGS_ALL_ACTORS_ALL_PROJECTS",
-    "trust_state": "UNVERIFIED_PENDING_SOURCE_RECONCILIATION",
-    "content_sha256": "efab99f67c605ec986ae794d0f56059bb7783e2e75666a744e3dbd91df9b4291",
-    "source_ref": "conversation:current-user-command",
-    "legal_identifier": "NOT_PERSISTED"
+  "record_state": "SOURCE_READBACK_PARTIAL_DEVICE_RUNTIME_AND_WEBSOCKET_OPEN",
+  "endpoint_under_investigation": {
+    "ip": "160.187.171.100",
+    "port": 29400,
+    "initial_user_supplied_url": "http://160.187.171.100:29400"
   },
   "proxy_pac": {
-    "source": "https://github.com/2708halinh-cloud/Api/blob/main/proxi",
-    "repo": "2708halinh-cloud/Api",
-    "path": "proxi",
+    "source_repo": "2708halinh-cloud/Api",
+    "source_path": "proxi",
+    "source_url": "https://github.com/2708halinh-cloud/Api/blob/main/proxi",
     "git_blob_sha1": "d4f02420d46b787716f7c323af1c31d87548d146",
     "normalized_sha256": "8be0227cc9df102f5626eec6a511679e2dee2ea0332737b7f86b971271865cf5",
-    "code": "function FindProxyForURL(url, host) { return 'PROXY 160.187.171.100:29400'; }",
+    "pac_rule": "function FindProxyForURL(url, host) { return 'PROXY 160.187.171.100:29400'; }",
     "routing_scope": "ALL_URLS",
     "direct_fallback": false,
-    "active_device_binding": "NOT_VERIFIED",
+    "meaning": "HTTP forward proxy configuration. This does not identify the destination service as a WebSocket server.",
+    "installed_on_current_device": "NOT_READ_BACK",
     "previous_http_observation": "407_PROXY_AUTHENTICATION_REQUIRED",
-    "observation_provenance": "D1 record REC-NET-PROXY-PAC-API-20261229-001; not a fresh direct-origin WebSocket handshake"
+    "observation_source": "D1 record REC-NET-PROXY-PAC-API-20261229-001; prior observation, not a fresh device-side probe"
+  },
+  "existing_repo_architecture": {
+    "sole_repository_entry": "README.md",
+    "entry_source": "master:README.md",
+    "route_map": "master:GATES/ROUTE_MAP_CURRENT.json",
+    "gates": [
+      {
+        "path": "GATES/GATE_01_SOURCE_IDENTITY_SPACE.md",
+        "stones": [
+          "SOUL",
+          "SPACE"
+        ]
+      },
+      {
+        "path": "GATES/GATE_02_MIND_COGNITION.md",
+        "stones": [
+          "MIND"
+        ]
+      },
+      {
+        "path": "GATES/GATE_03_REALITY_EVIDENCE.md",
+        "stones": [
+          "REALITY"
+        ]
+      },
+      {
+        "path": "GATES/GATE_04_TIME_CONTINUITY.md",
+        "stones": [
+          "TIME"
+        ]
+      },
+      {
+        "path": "GATES/GATE_05_POWER_EXECUTION.md",
+        "stones": [
+          "POWER"
+        ]
+      }
+    ],
+    "six_stone_manifests": "sol-genesis-6stones/{MIND,SOUL,REALITY,SPACE,TIME,POWER}.json and .md",
+    "semantic_definition": "CONFIG_SOL/INFINITY_STONES_SYSTEM.md",
+    "note": "This structure was read from the existing master tree. Do not add a second HOME_SOURCE gate tree inside SOL-LONG-MACH. HOME_SOURCE external/global source location remains a separate pointer to reconcile."
+  },
+  "cloudflare": {
+    "dns_zone_records_api": "NOT_AVAILABLE_IN_CONNECTED_CLOUDFLARE_TOOL_SURFACE",
+    "configured_domain_for_requested_route": "NOT_READ_BACK",
+    "tunnel_uuid": "NOT_READ_BACK",
+    "public_hostname_route": "NOT_READ_BACK",
+    "origin_mapping": "NOT_READ_BACK",
+    "cloudflare_dns_resolver": "1.1.1.1 is referenced as an independent DNS resolver in CURRENT_RUNTIME/DNS_SHIELD_CURRENT.json; that does not prove the domain is hosted on Cloudflare."
+  },
+  "existing_hostinger_domain_binding": {
+    "source_repo": "2708halinh-cloud/SOL-LONG-MACH",
+    "readback_files": [
+      "CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/COMPUTER_KHÍ💜BRAIN_OS_POWER/EARTH_PEOPLE_XƯƠNG🔵THỦY_SPACE/HOSPOSIK_AGENT_NETWORK/DNS_BINDING.md",
+      "CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/COMPUTER_KHÍ💜BRAIN_OS_POWER/EARTH_PEOPLE_XƯƠNG🔵THỦY_SPACE/HOSPOSIK_AGENT_NETWORK/config/domain_binding.json"
+    ],
+    "confirmed_hostname": "gambbrazil.gambbrazil.fun",
+    "dns_provider": "Hostinger",
+    "zone": "gambbrazil.fun",
+    "published_records": [
+      {
+        "owner": "gambbrazil",
+        "type": "TXT",
+        "ttl": 3600,
+        "content": "v=HOSPOSIK1; service=agent-dns-memory-router; scope=local; public_endpoint=pending"
+      },
+      {
+        "owner": "_hosposik.gambbrazil",
+        "type": "TXT",
+        "ttl": 300,
+        "content": "v=HOSPOSIK1; role=agent-dns-memory-router; scope=local; zone=hosposik.test; public_endpoint=pending"
+      }
+    ],
+    "public_A_AAAA_CNAME": "NONE_RECORDED",
+    "https_origin": "NONE_RECORDED",
+    "tunnel": "NONE_RECORDED",
+    "status_in_source": "PUBLIC_DNS_METADATA_ACTIVE_NO_PUBLIC_AGENT_ROUTE",
+    "note": "These TXT records are Hostinger metadata records, not a public WebSocket route and not evidence of a Cloudflare-managed zone."
+  },
+  "current_hosposik_service": {
+    "source": "HOSPOSIK_AGENT_NETWORK/README.md",
+    "local_dns": "127.0.0.1:15353/udp",
+    "local_zone": "hosposik.test",
+    "local_http": "http://127.0.0.1:8788",
+    "memory_transport": "HTTP API + Server-Sent Events",
+    "websocket_endpoint": "NOT_IMPLEMENTED_IN_README_OR_ROUTE_LIST",
+    "local_only": "TRUE"
   },
   "cloudflare_worker": {
     "name": "datasable-04-training",
     "worker_id": "ce619bbcf2044ac09c3ec060a8160e0e",
-    "source_readback": "WORKER_SOURCE_FETCHED",
+    "readback": "WORKER_SOURCE_FETCHED",
     "visible_routes": [
       "GET /health",
       "GET /v1/classes",
@@ -34,78 +119,92 @@
       "POST /v1/sources",
       "GET /v1/ingestion-runs"
     ],
-    "authorization": "Bearer DATASABLE_API_KEY for protected API routes",
-    "websocket_upgrade_handler": "NOT_PRESENT_IN_FETCHED_SOURCE",
-    "custom_domain_and_dns": "NOT_VERIFIED"
+    "authorization": "Bearer DATASABLE_API_KEY on protected routes",
+    "websocket_upgrade_handler": "NOT_PRESENT_IN_FETCHED_SOURCE"
   },
   "huggingface": {
-    "visible_space": "2708h/assistant-interaction-loop-audit",
+    "account_space": "2708h/assistant-interaction-loop-audit",
     "sdk": "static",
-    "updated_at": "2026-12-25T20:58:21Z",
+    "source_readback": "HF_SPACE_METADATA_READ",
     "websocket_server": "NOT_PROVIDED_BY_THIS_STATIC_SPACE",
     "sandbox_compute_probe": "402_PAYMENT_REQUIRED"
   },
   "device": {
-    "desktop_commander_device": "Ten-May-Moi / device 950eeac9-df14-4fd1-a74f-0c1a08259455",
-    "current_network_readback": "BLOCKED_BY_MONTHLY_REMOTE_DESKTOP_COMMANDER_USAGE_LIMIT",
-    "active_pac_installation": "OPEN",
+    "device_label": "Ten-May-Moi",
+    "device_id": "950eeac9-df14-4fd1-a74f-0c1a08259455",
+    "current_os_network_readback": "BLOCKED_BY_REMOTE_DESKTOP_COMMANDER_MONTHLY_USAGE_LIMIT",
+    "active_adapter_and_local_ip": "OPEN",
     "current_public_ip": "OPEN",
-    "current_local_ip_and_dns": "OPEN",
+    "active_pac_binding": "OPEN",
     "local_port_29400_listener": "OPEN",
-    "direct_websocket_handshake": "OPEN"
-  },
-  "cloudflare_dns": {
-    "available_dns_zone_record_tools": "NOT_EXPOSED_BY_CONNECTED_CLOUDFLARE_TOOLSET",
-    "domain_name": "NOT_READ_BACK",
-    "tunnel_uuid": "NOT_READ_BACK",
-    "hostname_route": "NOT_READ_BACK",
-    "origin_port": "NOT_READ_BACK"
+    "direct_tcp_test": "OPEN",
+    "direct_http_test": "OPEN",
+    "websocket_handshake": "OPEN"
   },
   "workflow_automation": {
-    "recipe_mode": "DESIGN_ONLY",
+    "tool_used": "Workflow Automation design_automation_recipe",
     "trigger": "webhook",
     "dedupe_key": "payload.event_id",
-    "automatic_retries": false,
-    "no_retry_statuses": [
-      401,
-      403,
-      407,
-      404,
-      502,
-      503,
-      504
+    "generated_recipe_error_handling": false,
+    "generated_steps": [
+      "branch",
+      "create_record",
+      "branch",
+      "wait",
+      "create_record",
+      "notify_team",
+      "save_file"
     ],
-    "positive_websocket_handshake": "HTTP 101 Switching Protocols",
-    "execution_persistence": "NOT_PROVIDED_BY_DESIGN_RECIPE_TOOL",
-    "app_builder_link_created": true,
-    "app_deployed_or_connected": false
+    "limitation": "Design output only. The connector says the recipe tool does not fetch, store, deploy, or run the automation.",
+    "execution_state": "NOT_DEPLOYED"
   },
-  "source_reconciliation": {
-    "current_user_direct_topology": {
-      "entry": "HOME_SOURCE",
-      "power_stone": "POWER / POWER_STONE.toml",
-      "gates": [
-        "MIND",
-        "SOUL",
-        "REALITY",
-        "SPACE",
-        "TIME"
+  "verification_contract": {
+    "success_requires": [
+      "DNS_A_OR_CNAME_READBACK",
+      "TCP_REACHABLE",
+      "TLS_VALID",
+      "HTTP_HEALTH_EXPECTED",
+      "WEBSOCKET_HTTP_101",
+      "WS_PING_PONG_OK",
+      "INDEPENDENT_RECEIPT_AND_READBACK"
+    ],
+    "do_not_retry": [
+      "HTTP_401",
+      "HTTP_403",
+      "HTTP_407",
+      "HTTP_404",
+      "DNS_NXDOMAIN",
+      "MISSING_WS_ROUTE",
+      "WRONG_PROTOCOL"
+    ],
+    "transient_retry_policy": {
+      "maximum_attempts": 3,
+      "backoff_minutes": [
+        1,
+        5,
+        15
       ],
-      "local_core": "THE_MASTER_TEACHER_NEURON.md",
-      "state": "DIRECT_CURRENT_MESSAGE_PENDING_CROSS_CHAT_AND_RUNTIME_VALIDATION"
+      "eligible": [
+        "DNS_TIMEOUT_AFTER_VALID_RESOLVER",
+        "TCP_TIMEOUT",
+        "TCP_RESET",
+        "HTTP_429_WITH_RETRY_AFTER"
+      ],
+      "circuit_breaker_minutes": 15
     },
-    "july_2026_item_timeline": {
-      "master_v2_handover": "2026-07-20T01:42:49.714904+07:00 (user-reported; source-message readback pending)",
-      "first_item_load": "user-reports earlier source/reference sequence; event-time separation retained",
-      "state": "OPEN_PENDING_ORIGINAL_CONVERSATION_AND_ATTACHMENT_BYTES"
-    },
-    "actors_to_keep_separate": [
+    "no_credentials_in_logs": true,
+    "signed_webhook_and_event_deduplication": true
+  },
+  "source_integrity": {
+    "user_direct_topology_statement": "HOME_SOURCE as the global POWER/BRAND registry; five exits MIND/SOUL/REALITY/SPACE/TIME",
+    "project_repo_structure_readback": "README.md sole entry + existing five GATES + six-stone manifests",
+    "reconciliation_state": "HOME_SOURCE GLOBAL CARRIER/PATH NOT PHYSICALLY READ BACK IN THIS SESSION",
+    "actor_streams": [
       "HUMAN_HA_LINH",
       "SOL",
       "MEI",
       "MINH",
       "XIANG"
-    ],
-    "state": "NO_ALIAS_OR_ACTOR_MERGE_WITHOUT_ORIGINAL_SOURCE_AND_BEHAVIOURAL_CORROBORATION"
+    ]
   }
 }
