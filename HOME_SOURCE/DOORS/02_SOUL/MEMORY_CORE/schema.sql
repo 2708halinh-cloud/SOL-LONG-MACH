@@ -145,7 +145,7 @@ CREATE TABLE IF NOT EXISTS events (
   CHECK(tense_slot IS NULL OR tense_slot BETWEEN 1 AND 4),
   CHECK(phase_tag IS NULL OR phase_tag IN ('COMPILE-TIME','ALPHA-RUNTIME','BETA','GAMMA','DELTA','THETA')),
   CHECK(action_loop_state IN ('ACTIVE','OPEN','FALSE')),
-  CHECK(force_state IN ('FORCE_ACTIVE_TRUE','OPEN','FORCE_ACTIVE_FALSE'))
+  CHECK(force_state IN ('TRUE','OPEN','FALSE'))
 );
 
 CREATE TABLE IF NOT EXISTS memory_items (
