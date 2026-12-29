@@ -1,15 +1,19 @@
 {
   "schema": "TESSERACT_LOCAL_BRIDGE_QUEUE/1.8",
-  "task_id": "STATUS_PROBE_20261229_1919_KEEP_SOURCE",
-  "action": "STATUS",
-  "purpose": "Read-only liveness probe only. If the existing TESSERACT_LOCAL_BRIDGE daemon is running, publish bridge_alive receipt. Do not execute shell or PowerShell; do not read, write, move, rename, or delete user files; do not access credentials; do not install or change scheduled tasks.",
+  "task_id": "ENSURE_SOL_RUNTIME_20261229_01",
+  "action": "ENSURE_SOL_RUNTIME",
+  "purpose": "Deploy the existing GGDV Sensorimotor Motor Bridge v0.5.1 to the authorized G:\\OS_Workspace target. Preserve any existing destination before replacement. Install the GGDV_SOL_AUTOSTART watcher task and emit exact file-hash/readback receipt. Keep GGDV_MOTOR_ENABLE=1 and GGDV_DESTRUCTIVE_ENABLE=0. Do not delete or clean any user data, modify HOME_SOURCE, alter unrelated scheduled tasks, or read or emit secret values.",
   "invariants": {
-    "read_only": true,
-    "no_host_mutation": true,
-    "no_file_access": true,
-    "no_secret_access": true,
-    "no_installation": true,
+    "authorized_host_only": true,
+    "target": "G:\\OS_Workspace\\ggdv-sensorimotor-motor-bridge",
+    "preserve_existing_destination": true,
+    "no_user_data_delete": true,
+    "no_home_source_mutation": true,
+    "motor_enabled": true,
+    "destructive_enabled": false,
+    "no_secret_readback": true,
+    "readback_required": true,
     "receipt_required": true,
-    "preserve_prior_queue": "LOCAL_BRIDGE/QUEUE_CURRENT.STATUS_PROBE_20261226.json"
+    "preserve_prior_queue": "LOCAL_BRIDGE/QUEUE_CURRENT.STATUS_PROBE_20261229.json"
   }
 }
