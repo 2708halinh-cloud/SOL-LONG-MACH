@@ -1,0 +1,55 @@
+{
+  "schema": "SOL_NETWORK_BINDING_WORKFLOW/2.0",
+  "status": "DESIGN_CANDIDATE_NOT_DEPLOYED",
+  "trigger": "webhook",
+  "event_key": "payload.event_id",
+  "actions": [
+    "create_record",
+    "branch",
+    "create_task",
+    "notify_team",
+    "save_file",
+    "request_approval"
+  ],
+  "automatic_retries": 0,
+  "manual_rearm_only": true,
+  "max_transient_probe_retries": 1,
+  "health_contract": {
+    "websocket_success": "HTTP 101 from exact endpoint/path",
+    "tcp_success": "TCP connect to intended origin",
+    "dns_success": "expected A/AAAA/CNAME readback",
+    "tls_success": "certificate hostname and chain verified",
+    "memory_success": "write event then read it back by ID with same hash and actor"
+  },
+  "classifications": {
+    "101": "healthy; save receipt; no restart",
+    "401": "stop; origin Bearer authentication boundary; no retry",
+    "403": "stop; permission/policy boundary; no retry",
+    "404": "stop; wrong hostname/path or missing route; no retry",
+    "407": "stop; proxy authentication boundary; no retry",
+    "502": "stop; inspect tunnel-to-origin reachability",
+    "503": "stop; inspect service readiness",
+    "504": "stop; inspect upstream timeout",
+    "NXDOMAIN": "stop; repair DNS mapping",
+    "ECONNREFUSED": "stop; inspect origin listener",
+    "NETWORK_TIMEOUT": "one delayed probe retry maximum, then incident task"
+  },
+  "invariants": [
+    "One event_id creates at most one workflow record.",
+    "Do not restart a tunnel with healthy connections.",
+    "No DNS, proxy, route, token or credential change without an approval receipt.",
+    "Never store secrets in webhook payloads or logs.",
+    "TCP or HTTP 200 alone never proves a WebSocket is healthy.",
+    "Every operation carries timestamp, actor/device, raw result, hash and readback reference.",
+    "WebSocket candidate is not considered live until deployment and an external authenticated 101/readback receipt exist."
+  ],
+  "workflow_service": "Workflow Automation design_automation_recipe returns a recipe; it does not deploy a webhook listener or connect Cloudflare/Hugging Face.",
+  "trust_state": "DESIGN_CANDIDATE_UNVERIFIED_UNTIL_LIVE_DEPLOYMENT_AND_READBACK",
+  "hosposik_websocket": {
+    "path": "/v1/memory/ws?agent=<agent>&after=<cursor>",
+    "authorization": "Bearer token in HTTP Authorization header",
+    "expected_status": 101,
+    "push_semantics": "replay events after cursor, then push events as memory rows are appended",
+    "source_state": "staged on audit branch; not deployed"
+  }
+}

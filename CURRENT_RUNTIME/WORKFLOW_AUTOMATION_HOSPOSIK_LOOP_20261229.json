@@ -1,0 +1,65 @@
+{
+  "schema": "WORKFLOW_AUTOMATION_DESIGN_CAPTURE/1.1",
+  "source_service": "Workflow Automation",
+  "availability": {
+    "map_workflow": "available",
+    "design_automation_recipe": "available",
+    "calculate_automation_roi": "available"
+  },
+  "workflow_map": {
+    "process": "HOSPOSIK connectivity repair loop",
+    "steps": [
+      "Probe proxy TCP",
+      "Probe proxy CONNECT",
+      "Resolve origin DNS",
+      "Probe origin TLS",
+      "Probe WSS handshake",
+      "Classify failing boundary",
+      "Append evidence receipt",
+      "Repeat OPEN gates"
+    ],
+    "minutes_per_run": 15,
+    "runs_per_month": 60,
+    "automatable_share_percent": 38,
+    "estimated_automatable_hours_per_month": 5.7,
+    "bottlenecks": [
+      "Identify the actual origin process",
+      "Verify authoritative DNS ownership",
+      "Read back the tunnel route"
+    ]
+  },
+  "plugin_design": {
+    "goal": "Probe HOSPOSIK network paths, classify failures, save evidence and retry unresolved gates.",
+    "trigger": "webhook",
+    "schedule": "every 15 minutes",
+    "actions": [
+      "create_task",
+      "branch",
+      "wait",
+      "create_record",
+      "branch",
+      "notify_team"
+    ],
+    "retry_policy": {
+      "max_retries": 3,
+      "backoff_minutes": [
+        1,
+        5,
+        15
+      ],
+      "never_retry_http_407": true
+    },
+    "duplicate_guard": "payload.event_id",
+    "privacy": [
+      "No proxy credentials, tokens or cookies in logs or browser code."
+    ]
+  },
+  "actual_executor": {
+    "type": "GitHub Actions",
+    "workflow": ".github/workflows/hosposik-agent-network.yml",
+    "schedule": "*/15 * * * *",
+    "behavior": "Repeat scheduled probes. OPEN does not stop the loop. Each scheduled run appends a probe JSON and SHA-256 receipt to CURRENT_RUNTIME/PROBES/ and PROBE_CHAIN.jsonl.",
+    "activation": "Schedule runs on repository default branch master after merge."
+  },
+  "plugin_limit": "Workflow Automation maps and designs the process; GitHub Actions is the recurring executor."
+}

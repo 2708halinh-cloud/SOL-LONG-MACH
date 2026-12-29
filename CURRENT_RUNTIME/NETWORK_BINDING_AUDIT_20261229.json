@@ -1,0 +1,258 @@
+{
+  "schema": "SOL_NETWORK_BINDING_AUDIT/1.0",
+  "observed_at": "2026-12-29",
+  "status": "PUBLIC_ORIGIN_DNS_UNBOUND; PROXY_CONNECT_502; SOURCE_PATCH_STAGED",
+  "endpoint": {
+    "host": "160.187.171.100",
+    "port": 29400,
+    "role": "PAC_CONFIGURED_HTTP_FORWARD_PROXY",
+    "not_verified_as": "HOSPOSIK_DEVICE_IP_OR_WEBSOCKET_ORIGIN"
+  },
+  "pac_source": {
+    "repository": "2708halinh-cloud/Api",
+    "path": "proxi",
+    "branch": "main",
+    "proxy_target": "PROXY 160.187.171.100:29400",
+    "rule": "FindProxyForURL returns this proxy for every URL",
+    "effect": "all destinations are routed through the same HTTP forward proxy"
+  },
+  "network_observation": {
+    "tcp": "TCP connection to 160.187.171.100:29400 succeeds from the GitHub-hosted runner; this is the PAC forward proxy.",
+    "proxy_connect": "Latest CONNECT request returned HTTP 502 Bad Gateway. An earlier run returned 407. Both are intermediary-proxy responses, not origin HTTP/WebSocket responses.",
+    "origin": "Hostname gambbrazil.gambbrazil.fun does not resolve to an origin address from the GitHub runner.",
+    "dns": "Cloudflare DNS-over-HTTPS returned NOERROR with no A, AAAA or CNAME answers; TXT remains public_endpoint=pending. The runtime resolver returned ENOTFOUND.",
+    "tls": "ENOTFOUND before a TLS handshake could begin.",
+    "websocket": "ENOTFOUND before the WebSocket upgrade request could reach an origin.",
+    "interpretation": "The forward proxy is reachable but cannot open a CONNECT path to an origin that currently has no published A/AAAA/CNAME answer. The HOSPOSIK origin has not been reached."
+  },
+  "huggingface": {
+    "repo": "2708h/assistant-interaction-loop-audit",
+    "sdk": "static",
+    "runtime": "RUNNING",
+    "app_url": "https://2708h-assistant-interaction-loop-audit.static.hf.space",
+    "updated": "2026-12-25",
+    "role": "static audit page; not the WebSocket backend"
+  },
+  "hosposik": {
+    "repo_path": "HOSPOSIK_AGENT_NETWORK",
+    "code_git_blob_sha": "2aff39ebce8ce5af5d816786187a42e20152cd5e",
+    "http": "127.0.0.1:8788",
+    "dns": "127.0.0.1:15353/udp",
+    "zone": "hosposik.test",
+    "database": "SQLite WAL/FULL",
+    "event_stream": "production Termux is documented as HTTP+SSE; audit-branch source adds authenticated WebSocket support and public-mode tests.",
+    "public_mode_requires": [
+      "HOSPOSIK_PUBLIC_MODE=true",
+      "HOSPOSIK_DATA_DIR",
+      "HOSPOSIK_TOKEN",
+      "reverse proxy"
+    ],
+    "public_route": "not configured in readback",
+    "websockets": {
+      "source_branch": "audit/provenance-and-network-20261229",
+      "server_path": "CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/COMPUTER_KHÍ💜BRAIN_OS_POWER/EARTH_PEOPLE_XƯƠNG🔵THỦY_SPACE/HOSPOSIK_AGENT_NETWORK/src/server.mjs",
+      "server_blob_sha": "a39c907009c69b4ffd20fe63f8f33405f2099c32",
+      "test_path": "CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/COMPUTER_KHÍ💜BRAIN_OS_POWER/EARTH_PEOPLE_XƯƠNG🔵THỦY_SPACE/HOSPOSIK_AGENT_NETWORK/test/public.mjs",
+      "test_blob_sha": "006dc24fc16f9587b817ca58d93a2093cf5ba5cc",
+      "endpoint_candidate": "/v1/memory/ws?agent=<agent>&after=<cursor>",
+      "auth": "Authorization: Bearer <HOSPOSIK_TOKEN>",
+      "expected_handshake": "HTTP 101 Switching Protocols",
+      "features": [
+        "read-only memory event stream",
+        "initial cursor replay",
+        "realtime event push",
+        "20-second ping",
+        "65-second heartbeat timeout",
+        "256 connection cap",
+        "1 MiB slow-consumer guard",
+        "readback test"
+      ],
+      "status": "SOURCE_PATCH_STAGED_ON_AUDIT_BRANCH_NOT_DEPLOYED",
+      "ci_branch_enabled": true,
+      "production_state": "existing Termux runtime remains HTTP+SSE until the new source is deployed"
+    },
+    "websocket_browser_ticket": {
+      "endpoint": "POST /v1/memory/ws-ticket",
+      "auth": "Bearer HOSPOSIK_TOKEN required",
+      "ticket_ttl_seconds": 30,
+      "ticket_single_use": true,
+      "ws_endpoint": "/v1/memory/ws?agent=<agent>&ticket=<ticket>",
+      "purpose": "native browser WebSocket cannot set Authorization headers",
+      "state": "SOURCE_PATCH_STAGED_CI_PENDING"
+    },
+    "render_rootdir": "Fixed stale path; render.yaml now points to the actual HOSPOSIK source directory.",
+    "endpoint_probe": {
+      "proxy": "160.187.171.100:29400",
+      "origin_hostname": "gambbrazil.gambbrazil.fun",
+      "schedule_minutes": 15,
+      "retry_policy": {
+        "max_retries": 3,
+        "backoff_seconds": [
+          1,
+          5,
+          15
+        ],
+        "never_retry_http_statuses": [
+          407,
+          502
+        ],
+        "retry_only_transient_network_errors": true
+      },
+      "checks": [
+        "proxy TCP",
+        "proxy CONNECT to origin",
+        "origin A/AAAA/CNAME/TXT DNS",
+        "direct origin TLS",
+        "unauthenticated WSS handshake"
+      ],
+      "credentials_sent": false,
+      "source": "GitHub-hosted runner; not device-local",
+      "previous_probe_artifact": {
+        "artifact_id": 18128047239,
+        "zip_sha256": "227d204430fcf207dcd0692aeb1c7bbf5bca1f966b565bdbd4468c3c29d4f4c0",
+        "probe_json_sha256": "a37c2f84cba59f1878c176362eca43662aa1a444ee68c3ff9e32bd0f4db8a49d",
+        "observed_status": 407,
+        "meaning": "earlier forward-proxy authentication-required response; origin was not verified"
+      },
+      "state": "PROBE_SOURCE_AND_FIRST_RECEIPT_STAGED; ORIGIN_DNS_OPEN0",
+      "latest_observed": {
+        "observed_at": "2026-12-29T08:49:04.581Z",
+        "run_id": 52484957118,
+        "artifact_id": 18129620930,
+        "artifact_url": "https://github.com/2708halinh-cloud/SOL-LONG-MACH/actions/runs/52484957118/artifacts/18129620930",
+        "artifact_zip_sha256": "b9c54019e3d54ccc64625b9f2015dbd820212b4f6f0eb33b2e2b8918dc275b51",
+        "probe_json_sha256": "0fbf4cac7088f116db940f0fbe3994cac0b20132f5792f7f0318dbe29182b5a1",
+        "observations": {
+          "proxy_tcp_connected": true,
+          "proxy_connect_status": 502,
+          "proxy_connect_response": "HTTP/1.0 502 Bad Gateway",
+          "proxy_authenticate_header": null,
+          "origin_dns_A_answers": 0,
+          "origin_dns_AAAA_answers": 0,
+          "origin_dns_CNAME_answers": 0,
+          "origin_dns_status": 0,
+          "origin_dns_TXT": [
+            "v=HOSPOSIK1; service=agent-dns-memory-router; scope=local; public_endpoint=pending",
+            "v=spf1 include:_spf.mail.hostinger.com ~all"
+          ],
+          "origin_tcp": "ENOTFOUND",
+          "origin_tls": "ENOTFOUND",
+          "unauthenticated_websocket": "ENOTFOUND"
+        },
+        "classification": "HOSPOSIK_PUBLIC_DNS_UNBOUND",
+        "evidence_scope": "GitHub-hosted runner only; no device-local network probe was available.",
+        "credentials_sent": false
+      },
+      "readback": {
+        "path": "CURRENT_RUNTIME/PROBES/HOSPOSIK_20261229T084904Z_52484957118.json",
+        "sha256": "0fbf4cac7088f116db940f0fbe3994cac0b20132f5792f7f0318dbe29182b5a1",
+        "github_blob_sha": "cbd6146b1326eee040dc2d9dabe5d8845d2a6168",
+        "byte_length": 2330,
+        "source_commit": "11cfece475ca085bcccfeb8f289f617083af7a27",
+        "chain_file": "CURRENT_RUNTIME/PROBE_CHAIN.jsonl",
+        "chain_readback_commit": "fe6b45ef53692b2d7b0c47799c9a598f5c0a220a",
+        "status": "MATCHED"
+      }
+    },
+    "cloudflare_connector": {
+      "resources": {
+        "workers": [
+          "datasable-04-training"
+        ],
+        "d1_databases": [
+          "open",
+          "dataset",
+          "os-workspace-audit-escrow",
+          "home-mei",
+          "workspace",
+          "halin2708h"
+        ],
+        "r2_buckets": [
+          "datasable-04-training",
+          "osworkspace",
+          "osworkspace-dataset"
+        ],
+        "kv_namespaces": [
+          "2708h/GGDV-Human",
+          "Orchestrator"
+        ]
+      },
+      "inspected_worker": {
+        "name": "datasable-04-training",
+        "purpose": "DATASABLE JSON API backed by D1",
+        "websocket_upgrade_handler": false,
+        "not_hosposik_origin": true
+      },
+      "dns_zone_mutation_available": false,
+      "tunnel_route_mutation_available": false,
+      "status": "READ_ONLY_RESOURCE_INVENTORY; NO_DNS_OR_TUNNEL_MUTATION"
+    },
+    "device_probe": {
+      "state": "NOT_RUN",
+      "reason": "Desktop Commander device Ten-May-Moi is online but its account reports 0% monthly remote calls remaining; primary account has no registered device."
+    },
+    "live_public_route": {
+      "A_record": "NO ANSWERS",
+      "AAAA_record": "NO ANSWERS",
+      "CNAME_record": "NO ANSWERS",
+      "TXT": "v=HOSPOSIK1; service=agent-dns-memory-router; scope=local; public_endpoint=pending",
+      "tls": "NOT_REACHED_ENOTFOUND",
+      "proxy_connect": "502 Bad Gateway",
+      "websocket": "NOT_REACHED_ENOTFOUND",
+      "tunnel": "not configured/read back",
+      "huggingface": "static audit Space only; not a WebSocket origin"
+    },
+    "production_state": "NOT_DEPLOYED_FROM_AUDIT_BRANCH; public origin and TLS route remain OPEN0",
+    "render_manifest": {
+      "path": "CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/COMPUTER_KHÍ💜BRAIN_OS_POWER/EARTH_PEOPLE_XƯƠNG🔵THỦY_SPACE/HOSPOSIK_AGENT_NETWORK/render.yaml",
+      "plan": "starter",
+      "region": "singapore",
+      "persistent_disk_gb": 1,
+      "disk_mount": "/var/data",
+      "public_mode": true,
+      "generated_token": true,
+      "deployment_state": "manifest read; live Render service/deployment not read back"
+    },
+    "huggingface": {
+      "account": "2708h",
+      "existing_space": "2708h/assistant-interaction-loop-audit",
+      "sdk": "static",
+      "runtime": "RUNNING",
+      "serves_hosposik_websocket": false,
+      "new_hosposik_space": "NOT_CREATED"
+    }
+  },
+  "domain": {
+    "hostname": "gambbrazil.gambbrazil.fun",
+    "authoritative_provider": "Hostinger (repository source declares this zone provider)",
+    "A_AAAA_CNAME": "NO ANSWERS",
+    "TXT": "public_endpoint=pending",
+    "tls": "NOT_CONFIGURED",
+    "cloudflare_zone_binding": "NOT_READ_BACK"
+  },
+  "cloudflare": {
+    "worker": "datasable-04-training",
+    "d1": "halin2708h",
+    "websocket_upgrade_handler": "not found in inspected worker code",
+    "dns_and_tunnel_tools": "not exposed in current connector toolset"
+  },
+  "diagnosis": [
+    "The PAC file directs every URL through 160.187.171.100:29400; this address is a forward proxy, not the verified HOSPOSIK origin or device IP.",
+    "The latest CONNECT probe returned 502 Bad Gateway. An earlier run returned 407. These indicate failure at the proxy boundary and do not prove an origin response.",
+    "Cloudflare DNS-over-HTTPS returned NOERROR with zero A, AAAA and CNAME answers for gambbrazil.gambbrazil.fun; the TXT discovery marker still says public_endpoint=pending.",
+    "Origin TCP, TLS and WebSocket checks stop at ENOTFOUND. No HTTP 101 handshake has occurred.",
+    "The inspected Hugging Face Space is SDK static and is not the HOSPOSIK WebSocket backend.",
+    "The inspected Cloudflare Worker is a D1-backed JSON API; the current Cloudflare connector exposes no DNS-zone or Tunnel route mutation operations.",
+    "The audit branch contains authenticated WebSocket source and tests; production Termux and a public origin have not been deployed/read back."
+  ],
+  "repair": [
+    "Publish an origin hostname only after the HOSPOSIK service is deployed and reachable on a verified private/local listener.",
+    "Keep 160.187.171.100:29400 classified as the forward proxy; do not set it as the Cloudflare Tunnel service origin.",
+    "Create the A/CNAME route at the actual authoritative DNS provider, or migrate the zone deliberately to Cloudflare while preserving mail and NS records.",
+    "Configure one Cloudflare Tunnel connector on the same device/network as the origin and publish the hostname to the private origin service.",
+    "Run authenticated WSS and event readback from an independent client; require HTTP 101 and a matching persisted event ID.",
+    "Do not retry deterministic 407/502 responses; repair the proxy route or origin DNS boundary first."
+  ],
+  "secret_policy": "No proxy credentials, API tokens, cookies, private keys, biometric data or legal identifiers stored.",
+  "trust_state": "OBSERVED_WITH_OPEN_EDGES"
+}

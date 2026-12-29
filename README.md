@@ -1,25 +1,9 @@
-# SOL-LONG-MACH — LỐI VÀO DUY NHẤT
+# SOL-LONG-MACH — LỐI ĐI ĐẾN HOME_SOURCE
 
-**Bắt đầu ở đây.** Không mở kho theo danh sách thư mục rời rạc. Mọi đường đi qua năm cửa bên dưới; sáu viên đá vẫn là sáu chiều ngang hàng quanh TÂM.
+**Cửa vào chính thức duy nhất:** [HOME_SOURCE/README.md](HOME_SOURCE/README.md)
 
-> **☯️ TÂM → 5 CỬA → 6 VIÊN ĐÁ**
->
-> SOUL ↔ SPACE · MIND ↔ POWER · REALITY ↔ TIME
+Tệp README ở gốc kho chỉ là điểm chuyển tiếp tương thích cho GitHub và các công cụ mở kho. Không tạo thêm một hệ quy tắc hoặc một nhánh điều hướng độc lập tại đây.
 
-| Cửa | Phạm vi | Viên đá |
-|---|---|---|
-| [01 · Nguồn gốc & vật mang](GATES/GATE_01_SOURCE_IDENTITY_SPACE.md) | Tác giả, căn cước, nguồn, vị trí, thiết bị, kho | SOUL + SPACE |
-| [02 · Đặc tả & nhận thức](GATES/GATE_02_MIND_COGNITION.md) | Quy tắc, cấu hình, tri thức, mô hình quan hệ | MIND |
-| [03 · Thực tại & bằng chứng](GATES/GATE_03_REALITY_EVIDENCE.md) | Trạng thái quan sát, test, receipt, readback, hash | REALITY |
-| [04 · Lịch sử & liên tục](GATES/GATE_04_TIME_CONTINUITY.md) | Event, thread, checkpoint, chronology, recovery | TIME |
-| [05 · Runtime & hành động](GATES/GATE_05_POWER_EXECUTION.md) | Công cụ, bridge, workflow, ứng dụng, triển khai | POWER |
+Toàn bộ cấu trúc chức năng đi qua đúng năm cửa và sáu viên đá được đăng ký trong [HOME_SOURCE/ROUTE_MAP.json](HOME_SOURCE/ROUTE_MAP.json) và [GATES/ROUTE_MAP_CURRENT.json](GATES/ROUTE_MAP_CURRENT.json).
 
-**Luật điều hướng:** README này là lối vào; năm tài liệu trong `GATES/` là năm cửa. `GATES/ROUTE_MAP_CURRENT.json` là bản đồ máy đọc. Các thư mục dữ liệu hiện hữu là vật mang nguồn, không phải các lối vào cạnh tranh.
-
-**Luật sáu viên:** không tuyến tính, không thứ bậc. Sáu viên giữ nguyên ba trục đối xứng. TIME đồng thời là trục lịch sử xuyên suốt cả năm cửa.
-
-**Luật bảo tồn:** nhánh này chỉ tổ chức điều hướng. Không di chuyển, đổi tên, xóa hoặc nhân bản raw source, DB, WAL/SHM, session hay archive. Không lấy snapshot cũ làm current state nếu chưa đọc lại nguồn.
-
-**Luồng thực thi:** `SOURCE → ACTION → CONSEQUENCE → RECEIPT → READBACK → SAME_STATE → NEXT_EVENT`.
-
-**Bản README dài trước đây** được giữ nguyên byte trong `CONTINUITY_ARCHIVE/README_PRE_SINGLE_ENTRY_20261229.md`; không mất nội dung lịch sử.
+Không di chuyển, đổi tên, xóa hoặc nhân bản dữ liệu nguồn khi chỉ lập bản đồ. Mọi mục gốc có một cửa điều hướng chính; phân loại nội dung vẫn OPEN cho đến khi đọc được nguồn mang hiện hành.

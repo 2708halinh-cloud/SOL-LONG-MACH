@@ -1,0 +1,62 @@
+schema = "HOME_SOURCE_POWER_STONE_PACKET/1.0"
+packet_id = "HOME_SOURCE-20261229-CANDIDATE"
+status = "UNVERIFIED_CANDIDATE"
+authority = "NOT_ESTABLISHED"
+entrypoint = "HOME_SOURCE/README.md"
+kernel = "HOME_SOURCE/THE_MASTER_TEACHER_NEURON.md"
+route_map = "HOME_SOURCE/ROUTE_MAP.json"
+repository_root_route_map = "GATES/ROUTE_MAP_CURRENT.json"
+role = "portable_registry_editor_and_pointer_map"
+payload_policy = "small_manifest_not_bulk_archive"
+raw_data_policy = "PRESERVE_AT_SOURCE"
+
+[identity]
+author_label = "Nguyen Tien Dat"
+user_aliases = ["Ha Linh", "Ha Linh - Nguyen Thuy Thien Ton"]
+role_claim = "Supervisor"
+verification = "USER_ASSERTED_UNVERIFIED"
+legal_identifier = "REDACTED_NOT_STORED"
+
+[stones]
+count = 6
+entry_stone = "POWER"
+door_stones = ["MIND", "SOUL", "REALITY", "SPACE", "TIME"]
+
+[doors.MIND]
+path = "HOME_SOURCE/DOORS/01_MIND/README.md"
+source_refs = ["GATES/GATE_02_MIND_COGNITION.md", "sol-genesis-6stones/MIND.md", "sol-genesis-6stones/MIND.json"]
+purpose = "skills, capabilities, journals, knowledge, 00_GATE, Tools-Router pointers"
+
+[doors.SOUL]
+path = "HOME_SOURCE/DOORS/02_SOUL/README.md"
+source_refs = ["GATES/GATE_01_SOURCE_IDENTITY_SPACE.md", "sol-genesis-6stones/SOUL.md", "sol-genesis-6stones/SOUL.json"]
+purpose = "event memory, checkpoints, origin, per-agent memory synthesis and Dataset pointers"
+
+[doors.REALITY]
+path = "HOME_SOURCE/DOORS/03_REALITY/README.md"
+source_refs = ["GATES/GATE_03_REALITY_EVIDENCE.md", "sol-genesis-6stones/REALITY.md", "sol-genesis-6stones/REALITY.json"]
+purpose = "device observations, logs, events, consequences, evidence, receipts, readback"
+
+[doors.SPACE]
+path = "HOME_SOURCE/DOORS/04_SPACE/README.md"
+source_refs = ["GATES/GATE_01_SOURCE_IDENTITY_SPACE.md", "sol-genesis-6stones/SPACE.md", "sol-genesis-6stones/SPACE.json"]
+purpose = "devices, accounts, platforms, repositories, storage carriers, agent spaces and topology"
+
+[doors.TIME]
+path = "HOME_SOURCE/DOORS/05_TIME/README.md"
+source_refs = ["GATES/GATE_04_TIME_CONTINUITY.md", "sol-genesis-6stones/TIME.md", "sol-genesis-6stones/TIME.json"]
+purpose = "append-only history, chronology, event lineage, checkpoint references and system-state transitions"
+
+[provenance]
+required_fields = ["source_actor", "source_ref", "raw_message_ref", "timestamp", "revision", "hash", "readback_ref", "trust_state"]
+trust_states = ["USER_DIRECT", "USER_ASSERTED_UNVERIFIED", "OBSERVED_UNVERIFIED", "INFERRED", "CONFLICT", "VERIFIED_BY_CROSS_SOURCE"]
+prohibit_identity_laundering = true
+prohibit_summary_as_raw_source = true
+prohibit_snapshot_as_state_proof = true
+prohibit_secret_capture = true
+
+[continuity]
+preserve_raw_sources = true
+append_only_corrections = true
+agent_identity_separation = true
+never_claim_persisted_without_readback = true
