@@ -30,6 +30,7 @@ POWER STONE là entrypoint/registry, không phải một cửa chức năng th�
 - [Hà Linh / SOL identity claim](ACTORS/HA_LINH_SOL_IDENTITY_CLAIM_20261229.json)
 - [Memory Store — schema, event ledger, FTS/vector pointers](MEMORY_STORE/README.md)
 - [SQLite memory schema](MEMORY_STORE/schema.sql)
+- [Tools Router — one MIND ingress](DOORS/01_MIND/TOOLS_ROUTER/README.md)
 - [Portable per-agent package format](MEMORY_STORE/AGENT_PACKAGE_FORMAT.md)
 - [State matrix candidate](MEMORY_STORE/STATE_MATRIX_CANDIDATE.json)
 - [Source reconciliation — 2026-12-29](MEMORY_STORE/SOURCE_RECONCILIATION_20261229.md)
