@@ -1,0 +1,83 @@
+{
+  "schema": "HOME_SOURCE_TOOLS_ROUTER_FAILOVER_MATRIX/1.0",
+  "status": "DESIGNED_FALLBACK_MAP_NOT_DEVICE_DEPLOYED",
+  "rule": "Fail over only to another authorized reader of the same source object/revision. Tool substitution is not allowed when identity, permissions, bytes or semantics differ.",
+  "routes": [
+    {
+      "route_id": "SOURCE-ARCHIVE-READ",
+      "primary": "Dropbox connector",
+      "secondary": "Files Library only if exact same source artifact/revision is surfaced",
+      "tertiary": "GitHub snapshot only for repository-origin files with matching commit/object hash",
+      "write_policy": "Read failover is not write failover. Never write back into a different store just because the primary reader is offline."
+    },
+    {
+      "route_id": "REPO-READ",
+      "primary": "GitHub repository fetch at pinned commit",
+      "secondary": "Backup archive copy with pinned commit SHA and matching file SHA",
+      "tertiary": "Local git checkout only after device-side readback",
+      "write_policy": "Create review branch/PR; do not silently move writes to archive or local mirror."
+    },
+    {
+      "route_id": "LOCAL-DEVICE-READ",
+      "primary": "Remote Desktop Commander authorized device link",
+      "secondary": "User-run read-only local inventory script with signed/dated JSON output",
+      "tertiary": "No equivalent remote control fallback currently available",
+      "status": "OPEN(0)_NO_LIVE_FALLBACK_CHANNEL",
+      "prohibition": "Dropbox, GitHub, Workflow Automation and Cloudflare storage connectors are not substitutes for live local shell/process control."
+    },
+    {
+      "route_id": "LOCAL-MODEL-SERVE",
+      "primary": "Local model router (only after process, port, model path and health readback)",
+      "secondary": "Alternate local model service only after model and request-contract compatibility check",
+      "tertiary": "Cloud model provider is a separate compute route and must not be represented as local failover",
+      "status": "OPEN(0)_NO_CURRENT_DEVICE_READBACK"
+    },
+    {
+      "route_id": "CLOUD-TUNNEL-AND-WS",
+      "primary": "No active route verified",
+      "secondary": "No configured fallback verified",
+      "status": "OPEN(0)",
+      "requirements": [
+        "DNS record readback",
+        "tunnel ID and healthy connector",
+        "origin service listener",
+        "TLS verification",
+        "HTTP upgrade response 101",
+        "client reconnection test"
+      ]
+    }
+  ],
+  "failure_semantics": [
+    {
+      "condition": "401/403/407",
+      "action": "Stop and resolve permission/auth; no blind retry."
+    },
+    {
+      "condition": "404/NXDOMAIN/wrong target",
+      "action": "Stop; verify exact source/route; no guessed alternate."
+    },
+    {
+      "condition": "429/quota",
+      "action": "Preserve state, use only an authorized independent reader if it accesses the same source; otherwise OPEN(0)."
+    },
+    {
+      "condition": "transient timeout/5xx",
+      "action": "Bounded retry with backoff, then circuit-break; don't loop forever."
+    },
+    {
+      "condition": "hash mismatch or changed revision",
+      "action": "Quarantine that derived copy and fetch the pinned source revision."
+    },
+    {
+      "condition": "WebSocket handshake not 101",
+      "action": "Classify protocol/origin failure; do not call the connection live."
+    }
+  ],
+  "current_runtime_observations": {
+    "remote_device": "ONLINE_AT_LAST_LIST_READBACK; REMOTE CALL QUOTA 0%",
+    "workflow_automation": "DESIGN_ONLY",
+    "cloudflare_dns_tunnel": "NOT_AVAILABLE_IN_CURRENT_CONNECTOR_SURFACE",
+    "hugging_face_ws_origin": "NOT_VERIFIED",
+    "local_ws_listener": "NOT_VERIFIED"
+  }
+}
