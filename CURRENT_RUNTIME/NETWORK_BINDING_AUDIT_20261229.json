@@ -1,0 +1,79 @@
+{
+  "schema": "SOL_NETWORK_BINDING_AUDIT/1.0",
+  "observed_at": "2026-12-29",
+  "status": "PARTIALLY_VERIFIED",
+  "endpoint": {
+    "host": "160.187.171.100",
+    "port": 29400,
+    "role": "PAC-configured HTTP forward proxy",
+    "not_verified_as": "Hugging Face WebSocket origin"
+  },
+  "pac_source": {
+    "repository": "2708halinh-cloud/Api",
+    "path": "proxi",
+    "branch": "main",
+    "git_blob_sha": "d4f02420d46b787716f7c323af1c31d87548d146",
+    "proxy_target": "PROXY 160.187.171.100:29400",
+    "effect": "all destinations use the same HTTP proxy"
+  },
+  "network_observation": {
+    "tcp": "TCP reachability reported in remote probe",
+    "http": "HTTP 407 Proxy Authentication Required through proxy",
+    "meaning": "407 is proxy authentication, not evidence of a Hugging Face origin error",
+    "websocket": "no saved HTTP 101 handshake receipt"
+  },
+  "huggingface": {
+    "repo": "2708h/assistant-interaction-loop-audit",
+    "sdk": "static",
+    "runtime": "RUNNING",
+    "app_url": "https://2708h-assistant-interaction-loop-audit.static.hf.space",
+    "updated": "2026-12-25",
+    "role": "static audit page; not the WebSocket backend"
+  },
+  "hosposik": {
+    "repo_path": "HOSPOSIK_AGENT_NETWORK",
+    "code_git_blob_sha": "2aff39ebce8ce5af5d816786187a42e20152cd5e",
+    "http": "127.0.0.1:8788",
+    "dns": "127.0.0.1:15353/udp",
+    "zone": "hosposik.test",
+    "database": "SQLite WAL/FULL",
+    "event_stream": "SSE, not WebSocket",
+    "public_mode_requires": [
+      "HOSPOSIK_PUBLIC_MODE=true",
+      "HOSPOSIK_DATA_DIR",
+      "HOSPOSIK_TOKEN",
+      "reverse proxy"
+    ],
+    "public_route": "not configured in readback"
+  },
+  "domain": {
+    "hostname": "gambbrazil.gambbrazil.fun",
+    "declared_provider": "Hostinger",
+    "existing_records": "TXT discovery records",
+    "A_AAAA": null,
+    "TLS": "NOT_CONFIGURED",
+    "public_agent_route": "NOT_CONFIGURED"
+  },
+  "cloudflare": {
+    "worker": "datasable-04-training",
+    "d1": "halin2708h",
+    "websocket_upgrade_handler": "not found in inspected worker code",
+    "dns_and_tunnel_tools": "not exposed in current connector toolset"
+  },
+  "diagnosis": [
+    "PAC sends every destination through one HTTP proxy; it returns 407 when proxy authentication is absent or rejected.",
+    "The inspected HF Space is static, not the WebSocket backend.",
+    "HOSPOSIK exposes local HTTP and SSE, not a WebSocket server; public route and TLS are absent from the inspected manifest.",
+    "The declared domain DNS provider is Hostinger; a Cloudflare Worker does not prove Cloudflare DNS ownership or hostname routing."
+  ],
+  "repair": [
+    "Authenticate to the intended forward proxy through its authorized secret store; never put credentials in PAC or GitHub.",
+    "Verify CONNECT to the exact wss:// endpoint and require HTTP 101.",
+    "Select a real WebSocket origin: deploy a dedicated HF/Docker backend or extend HOSPOSIK with WebSocket support.",
+    "Create one HTTPS hostname/tunnel to that origin, preserving Bearer auth and persistent storage.",
+    "Read back DNS, TLS, tunnel connectors, origin listener and client handshake separately.",
+    "Do not retry 401/403/404/407; repair the failing boundary."
+  ],
+  "secret_policy": "No credentials, tokens, cookies, keys, biometric data or government identifiers included.",
+  "trust_state": "OBSERVED_WITH_OPEN_EDGES"
+}

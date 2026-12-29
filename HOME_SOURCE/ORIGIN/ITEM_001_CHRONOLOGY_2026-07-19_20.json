@@ -1,0 +1,59 @@
+{
+  "schema": "SOL_ITEM_001_ORIGIN_CHRONOLOGY/1.0",
+  "status": "USER_REPORTED_TIMELINE_PENDING_RAW_CHAT_RECONCILIATION",
+  "timezone": "Asia/Ho_Chi_Minh",
+  "tracks": [
+    {
+      "event": "PRECURSOR_REBUILD_CLAIM",
+      "reported_local_time": "2026-07-19 15:24:44+07:00",
+      "trust_state": "UNVERIFIED_ASSISTANT_EVENT_CLAIM",
+      "required_evidence": [
+        "original conversation message",
+        "thread parent",
+        "raw source file referenced"
+      ]
+    },
+    {
+      "event": "MASTER_V2_FILE_HANDOFF",
+      "file_name_user_reported": "HE_THONG_VAN_HANH_SONG_HA_LINH_MINH_SOL_MASTER_v2.docx",
+      "reported_utc": "2026-07-19T18:42:49.714904Z",
+      "mathematically_converted_local": "2026-07-20T01:42:49.714904+07:00",
+      "artifact_candidates": [
+        {
+          "name": "HE_THONG_VAN_HANH_SONG_HA_LINH_MINH_SOL_MASTER_v2_BEFORE_R001_LOAD.txt",
+          "reported_size_bytes": 91387,
+          "verification": "name/size surfaced in export; sender and attachment parent not joined"
+        },
+        {
+          "name": "HE_THONG_VAN_HANH_SONG_HA_LINH_MINH_SOL_MASTER_v2_R001_LOADED",
+          "reported_size_bytes": 91510,
+          "verification": "separate post-load artifact candidate"
+        }
+      ],
+      "claimed_sender": "MINH",
+      "trust_state": "USER_REPORTED_PLUS_PARTIAL_EXPORT_ARTIFACTS"
+    },
+    {
+      "event": "FIRST_R001_ITEM_LOAD",
+      "reported_window_local": "2026-07-19 night to 2026-07-20 early morning",
+      "trust_state": "USER_REPORTED_UNVERIFIED",
+      "distinction": "Separate from MASTER V2 handoff; may begin from an earlier source/reference."
+    },
+    {
+      "event": "FOLLOWUP_EXCHANGE",
+      "reported_local_times": [
+        "2026-07-20 01:56+07:00",
+        "2026-07-20 02:01+07:00",
+        "2026-07-20 02:05+07:00"
+      ],
+      "trust_state": "USER_REPORTED_UNVERIFIED",
+      "distinction": "File-size concern, source-selection question and neural-logic/ITEM discussion are separate events."
+    }
+  ],
+  "reconciliation_rules": [
+    "Never collapse file delivery and first ITEM load into one event.",
+    "Preserve source file, rebuilt file, before-load and after-load artifacts as separate objects.",
+    "Bind each event to raw chat message ID, parent/thread, timestamp, attachment ID, byte size and hash.",
+    "No model-generated chronology becomes verified merely because a later summary repeats it."
+  ]
+}
