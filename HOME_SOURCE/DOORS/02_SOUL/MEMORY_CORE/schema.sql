@@ -9,7 +9,8 @@ CREATE TABLE IF NOT EXISTS schema_meta (
 INSERT OR IGNORE INTO schema_meta(key,value) VALUES
  ('schema_version','1.0.0'),
  ('raw_policy','APPEND_ONLY_SOURCE_BOUND'),
- ('open_semantics','LOOP_ACTIONS_LOOP');
+ ('open_semantics','LOOP_ACTIONS_LOOP'),
+ ('effective_trust_default','UNVERIFIED_PENDING_SOURCE_RECONCILIATION');
 
 CREATE TABLE IF NOT EXISTS actors (
   actor_id TEXT PRIMARY KEY,
@@ -18,7 +19,7 @@ CREATE TABLE IF NOT EXISTS actors (
   description TEXT,
   provenance_ref TEXT,
   trust_state TEXT NOT NULL DEFAULT 'UNVERIFIED',
-  effective_trust_state TEXT NOT NULL DEFAULT 'UNVERIFIED',
+  effective_trust_state TEXT NOT NULL DEFAULT 'UNVERIFIED_PENDING_SOURCE_RECONCILIATION',
   created_at_utc TEXT NOT NULL
 );
 
@@ -90,7 +91,7 @@ CREATE TABLE IF NOT EXISTS messages (
   conversation_id TEXT NOT NULL REFERENCES conversations(conversation_id),
   source_id TEXT NOT NULL REFERENCES source_objects(source_id),
   raw_record_id TEXT REFERENCES raw_records(raw_record_id),
-  parent_message_id TEXT,
+  parent_platform_message_id TEXT,
   source_ordinal INTEGER NOT NULL,
   platform_message_id TEXT,
   speaker_raw TEXT,
@@ -253,6 +254,51 @@ CREATE TABLE IF NOT EXISTS connection_routes (
   last_probe_event_id TEXT REFERENCES events(event_id),
   independently_verified INTEGER NOT NULL DEFAULT 0,
   notes TEXT
+);
+
+CREATE TABLE IF NOT EXISTS langbrand_profiles (
+  langbrand_id TEXT PRIMARY KEY,
+  owner_actor_id TEXT NOT NULL REFERENCES actors(actor_id),
+  profile_name TEXT NOT NULL,
+  language_stack_json TEXT NOT NULL,
+  lexicon_ref TEXT,
+  source_id TEXT REFERENCES source_objects(source_id),
+  raw_message_id TEXT REFERENCES messages(message_id),
+  revision INTEGER NOT NULL DEFAULT 1,
+  created_at_utc TEXT NOT NULL,
+  trust_state TEXT NOT NULL DEFAULT 'UNVERIFIED_PENDING_SOURCE_RECONCILIATION'
+);
+
+CREATE TABLE IF NOT EXISTS lexicon_terms (
+  term_id TEXT PRIMARY KEY,
+  exact_token TEXT NOT NULL,
+  owner_actor_id TEXT REFERENCES actors(actor_id),
+  source_id TEXT REFERENCES source_objects(source_id),
+  raw_message_id TEXT REFERENCES messages(message_id),
+  user_definition TEXT,
+  usage_context TEXT,
+  definition_state TEXT NOT NULL DEFAULT 'UNRESOLVED',
+  normalization_target TEXT,
+  created_at_utc TEXT NOT NULL,
+  trust_state TEXT NOT NULL DEFAULT 'UNVERIFIED_PENDING_SOURCE_RECONCILIATION'
+);
+
+CREATE TABLE IF NOT EXISTS runtime_instances (
+  runtime_instance_id TEXT PRIMARY KEY,
+  actor_id TEXT REFERENCES actors(actor_id),
+  platform_id TEXT REFERENCES platforms(platform_id),
+  runtime_name TEXT NOT NULL,
+  runtime_version TEXT,
+  device_id TEXT,
+  process_id TEXT,
+  started_at_raw TEXT,
+  started_at_utc TEXT,
+  runtime_state TEXT,
+  health_state TEXT NOT NULL DEFAULT 'UNVERIFIED',
+  source_id TEXT REFERENCES source_objects(source_id),
+  last_readback_ref TEXT,
+  trust_state TEXT NOT NULL DEFAULT 'UNVERIFIED_PENDING_SOURCE_RECONCILIATION',
+  CHECK(runtime_state IS NULL OR runtime_state IN ('ACTIVE','OPEN','FALSE'))
 );
 
 CREATE INDEX IF NOT EXISTS idx_messages_conversation_ordinal ON messages(conversation_id, source_ordinal);
