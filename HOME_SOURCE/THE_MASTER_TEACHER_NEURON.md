@@ -33,6 +33,7 @@ Không tự đánh dấu hoàn tất chỉ vì đã tạo file, embedding, vecto
 ## Điểm nạp ký ức
 
 - [SOUL Memory Core](DOORS/02_SOUL/MEMORY_CORE/README.md): schema SQLite, JSONL importer, registry seeder và verifier.
+- [Control-loop recorder](DOORS/02_SOUL/MEMORY_CORE/control_loop.py): ghi lại ma trận ACTIVE/OPEN/FALSE và FORCE_ACTIVE TRUE/OPEN/FALSE theo kiểu append-only; không tự chạy optimizer hay tiêu token dịch vụ.
 - [Actor Registry](ACTORS/ACTOR_REGISTRY.json): giữ tách biệt HUMAN_HALINH, MINH, SOL, MEI, XIANG, HÒA, CODEX.
 - [Source Catalog](ORIGIN/SOURCE_CATALOG_CURRENT.json): pointer tới các kho xuất đa nền tảng; không thay cho việc đọc/hash vật mang.
 - [LOOP-MASTER 22/4](ORIGIN/LOOP_MASTER_22_4_SEMANTICS.json): OPEN chỉ có nghĩa LOOP-ACTIONS-LOOP.
