@@ -1,0 +1,182 @@
+from __future__ import annotations
+
+import hashlib
+import json
+import sqlite3
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+CORE = ROOT / "HOME_SOURCE" / "DOORS" / "02_SOUL" / "MEMORY_CORE"
+INGEST = CORE / "ingest.py"
+SEED = CORE / "seed_registry.py"
+VERIFY = CORE / "verify.py"
+SCHEMA = CORE / "schema.sql"
+ACTORS = ROOT / "HOME_SOURCE" / "ACTORS" / "ACTOR_REGISTRY.json"
+PLATFORMS = ROOT / "HOME_SOURCE" / "DOORS" / "04_SPACE" / "PLATFORM_REGISTRY.json"
+
+
+def run(*args: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        [sys.executable, *args],
+        cwd=ROOT,
+        check=False,
+        text=True,
+        capture_output=True,
+        encoding="utf-8",
+    )
+
+
+class MemoryCoreTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.temp = tempfile.TemporaryDirectory(prefix="sol-memory-core-")
+        self.base = Path(self.temp.name)
+        self.db = self.base / "memory.sqlite"
+        self.source = self.base / "source.jsonl"
+        row = {
+            "conversation_id": "fixture-conversation-001",
+            "title": "Minimal importer fixture",
+            "mapping": {
+                "fixture-message-001": {
+                    "parent": None,
+                    "message": {
+                        "id": "fixture-message-001",
+                        "author": {"role": "user", "name": "user"},
+                        "create_time": 1784486250.0,
+                        "content": {
+                            "content_type": "text",
+                            "parts": ["Exact fixture text; do not normalize away."],
+                        },
+                    },
+                }
+            },
+        }
+        self.raw_line = json.dumps(row, ensure_ascii=False, separators=(",", ":"))
+        self.source.write_text(self.raw_line + "\n", encoding="utf-8")
+
+        initialized = run(str(INGEST), "init", "--db", str(self.db), "--schema", str(SCHEMA))
+        self.assertEqual(initialized.returncode, 0, initialized.stderr or initialized.stdout)
+
+    def tearDown(self) -> None:
+        self.temp.cleanup()
+
+    def connect(self) -> sqlite3.Connection:
+        conn = sqlite3.connect(self.db)
+        conn.execute("PRAGMA foreign_keys=ON")
+        return conn
+
+    def test_schema_and_open_semantics_are_explicit(self) -> None:
+        with self.connect() as conn:
+            version = conn.execute(
+                "SELECT value FROM schema_meta WHERE key='schema_version'"
+            ).fetchone()
+            open_semantics = conn.execute(
+                "SELECT value FROM schema_meta WHERE key='open_semantics'"
+            ).fetchone()
+            trust_default = conn.execute(
+                "SELECT value FROM schema_meta WHERE key='effective_trust_default'"
+            ).fetchone()
+            self.assertEqual(version[0], "1.0.0")
+            self.assertEqual(open_semantics[0], "LOOP_ACTIONS_LOOP")
+            self.assertEqual(trust_default[0], "UNVERIFIED_PENDING_SOURCE_RECONCILIATION")
+
+    def test_registry_seeding_keeps_actor_and_provider_separate(self) -> None:
+        seeded = run(
+            str(SEED), "--db", str(self.db),
+            "--actors", str(ACTORS),
+            "--platforms", str(PLATFORMS),
+        )
+        self.assertEqual(seeded.returncode, 0, seeded.stderr or seeded.stdout)
+        result = json.loads(seeded.stdout)
+        self.assertEqual(result["aliases_auto_merged"], 0)
+        with self.connect() as conn:
+            actors = {r[0] for r in conn.execute("SELECT actor_id FROM actors")}
+            platforms = {r[0] for r in conn.execute("SELECT platform_id FROM platforms")}
+            self.assertIn("HUMAN_HALINH", actors)
+            self.assertIn("MINH", actors)
+            self.assertIn("SOL", actors)
+            self.assertIn("MEI", actors)
+            self.assertIn("XIANG", actors)
+            self.assertIn("DEEPSEEK", platforms)
+            self.assertNotIn("DEEPSEEK", actors)
+
+    def test_import_hashes_source_and_preserves_unknown_speaker(self) -> None:
+        imported = run(
+            str(INGEST), "ingest-jsonl",
+            "--db", str(self.db),
+            "--file", str(self.source),
+            "--platform", "OPENAI_CHATGPT",
+            "--source-ref", "fixture://conversation-001",
+        )
+        self.assertEqual(imported.returncode, 0, imported.stderr or imported.stdout)
+        result = json.loads(imported.stdout)
+        expected_hash = hashlib.sha256(self.source.read_bytes()).hexdigest()
+        self.assertEqual(result["sha256"], expected_hash)
+        self.assertEqual(result["jsonl_records"], 1)
+        self.assertEqual(result["message_nodes"], 1)
+
+        with self.connect() as conn:
+            source = conn.execute(
+                "SELECT sha256, byte_size, import_status FROM source_objects"
+            ).fetchone()
+            raw = conn.execute(
+                "SELECT raw_payload, raw_payload_sha256 FROM raw_records"
+            ).fetchone()
+            message = conn.execute(
+                "SELECT raw_text, actor_id, parent_platform_message_id FROM messages"
+            ).fetchone()
+            self.assertEqual(source[0], expected_hash)
+            self.assertEqual(source[1], len(self.source.read_bytes()))
+            self.assertEqual(source[2], "INGESTED")
+            self.assertEqual(raw[0], self.raw_line)
+            self.assertEqual(raw[1], hashlib.sha256(self.raw_line.encode("utf-8")).hexdigest())
+            self.assertEqual(message[0], "Exact fixture text; do not normalize away.")
+            self.assertEqual(
+                message[1],
+                "UNRESOLVED::OPENAI_CHATGPT::user::user",
+            )
+            self.assertIsNone(message[2])
+
+    def test_raw_and_derived_memory_records_are_append_only(self) -> None:
+        imported = run(
+            str(INGEST), "ingest-jsonl",
+            "--db", str(self.db),
+            "--file", str(self.source),
+            "--platform", "OPENAI_CHATGPT",
+            "--source-ref", "fixture://append-only",
+        )
+        self.assertEqual(imported.returncode, 0, imported.stderr or imported.stdout)
+        with self.connect() as conn:
+            for statement in (
+                "UPDATE raw_records SET raw_payload='changed'",
+                "DELETE FROM raw_records",
+                "UPDATE messages SET raw_text='changed'",
+                "DELETE FROM messages",
+            ):
+                with self.assertRaises(sqlite3.IntegrityError):
+                    conn.execute(statement)
+                conn.rollback()
+
+    def test_verifier_reads_back_database_and_source(self) -> None:
+        imported = run(
+            str(INGEST), "ingest-jsonl",
+            "--db", str(self.db),
+            "--file", str(self.source),
+            "--platform", "OPENAI_CHATGPT",
+            "--source-ref", "fixture://verify",
+        )
+        self.assertEqual(imported.returncode, 0, imported.stderr or imported.stdout)
+        verified = run(str(VERIFY), "--db", str(self.db), "--source", str(self.source))
+        self.assertEqual(verified.returncode, 0, verified.stderr or verified.stdout)
+        result = json.loads(verified.stdout)
+        self.assertEqual(result["database_integrity"], "TRUE")
+        self.assertEqual(result["foreign_key_violations"], 0)
+        self.assertEqual(result["source_readbacks"][0]["status"], "READBACK_VERIFIED_FOR_THIS_FILE")
+        self.assertEqual(result["full_corpus_completeness"], "NOT_ASSERTED")
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
