@@ -42,6 +42,23 @@ def open_db(path: Path) -> sqlite3.Connection:
 def initialize(db_path: Path, schema_path: Path) -> None:
     if not schema_path.is_file():
         raise FileNotFoundError(f"Schema not found: {schema_path}")
+    if db_path.is_file() and db_path.stat().st_size > 0:
+        probe = sqlite3.connect(db_path)
+        try:
+            has_meta = probe.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='schema_meta'"
+            ).fetchone()
+            if has_meta:
+                row = probe.execute(
+                    "SELECT value FROM schema_meta WHERE key='schema_version'"
+                ).fetchone()
+                if row and row[0] != "1.1.0":
+                    raise RuntimeError(
+                        f"SCHEMA_VERSION_MISMATCH: found {row[0]}, expected 1.1.0. "
+                        "Keep the older database unchanged; create a new database path and re-ingest verified raw sources."
+                    )
+        finally:
+            probe.close()
     conn = open_db(db_path)
     try:
         conn.executescript(schema_path.read_text(encoding="utf-8"))
