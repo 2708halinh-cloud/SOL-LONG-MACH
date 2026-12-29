@@ -1,7 +1,7 @@
 # TOOLS_ROOT_CONTRACT.md — Logical Tool Drive / SOL LONG MẠCH
 
 **Contract status:** CANONICAL_MAPPING_SPEC_CREATED; Library and WSL2 mount/readback remain OPEN.  
-**Repository:** `2708halinh-cloud/SOL-LONG-MACH@main`  
+**Repository:** `2708halinh-cloud/SOL-LONG-MACH@master`  
 **Observed repository tree:** `012acfeb5824d826c5ac7ed4ca75a68229ee30ee`  
 **Canonical repository root:** `CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/OS_WORK/tools/`
 
@@ -171,3 +171,18 @@ The local TESSERACT 6D architecture source defines six equal faces around `☯�
 - Resource guard: the last read-only disk probe observed `C:\\` at 94.39% used (26.61 GiB free) and `G:\\` at 80.36% used (43.13 GiB free). Avoid nonessential writes/temp files on C:; no cleanup or deletion was performed.
 
 **Acceptance remains OPEN** until the Library, GitHub, and local/WSL carriers resolve to the same registry revision and source fingerprints, and the exact plugin/MCP/browser/skill routes are independently read back.
+
+## 9. Default-branch reconciliation — 2026-12-29
+
+A current GitHub repository metadata readback identifies `master` as the repository default branch. The earlier `@main` label above was a stale branch pointer; it is corrected here to `@master`. The recorded tree SHA and all 2026-11-08 device/Library observations remain historical evidence from their original dates and are not silently refreshed by this pointer correction.
+
+The current HOME_SOURCE MIND route is:
+`HOME_SOURCE/DOORS/01_MIND/TOOLS_ROUTER/README.md`
+→ this contract and `Chuỗi công cụ/_Sổ_đăng_ký/TOOLS_ROUTER_CURRENT.json`
+→ `Chuỗi công cụ/_Plugins/Power_Router_V2`
+→ currently callable, authorized provider
+→ action receipt
+→ exact-target readback
+→ `_Plugins`.
+
+No binaries, browser profiles, hooks, worktrees, local model weights, provider sessions or credentials are moved by a registry pointer. Each local component requires device inventory and an exact source/target/dependency readback before any uninstall or relocation.

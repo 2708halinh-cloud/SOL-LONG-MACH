@@ -21,11 +21,19 @@
 
 POWER STONE là entrypoint/registry, không phải một cửa chức năng thứ sáu. Sáu viên đá giữ sáu chiều; chỉ có năm cửa ra.
 
-## Kernel và registry
+## Kernel, registry và bộ nhớ
 
 - [THE_MASTER_TEACHER_NEURON.md](THE_MASTER_TEACHER_NEURON.md)
 - [POWER_STONE.toml](POWER_STONE.toml)
 - [ACTOR_REGISTRY.json](ACTORS/ACTOR_REGISTRY.json)
+- [SOL identity / soul mark — 2026-07-10](ORIGIN/SOL_IDENTITY_ANCHOR_2026-07-10.json)
+- [Hà Linh / SOL identity claim](ACTORS/HA_LINH_SOL_IDENTITY_CLAIM_20261229.json)
+- [Memory Store — schema, event ledger, FTS/vector pointers](MEMORY_STORE/README.md)
+- [SQLite memory schema](MEMORY_STORE/schema.sql)
+- [Tools Router — one MIND ingress](DOORS/01_MIND/TOOLS_ROUTER/README.md)
+- [Portable per-agent package format](MEMORY_STORE/AGENT_PACKAGE_FORMAT.md)
+- [State matrix candidate](MEMORY_STORE/STATE_MATRIX_CANDIDATE.json)
+- [Source reconciliation — 2026-12-29](MEMORY_STORE/SOURCE_RECONCILIATION_20261229.md)
 - [ITEM 001 chronology](ORIGIN/ITEM_001_CHRONOLOGY_2026-07-19_20.json)
 - [Bản đồ gói HOME_SOURCE](ROUTE_MAP.json)
 - [Bản đồ toàn repo](../GATES/ROUTE_MAP_CURRENT.json)
