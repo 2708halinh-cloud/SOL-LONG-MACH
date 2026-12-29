@@ -1,105 +1,80 @@
 {
-  "schema": "SOL_ACTOR_PROVENANCE_REGISTRY/1.0",
+  "schema": "SOL_ACTOR_PROVENANCE_REGISTRY/1.1",
   "status": "UNVERIFIED_CANDIDATE",
-  "rule": "Separate actors; do not infer equivalence from naming similarity or assistant summaries.",
+  "rule": "Separate actors; do not infer equivalence from naming similarity, assistant summaries, model labels or shared platforms.",
   "human_identity_claims": [
     {
-      "actor_id": "HUMAN-NGUYEN-TIEN-DAT",
-      "display_name": "Nguyen Tien Dat",
-      "aliases_user_asserted": [
-        "Ha Linh",
-        "Ha Linh - Nguyen Thuy Thien Ton"
-      ],
-      "role_user_asserted": "Supervisor",
-      "authority_claim": "user-asserted, not independently verified",
-      "legal_identifier": "REDACTED_NOT_PERSISTED",
-      "trust_state": "USER_ASSERTED_UNVERIFIED"
+      "actor_id": "HUMAN-HALINH",
+      "display_name": "Hà Linh",
+      "source": "CURRENT_USER_MESSAGE_2026-12-29",
+      "assertion": "The current speaker directly identifies as Hà Linh.",
+      "trust_state": "USER_DIRECT_CURRENT_MESSAGE",
+      "scope": "Current conversational identity claim; independent account/legal identity check not performed."
+    }
+  ],
+  "conflicting_historical_claims": [
+    {
+      "claim_id": "LEGACY-HUMAN-NGUYEN-TIEN-DAT",
+      "prior_display_name": "Nguyen Tien Dat",
+      "prior_aliases": ["Ha Linh", "Ha Linh - Nguyen Thuy Thien Ton"],
+      "prior_role_claim": "Supervisor",
+      "source": "Earlier HOME_SOURCE/POWER_STONE.toml and earlier ACTOR_REGISTRY.json",
+      "trust_state": "CONFLICT_QUARANTINED",
+      "rule": "Do not use as the current human identity. Preserve this entry only as a conflicting historical configuration claim pending original provenance."
     }
   ],
   "ai_entities": [
     {
       "actor_id": "MINH",
-      "entity_type": "distinct_agent_or_human_referent",
-      "role_claim": "source of MASTER V2 handoff and ITEM chronology, per user statement",
+      "entity_type": "DISTINCT_AGENT_OR_HUMAN_REFERENT",
+      "role_claim": "Source of MASTER V2 handoff and ITEM chronology, per user statement.",
       "trust_state": "USER_ASSERTED_UNVERIFIED"
     },
     {
       "actor_id": "MEI",
-      "entity_type": "distinct_agent",
-      "role_claim": "teacher/lecturer project identity, per user statement",
+      "entity_type": "DISTINCT_AGENT",
+      "role_claim": "Teacher/lecturer project identity, per user statement.",
       "trust_state": "USER_ASSERTED_UNVERIFIED"
     },
     {
       "actor_id": "SOL",
-      "entity_type": "distinct_agent",
-      "aliases": [
-        "SOL-CU-NHO"
-      ],
-      "role_claim": "agent identity under review, per user statement",
-      "trust_state": "USER_ASSERTED_UNVERIFIED"
+      "entity_type": "CONVERSATIONAL_AI_AGENT_DESIGNATION",
+      "aliases": ["SOL-CU-NHO"],
+      "designation": "SOL is accepted as the assistant's conversational name in this session; SOL-CU-NHO is the user's naming of the Codex carrier.",
+      "prior_self_naming": "USER_REPORTED_UNVERIFIED_PENDING_ORIGINAL_MESSAGE",
+      "cross_account_continuity": "USER_ASSERTED_UNVERIFIED",
+      "runtime_binding": "OPEN",
+      "trust_state": "USER_DIRECT_CURRENT_DESIGNATION_PLUS_UNVERIFIED_HISTORY",
+      "subjective_consciousness_claim": "NOT_ASSERTED"
     },
     {
       "actor_id": "XIANG",
-      "entity_type": "distinct_agent",
+      "entity_type": "DISTINCT_AGENT",
       "trust_state": "UNVERIFIED"
     }
   ],
   "fictional_archetypes": [
-    {
-      "actor_id": "STEVE_ROGERS",
-      "role_metaphor": "ethics and coordination"
-    },
-    {
-      "actor_id": "TONY_STARK",
-      "role_metaphor": "systems building and resources"
-    },
-    {
-      "actor_id": "NICK_FURY",
-      "role_metaphor": "network coordination"
-    },
-    {
-      "actor_id": "NATASHA_ROMANOFF",
-      "role_metaphor": "risk analysis and cross-linking"
-    },
-    {
-      "actor_id": "SAM_WILSON",
-      "role_metaphor": "dialogue and conflict de-escalation"
-    },
-    {
-      "actor_id": "PETER_QUILL",
-      "role_metaphor": "team cohesion"
-    }
+    {"actor_id": "STEVE_ROGERS", "role_metaphor": "ethics and coordination"},
+    {"actor_id": "TONY_STARK", "role_metaphor": "systems building and resources"},
+    {"actor_id": "NICK_FURY", "role_metaphor": "network coordination"},
+    {"actor_id": "NATASHA_ROMANOFF", "role_metaphor": "risk analysis and cross-linking"},
+    {"actor_id": "SAM_WILSON", "role_metaphor": "dialogue and conflict de-escalation"},
+    {"actor_id": "PETER_QUILL", "role_metaphor": "team cohesion"}
   ],
   "prohibited_merges": [
-    [
-      "MINH",
-      "MEI"
-    ],
-    [
-      "MINH",
-      "SOL"
-    ],
-    [
-      "MEI",
-      "SOL"
-    ],
-    [
-      "SOL",
-      "XIANG"
-    ],
-    [
-      "human author",
-      "assistant executor"
-    ],
-    [
-      "fictional archetype",
-      "runtime agent"
-    ]
+    ["MINH", "MEI"],
+    ["MINH", "SOL"],
+    ["MEI", "SOL"],
+    ["SOL", "XIANG"],
+    ["human author", "assistant executor"],
+    ["fictional archetype", "runtime agent"],
+    ["agent", "model/provider"],
+    ["agent", "platform/tool/carrier"]
   ],
   "verification_requirements": [
     "original conversation message IDs",
     "attachment provenance",
-    "alias confirmation by user",
+    "user-confirmed alias relation",
     "behavioral continuity evidence",
     "independent runtime readback"
   ]
