@@ -90,7 +90,28 @@
       ],
       "credentials_sent": false,
       "source": "GitHub-hosted runner, not the user device",
-      "state": "SOURCE_STAGED_CI_PENDING"
+      "state": "SOURCE_STAGED_CI_PENDING",
+      "last_observed": {
+        "observed_at": "2026-12-29T08:33:04.254Z",
+        "artifact_id": 18128047239,
+        "artifact_url": "https://github.com/2708halinh-cloud/SOL-LONG-MACH/actions/runs/52482507068/artifacts/18128047239",
+        "artifact_zip_sha256": "227d204430fcf207dcd0692aeb1c7bbf5bca1f966b565bdbd4468c3c29d4f4c0",
+        "probe_json_sha256": "a37c2f84cba59f1878c176362eca43662aa1a444ee68c3ff9e32bd0f4db8a49d",
+        "observations": {
+          "tcp_socket_connected": true,
+          "websocket_unauthenticated_http_status": 407,
+          "proxy_header": "Proxy-Authenticate: Basic realm=\"proxy\"",
+          "http_fetch": "TypeError from hosted runner network path",
+          "dns_A_answers": 0,
+          "dns_CNAME_answers": 0,
+          "dns_TXT": [
+            "v=spf1 include:_spf.mail.hostinger.com ~all",
+            "v=HOSPOSIK; service=agent-dns-memory-router; scope=local; public_endpoint=pending"
+          ]
+        },
+        "classification": "INTERMEDIARY_PROXY_AUTH_REQUIRED; ORIGIN_NOT_VERIFIED",
+        "evidence_scope": "GitHub-hosted runner vantage point only; not a device-local measurement and not proof of the origin service's own response."
+      }
     },
     "cloudflare_connector": {
       "inventory": {
@@ -118,7 +139,14 @@
       "dns_and_tunnel_operations_available": false,
       "status": "ACCOUNT_RESOURCE_INVENTORY_READ; NO_DNS_OR_TUNNEL_MUTATION"
     },
-    "device_probe": "NOT_RUN: Desktop Commander remote execution quota exhausted for this month; do not retry through that connector."
+    "device_probe": "NOT_RUN: Desktop Commander remote execution quota exhausted for this month. A 407 was observed from the GitHub-hosted runner path, so do not equate its TCP socket connection with end-to-end access to the target origin.",
+    "live_public_route": {
+      "A_record": "no answer observed",
+      "CNAME_record": "no answer observed",
+      "TXT": "Hostinger SPF plus HOSPOSIK discovery marker; marker says public_endpoint=pending",
+      "tunnel": "not configured/read back through available Cloudflare connector",
+      "huggingface": "2708h Space inventory contains only the static assistant-interaction-loop-audit Space; it is not the HOSPOSIK WebSocket process"
+    }
   },
   "domain": {
     "hostname": "gambbrazil.gambbrazil.fun",

@@ -18,7 +18,7 @@ async function httpProbe(path){
   const response=await fetch('http://'+target.host+':'+target.port+path,{signal:AbortSignal.timeout(timeoutMs),redirect:'manual'});
   const body=(await response.text()).slice(0,500);
   return {status:response.status,content_type:response.headers.get('content-type'),body_preview:body};
- }catch(e){return {error:e.cause?.code||e.name||String(e)};}
+ }catch(e){return {error:e.name||'Error',message:e.message||String(e),cause_code:e.cause?.code||null,cause_message:e.cause?.message||null};}
 }
 async function websocketProbe(){
  return await new Promise(resolve=>{
@@ -69,8 +69,10 @@ const result={
  cloudflare_doh:dns
 };
 if(result.websocket_no_credentials.status===101)result.classification='SECURITY_FAIL_UNAUTHENTICATED_WEBSOCKET';
-else if(result.tcp.reachable&&result.websocket_no_credentials.status===401)result.classification='TCP_REACHABLE_WEBSOCKET_AUTH_GUARD_PRESENT';
-else if(result.tcp.reachable)result.classification='TCP_REACHABLE_SERVICE_ROUTE_STILL_UNRESOLVED';
+else if(result.websocket_no_credentials.status===407)result.classification='INTERMEDIARY_PROXY_AUTH_REQUIRED; ORIGIN_NOT_VERIFIED';
+else if(result.websocket_no_credentials.status===401)result.classification='HTTP_ENDPOINT_REACHED; WEBSOCKET_BEARER_AUTH_GUARD_PRESENT';
+else if(result.websocket_no_credentials.status===404)result.classification='HTTP_ENDPOINT_REACHED; WEBSOCKET_PATH_NOT_FOUND';
+else if(result.tcp.reachable)result.classification='TCP_SOCKET_ESTABLISHED; APPLICATION_ENDPOINT_NOT_VERIFIED';
 else result.classification='OPEN0_UNREACHABLE_FROM_GITHUB_RUNNER';
 console.log(JSON.stringify(result,null,2));
 if(result.websocket_no_credentials.status===101)process.exitCode=1;
