@@ -1,0 +1,50 @@
+{
+  "schema": "HOME_SOURCE_DEVICE_COMPONENT_CLEANUP/1.0",
+  "status": "OPEN(0)_NO_LOCAL_INVENTORY_NO_REMOVAL",
+  "source": "USER_DIRECT_CURRENT_CONVERSATION_2026-12-29",
+  "target_device": {
+    "label": "Ten-May-Moi",
+    "device_id": "950eeac9-df14-4fd1-a74f-0c1a08259455"
+  },
+  "user_requested_categories": [
+    "embedded tools and boards",
+    "hidden tools and hubs",
+    "browser/Computer Use components",
+    "hooks",
+    "worktrees",
+    "Model On-Drive",
+    "OpenAI/Google/Microsoft platform programming components"
+  ],
+  "observed_access": {
+    "remote_commander_device_list": "ONLINE_AT_LAST_LIST_READBACK",
+    "remote_commander_link": "link_6b307c67504c8191b615bf0ae133076b",
+    "monthly_remote_calls_left_pct": 0,
+    "other_remote_commander_link_device_count": 0,
+    "current_device_filesystem_readback": "UNAVAILABLE_IN_THIS_PASS",
+    "installed_packages_and_extensions": "NOT_INVENTORIED",
+    "running_processes": "NOT_INVENTORIED",
+    "registry_and_startup_tasks": "NOT_INVENTORIED",
+    "removals_completed": 0
+  },
+  "safety_gate": {
+    "inventory_before_removal": true,
+    "preserve_user_data": true,
+    "preserve_shared_runtime_dependencies": true,
+    "require_exact_path_or_package_id": true,
+    "require_backup_or_recovery_point": true,
+    "require_post_removal_readback": true,
+    "do_not_kill_process_by_name_only": true,
+    "do_not_delete_cache_until_owner_and_dependency_are_known": true,
+    "do_not_remove_system_browser_engine_or_shared_runtime_as_a_guess": true
+  },
+  "target_workflow": [
+    "Read installed application/package inventory, browser extensions, startup tasks, scheduled tasks, hooks, worktrees, model mounts, local MCP and app-specific directories.",
+    "Classify each result as application, extension, shared runtime, project-local tool, cache, data, or system dependency.",
+    "Bind every candidate to exact path/package ID, publisher, version, install source, owner and SHA-256 where available.",
+    "Map a replacement route to HOME_SOURCE/TOOLS_ROUTER before disabling a connector.",
+    "Remove only exact, user-requested and verified items; keep a rollback path.",
+    "Read back uninstall state, remaining dependencies, network access and affected project runtimes."
+  ],
+  "route_target": "HOME_SOURCE/TOOLS_ROUTER/README.md",
+  "explicit_boundary": "A connector catalogue in ChatGPT is not evidence of local installation. This record does not assert that any listed component exists on the device or has been removed."
+}
