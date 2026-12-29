@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {mkdtempSync,readFileSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {buildRoutes,writeMemory,readHistory,pendingOutbox} from '../bin/resilient-agent.mjs';
+import {buildRoutes,writeMemory,readHistory,pendingOutbox,flushOutbox} from '../bin/resilient-agent.mjs';
 
 const home=mkdtempSync(join(tmpdir(),'hosposik-failover-'));
 const env={
@@ -70,6 +70,22 @@ try{
   });
   assert.equal(offline.status,'QUEUED_OFFLINE_OR_UNAUTHORIZED');
   assert.equal(pendingOutbox(env).some(x=>x.event_id==='fixture-event-offline-003'),true);
+
+  // The same event ID is replayed after a pre-write outage; it is not
+  // regenerated, and the route server deduplicates by this stable key.
+  const flushed=await flushOutbox({
+    routes,env,
+    fetcher:async(route,path,options={})=>{
+      if(path==='/health')return ok(200,{status:'ready'});
+      if(path==='/v1/agents/register')return ok(200,{registered:'sol'});
+      if(path==='/v1/memory/events'&&options.method==='POST')
+        return ok(201,{durable:true,event:{id:88}});
+      throw new Error('Unexpected flush request '+path);
+    }
+  });
+  assert.equal(flushed.delivered,1);
+  assert.equal(flushed.remaining,0);
+  assert.equal(flushed.receipts[0].event_id,'fixture-event-offline-003');
 
   // Read-only history may safely fall through to the next route.
   const history=await readHistory({
