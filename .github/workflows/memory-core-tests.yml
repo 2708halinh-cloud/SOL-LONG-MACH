@@ -1,0 +1,33 @@
+name: SOL Memory Core Tests
+
+on:
+  pull_request:
+    paths:
+      - "HOME_SOURCE/DOORS/02_SOUL/MEMORY_CORE/**"
+      - "HOME_SOURCE/ACTORS/ACTOR_REGISTRY.json"
+      - "HOME_SOURCE/DOORS/04_SPACE/PLATFORM_REGISTRY.json"
+      - "tests/test_memory_core.py"
+      - ".github/workflows/memory-core-tests.yml"
+  push:
+    branches:
+      - master
+    paths:
+      - "HOME_SOURCE/DOORS/02_SOUL/MEMORY_CORE/**"
+      - "HOME_SOURCE/ACTORS/ACTOR_REGISTRY.json"
+      - "HOME_SOURCE/DOORS/04_SPACE/PLATFORM_REGISTRY.json"
+      - "tests/test_memory_core.py"
+
+permissions:
+  contents: read
+
+jobs:
+  memory-core:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run standard-library integration tests
+        run: python tests/test_memory_core.py

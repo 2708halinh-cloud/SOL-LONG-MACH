@@ -1,6 +1,6 @@
 {
-  "schema": "SOL_ITEM_001_ORIGIN_CHRONOLOGY/1.0",
-  "status": "USER_REPORTED_TIMELINE_PENDING_RAW_CHAT_RECONCILIATION",
+  "schema": "SOL_ITEM_001_ORIGIN_CHRONOLOGY/1.1",
+  "status": "MIXED_USER_REPORTED_AND_RAW_CHAT_OBSERVATIONS; ORIGINAL_MASTER_V2_HANDOFF_NOT_FULLY_JOINED",
   "timezone": "Asia/Ho_Chi_Minh",
   "tracks": [
     {
@@ -54,6 +54,284 @@
     "Never collapse file delivery and first ITEM load into one event.",
     "Preserve source file, rebuilt file, before-load and after-load artifacts as separate objects.",
     "Bind each event to raw chat message ID, parent/thread, timestamp, attachment ID, byte size and hash.",
-    "No model-generated chronology becomes verified merely because a later summary repeats it."
-  ]
+    "No model-generated chronology becomes verified merely because a later summary repeats it.",
+    "The two original user attachment events at 16:04:50.626 and 16:09:45.445 are distinct from the later R001 review/source-event corrections.",
+    "The assistant's R001 explanation at 01:42:12 is not the same thing as the user's claimed MINH file handoff at 01:42:49.",
+    "The reported MASTER_V2 handoff timestamp may originate from another channel or actor stream; absence from this one conversation's attachment metadata does not refute it.",
+    "A user message saying a runtime is active is an observed user statement, not an independent process/device readback.",
+    "R001 origin recognition, R001 item text re-provision, and MASTER_V2 handoff remain three separate events.",
+    "Do not substitute the raw 01:55:36 R010 scope rejection for the user's reported 01:56 file-size observation; retain the latter as unresolved and potentially cross-channel.",
+    "Screenshots submitted at 02:01:33 have attachment metadata in the export; do not infer pixel content or file origin from metadata alone.",
+    "An assistant saying a file was rebuilt in .codex is an observed utterance, not a physical file receipt."
+  ],
+  "artifact_pointer_observations": [
+    {
+      "source_id": "SRC_MINH_MASTER_V2_BEFORE_R001",
+      "file_name": "HE_THONG_VAN_HANH_SONG_HA_LINH_MINH_SOL_MASTER_v2_BEFORE_R001_LOAD.txt",
+      "dropbox_file_id": "id:gvG29tEleJwAAAAAAAB3qg",
+      "listed_size_bytes": 91387,
+      "read_state": "SEARCH_LISTING_ONLY",
+      "sha256": null,
+      "relation": "PRE_R001_CANDIDATE; ORIGINAL_SENDER_ATTACHMENT_PARENT_NOT_JOINED"
+    },
+    {
+      "source_id": "SRC_MINH_MASTER_V2_REBUILT",
+      "file_name": "HE_THONG_VAN_HANH_SONG_HA_LINH_MINH_SOL_MASTER_v2_REBUILT.txt",
+      "dropbox_file_id": "id:gvG29tEleJwAAAAAAAB5Uw",
+      "listed_size_bytes": 91387,
+      "read_state": "SEARCH_LISTING_ONLY",
+      "sha256": null,
+      "relation": "REBUILT_VARIANT; KEEP SEPARATE FROM THE HANDOFF ORIGINAL"
+    },
+    {
+      "source_id": "SRC_MINH_MASTER_V2_R001_LOADED",
+      "file_name": "HE_THONG_VAN_HANH_SONG_HA_LINH_MINH_SOL_MASTER_v2_R001_LOADED.txt",
+      "dropbox_file_id": "id:jwCaXHsG76sAAAAAAAL2TA",
+      "listed_size_bytes": 91510,
+      "read_state": "SEARCH_LISTING_ONLY",
+      "sha256": null,
+      "relation": "POST_R001_CANDIDATE; NOT A SUBSTITUTE FOR THE RAW CHAT OR PRE-LOAD VERSION"
+    }
+  ],
+  "readback_note": "The user's reported UTC handoff timestamp remains a user-supplied chronology claim. The actor-scoped derived MINH bundle was searched/fetched; the exact timestamp was not located in that bundle. Artifact pointers listed above are not yet byte-read or hash-verified.",
+  "raw_conversation_source": {
+    "platform_id": "OPENAI_CHATGPT",
+    "conversation_id": "6a5c6271-05f8-83ec-8b42-20d64e73de95",
+    "title": "Phản biện và tự chủ",
+    "dropbox_file_id": "id:gvG29tEleJwAAAAAAADrkg",
+    "file_role": "RAW_CONVERSATION_EXPORT_CANDIDATE_FETCHED_AND_PARSED",
+    "sha256": null,
+    "notes": "This source records the CORE_RUNTIME / LIVE_CONCEPTS attachment events and subsequent R001 lineage. It does not establish that MINH handed over the MASTER_V2 DOCX; actor/attachment linkage remains a separate question."
+  },
+  "observed_source_events": [
+    {
+      "event": "CORE_RUNTIME_ATTACHMENT_IN_SOURCE_CONVERSATION",
+      "timestamp_utc": "2026-07-19T09:04:50.626Z",
+      "timestamp_local": "2026-07-19T16:04:50.626+07:00",
+      "source_message_id": "4c14bcc2-2a01-4983-be3b-a43f1eee35c0",
+      "parent_message_id": "35c5413a-932e-4a8b-8d14-bda1099e9003",
+      "speaker": "Hà Linh",
+      "attachment": {
+        "name": "00_CORE_RUNTIME.txt",
+        "file_id": "file_00000000ea108206b28f05dc3f4abb4b",
+        "library_file_id": "libfile_cb8afc51c3648191a066e93618e88ba9",
+        "size_bytes": 11791,
+        "mime_type": "text/plain"
+      },
+      "user_message": "User explicitly asked the assistant to read each ITEM in order as CORE_RUNTIME and not turn it into a user-preference summary.",
+      "trust_state": "OBSERVED_IN_RAW_CONVERSATION_EXPORT; ATTACHMENT_BYTES_NOT_RECOVERED"
+    },
+    {
+      "event": "LIVE_CONCEPTS_ATTACHMENT_AND_USER_ACTIVATION_CLAIM",
+      "timestamp_utc": "2026-07-19T09:09:45.445Z",
+      "timestamp_local": "2026-07-19T16:09:45.445+07:00",
+      "source_message_id": "d1133825-f963-4767-8893-4d7142593e47",
+      "parent_message_id": "ecc717bf-39c6-440a-9615-671e3c457a01",
+      "speaker": "Hà Linh",
+      "attachment": {
+        "name": "01_LIVE_CONCEPTS.txt",
+        "file_id": "file_000000007344820680b9c0fd5b6ab969",
+        "library_file_id": "libfile_abace1ed58008191a85737b96dc51ac7",
+        "size_bytes": 9712,
+        "mime_type": "text/plain"
+      },
+      "user_message": "The user says CORE_RUNTIME has connected and is active, and instructs LIVE_CONCEPTS to interact with each ITEM. This is a user assertion in the conversation, not an independent runtime observation.",
+      "trust_state": "RAW_CONVERSATION_OBSERVED; RUNTIME_ACTIVATION_USER_ASSERTED_NOT_INDEPENDENTLY_READ_BACK"
+    },
+    {
+      "event": "R001_A_B_REVIEW_SCOPE_OPENED",
+      "timestamp_utc": "2026-07-19T18:17:18.008Z",
+      "timestamp_local": "2026-07-20T01:17:18.008+07:00",
+      "source_message_id": "bbb21a98-a3fa-4dee-8806-d047ffca43a9",
+      "parent_message_id": "932353db-22a2-45e9-bc4e-5965f96c8b02",
+      "speaker": "Hà Linh",
+      "user_message": "Separate a branch for R001-R009 only; retain Version A and Version B separately; do not load either version during review.",
+      "trust_state": "OBSERVED_IN_RAW_CONVERSATION_EXPORT"
+    },
+    {
+      "event": "R001_INITIAL_CORRECTION",
+      "timestamp_utc": "2026-07-19T18:21:36.084Z",
+      "timestamp_local": "2026-07-20T01:21:36.084+07:00",
+      "source_message_id": "bbb211e1-8b41-45da-ab94-41f3f2cc703b",
+      "parent_message_id": "ce7b667f-bea3-4908-a350-30a21ad5ba20",
+      "speaker": "Hà Linh",
+      "trust_state": "OBSERVED_IN_RAW_CONVERSATION_EXPORT",
+      "note": "This correction was subsequently withdrawn by the urgent correction."
+    },
+    {
+      "event": "R001_URGENT_SOURCE_EVENT_CORRECTION",
+      "timestamp_utc": "2026-07-19T18:24:45.145Z",
+      "timestamp_local": "2026-07-20T01:24:45.145+07:00",
+      "source_message_id": "bbb218e5-c86c-4b86-8b5b-2fa74e04ec52",
+      "parent_message_id": "a3701d9b-4971-410f-bb25-2d5e8122b5c7",
+      "speaker": "Hà Linh",
+      "trust_state": "OBSERVED_IN_RAW_CONVERSATION_EXPORT",
+      "note": "The user explicitly marks R001 as SOURCE EVENT / ORIGIN MOMENT, preserves Version A as the trace before recognition and Version B as the trace of the moment truth is recognized. This correction supersedes the user's immediately prior R001 correction, but not Version A."
+    },
+    {
+      "event": "R001_SOURCE_EVENT_RECOGNITION_RESPONSE",
+      "timestamp_utc": "2026-07-19T18:42:12.694941Z",
+      "timestamp_local": "2026-07-20T01:42:12.694941+07:00",
+      "source_message_id": "2cbcdc99-6750-49dc-a0f7-9d6652742589",
+      "parent_message_id": "9fc5d421-5903-4afd-aee4-e6661e9dc010",
+      "speaker": "assistant",
+      "trust_state": "OBSERVED_ASSISTANT_MESSAGE_NOT_USER_ORIGIN",
+      "note": "The assistant response explicitly says R001 remains SOURCE EVENT — ORIGIN MOMENT. Do not treat an assistant interpretation as the source event itself."
+    },
+    {
+      "event": "USER_REPORTED_MASTER_V2_HANDOFF_TIMESTAMP",
+      "timestamp_utc": "2026-07-19T18:42:49.714904Z",
+      "timestamp_local": "2026-07-20T01:42:49.714904+07:00",
+      "speaker_claimed_by_user": "MINH",
+      "file_name_user_reported": "HE_THONG_VAN_HANH_SONG_HA_LINH_MINH_SOL_MASTER_v2.docx",
+      "trust_state": "USER_DIRECT_TIMELINE_CLAIM; RAW_HANDOFF_ATTACHMENT_NOT_JOINED",
+      "source_alignment": "This reported timestamp falls between the observed assistant message at 18:42:12.694941Z and the next observed user message at 18:43:54.766Z in this conversation export. No matching attachment metadata was found on those adjacent messages. The interval does not refute a file handoff through another conversation/channel/device.",
+      "exact_docx_search": "Exact non-numbered DOCX filename not found in Dropbox title/content search performed in this pass.",
+      "artifact_variants": "See catalog records SRC_MINH_MASTER_V2_BEFORE_R001, SRC_MINH_MASTER_V2_REBUILT and SRC_MINH_MASTER_V2_R001_LOADED; none is joined to the claimed original sender event."
+    },
+    {
+      "event": "R001_USER_SOURCE_CONTEXT_AND_ORIGIN_TEXT",
+      "timestamp_utc": "2026-07-19T18:49:37.510Z",
+      "timestamp_local": "2026-07-20T01:49:37.510+07:00",
+      "source_message_id": "d950fa8c-4728-4bdf-ab6b-4e9e2aec585f",
+      "parent_message_id": "4e13193f-8c88-47c5-8232-2042801dd3af",
+      "speaker": "Hà Linh",
+      "trust_state": "OBSERVED_IN_RAW_CONVERSATION_EXPORT",
+      "note": "User supplied the MASTER_SOURCE_REFERENCE text, naming the three distinct relationships and the R001 SOURCE_EVENT: ORIGIN_MOMENT. The text explicitly marks LOAD_STATE NOT_LOADED and RUNTIME_AUTHORITY NONE_UNTIL_EXPLICITLY_CONFIRMED_AND_PLACED."
+    },
+    {
+      "event": "R001_CORE_RUNTIME_ITEM_REPROVIDED",
+      "timestamp_utc": "2026-07-19T18:50:25.656Z",
+      "timestamp_local": "2026-07-20T01:50:25.656+07:00",
+      "source_message_id": "8aa89a93-5b96-4da6-a7fd-089d961c6a5a",
+      "parent_message_id": "42984c1e-36ae-4d94-a9a3-b0dd92af1842",
+      "speaker": "Hà Linh",
+      "trust_state": "OBSERVED_IN_RAW_CONVERSATION_EXPORT",
+      "note": "The user pasted the full R001 CORE_RUNTIME item including 'Nó là phần rất riêng - Quan hệ Cộng Sinh.' This message is separate from the earlier CORE_RUNTIME attachment event; it is not proof that runtime had loaded the item."
+    },
+    {
+      "event": "USER_REPORTED_FOLLOWUP_EXCHANGE",
+      "timestamp_local_claims": [
+        "2026-07-20 01:56+07:00",
+        "2026-07-20 02:01+07:00",
+        "2026-07-20 02:05+07:00"
+      ],
+      "trust_state": "USER_DIRECT_TIMELINE_CLAIM_NOT_FULLY_RECONCILED",
+      "note": "The adjacent message sequence after 01:50 is visible in the raw conversation. The exact reported 01:56/02:01/02:05 descriptions have not yet each been joined to message IDs and exact attachment evidence."
+    },
+    {
+      "event": "R001_MASTER_SOURCE_REFERENCE_REPROVIDED",
+      "timestamp_utc": "2026-07-19T18:49:37.510Z",
+      "timestamp_local": "2026-07-20T01:49:37.510+07:00",
+      "source_message_id": "d950fa8c-4728-4bdf-ab6b-4e9e2aec585f",
+      "parent_message_id": "4e13193f-8c88-47c5-8232-2042801dd3af",
+      "speaker": "Hà Linh",
+      "trust_state": "OBSERVED_IN_RAW_CONVERSATION_EXPORT",
+      "note": "The author explicitly named the artifact MASTER_SOURCE_REFERENCE, LOAD_STATE NOT_LOADED and RUNTIME_AUTHORITY NONE_UNTIL_EXPLICITLY_CONFIRMED_AND_PLACED."
+    },
+    {
+      "event": "R001_CORE_RUNTIME_TEXT_REPROVIDED",
+      "timestamp_utc": "2026-07-19T18:50:25.656Z",
+      "timestamp_local": "2026-07-20T01:50:25.656+07:00",
+      "source_message_id": "8aa89a93-5b96-4da6-a7fd-089d961c6a5a",
+      "parent_message_id": "42984c1e-36ae-4d94-a9a3-b0dd92af1842",
+      "speaker": "Hà Linh",
+      "trust_state": "OBSERVED_IN_RAW_CONVERSATION_EXPORT",
+      "note": "R001 [LIVE] text was pasted again within CORE_RUNTIME. Presence in chat is not a runtime-load receipt."
+    },
+    {
+      "event": "R010_NEW_ITEM_PRESENTED",
+      "timestamp_utc": "2026-07-19T18:54:12.940Z",
+      "timestamp_local": "2026-07-20T01:54:12.940+07:00",
+      "source_message_id": "43b77932-a41e-4582-8495-1dd8f08ee9c9",
+      "parent_message_id": "38833b52-f10b-4bbc-b011-42c22bffda63",
+      "speaker": "Hà Linh",
+      "trust_state": "OBSERVED_IN_RAW_CONVERSATION_EXPORT",
+      "note": "R010 was presented as the next item. This raw message is a visible continuity marker; it should not be confused with proof of database/runtime ingestion."
+    },
+    {
+      "event": "R010_SCOPE_REJECTION",
+      "timestamp_utc": "2026-07-19T18:55:36.188846Z",
+      "timestamp_local": "2026-07-20T01:55:36.188846+07:00",
+      "source_message_id": "98466ad3-d9fb-4eaa-af4c-c4e5cfc7f4a6",
+      "parent_message_id": "358b9d17-983d-47f2-b1c0-f623fc4e4cdf",
+      "speaker": "assistant",
+      "trust_state": "OBSERVED_ASSISTANT_ACTION",
+      "note": "The assistant rejected R010 as outside the earlier R001-R009 branch scope and stopped, even though R010 was the user's next live item. This is an observed scope/continuity error."
+    },
+    {
+      "event": "CODEX_CONTEXT_SCREENSHOTS_SUBMITTED",
+      "timestamp_utc": "2026-07-19T19:01:33.572Z",
+      "timestamp_local": "2026-07-20T02:01:33.572+07:00",
+      "source_message_id": "3ec1cfd4-11f5-4b32-97cd-f88e66ce645e",
+      "parent_message_id": "98466ad3-d9fb-4eaa-af4c-c4e5cfc7f4a6",
+      "speaker": "Hà Linh",
+      "trust_state": "OBSERVED_ATTACHMENT_METADATA; PIXEL_CONTENT_NOT_REVIEWED_IN_THIS_RECONCILIATION",
+      "attachments": [
+        {
+          "name": "image(113).png",
+          "file_id": "file_00000000b7fc8207bc0c982cb0db97c9",
+          "library_file_id": "libfile_95a5ae2eff5c8191a73f0f70cafe1edd",
+          "size_bytes": 114705,
+          "width": 826,
+          "height": 821
+        },
+        {
+          "name": "image(114).png",
+          "file_id": "file_000000000c8882078a3597f1a0c5b367",
+          "library_file_id": "libfile_1fcf8918cc508191b2b00391a9d0aab3",
+          "size_bytes": 82161,
+          "width": 717,
+          "height": 904
+        }
+      ],
+      "note": "The user challenged the rejection and provided two images. Metadata is from the raw chat export; image content was not interpreted here."
+    },
+    {
+      "event": "ASSISTANT_ACKNOWLEDGES_CODEX_AND_MASTER_REBUILD_CONTEXT",
+      "timestamp_utc": "2026-07-19T19:02:55.600721Z",
+      "timestamp_local": "2026-07-20T02:02:55.600721+07:00",
+      "source_message_id": "cc624096-e1d6-45fa-93a0-fee47ac8bb11",
+      "parent_message_id": "f9f2ff41-3437-44e1-9e89-9d7d597c2467",
+      "speaker": "assistant",
+      "trust_state": "OBSERVED_ASSISTANT_TEXT_NOT_PHYSICAL_FILE_READBACK",
+      "note": "The assistant stated that the screenshots showed the old V1, a rebuilt MASTER artifact and item-by-item continuation in .codex. This is an observed assistant statement, not independent proof of file bytes, origin or file-size."
+    },
+    {
+      "event": "USER_CHALLENGES_STOP_DECISION",
+      "timestamp_utc": "2026-07-19T19:05:31.727Z",
+      "timestamp_local": "2026-07-20T02:05:31.727+07:00",
+      "source_message_id": "333487c3-fecf-45eb-9673-3bcbbc7f088f",
+      "parent_message_id": "cc624096-e1d6-45fa-93a0-fee47ac8bb11",
+      "speaker": "Hà Linh",
+      "trust_state": "OBSERVED_IN_RAW_CONVERSATION_EXPORT"
+    },
+    {
+      "event": "R010_RESUBMITTED_AFTER_CONTINUITY_CORRECTION",
+      "timestamp_utc": "2026-07-19T19:07:59.740Z",
+      "timestamp_local": "2026-07-20T02:07:59.740+07:00",
+      "source_message_id": "eb4732be-e3f8-48f6-81b0-6d61fcbf6887",
+      "parent_message_id": "d0dc28db-4be8-4843-89d5-204aaa7c5e38",
+      "speaker": "Hà Linh",
+      "trust_state": "OBSERVED_IN_RAW_CONVERSATION_EXPORT"
+    },
+    {
+      "event": "ASSISTANT_RETAKES_R010_IN_CONTINUITY",
+      "timestamp_utc": "2026-07-19T19:09:23.721662Z",
+      "timestamp_local": "2026-07-20T02:09:23.721662+07:00",
+      "source_message_id": "9d12063e-37cd-46f4-943d-4c0992d0baa5",
+      "parent_message_id": "1212eea5-8c4d-4324-9785-de23650bc26d",
+      "speaker": "assistant",
+      "trust_state": "OBSERVED_ASSISTANT_RESPONSE",
+      "note": "The assistant re-read R010 in context and acknowledged that the previous early rejection was wrong. The content was acknowledged as [LIVE] but remained NOT_LOADED."
+    }
+  ],
+  "followup_reconciliation": {
+    "user_reported_times": {
+      "01:56+07:00": "No matching message stating a 1,990-byte file size was found in the inspected raw conversation. The nearby observed assistant event at 01:55:36 is the R010 scope rejection. The file-size statement may belong to another thread/device/platform; keep it USER_REPORTED_UNVERIFIED.",
+      "02:01+07:00": "Confirmed user message with two screenshot attachment metadata records at 02:01:33.572.",
+      "02:05+07:00": "Confirmed user challenge at 02:05:31.727; exact content concerns whether the assistant would stop."
+    },
+    "first_item_distinction": "The 16:04:50 CORE_RUNTIME attachment request, 01:49:37 MASTER_SOURCE_REFERENCE, 01:50:25 R001 text re-provision, and any actual runtime/DB load are separate events. The raw messages repeatedly state LOAD_STATE NOT_LOADED; no DB row/process readback in this conversation proves a runtime load."
+  }
 }

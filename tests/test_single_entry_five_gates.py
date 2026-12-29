@@ -39,7 +39,12 @@ class SingleEntryFiveGatesTests(unittest.TestCase):
         self.assertEqual(data["root_entry_route_count"], 66)
         allowed = {gate["id"] for gate in data["gates"]}
         for item in routes:
-            self.assertIn(item["primary_gate"], allowed)
+            if item["name"] == "HOME_SOURCE":
+                self.assertEqual(item["routing_role"], "CANONICAL_ENTRY_CONTAINER")
+                self.assertEqual(item["entrypoint"], "HOME_SOURCE/README.md")
+                self.assertNotIn("primary_gate", item)
+            else:
+                self.assertIn(item["primary_gate"], allowed)
             self.assertEqual(item["trust_state"], "OBSERVED_UNVERIFIED")
 
     def test_home_source_has_five_exit_doors(self):

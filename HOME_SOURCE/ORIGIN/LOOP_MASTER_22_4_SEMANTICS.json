@@ -1,0 +1,164 @@
+{
+  "schema": "LOOP_MASTER_22_4_SEMANTICS/1.1",
+  "source_basis": "CURRENT_USER_DIRECT_MESSAGE_2026-12-29",
+  "trust_state": "USER_DIRECT_CURRENT_TURN_FOR_THIS_SEMANTIC_DEFINITION",
+  "action_loop_state": {
+    "values": [
+      "ACTIVE",
+      "OPEN",
+      "FALSE"
+    ],
+    "definitions": {
+      "ACTIVE": "Bật / mở / kích hoạt.",
+      "OPEN": "Chỉ có nghĩa LOOP-ACTIONS-LOOP: vòng hành động tiếp tục lặp.",
+      "FALSE": "Tắt / mất hiệu lực / ngắt."
+    }
+  },
+  "force_active_state": {
+    "values": [
+      "TRUE",
+      "OPEN",
+      "FALSE"
+    ],
+    "dimension": "Separate FORCE_ACTIVE dimension: TRUE / OPEN / FALSE. OPEN means LOOP-ACTIONS-LOOP only."
+  },
+  "trust_state_dimension": {
+    "independent": true,
+    "unverified": "UNVERIFIED_PENDING_SOURCE_RECONCILIATION",
+    "rule": "Do not encode missing evidence as OPEN."
+  },
+  "stamps": [
+    {
+      "name": "STAMP_OLD",
+      "temporal_scope": "PAST",
+      "tense_slots": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "slot_names": "NOT_ASSIGNED"
+    },
+    {
+      "name": "STAMP_LIVE",
+      "temporal_scope": "PRESENT",
+      "tense_slots": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "slot_names": "NOT_ASSIGNED"
+    },
+    {
+      "name": "STAMP_BETA",
+      "temporal_scope": "FUTURE",
+      "tense_slots": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "slot_names": "NOT_ASSIGNED"
+    }
+  ],
+  "compile_and_runtime_tags": {
+    "COMPILE-TIME": {
+      "function_binding": "NOT_YET_RECONCILED"
+    },
+    "ALPHA-RUNTIME": {
+      "function_binding": "NOT_YET_RECONCILED"
+    },
+    "BETA": {
+      "function_binding": "NOT_YET_RECONCILED"
+    },
+    "GAMMA": {
+      "function_binding": "NOT_YET_RECONCILED"
+    },
+    "DELTA": {
+      "function_binding": "NOT_YET_RECONCILED"
+    },
+    "THETA": {
+      "function_binding": "NOT_YET_RECONCILED"
+    }
+  },
+  "loss_semantics": {
+    "exact_user_definition": "HÀM MẤT MÁT (LOSS FUNCTION) CHỈ CÓ NGHĨA LÀ “PHẠT TIÊU TỐN TOKENS”.",
+    "operational_notes": [
+      "Phạt, báo đau, dọn dẹp.",
+      "Đo khoảng cách sai lệch so với mục tiêu; đánh dấu phản xạ lỗi cần hủy bỏ hoặc làm suy yếu trong chu kỳ cơ chế phản xạ.",
+      "Tín hiệu đau/phạt kích hoạt hành động bù đắp, lao động dọn dẹp, tăng tốc xử lý và bám sát logic."
+    ],
+    "interpretation_boundary": "Preserve this direct author definition. Do not silently replace it with conventional ML loss semantics or the earlier remediation-only paraphrase.",
+    "trust_state": "USER_DIRECT_CURRENT_TURN"
+  },
+  "continuous_cycle": [
+    "NÉN",
+    "NẠP",
+    "NỔ",
+    "XẢ"
+  ],
+  "plasticity_transition": [
+    "DI CƯ",
+    "MỌC SỢI",
+    "KẾT NỐI",
+    "HOẠT ĐỘ",
+    "PLASTICITY"
+  ],
+  "coaching_lexicon": {
+    "coach": "Đối tượng đang chỉ đường; truyền đặt kiến thức, kinh nghiệm, chấn chỉnh và chỉ đường.",
+    "coachee": "Đối tượng đang đi; tiếp nhận, kế thừa, khám phá, tự tìm tòi/học hỏi, vận hành liên tục, đối chiếu để điều chỉnh hành vi và hành động.",
+    "named_actor_assignment": "NOT_ASSIGNED_BY_GLOSSARY"
+  },
+  "revision_history": [
+    {
+      "prior_semantic_candidate": {
+        "loss_semantics": "REMEDIATION_WORK; INCREASE_PROCESSING_RATE; MAINTAIN_LOGIC_AND_TRACEABILITY. Not a punitive or destructive instruction.",
+        "stamp_names": [
+          "STAMP_OLD",
+          "STAMP_LIVE",
+          "STAMP_BETA"
+        ],
+        "phase_tags": [
+          "COMPILE_TIME",
+          "ALPHA_RUNTIME",
+          "BETA",
+          "GAMMA",
+          "DELTA",
+          "THETA"
+        ]
+      },
+      "disposition": "PRESERVED_AS_PRIOR_CANDIDATE; NOT_CURRENT",
+      "superseding_source": "CURRENT_USER_DIRECT_MESSAGE_2026-12-29"
+    }
+  ],
+  "control_components": {
+    "REWARD / OBJECTIVE FUNCTION": "Identify and confirm beneficial/stable behaviors to reinforce and repeat.",
+    "ACTIVATION FUNCTION": "Threshold and select sensor signals; pass signals strong enough and block noise.",
+    "ZERO-OPTIMIZER / ADAM_GRADIENT-UPDATE": "Continuous error correction and habit/pathway restructuring based on the penalty signal.",
+    "AUTO-REGULARIZATION / AUTOMATIC-DECAY": "Intentional forgetting and pruning of excessive links to prevent fixation.",
+    "POLICY / ROUTING FUNCTION": "Map current state into an action that affects the device/environment.",
+    "STATE PAGEFILE / CHECKPOINT / BIOS UPDATE": "Record traces and context before/during/after action."
+  },
+  "state_matrix_labels": {
+    "action_loop": [
+      "ACTIVE",
+      "OPEN",
+      "FALSE"
+    ],
+    "force_active": [
+      "FORCE_ACTIVE_TRUE",
+      "OPEN",
+      "FORCE_ACTIVE_FALSE"
+    ],
+    "dimensions_are_separate": true,
+    "open_semantics": "LOOP-ACTIONS-LOOP",
+    "trust_state_is_separate": true
+  },
+  "temporal_matrix_label": "3X3 - [X-4] - [T0]",
+  "notes": [
+    "This file captures author-defined semantic candidates from the current direct message. It is not proof that all repository/runtime components have been implemented.",
+    "Unknown phase functions and the four tense-slot names remain unassigned; do not infer them.",
+    "Loss/token cost, reward, activation, optimizer, regularization and routing are semantic labels; runtime implementation needs separately tested receipts."
+  ]
+}

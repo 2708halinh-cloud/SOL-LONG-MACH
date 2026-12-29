@@ -1,0 +1,62 @@
+{
+  "schema": "SOL_EXTERNAL_ENDPOINT_PROBE/2.0",
+  "observed_at": "2026-12-29T09:42:42.188Z",
+  "source": "GitHub-hosted runner; not the user device",
+  "proxy": {
+    "host": "160.187.171.100",
+    "port": 29400,
+    "purpose": "PAC-configured HTTP forward proxy",
+    "tcp": {
+      "reachable": true,
+      "local_address": "10.0.143.131",
+      "local_port": 39286,
+      "retryable": false,
+      "attempts": 1
+    },
+    "connect_to_origin": {
+      "status": 502,
+      "proxy_authenticate": null,
+      "header_preview": "HTTP/1.0 502 Bad Gateway\\r\\nConnection: close\\r\\nContent-type: text/html; charset=utf-8",
+      "retryable": false,
+      "attempts": 1
+    }
+  },
+  "origin": {
+    "host": "gambbrazil.gambbrazil.fun",
+    "port": 443,
+    "tcp": {
+      "reachable": false,
+      "error": "ENOTFOUND",
+      "retryable": false,
+      "attempts": 1
+    },
+    "dns": {
+      "A": {"http_status": 200, "dns_status": 0, "answers": [], "retryable": false, "attempts": 1},
+      "AAAA": {"http_status": 200, "dns_status": 0, "answers": [], "retryable": false, "attempts": 1},
+      "CNAME": {"http_status": 200, "dns_status": 0, "answers": [], "retryable": false, "attempts": 1},
+      "TXT": {
+        "http_status": 200,
+        "dns_status": 0,
+        "answers": [
+          {"type": 16, "data": "\\"v=HOSPOSIK1; service=agent-dns-memory-router; scope=local; public_endpoint=pending\\"", "ttl": 3600},
+          {"type": 16, "data": "\\"v=spf1 include:_spf.mail.hostinger.com ~all\\"", "ttl": 3600}
+        ],
+        "retryable": false,
+        "attempts": 1
+      }
+    },
+    "tls": {"error": "ENOTFOUND", "message": "getaddrinfo ENOTFOUND gambbrazil.gambbrazil.fun", "retryable": false, "attempts": 1},
+    "websocket_unauthenticated": {"error": "ENOTFOUND", "message": "getaddrinfo ENOTFOUND gambbrazil.gambbrazil.fun", "retryable": false, "attempts": 1}
+  },
+  "pac_source": "https://github.com/2708halinh-cloud/Api/blob/main/proxi",
+  "credentials_sent": false,
+  "classification": "HOSPOSIK_PUBLIC_DNS_UNBOUND",
+  "artifact_receipt": {
+    "workflow_run_id": 52493503737,
+    "workflow_job_id": 162397445114,
+    "workflow_artifact_id": 18131539776,
+    "workflow_artifact_sha256": "514c8c117537076103c57f01a96301dcef110e135c729e32210a098cc6a98b16",
+    "extracted_probe_json_sha256": "a79cb1a269fd122fb71f7b1037e36b3b0ca4600fd8d2811066acd7a47efc2043",
+    "probe_scope": "GITHUB_HOSTED_RUNNER_ONLY; NOT_DEVICE_READBACK"
+  }
+}
