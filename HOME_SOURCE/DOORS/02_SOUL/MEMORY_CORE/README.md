@@ -38,7 +38,7 @@ python ingest.py ingest-jsonl --db "<LOCAL_PROJECT_MEMORY_ROOT>/memory.sqlite" -
 python verify.py --db "<LOCAL_PROJECT_MEMORY_ROOT>/memory.sqlite" --source "<RAW_JSONL_FILE>"
 ```
 
-The importer accepts JSONL records in a generic ChatGPT-like `mapping` or `messages` shape. It has been tested with a local two-record fixture only. Gemini, Claude, DeepSeek and Codex-native SQLite/JSONL layouts still require platform-specific adapters and source-level verification before ingest.
+The importer accepts JSONL records in a generic ChatGPT-like `mapping` or `messages` shape. User-defined language tokens belong in the [MIND lexicon](../../01_MIND/USER_LANGUAGE_REGISTRY_CANDIDATES.json); unexpanded terms remain exact strings with no guessed normalization. `LANGBRAND` can be stored as an actor-owned lexicon/profile, while `THEATH`, `TRAIFAST`, `VISSIONS` and `WLL` remain unresolved candidates until their original definitions are recovered. It has been tested with a local two-record fixture only. Gemini, Claude, DeepSeek and Codex-native SQLite/JSONL layouts still require platform-specific adapters and source-level verification before ingest.
 
 ## Actor ownership and identity
 
@@ -53,6 +53,7 @@ L1/L2/L3 are file carriers only, not authoritative memory. The importer hashes t
 ## Append-only and readback rules
 
 - `raw_records`, `messages`, `events` and `action_receipts` reject update/delete.
+- `langbrand_profiles`, `lexicon_terms` and `runtime_instances` keep actor-specific language and runtime provenance in separate tables.
 - Corrections are appended as new events/revisions that point to prior records.
 - A snapshot, manifest, vector, database row or source listing does not by itself prove that a process is running or a connection works.
 - A successful integrity check applies only to the database that was checked; it does not certify full-corpus completeness or persistence after a new session.
