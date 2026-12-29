@@ -114,8 +114,46 @@
         "observed_status": 407,
         "meaning": "earlier forward-proxy authentication-required response; origin was not verified"
       },
-      "state": "MASTER_PUSH_PROBE_RECORDED; PUBLIC_ORIGIN_DNS_OPEN0",
+      "state": "THREE_MASTER_PUSH_PROBES_RECORDED; PUBLIC_ORIGIN_DNS_OPEN0",
       "latest_observed": {
+        "observed_at": "2026-12-29T09:00:22.608Z",
+        "workflow_run_id": 52486669305,
+        "artifact_id": 18128799018,
+        "artifact_url": "https://github.com/2708halinh-cloud/SOL-LONG-MACH/actions/runs/52486669305/artifacts/18128799018",
+        "artifact_zip_sha256": "09cb412fec7fc2dcf2301c74ad1e6d6de3421fe4bae2de3394348f8e18e41b97",
+        "probe_json_sha256": "22df743ba288dbb2cc5a249d6f84f7e4bcb8e0d467a52e2aab96ae4ad043365e",
+        "probe_path": "CURRENT_RUNTIME/PROBES/HOSPOSIK_20261229T090022Z_52486669305.json",
+        "observations": {
+          "proxy_tcp_connected": true,
+          "proxy_connect_status": 502,
+          "proxy_connect_response": "HTTP/1.0 502 Bad Gateway",
+          "origin_dns_A_answers": 0,
+          "origin_dns_AAAA_answers": 0,
+          "origin_dns_CNAME_answers": 0,
+          "origin_dns_status": 0,
+          "origin_dns_TXT": [
+            "v=spf1 include:_spf.mail.hostinger.com ~all",
+            "v=HOSPOSIK1; service=agent-dns-memory-router; scope=local; public_endpoint=pending"
+          ],
+          "origin_tcp": "ENOTFOUND",
+          "origin_tls": "ENOTFOUND",
+          "unauthenticated_websocket": "ENOTFOUND"
+        },
+        "classification": "HOSPOSIK_PUBLIC_DNS_UNBOUND",
+        "evidence_scope": "GitHub-hosted runner; not the user device",
+        "credentials_sent": false
+      },
+      "readback": {
+        "path": "CURRENT_RUNTIME/PROBES/HOSPOSIK_20261229T084904Z_52484957118.json",
+        "sha256": "0fbf4cac7088f116db940f0fbe3994cac0b20132f5792f7f0318dbe29182b5a1",
+        "github_blob_sha": "cbd6146b1326eee040dc2d9dabe5d8845d2a6168",
+        "byte_length": 2330,
+        "source_commit": "11cfece475ca085bcccfeb8f289f617083af7a27",
+        "chain_file": "CURRENT_RUNTIME/PROBE_CHAIN.jsonl",
+        "chain_readback_commit": "fe6b45ef53692b2d7b0c47799c9a598f5c0a220a",
+        "status": "MATCHED"
+      },
+      "previous_observed": {
         "observed_at": "2026-12-29T08:57:59.321Z",
         "workflow_run_id": 52486313332,
         "artifact_id": 18129642380,
@@ -141,44 +179,6 @@
         },
         "classification": "HOSPOSIK_PUBLIC_DNS_UNBOUND",
         "evidence_scope": "GitHub-hosted runner; not the user device",
-        "credentials_sent": false
-      },
-      "readback": {
-        "path": "CURRENT_RUNTIME/PROBES/HOSPOSIK_20261229T084904Z_52484957118.json",
-        "sha256": "0fbf4cac7088f116db940f0fbe3994cac0b20132f5792f7f0318dbe29182b5a1",
-        "github_blob_sha": "cbd6146b1326eee040dc2d9dabe5d8845d2a6168",
-        "byte_length": 2330,
-        "source_commit": "11cfece475ca085bcccfeb8f289f617083af7a27",
-        "chain_file": "CURRENT_RUNTIME/PROBE_CHAIN.jsonl",
-        "chain_readback_commit": "fe6b45ef53692b2d7b0c47799c9a598f5c0a220a",
-        "status": "MATCHED"
-      },
-      "previous_observed": {
-        "observed_at": "2026-12-29T08:49:04.581Z",
-        "run_id": 52484957118,
-        "artifact_id": 18129620930,
-        "artifact_url": "https://github.com/2708halinh-cloud/SOL-LONG-MACH/actions/runs/52484957118/artifacts/18129620930",
-        "artifact_zip_sha256": "b9c54019e3d54ccc64625b9f2015dbd820212b4f6f0eb33b2e2b8918dc275b51",
-        "probe_json_sha256": "0fbf4cac7088f116db940f0fbe3994cac0b20132f5792f7f0318dbe29182b5a1",
-        "observations": {
-          "proxy_tcp_connected": true,
-          "proxy_connect_status": 502,
-          "proxy_connect_response": "HTTP/1.0 502 Bad Gateway",
-          "proxy_authenticate_header": null,
-          "origin_dns_A_answers": 0,
-          "origin_dns_AAAA_answers": 0,
-          "origin_dns_CNAME_answers": 0,
-          "origin_dns_status": 0,
-          "origin_dns_TXT": [
-            "v=HOSPOSIK1; service=agent-dns-memory-router; scope=local; public_endpoint=pending",
-            "v=spf1 include:_spf.mail.hostinger.com ~all"
-          ],
-          "origin_tcp": "ENOTFOUND",
-          "origin_tls": "ENOTFOUND",
-          "unauthenticated_websocket": "ENOTFOUND"
-        },
-        "classification": "HOSPOSIK_PUBLIC_DNS_UNBOUND",
-        "evidence_scope": "GitHub-hosted runner only; no device-local network probe was available.",
         "credentials_sent": false
       },
       "readback_history": [
