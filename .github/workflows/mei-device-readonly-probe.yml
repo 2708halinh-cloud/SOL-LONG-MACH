@@ -1,0 +1,97 @@
+name: MEI Device Read-only Probe
+
+on:
+  push:
+    branches:
+      - probe/mei-device-readonly-20261229
+    paths:
+      - '.github/workflows/mei-device-readonly-probe.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  read-only-probe:
+    runs-on: [self-hosted, Windows, X64]
+    timeout-minutes: 5
+    steps:
+      - name: Verify target host and inspect only the requested G drive paths
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $expectedHost = 'TEN-MAY-MOI'
+          $actualHost = $env:COMPUTERNAME.ToUpperInvariant()
+          if ($actualHost -ne $expectedHost) {
+            throw "HOST_MISMATCH: expected=$expectedHost actual=$actualHost; no target path inspected"
+          }
+
+          $parent = 'G:\OS_Workspace\04_Training\Dataset\TRAINING_MEMORY_SQL'
+          $target = Join-Path $parent '.codex_Sql'
+          $sqliteDir = Join-Path $target 'sqlite'
+          $paths = @(
+            $parent,
+            $target,
+            $sqliteDir,
+            (Join-Path $target 'logs_2.sqlite'),
+            (Join-Path $target 'logs_2.sqlite-wal'),
+            (Join-Path $target 'queue_1.sqlite'),
+            (Join-Path $target 'state_5.sqlite'),
+            (Join-Path $sqliteDir 'codex.db'),
+            (Join-Path $sqliteDir 'codex.db-wal'),
+            (Join-Path $target '.codex-global-state.json')
+          )
+
+          $volume = Get-Volume -DriveLetter G -ErrorAction SilentlyContinue |
+            Select-Object DriveLetter, FileSystemLabel, FileSystem, DriveType,
+              HealthStatus, OperationalStatus, Size, SizeRemaining
+
+          $pathResults = foreach ($path in $paths) {
+            $item = Get-Item -LiteralPath $path -Force -ErrorAction SilentlyContinue
+            if ($null -eq $item) {
+              [pscustomobject]@{ path=$path; exists=$false; kind=$null; bytes=$null; last_write_utc=$null }
+            } else {
+              [pscustomobject]@{
+                path=$path
+                exists=$true
+                kind=if($item.PSIsContainer){'DIRECTORY'}else{'FILE'}
+                bytes=if($item.PSIsContainer){$null}else{$item.Length}
+                last_write_utc=$item.LastWriteTimeUtc.ToString('o')
+              }
+            }
+          }
+
+          $children = @()
+          if (Test-Path -LiteralPath $parent -PathType Container) {
+            $children = @(Get-ChildItem -LiteralPath $parent -Force -ErrorAction Stop |
+              Select-Object Name, @{n='kind';e={if($_.PSIsContainer){'DIRECTORY'}else{'FILE'}}},
+                @{n='bytes';e={if($_.PSIsContainer){$null}else{$_.Length}}},
+                @{n='last_write_utc';e={$_.LastWriteTimeUtc.ToString('o')}})
+          }
+
+          $receipt = [ordered]@{
+            schema = 'MEI_DEVICE_READONLY_PROBE/1.0'
+            observed_at_utc = [DateTime]::UtcNow.ToString('o')
+            host = $actualHost
+            drive_g = @($volume)
+            path_results = @($pathResults)
+            parent_children = @($children)
+            access_mode = 'READ_ONLY'
+            content_read = $false
+            source_modified = $false
+            protected_F_drive_touched = $false
+            minh_private_folder_touched = $false
+          }
+
+          $outDir = Join-Path $env:GITHUB_WORKSPACE 'mei-readback'
+          New-Item -ItemType Directory -Force -Path $outDir | Out-Null
+          $outPath = Join-Path $outDir 'MEI_DEVICE_READONLY_PROBE.json'
+          $receipt | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $outPath -Encoding UTF8
+          Get-Content -LiteralPath $outPath -Raw
+
+      - name: Preserve readback receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: mei-device-readonly-probe
+          path: mei-readback/MEI_DEVICE_READONLY_PROBE.json
+          if-no-files-found: error
+          retention-days: 14
