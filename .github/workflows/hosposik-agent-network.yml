@@ -5,12 +5,19 @@ on:
     paths:
       - "CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/COMPUTER_KHÍ💜BRAIN_OS_POWER/EARTH_PEOPLE_XƯƠNG🔵THỦY_SPACE/HOSPOSIK_AGENT_NETWORK/**"
       - ".github/workflows/hosposik-agent-network.yml"
+      - "README.md"
+      - "GATES/**"
+      - "HOME_SOURCE/**"
+      - "CURRENT_RUNTIME/**"
   workflow_dispatch:
+  schedule:
+    - cron: '*/15 * * * *'
 permissions:
   contents: read
 jobs:
-  test:
+  test_and_probe:
     runs-on: ubuntu-24.04
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
         with:
@@ -25,9 +32,19 @@ jobs:
       - name: Install dependencies
         working-directory: "CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/COMPUTER_KHÍ💜BRAIN_OS_POWER/EARTH_PEOPLE_XƯƠNG🔵THỦY_SPACE/HOSPOSIK_AGENT_NETWORK"
         run: npm ci
-      - name: Test DNS, memory persistence, agent routing
+      - name: Test DNS, memory persistence, agent routing and SSE
         working-directory: "CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/COMPUTER_KHÍ💜BRAIN_OS_POWER/EARTH_PEOPLE_XƯƠNG🔵THỦY_SPACE/HOSPOSIK_AGENT_NETWORK"
         run: npm test
-      - name: Validate public HTTPS-gateway mode without changing live DNS
+      - name: Test public HTTP, WebSocket auth and browser ticket flow
         working-directory: "CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/COMPUTER_KHÍ💜BRAIN_OS_POWER/EARTH_PEOPLE_XƯƠNG🔵THỦY_SPACE/HOSPOSIK_AGENT_NETWORK"
         run: node test/public.mjs
+      - name: Probe device endpoint and Cloudflare DNS without credentials
+        working-directory: "CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/COMPUTER_KHÍ💜BRAIN_OS_POWER/EARTH_PEOPLE_XƯƠNG🔵THỦY_SPACE/HOSPOSIK_AGENT_NETWORK"
+        run: node test/external-endpoint.mjs > endpoint-probe.json
+      - name: Upload endpoint probe receipt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hosposik-endpoint-probe
+          path: "CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/COMPUTER_KHÍ💜BRAIN_OS_POWER/EARTH_PEOPLE_XƯƠNG🔵THỦY_SPACE/HOSPOSIK_AGENT_NETWORK/endpoint-probe.json"
+          if-no-files-found: ignore

@@ -67,7 +67,58 @@
       "status": "SOURCE_PATCH_STAGED_ON_AUDIT_BRANCH_NOT_DEPLOYED",
       "ci_branch_enabled": true,
       "production_state": "existing Termux runtime remains HTTP+SSE until the new source is deployed"
-    }
+    },
+    "websocket_browser_ticket": {
+      "endpoint": "POST /v1/memory/ws-ticket",
+      "auth": "Bearer HOSPOSIK_TOKEN required",
+      "ticket_ttl_seconds": 30,
+      "ticket_single_use": true,
+      "ws_endpoint": "/v1/memory/ws?agent=<agent>&ticket=<ticket>",
+      "purpose": "native browser WebSocket cannot set Authorization headers",
+      "state": "SOURCE_PATCH_STAGED_CI_PENDING"
+    },
+    "render_rootdir": "Fixed stale path; render.yaml now points to the actual HOSPOSIK source directory.",
+    "endpoint_probe": {
+      "target": "160.187.171.100:29400",
+      "schedule_minutes": 15,
+      "checks": [
+        "TCP connect",
+        "HTTP /health",
+        "HTTP root",
+        "unauthenticated WebSocket handshake",
+        "Cloudflare DNS-over-HTTPS A/CNAME/TXT readback"
+      ],
+      "credentials_sent": false,
+      "source": "GitHub-hosted runner, not the user device",
+      "state": "SOURCE_STAGED_CI_PENDING"
+    },
+    "cloudflare_connector": {
+      "inventory": {
+        "workers": [
+          "datasable-04-training"
+        ],
+        "d1_databases": [
+          "open",
+          "dataset",
+          "os-workspace-audit-escrow",
+          "home-mei",
+          "workspace",
+          "halin2708h"
+        ],
+        "r2_buckets": [
+          "datasable-04-training",
+          "osworkspace",
+          "osworkspace-dataset"
+        ],
+        "kv_namespaces": [
+          "2708h/GGDV-Human",
+          "Orchestrator"
+        ]
+      },
+      "dns_and_tunnel_operations_available": false,
+      "status": "ACCOUNT_RESOURCE_INVENTORY_READ; NO_DNS_OR_TUNNEL_MUTATION"
+    },
+    "device_probe": "NOT_RUN: Desktop Commander remote execution quota exhausted for this month; do not retry through that connector."
   },
   "domain": {
     "hostname": "gambbrazil.gambbrazil.fun",

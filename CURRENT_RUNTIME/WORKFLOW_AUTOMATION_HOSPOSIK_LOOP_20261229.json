@@ -1,0 +1,53 @@
+{
+  "schema": "WORKFLOW_AUTOMATION_DESIGN_CAPTURE/1.0",
+  "source_service": "Workflow Automation",
+  "availability": {
+    "map_workflow": "available",
+    "design_automation_recipe": "available",
+    "calculate_automation_roi": "available"
+  },
+  "plugin_design": {
+    "goal": "Repeat the SOL network diagnosis, source repair, CI test and readback cycle while the endpoint remains OPEN.",
+    "trigger": "webhook",
+    "actions": [
+      "create_task",
+      "summarize_with_ai",
+      "branch",
+      "create_task",
+      "request_approval",
+      "notify_team",
+      "save_file"
+    ],
+    "retry_policy": {
+      "failed_step_attempts": 3,
+      "backoff_minutes": [
+        1,
+        5,
+        15
+      ],
+      "owner_alert_after_last_retry": true
+    },
+    "duplicate_guard": "payload.event_id"
+  },
+  "workflow_map": {
+    "process": "SOL five-gate network repair loop",
+    "steps": [
+      "Read source and provenance",
+      "Probe IP DNS TCP HTTP WebSocket",
+      "Classify failure and route to gate",
+      "Patch source and route map",
+      "Run CI handshake and readback tests",
+      "Deploy approved origin and verify externally",
+      "Append receipt and loop while OPEN"
+    ],
+    "minutes_per_run": 60,
+    "estimated_automatable_share_percent": 29,
+    "bottlenecks": [
+      "Patch source and route map",
+      "Run CI handshake and readback tests",
+      "Deploy approved origin and verify externally"
+    ]
+  },
+  "actual_executor": "GitHub Actions scheduled every 15 minutes after the workflow reaches the repository default branch.",
+  "plugin_limit": "Workflow Automation is a design/map tool here, not an executing network connector."
+}

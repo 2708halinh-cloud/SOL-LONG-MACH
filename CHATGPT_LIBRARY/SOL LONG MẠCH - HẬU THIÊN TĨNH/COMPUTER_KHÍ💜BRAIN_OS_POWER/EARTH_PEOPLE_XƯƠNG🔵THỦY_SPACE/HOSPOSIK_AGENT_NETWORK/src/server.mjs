@@ -39,6 +39,7 @@ const ackMessage = db.prepare('UPDATE messages SET ack_at=? WHERE id=? AND desti
 const maxMemory = db.prepare('SELECT COALESCE(MAX(id),0) AS last_id FROM memory');
 const eventStreams = new Set();
 const websocketStreams = new Set();
+const websocketTickets = new Map();
 const JSON_HEADERS={'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'};
 function send(res,status,object){if(res.writableEnded)return;res.writeHead(status,JSON_HEADERS);res.end(JSON.stringify(object));}
 function authorize(req){
@@ -105,6 +106,23 @@ function consumeWsFrames(stream){
  }
  stream.buffer=buffer;
 }
+function issueWebSocketTicket(agent,after){
+ const now=Date.now();
+ for(const [key,value] of websocketTickets)if(value.expiresAt<=now)websocketTickets.delete(key);
+ if(websocketTickets.size>=512)throw Error('websocket_ticket_capacity_reached');
+ const ticket=randomBytes(32).toString('base64url');
+ const expiresAt=now+30_000;
+ websocketTickets.set(ticket,{agent,after,expiresAt});
+ return {ticket,expires_at:new Date(expiresAt).toISOString(),expires_in_seconds:30,use_once:true};
+}
+function consumeWebSocketTicket(ticket,agent){
+ if(typeof ticket!=='string'||ticket.length<32||ticket.length>128)return null;
+ const value=websocketTickets.get(ticket);
+ if(!value)return null;
+ websocketTickets.delete(ticket);
+ if(value.expiresAt<=Date.now()||value.agent!==agent)return null;
+ return value.after;
+}
 function streamEvent(event){
  for(const stream of eventStreams) {
   if(stream.agent===event.agent && event.id>stream.after){
@@ -120,6 +138,14 @@ const http=createServer(async(req,res)=>{
    return send(res,200,{service:'HOSPOSIK_AGENT_NETWORK',status:'ready',transports:['http','sse','websocket'],websocket_path:'/v1/memory/ws',dns_zone:'hosposik.test',memory:'sqlite_wal_full',last_memory_id:publicMode?undefined:maxMemory.get().last_id,local_only:!publicMode});
   }
   if(!authorize(req))return send(res,401,{error:'unauthorized'});
+  if(req.method==='POST'&&url.pathname==='/v1/memory/ws-ticket'){
+   const v=await bodyJson(req);
+   if(!validAgent(v.agent))return send(res,400,{error:'invalid_agent'});
+   if(!findAgent.get(v.agent))return send(res,404,{error:'agent_not_registered'});
+   const after=v.after===undefined?0:Number(v.after);
+   if(!Number.isSafeInteger(after)||after<0)return send(res,400,{error:'invalid_cursor'});
+   return send(res,201,{agent:v.agent,after,...issueWebSocketTicket(v.agent,after)});
+  }
   if(req.method==='POST'&&url.pathname==='/v1/agents/register'){
    const v=await bodyJson(req);
    if(!validAgent(v.agent))return send(res,400,{error:'invalid_agent'});
@@ -194,15 +220,20 @@ http.on('upgrade',(req,socket,head)=>{
  try{
   const url=new URL(req.url,'http://127.0.0.1');
   if(url.pathname!=='/v1/memory/ws'){reject(404,'not_found');return;}
-  if(!authorize(req)){reject(401,'unauthorized');return;}
   if(String(req.headers.upgrade||'').toLowerCase()!=='websocket'||!String(req.headers.connection||'').toLowerCase().split(',').map(v=>v.trim()).includes('upgrade')){reject(400,'upgrade_headers_required');return;}
   if(req.headers['sec-websocket-version']!=='13'){reject(426,'websocket_version_13_required');return;}
   const key=req.headers['sec-websocket-key'];
   if(typeof key!=='string'||Buffer.from(key,'base64').length!==16){reject(400,'invalid_websocket_key');return;}
   const agent=url.searchParams.get('agent');
   if(!validAgent(agent)){reject(400,'invalid_agent');return;}
+  let ticketAfter=null;
+  const authorized=authorize(req);
+  if(!authorized){
+   ticketAfter=consumeWebSocketTicket(url.searchParams.get('ticket'),agent);
+   if(ticketAfter===null){reject(401,'unauthorized');return;}
+  }
   if(!findAgent.get(agent)){reject(404,'agent_not_registered');return;}
-  const after=Math.max(0,Number(url.searchParams.get('after')||req.headers['last-event-id']||0));
+  const after=authorized?Math.max(0,Number(url.searchParams.get('after')||req.headers['last-event-id']||0)):ticketAfter;
   if(!Number.isSafeInteger(after)){reject(400,'invalid_cursor');return;}
   if(websocketStreams.size>=256){reject(503,'websocket_capacity_reached');return;}
   const accept=createHash('sha1').update(key+'258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64');

@@ -24,7 +24,7 @@ function decodeServerFrame(buffer){
  else if(length===127)throw Error('test frame unexpectedly huge');
  return {opcode,payload:buffer.subarray(offset,offset+length),bytes:offset+length};
 }
-async function websocketHandshake(port,token){
+async function websocketHandshake(port,token,ticket=null){
  const socket=createConnection({host:'127.0.0.1',port});
  return await new Promise((resolve,reject)=>{
   let buffer=Buffer.alloc(0),settled=false;
@@ -33,7 +33,8 @@ async function websocketHandshake(port,token){
   socket.once('connect',()=>{
    const key=randomBytes(16).toString('base64');
    const auth=token?'Authorization: Bearer '+token+'\r\n':'';
-   socket.write('GET /v1/memory/ws?agent=gateway&after=0 HTTP/1.1\r\nHost: 127.0.0.1:'+port+'\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: '+key+'\r\nSec-WebSocket-Version: 13\r\n'+auth+'\r\n');
+   const target='/v1/memory/ws?agent=gateway&'+(ticket?'ticket='+encodeURIComponent(ticket):'after=0');
+   socket.write('GET '+target+' HTTP/1.1\r\nHost: 127.0.0.1:'+port+'\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: '+key+'\r\nSec-WebSocket-Version: 13\r\n'+auth+'\r\n');
   });
   socket.on('data',chunk=>{
    if(settled)return;
@@ -91,6 +92,18 @@ try{
  assert.equal(e.events[0].text,'PUBLIC_MODE_TEST');
  const wsDenied=await websocketHandshake(receipt.http_port,null);
  assert.equal(wsDenied.status,401);
+ const ticketNoAuth=await fetch(addr+'/v1/memory/ws-ticket',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({agent:'gateway',after:0})});
+ assert.equal(ticketNoAuth.status,401);
+ const ticketReply=await post('/v1/memory/ws-ticket',{agent:'gateway',after:0});
+ assert.equal(ticketReply.status,201);
+ assert.equal(ticketReply.data.use_once,true);
+ assert.equal(ticketReply.data.expires_in_seconds,30);
+ const browserWs=await websocketHandshake(receipt.http_port,null,ticketReply.data.ticket);
+ assert.equal(browserWs.status,101);
+ assert.equal(browserWs.event.text,'PUBLIC_MODE_TEST');
+ browserWs.socket.destroy();
+ const reusedTicket=await websocketHandshake(receipt.http_port,null,ticketReply.data.ticket);
+ assert.equal(reusedTicket.status,401);
  const ws=await websocketHandshake(receipt.http_port,env.HOSPOSIK_TOKEN);
  assert.equal(ws.status,101);
  assert.equal(ws.event.text,'PUBLIC_MODE_TEST');
@@ -100,7 +113,7 @@ try{
  const liveEvent=await liveEventPromise;
  assert.equal(liveEvent.text,'PUBLIC_MODE_WS_REALTIME');
  ws.socket.destroy();
- console.log(JSON.stringify({status:'PASS',public_mode:true,port:receipt.http_port,health:'ready',auth:'required',memory:'SQLite WAL/FULL',websocket:'101_AUTH_AND_REALTIME_READBACK'}));
+ console.log(JSON.stringify({status:'PASS',public_mode:true,port:receipt.http_port,health:'ready',auth:'required',memory:'SQLite WAL/FULL',websocket:'101_AUTH_AND_REALTIME_READBACK',browser_ticket:'30S_SINGLE_USE'}));
 }finally{
  child.kill('SIGTERM');
  await Promise.race([new Promise(res=>child.once('exit',res)),new Promise(res=>setTimeout(res,3000))]);

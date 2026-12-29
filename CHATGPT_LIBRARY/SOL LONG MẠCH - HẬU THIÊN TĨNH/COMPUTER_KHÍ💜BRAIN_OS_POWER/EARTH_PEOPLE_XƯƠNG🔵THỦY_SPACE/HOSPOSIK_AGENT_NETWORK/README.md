@@ -16,10 +16,11 @@ Node.js >=24, SQLite WAL/FULL, DNS UDP và HTTP agent message bus.
 - `GET /v1/agents` xem trạng thái online 90 giây.
 - `POST /v1/memory/events` ghi sự kiện; `GET /v1/memory/events?agent=sol&after=0` đọc lại.
 - `GET /v1/memory/stream?agent=sol&after=0` nhận sự kiện mới qua SSE.
-- `wss://<public-host>/v1/memory/ws?agent=sol&after=0` nhận sự kiện qua WebSocket; bắt buộc `Authorization: Bearer <agent token>`, handshake phải trả HTTP 101. Client native/Python có thể gửi header này; trình duyệt `WebSocket` thuần không hỗ trợ header Authorization.
+- `wss://<public-host>/v1/memory/ws?agent=sol&after=0` nhận sự kiện qua WebSocket. Client native/Python có thể gửi `Authorization: Bearer <agent token>`.
+- Trình duyệt không gửi được header Authorization qua `WebSocket` thuần: dùng `POST /v1/memory/ws-ticket` với Bearer token để nhận ticket dùng một lần, hết hạn sau 30 giây; đưa ticket vào query `ticket=` của WebSocket URL. Không nhúng token dài hạn vào JavaScript công khai.
 - `POST /v1/route` xếp hàng tin nhắn; `GET /v1/inbox?agent=router` nhận; `POST /v1/ack` xác nhận.
 
-Trừ `/health`, API và WebSocket yêu cầu `Authorization: Bearer <local agent token>`. Token sinh riêng ở `data/agent.token`; bộ nhớ SQLite trong `data/memory.sqlite`. Thư mục `data/`, `logs/` không commit.
+Trừ `/health`, API yêu cầu `Authorization: Bearer <local agent token>`. WebSocket chấp nhận Bearer token hoặc ticket một lần do endpoint đã xác thực cấp ra. Token sinh riêng ở `data/agent.token`; bộ nhớ SQLite trong `data/memory.sqlite`. Thư mục `data/`, `logs/` không commit.
 
 ## Cài đặt
 
