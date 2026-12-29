@@ -1,6 +1,7 @@
 [CmdletBinding()]
 param(
     [string[]]$CandidateRoots = @(
+        "\Agents_Local",
         (Join-Path $env:USERPROFILE "Agents_Local"),
         "D:\Agents_Local",
         "D:\Model",
@@ -12,11 +13,19 @@ param(
         (Join-Path $env:APPDATA "Google"),
         (Join-Path $env:APPDATA "Code"),
         (Join-Path $env:APPDATA "Microsoft"),
+        (Join-Path $env:APPDATA "Mozilla\Firefox\Profiles"),
+        (Join-Path $env:APPDATA "Opera Software"),
         (Join-Path $env:LOCALAPPDATA "OpenAI"),
         (Join-Path $env:LOCALAPPDATA "Google"),
         (Join-Path $env:LOCALAPPDATA "Microsoft"),
         (Join-Path $env:LOCALAPPDATA "Programs\Microsoft VS Code"),
-        (Join-Path $env:LOCALAPPDATA "Antigravity")
+        (Join-Path $env:LOCALAPPDATA "Antigravity"),
+        (Join-Path $env:LOCALAPPDATA "Google\Chrome\User Data"),
+        (Join-Path $env:LOCALAPPDATA "Microsoft\Edge\User Data"),
+        (Join-Path $env:LOCALAPPDATA "BraveSoftware\Brave-Browser\User Data"),
+        (Join-Path $env:LOCALAPPDATA "Vivaldi\User Data"),
+        (Join-Path $env:LOCALAPPDATA "Opera Software"),
+        (Join-Path $env:LOCALAPPDATA "Cursor\User")
     ),
     [ValidateRange(1,20)][int]$MaxDepth = 6,
     [ValidateRange(1,4096)][int]$HashThresholdMB = 64,
@@ -32,6 +41,7 @@ $hashThresholdBytes = [int64]$HashThresholdMB * 1MB
 $items = New-Object System.Collections.Generic.List[object]
 $errors = New-Object System.Collections.Generic.List[object]
 $missingRoots = New-Object System.Collections.Generic.List[string]
+$specificFiles = New-Object System.Collections.Generic.List[object]
 $skippedDirectories = New-Object System.Collections.Generic.List[object]
 $gitRepoPaths = New-Object System.Collections.Generic.List[string]
 $keywordSet = @(
@@ -190,6 +200,38 @@ function Add-RootInventory {
 
 foreach ($root in $CandidateRoots) {
     Add-RootInventory -Root $root -DepthLimit $MaxDepth
+}
+
+$knownFiles = @(
+    (Join-Path $env:USERPROFILE "Agents_Skill_2.md"),
+    (Join-Path $env:USERPROFILE "Agents_Skill.md"),
+    (Join-Path $env:USERPROFILE "AGENTS.md"),
+    (Join-Path $env:USERPROFILE "Aisstangt.adp")
+)
+foreach ($knownFile in $knownFiles) {
+    if (Test-Path -LiteralPath $knownFile -PathType Leaf) {
+        try {
+            $fi=Get-Item -LiteralPath $knownFile -Force
+            $sha=$null
+            if ($HashAllFiles -or $fi.Length -le $hashThresholdBytes) {
+                $sha=(Get-FileHash -LiteralPath $knownFile -Algorithm SHA256 -ErrorAction Stop).Hash.ToLowerInvariant()
+            }
+            $signals=$null
+            if ($textExtensions -contains $fi.Extension.ToLowerInvariant()) {
+                $signals=Get-TextSignals -LiteralPath $knownFile -Length $fi.Length
+            }
+            $specificFiles.Add([pscustomobject]@{
+                path=$fi.FullName
+                name=$fi.Name
+                size_bytes=[int64]$fi.Length
+                sha256=$sha
+                text_signals=$signals
+            }) | Out-Null
+        }
+        catch {
+            Add-ErrorRecord -Stage "known_file_inventory" -Target $knownFile -Message $_.Exception.Message
+        }
+    }
 }
 
 $installedApps = New-Object System.Collections.Generic.List[object]
@@ -360,6 +402,7 @@ $report = [ordered]@{
     candidate_roots=$CandidateRoots
     missing_roots=@($missingRoots)
     file_inventory=@($items)
+    known_file_inventory=@($specificFiles)
     skipped_directories=@($skippedDirectories)
     installed_apps=@($installedApps)
     appx_packages=$appxPackages
