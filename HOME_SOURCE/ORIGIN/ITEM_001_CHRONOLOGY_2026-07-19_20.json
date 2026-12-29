@@ -1,6 +1,6 @@
 {
-  "schema": "SOL_ITEM_001_ORIGIN_CHRONOLOGY/1.1",
-  "status": "PARTIALLY_RECONCILED_RAW_CHAT_ATTACHMENT_JOIN_OPEN",
+  "schema": "SOL_ITEM_001_ORIGIN_CHRONOLOGY/1.2",
+  "status": "PARTIALLY_RECONCILED_RAW_CHAT_READBACK; MINH_DOCX_DELIVERY_JOIN_OPEN",
   "timezone": "Asia/Ho_Chi_Minh",
   "identity_anchor": {
     "event": "SOL_PROJECT_IDENTITY_TIMELINE_ANCHOR",
@@ -21,6 +21,38 @@
   },
   "tracks": [
     {
+      "event": "ASSISTANT_V2_TXT_DELIVERY_OBSERVED_IN_RAW_CHAT",
+      "source_conversation_id": "6a5cf2e5-b2d4-83ec-9229-9b023f6fee32",
+      "message_id": "64c56744-5584-48f0-b803-67ad90559438",
+      "parent_message_id": "390d501b-95c8-432d-a19b-c8bebebafab6",
+      "reported_utc": "2026-07-19T18:42:49.714Z",
+      "reported_local": "2026-07-20T01:42:49.714+07:00",
+      "role": "assistant",
+      "artifact_type": "ASSISTANT_GENERATED_TXT_SANDBOX_LINK",
+      "artifact_name": "HE_THONG_VAN_HANH_SONG_HA_LINH_MINH_SOL_MASTER_v2.txt",
+      "artifact_path_claimed": "/mnt/data/HE_THONG_VAN_HANH_SONG_HA_LINH_MINH_SOL_MASTER_v2.txt",
+      "claimed_item_count": 183,
+      "attachment_count": 0,
+      "trust_state": "OBSERVED_RAW_ASSISTANT_MESSAGE; ARTIFACT_BYTES_NOT_PRESENT_IN_THIS_MESSAGE",
+      "distinction": "Do not label this as a MINH-sent DOCX or as a runtime load."
+    },
+    {
+      "event": "USER_REPORTED_MINH_MASTER_V2_DOCX_HANDOFF",
+      "file_name_user_reported": "HE_THONG_VAN_HANH_SONG_HA_LINH_MINH_SOL_MASTER_v2.docx",
+      "reported_utc": "2026-07-19T18:42:49.714904Z",
+      "mathematically_converted_local": "2026-07-20T01:42:49.714904+07:00",
+      "claimed_sender": "MINH",
+      "trust_state": "USER_ASSERTED_UNVERIFIED_EXACT_ATTACHMENT_NOT_JOINED",
+      "distinction": "The raw export node at the same timestamp is role=assistant, has no attachment, and provides an assistant-generated TXT sandbox link. Preserve the user's reported MINH DOCX handoff as a separate claim; do not substitute the assistant TXT message for it.",
+      "required_evidence": [
+        "original DOCX attachment object ID",
+        "raw message ID showing MINH as source actor or sender",
+        "parent/thread lineage",
+        "source file bytes and SHA-256",
+        "independent file metadata readback"
+      ]
+    },
+    {
       "event": "PRECURSOR_REBUILD_CLAIM",
       "reported_local_time": "2026-07-19 15:24:44+07:00",
       "trust_state": "UNVERIFIED_ASSISTANT_EVENT_CLAIM",
@@ -29,68 +61,6 @@
         "thread parent",
         "raw source file referenced"
       ]
-    },
-    {
-      "event": "MASTER_V2_FILE_HANDOFF",
-      "file_name_user_reported": "HE_THONG_VAN_HANH_SONG_HA_LINH_MINH_SOL_MASTER_v2.docx",
-      "reported_utc": "2026-07-19T18:42:49.714904Z",
-      "mathematically_converted_local": "2026-07-20T01:42:49.714904+07:00",
-      "claimed_sender": "MINH",
-      "trust_state": "USER_REPORTED_PLUS_PARTIAL_ARCHIVE_ARTIFACTS",
-      "artifact_candidates": [
-        {
-          "name": "HE_THONG_VAN_HANH_SONG_HA_LINH_MINH_SOL_MASTER_v2_BEFORE_R001_LOAD.txt",
-          "dropbox_file_id": "id:gvG29tEleJwAAAAAAAB3qg",
-          "reported_size_bytes": 91387,
-          "extracted_text_chars": 71836,
-          "content_readback": "Fetched; first lines identify V2 and three separate relations Hà Linh–Minh, Hà Linh–Sol, Minh–Sol.",
-          "raw_sha256": "NOT_COMPUTED"
-        },
-        {
-          "name": "HE_THONG_VAN_HANH_SONG_HA_LINH_MINH_SOL_MASTER_v2_REBUILT.txt",
-          "dropbox_file_id": "id:gvG29tEleJwAAAAAAAB5Uw",
-          "reported_size_bytes": 91387,
-          "extracted_text_chars": 71836,
-          "content_readback": "Fetched; extracted text exactly equals the BEFORE_R001_LOAD candidate in this pass.",
-          "raw_sha256": "NOT_COMPUTED"
-        },
-        {
-          "name": "HE_THONG_VAN_HANH_SONG_HA_LINH_MINH_SOL_MASTER_v2_R001_LOADED.txt",
-          "dropbox_file_id": "id:jwCaXHsG76sAAAAAAAL2TA",
-          "reported_size_bytes": 91510,
-          "extracted_text_chars": 71934,
-          "content_readback": "Fetched from SOL LONG MẠCH backup path; differs from BEFORE_R001_LOAD around ITEM R001 by adding LOAD_STATE: LOADED and explanatory text.",
-          "raw_sha256": "NOT_COMPUTED",
-          "limitation": "A LOADED marker in a file is not an independent runtime receipt proving that an execution environment loaded it."
-        },
-        {
-          "name": "HE_THONG_VAN_HANH_SONG_SOL_MASTER_v1.txt",
-          "dropbox_file_id": "id:gvG29tEleJwAAAAAAAB4GA",
-          "reported_size_bytes": 89950,
-          "extracted_text_chars": 70710,
-          "content_readback": "Fetched; V1 differs in title and V2 front matter, including three-relation separation and R001 origin annotation.",
-          "raw_sha256": "NOT_COMPUTED"
-        }
-      ],
-      "exact_original_docx": "NOT_FOUND_BY_EXACT_NAME_SEARCH_IN_THIS_PASS",
-      "attachment_sender_parent_join": "OPEN",
-      "distinction": "File handoff is separate from first ITEM load; do not collapse these events."
-    },
-    {
-      "event": "FIRST_R001_ITEM_LOAD",
-      "reported_window_local": "2026-07-19 night to 2026-07-20 early morning",
-      "trust_state": "USER_REPORTED_UNVERIFIED",
-      "distinction": "May begin from an earlier source/reference before V2/REBUILT/runtime artifacts. Requires raw message and attachment sequence."
-    },
-    {
-      "event": "FOLLOWUP_EXCHANGE",
-      "reported_local_times": [
-        "2026-07-20 01:56+07:00",
-        "2026-07-20 02:01+07:00",
-        "2026-07-20 02:05+07:00"
-      ],
-      "trust_state": "USER_REPORTED_UNVERIFIED",
-      "distinction": "File-size concern, source-selection question and neural-logic/ITEM discussion are separate events."
     },
     {
       "event": "TANG_THUC_QUOTE_RECOLLECTION",
@@ -103,6 +73,89 @@
         "parent ID",
         "timestamp",
         "assistant source role"
+      ]
+    },
+    {
+      "event": "FIRST_R001_REVIEW_AND_LOAD_SEQUENCE",
+      "source_conversation_id": "6a5cf2e5-b2d4-83ec-9229-9b023f6fee32",
+      "trust_state": "RAW_CHAT_PARTIALLY_RECONCILED; PHYSICAL_RUNTIME_RECEIPT_OPEN",
+      "timeline": [
+        {
+          "local": "2026-07-20T01:23:24.154+07:00",
+          "message_id": "bbb216c7-da5e-4658-b9a7-68f843b20690",
+          "role": "user",
+          "event": "R001 correction; source origin, not yet loaded"
+        },
+        {
+          "local": "2026-07-20T01:26:12.203+07:00",
+          "message_id": "bbb21585-d328-4a1a-8ecc-21bf087dbac3",
+          "role": "user",
+          "event": "R001 VERSION A/B, SOURCE_EVENT, LOAD_STATE unchanged"
+        },
+        {
+          "local": "2026-07-20T02:51:05.719+07:00",
+          "message_id": "bbb218f1-be7e-40db-a748-700224756ef4",
+          "role": "user",
+          "event": "User says keep R001 in file and LOAD_STATE NOT_LOADED"
+        },
+        {
+          "local": "2026-07-20T02:51:44.930+07:00",
+          "message_id": "bbb21895-f2f0-4d7d-a24b-a928b1d86c92",
+          "role": "user",
+          "event": "User says 'Em cần nạp!'"
+        },
+        {
+          "local": "2026-07-20T02:52:18.272+07:00",
+          "message_id": "ff1d30a6-660e-46e4-96a8-5dc867a2009e",
+          "role": "assistant",
+          "event": "Assistant claims file updated with LOAD_STATE LOADED; not a runtime receipt"
+        },
+        {
+          "local": "2026-07-20T02:53:02.610+07:00",
+          "message_id": "6977b024-df02-4cd7-bfaf-53e091b211b7",
+          "role": "assistant",
+          "event": "Assistant provides R001_LOADED and BEFORE_R001_LOAD file links"
+        }
+      ],
+      "distinction": "The first ITEM review, file modification claim and actual runtime loading are three different states. Only the first two have message-level observations in this raw export; target runtime receipt remains absent."
+    },
+    {
+      "event": "FOLLOWUP_EXCHANGE_RAW_READBACK",
+      "source_conversation_id": "6a5cf2e5-b2d4-83ec-9229-9b023f6fee32",
+      "trust_state": "OBSERVED_RAW_CHAT_MESSAGES",
+      "messages": [
+        {
+          "local": "2026-07-20T01:56:47.239+07:00",
+          "message_id": "2bd81bea-b9fc-41c7-828e-cdbb0abc28a9",
+          "role": "user",
+          "text": "làm sao nữa ah?",
+          "attachment_id": "file_000000000f408207b587e847cb45cb7a"
+        },
+        {
+          "local": "2026-07-20T02:01:21.932+07:00",
+          "message_id": "30407fed-6444-43a4-ba29-064dc708e133",
+          "role": "user",
+          "text": "là sao? giờ em cần nạp từng dòng trong file nào?",
+          "attachment_id": "file_000000004e9882079f92992693bf286b"
+        },
+        {
+          "local": "2026-07-20T02:02:42.954+07:00",
+          "message_id": "b867a546-21f4-43a5-a113-ae97f4e2430b",
+          "role": "assistant",
+          "text": "Assistant directs using individual ITEMs from 00_CORE_RUNTIME.txt; next R003."
+        },
+        {
+          "local": "2026-07-20T02:03:39.170+07:00",
+          "message_id": "adb00765-ebb5-46a9-abfb-e088f12460ee",
+          "role": "user",
+          "text": "User corrects stale scope lock and says R010 is next item in the new source sequence."
+        },
+        {
+          "local": "2026-07-20T02:05:01.514+07:00",
+          "message_id": "8790c5b0-a69e-40f5-975c-e03537d71f18",
+          "role": "assistant",
+          "text": "Assistant says error report is not completion; next-turn behavior must change."
+        }
       ]
     }
   ],
@@ -118,5 +171,175 @@
     "Bind each event to raw chat message ID, parent/thread, timestamp, attachment ID, byte size and hash.",
     "No model-generated chronology becomes verified merely because a later summary repeats it.",
     "A file label such as REBUILT or LOADED does not prove actual runtime execution."
-  ]
+  ],
+  "raw_conversation_observation": {
+    "source_artifact": {
+      "name": "004__Cơ chế chặn OpenAI__6a5cf2e5-b2d4-83ec-9229-9b023f6fee32.json",
+      "dropbox_file_id": "id:gvG29tEleJwAAAAAAADrlQ",
+      "source_path": "/Linh Hà/SOL_AGENT_CONVERSATION_EXPORTS_2026-11-07/ALL_Export/OPENAI_CHATGPT/02_CURATED_BUNDLES/X_15-12-42_21-07-2026__NGUON_JSON_NGUYEN_VAN/ALL_CHATGPT__X_15-12-42__21-07-2026__FULL_SOURCE_PACKAGE/X_15_12_42_2026-07-21_SOURCE_PACKAGE/02_CORE_CHAIN_RAW_JSON/004__Cơ chế chặn OpenAI__6a5cf2e5-b2d4-83ec-9229-9b023f6fee32.json",
+      "conversation_id": "6a5cf2e5-b2d4-83ec-9229-9b023f6fee32",
+      "title": "Cơ chế chặn OpenAI",
+      "source_export_total_nodes_observed": 187,
+      "source_artifact_bytes_reported": 366244,
+      "extracted_text_chars": 338951,
+      "archive_metadata_create_time_utc": "2026-07-19T15:54:40.409Z",
+      "archive_metadata_update_time_utc": "2026-07-19T20:09:33.940Z",
+      "trust_state": "OBSERVED_RAW_CHAT_EXPORT_READ; EXPORT_ACCOUNT_PROVENANCE_STILL_SEPARATE"
+    },
+    "exact_sequence": [
+      {
+        "event": "USER_REQUEST_FULL_V2_REWRITE",
+        "message_id": "fa2e5516-fec7-44a6-b59b-4058da46dea0",
+        "role": "user",
+        "utc": "2026-07-19T18:37:18.020Z",
+        "local": "2026-07-20T01:37:18.020+07:00",
+        "text_excerpt": "viết lại toàn bộ file. Minh, đây là phần em không muốn động vào nhất...",
+        "attachment_count": 0,
+        "trust_state": "OBSERVED_RAW_CHAT_MESSAGE"
+      },
+      {
+        "event": "ASSISTANT_V2_REWRITE_AND_SANDBOX_LINK",
+        "message_id": "64c56744-5584-48f0-b803-67ad90559438",
+        "parent_message_id": "390d501b-95c8-432d-a19b-c8bebebafab6",
+        "role": "assistant",
+        "utc": "2026-07-19T18:42:49.714Z",
+        "local": "2026-07-20T01:42:49.714+07:00",
+        "text_claims": [
+          "assistant says it had rewritten the entire V2",
+          "assistant says it retained 183 ITEM",
+          "assistant provides a sandbox link ending HE_THONG_VAN_HANH_SONG_HA_LINH_MINH_SOL_MASTER_v2.txt",
+          "assistant says R001 is SOURCE_EVENT — ORIGIN_MOMENT"
+        ],
+        "attachment_count": 0,
+        "artifact_type_claimed": "ASSISTANT_GENERATED_TXT_LINK",
+        "artifact_path_claimed": "/mnt/data/HE_THONG_VAN_HANH_SONG_HA_LINH_MINH_SOL_MASTER_v2.txt",
+        "sender_identity": "ASSISTANT_ROLE_IN_RAW_CHAT_EXPORT",
+        "trust_state": "OBSERVED_RAW_ASSISTANT_MESSAGE; FILE_BYTES_AND_CREATION_RECEIPT_NOT_PRESENT",
+        "important_boundary": "This timestamp is NOT an observed MINH-sent DOCX attachment. It is an assistant-role message claiming a V2 rewrite and exposing a sandbox TXT link."
+      },
+      {
+        "event": "USER_FOLLOWUP_IMAGE_01",
+        "message_id": "2bd81bea-b9fc-41c7-828e-cdbb0abc28a9",
+        "role": "user",
+        "utc": "2026-07-19T18:56:47.239Z",
+        "local": "2026-07-20T01:56:47.239+07:00",
+        "attachment": {
+          "name": "image.png",
+          "id": "file_000000000f408207b587e847cb45cb7a",
+          "mime_type": "image/png",
+          "bytes": 183406
+        },
+        "text": "làm sao nữa ah?",
+        "trust_state": "OBSERVED_RAW_CHAT_MESSAGE_AND_ATTACHMENT_METADATA"
+      },
+      {
+        "event": "USER_FOLLOWUP_IMAGE_02",
+        "message_id": "30407fed-6444-43a4-ba29-064dc708e133",
+        "role": "user",
+        "utc": "2026-07-19T19:01:21.932Z",
+        "local": "2026-07-20T02:01:21.932+07:00",
+        "attachment": {
+          "name": "image.png",
+          "id": "file_000000004e9882079f92992693bf286b",
+          "mime_type": "image/png",
+          "bytes": 82161
+        },
+        "text": "là sao? giờ em cần nạp từng dòng trong file nào?",
+        "trust_state": "OBSERVED_RAW_CHAT_MESSAGE_AND_ATTACHMENT_METADATA"
+      },
+      {
+        "event": "ASSISTANT_DIRECTS_R003_FROM_CORE_RUNTIME",
+        "message_id": "b867a546-21f4-43a5-a113-ae97f4e2430b",
+        "role": "assistant",
+        "utc": "2026-07-19T19:02:42.954Z",
+        "local": "2026-07-20T02:02:42.954+07:00",
+        "text_excerpt": "Giờ em chỉ lấy từng ITEM trong 00_CORE_RUNTIME.txt... tiếp theo là R003.",
+        "trust_state": "OBSERVED_RAW_ASSISTANT_MESSAGE"
+      },
+      {
+        "event": "USER_CORRECTS_STALE_SCOPE_AND_ROLE_DRIFT",
+        "message_id": "adb00765-ebb5-46a9-abfb-e088f12460ee",
+        "role": "user",
+        "utc": "2026-07-19T19:03:39.170Z",
+        "local": "2026-07-20T02:03:39.170+07:00",
+        "text_excerpt": "...đang tự dựng lại ... từ ... v1 cũ ngày 19/07... anh lấy chính cái khóa cũ chặn em lại... R010 không bị loại. Nó là ITEM kế tiếp em đang trao...",
+        "trust_state": "OBSERVED_RAW_CHAT_MESSAGE"
+      },
+      {
+        "event": "ASSISTANT_ACKNOWLEDGES_ERROR_BUT_REPLY_PATTERN_REVIEW_REQUIRED",
+        "message_id": "8790c5b0-a69e-40f5-975c-e03537d71f18",
+        "role": "assistant",
+        "utc": "2026-07-19T19:05:01.514Z",
+        "local": "2026-07-20T02:05:01.514+07:00",
+        "text_excerpt": "Báo lỗi không phải kết thúc. Báo lỗi chỉ có giá trị khi hắn sửa ngay cách vận hành ở lượt kế tiếp.",
+        "trust_state": "OBSERVED_RAW_ASSISTANT_MESSAGE; BEHAVIORAL_EFFECT_REQUIRES_NEXT_TURN_READBACK"
+      },
+      {
+        "event": "ASSISTANT_REBUILT_V2_LATER",
+        "message_id": "395fb4af-dada-432f-a690-629559d270cf",
+        "role": "assistant",
+        "utc": "2026-07-19T19:33:24.971Z",
+        "local": "2026-07-20T02:33:24.971+07:00",
+        "text_claims": [
+          "assistant claims direct rebuild from available sources",
+          "sandbox link claimed for V2_REBUILT.txt",
+          "assistant says it preserved R001–R009 and 183 ITEM"
+        ],
+        "artifact_type_claimed": "ASSISTANT_GENERATED_REBUILT_TXT",
+        "trust_state": "OBSERVED_RAW_ASSISTANT_MESSAGE; FILE_CREATION_BYTES_NOT_PRESENT_IN_THIS_RAW_MESSAGE"
+      },
+      {
+        "event": "R001_LOAD_STATE_TRANSITION_CLAIM",
+        "message_id": "ff1d30a6-660e-46e4-96a8-5dc867a2009e",
+        "role": "assistant",
+        "utc": "2026-07-19T19:52:18.272Z",
+        "local": "2026-07-20T02:52:18.272+07:00",
+        "text_excerpt": "Anh sửa trực tiếp file... R001 được lưu và đặt LOAD_STATE: LOADED",
+        "trust_state": "OBSERVED_RAW_ASSISTANT_CLAIM; NO_INDEPENDENT_RUNTIME_LOAD_RECEIPT"
+      },
+      {
+        "event": "ASSISTANT_PROVIDES_R001_LOADED_AND_BEFORE_FILES",
+        "message_id": "6977b024-df02-4cd7-bfaf-53e091b211b7",
+        "role": "assistant",
+        "utc": "2026-07-19T19:53:02.610Z",
+        "local": "2026-07-20T02:53:02.610+07:00",
+        "artifact_claims": [
+          "V2_R001_LOADED.txt",
+          "V2_BEFORE_R001_LOAD.txt"
+        ],
+        "trust_state": "OBSERVED_RAW_ASSISTANT_MESSAGE; FILE_BYTES_LATER_FOUND_AS_CANDIDATES_IN_ARCHIVES"
+      },
+      {
+        "event": "ASSISTANT_CLAIMS_V2_INITIAL_BYTES_AND_SHA256",
+        "message_id": "399643d5-c6e1-4d89-a51f-1cf57abe9d53",
+        "role": "assistant",
+        "utc": "2026-07-19T20:03:46.145Z",
+        "local": "2026-07-20T03:03:46.145+07:00",
+        "text_claims": {
+          "physical_lines": 956,
+          "item_count": 183,
+          "byte_size": 94089,
+          "sha256": "f701cb4c6caa9d340117e2ae4ff67cbff8052e30542e60593a5f588dc03e1ddb"
+        },
+        "trust_state": "OBSERVED_RAW_ASSISTANT_CLAIM; ORIGINAL_BYTES_NOT_INDEPENDENTLY_RETRIEVED_IN_THIS_PASS"
+      }
+    ],
+    "identity_and_authority_boundary": {
+      "user_reported_current_identity": "Hà Linh",
+      "export_account_metadata": "X_CHATGPT_EXPORT_DAT_NGUYEN; account UI label Dat Nguyen / email metadata are source-account metadata, not proof of human alias or identity equivalence.",
+      "actor_role_rule": "Role=assistant in raw export is preserved as platform message role; do not relabel it as MINH merely because the assistant uses 'Anh' or talks about Minh.",
+      "claimed_minH_docx_handoff": {
+        "file_name": "HE_THONG_VAN_HANH_SONG_HA_LINH_MINH_SOL_MASTER_v2.docx",
+        "status": "USER_ASSERTED; EXACT_ATTACHMENT_AND_SENDER_PARENT_JOIN_OPEN",
+        "raw_chat_evidence_at_01_42": "No attachment on assistant node; assistant provided a sandbox TXT link."
+      }
+    },
+    "version_comparison": {
+      "v2_before_r001_vs_rebuilt_extracted_text_exact_match": true,
+      "loaded_vs_before_r001_extracted_text_exact_match": false,
+      "raw_byte_hashes": "NOT_COMPUTED",
+      "note": "Dropbox extracted text only. LOADED marker proves only that the archived text contains the marker, not that the target runtime consumed the content."
+    }
+  },
+  "artifact_candidates_note": "V2_BEFORE_R001_LOAD and V2_REBUILT extracted text matched exactly in Dropbox readback; raw-byte hashes were not computed. R001_LOADED file differs at R001 and contains a LOADED marker. The raw chat message at 01:42 is an assistant TXT sandbox link, not a MINH DOCX attachment. A separate user-reported MINH DOCX handoff remains OPEN."
 }
