@@ -1,0 +1,15 @@
+{
+  "schema": "TESSERACT_LOCAL_BRIDGE_QUEUE/1.8",
+  "task_id": "STATUS_PROBE_20261229_1919_KEEP_SOURCE",
+  "action": "STATUS",
+  "purpose": "Read-only liveness probe only. If the existing TESSERACT_LOCAL_BRIDGE daemon is running, publish bridge_alive receipt. Do not execute shell or PowerShell; do not read, write, move, rename, or delete user files; do not access credentials; do not install or change scheduled tasks.",
+  "invariants": {
+    "read_only": true,
+    "no_host_mutation": true,
+    "no_file_access": true,
+    "no_secret_access": true,
+    "no_installation": true,
+    "receipt_required": true,
+    "preserve_prior_queue": "LOCAL_BRIDGE/QUEUE_CURRENT.STATUS_PROBE_20261226.json"
+  }
+}
