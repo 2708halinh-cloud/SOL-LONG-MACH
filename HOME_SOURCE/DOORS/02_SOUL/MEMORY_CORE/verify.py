@@ -35,7 +35,7 @@ def main() -> int:
         digest = hashlib.sha256(source.read_bytes()).hexdigest()
         sources.append({"path":str(source),"bytes":source.stat().st_size,"sha256":digest,
                         "status":"READBACK_VERIFIED_FOR_THIS_FILE"})
-    db_integrity = "TRUE" if integrity == "ok" and not fk else "FALSE"
+    db_integrity = "TRUE" if integrity == "ok" and not fk and version and version[0] == "1.1.0" else "FALSE"
     result = {
         "database_integrity":db_integrity,
         "readback_scope":"THIS_DATABASE_AND_EXPLICIT_SOURCE_FILES_ONLY",
