@@ -1,0 +1,217 @@
+{
+  "schema": "SOL_NETWORK_BINDING_WORKFLOW_SPEC/1.0",
+  "state": "DESIGN_ONLY_NOT_DEPLOYED",
+  "source": "Workflow Automation design_automation_recipe",
+  "trigger": {
+    "type": "webhook",
+    "required_fields": [
+      "event_id",
+      "device_id",
+      "observed_at",
+      "event",
+      "data"
+    ],
+    "signature": "HMAC-SHA256",
+    "deduplication_key": "payload.event_id"
+  },
+  "sequence": [
+    {
+      "step": 1,
+      "action": "validate_signature_and_event_id",
+      "on_failure": "REJECT_AND_RECORD_SECURITY_EVENT"
+    },
+    {
+      "step": 2,
+      "action": "resolve_dns",
+      "capture": [
+        "resolver",
+        "query",
+        "rcode",
+        "A",
+        "AAAA",
+        "CNAME",
+        "TTL"
+      ]
+    },
+    {
+      "step": 3,
+      "action": "classify_dns",
+      "if": [
+        "NXDOMAIN",
+        "SERVFAIL_FROM_ALL_RESOLVERS"
+      ],
+      "then": "STOP_NO_RETRY_AND_ALERT"
+    },
+    {
+      "step": 4,
+      "action": "probe_tcp",
+      "target": "configured_origin_ip_and_port",
+      "capture": [
+        "source_interface",
+        "local_ip",
+        "remote_ip",
+        "remote_port",
+        "connect_latency",
+        "error"
+      ]
+    },
+    {
+      "step": 5,
+      "action": "classify_proxy",
+      "if": [
+        "407",
+        "401",
+        "403"
+      ],
+      "then": "STOP_NO_RETRY_AND_ALERT"
+    },
+    {
+      "step": 6,
+      "action": "probe_tls_and_http",
+      "capture": [
+        "SNI",
+        "certificate_chain_summary",
+        "expiry",
+        "HTTP_status",
+        "health_body_hash"
+      ]
+    },
+    {
+      "step": 7,
+      "action": "classify_route",
+      "if": [
+        "404",
+        "missing_upgrade_handler",
+        "wrong_protocol"
+      ],
+      "then": "STOP_NO_RETRY_AND_ALERT"
+    },
+    {
+      "step": 8,
+      "action": "websocket_handshake",
+      "success_condition": "HTTP 101 Switching Protocols"
+    },
+    {
+      "step": 9,
+      "action": "websocket_liveness",
+      "success_condition": "ping/pong round trip within 15 seconds"
+    },
+    {
+      "step": 10,
+      "action": "append_receipt",
+      "capture": [
+        "event_id",
+        "device_id",
+        "timestamp",
+        "source_ref",
+        "target_ref",
+        "result",
+        "raw_error",
+        "sha256",
+        "readback_ref"
+      ]
+    },
+    {
+      "step": 11,
+      "action": "retry_transient_only",
+      "maximum_attempts": 3,
+      "backoff_minutes": [
+        1,
+        5,
+        15
+      ],
+      "eligible": [
+        "DNS_TIMEOUT_AFTER_VALID_RESOLVER",
+        "TCP_TIMEOUT",
+        "TCP_RESET",
+        "HTTP_429_WITH_RETRY_AFTER"
+      ],
+      "circuit_breaker_minutes": 15
+    },
+    {
+      "step": 12,
+      "action": "notify_after_terminal_state",
+      "no_duplicate_alerts": true
+    }
+  ],
+  "terminal_no_retry": [
+    "HTTP_401",
+    "HTTP_403",
+    "HTTP_407",
+    "HTTP_404",
+    "DNS_NXDOMAIN",
+    "MISSING_WS_ROUTE",
+    "WRONG_PROTOCOL"
+  ],
+  "privacy": {
+    "never_log": [
+      "API_KEYS",
+      "BEARER_TOKENS",
+      "COOKIES",
+      "BIOMETRIC_VALUES"
+    ],
+    "store_only_hashes_or_secret_refs": true
+  },
+  "workflow_tool_result": {
+    "trigger": "webhook",
+    "dedupe_key": "payload.event_id",
+    "steps": {
+      "name": "Classify signed device heartbeat and connection faults...",
+      "trigger": {
+        "type": "webhook",
+        "schedule": null,
+        "unique_id": "payload.event_id"
+      },
+      "steps": [
+        {
+          "type": "branch",
+          "inputs": {
+            "condition": "a rule on a field, for example {{payload.sent_at}} over a limit"
+          }
+        },
+        {
+          "type": "create_record",
+          "inputs": {
+            "record_type": "contact, deal or ticket",
+            "fields": "map {{payload.event}}, {{payload.data}}, {{payload.sent_at}}"
+          }
+        },
+        {
+          "type": "branch",
+          "inputs": {
+            "condition": "a rule on a field, for example {{payload.sent_at}} over a limit"
+          }
+        },
+        {
+          "type": "wait",
+          "inputs": {
+            "for": "a set time (for example 2 days) or until a condition is met"
+          }
+        },
+        {
+          "type": "create_record",
+          "inputs": {
+            "record_type": "contact, deal or ticket",
+            "fields": "map {{payload.event}}, {{payload.data}}, {{payload.sent_at}}"
+          }
+        },
+        {
+          "type": "notify_team",
+          "inputs": {
+            "who": "the team or a person",
+            "message": "what happened and what to do"
+          }
+        },
+        {
+          "type": "save_file",
+          "inputs": {
+            "folder": "a chosen folder",
+            "name": "{{payload.event}} plus the date"
+          }
+        }
+      ],
+      "on_error": null
+    },
+    "limitation": "Workflow Automation returns a design recipe only; it does not deploy or execute the workflow."
+  }
+}
