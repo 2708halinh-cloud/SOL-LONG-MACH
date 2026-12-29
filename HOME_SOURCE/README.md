@@ -29,6 +29,7 @@ The five exit doors are exactly **MIND / SOUL / REALITY / SPACE / TIME**. The th
 - [ITEM 001 chronology](ORIGIN/ITEM_001_CHRONOLOGY_2026-07-19_20.json)
 - [HOME_SOURCE route map](ROUTE_MAP.json)
 - [Tools-Router](TOOLS_ROUTER/README.md)
+- [Global trust reset register](CONTROL/TRUST_RESET_REGISTER.json)
 - [Loop Master 22/4](CONTROL/LOOP_MASTER_22_4.md)
 - [Device component cleanup register](CONTROL/DEVICE_COMPONENT_REMOVAL_OPEN.json)
 
