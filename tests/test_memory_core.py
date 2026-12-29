@@ -110,6 +110,14 @@ class MemoryCoreTests(unittest.TestCase):
             language = dict(conn.execute("SELECT exact_token, definition_state FROM lexicon_terms"))
             self.assertEqual(language["LANGBRAND"], "USER_DIRECT_CURRENT_TURN")
             self.assertEqual(language["THEATH"], "UNRESOLVED_NOT_INTERPRETED")
+            self.assertEqual(language["LOSS"], "USER_DIRECT_CURRENT_TURN")
+            self.assertEqual(language["REWARD / OBJECTIVE FUNCTION"], "USER_DIRECT_CURRENT_TURN")
+            self.assertEqual(language["COACHING"], "USER_DIRECT_CURRENT_TURN")
+            self.assertEqual(language["COACHEE"], "USER_DIRECT_CURRENT_TURN")
+            loss = conn.execute(
+                "SELECT user_definition FROM lexicon_terms WHERE exact_token='LOSS' ORDER BY created_at_utc DESC LIMIT 1"
+            ).fetchone()[0]
+            self.assertIn("PHẠT TIÊU TỐN TOKENS", loss)
             langbrand = conn.execute("SELECT profile_name, owner_actor_id FROM langbrand_profiles").fetchone()
             self.assertEqual(langbrand, ("LANGBRAND", "HUMAN_HALINH"))
 
