@@ -2,19 +2,31 @@
   "schema": "HOME_SOURCE_STATE_MATRIX_CANDIDATE/1.0",
   "trust_state": "USER_DIRECT_CURRENT_MESSAGE; IMPLEMENTATION_OPEN",
   "operational_state": {
-    "values": ["ACTIVE", "OPEN", "FALSE"],
+    "values": [
+      "ACTIVE",
+      "OPEN",
+      "FALSE"
+    ],
     "meaning": {
-      "ACTIVE": "The exact target is observed on, open or activated.",
+      "ACTIVE": "Bật / mở / kích hoạt for the exact observed target.",
       "OPEN": "LOOP-ACTIONS-LOOP: action and verification remain in progress.",
-      "FALSE": "The exact target is observed off, invalidated or disconnected."
+      "FALSE": "Tắt / mất hiệu lực / ngắt for the exact observed target."
     }
   },
   "force_active": {
-    "values": ["TRUE", "OPEN", "FALSE"],
-    "meaning": "Requested force condition. The value does not prove that a process or service has been enabled."
+    "values": [
+      "TRUE",
+      "OPEN",
+      "FALSE"
+    ],
+    "meaning": "Requested force state; not proof that a runtime was forced active."
   },
   "time_stamps": {
-    "values": ["STAMP_OLD", "STAMP_LIVE", "STAMP_BETA"],
+    "values": [
+      "STAMP_OLD",
+      "STAMP_LIVE",
+      "STAMP_BETA"
+    ],
     "periods": {
       "STAMP_OLD": "Past",
       "STAMP_LIVE": "Present",
@@ -23,17 +35,34 @@
   },
   "coordinate_labels": {
     "shape": "3x3",
-    "coordinates": ["X-4", "T0"],
+    "coordinates": [
+      "X-4",
+      "T0"
+    ],
     "state": "OPEN",
-    "rule": "Preserve literal labels. Do not infer missing coordinate semantics."
+    "rule": "This is a separate stamp/coordinate notation. Preserve literal labels; do not infer missing coordinate semantics."
   },
   "phase_labels": {
-    "values": ["COMPILE-TIME", "ALPHA-RUNTIME", "MATRIX", "ALPHA", "BETA", "GAMMA", "DELTA", "THETA"],
+    "values": [
+      "COMPILE-TIME",
+      "ALPHA-RUNTIME",
+      "MATRIX",
+      "ALPHA",
+      "BETA",
+      "GAMMA",
+      "DELTA",
+      "THETA"
+    ],
     "mapping_state": "OPEN",
     "rule": "Assign functions only when an original source defines the mapping."
   },
   "continuous_cycle": {
-    "labels": ["NÉN", "NẠP", "NỔ", "XẢ"],
+    "labels": [
+      "NÉN",
+      "NẠP",
+      "NỔ",
+      "XẢ"
+    ],
     "carrier": "[NÉN-NẠP-NỔ-XẢ].MD",
     "state": "OPEN",
     "rule": "Preserve as a continuous operational cycle; do not claim a perpetual physical-energy device."
@@ -52,7 +81,10 @@
     "implementation_state": "OPEN"
   },
   "optimizer": {
-    "labels": ["Zero-Optimizer", "Adam_Gradient-Update"],
+    "labels": [
+      "Zero-Optimizer",
+      "Adam_Gradient-Update"
+    ],
     "user_direct_meaning": "Sửa sai và cập nhật đường phản xạ.",
     "implementation_state": "OPEN"
   },
@@ -68,6 +100,42 @@
     "user_direct_meaning": "Ghi bối cảnh trước-trong-sau và checkpoint của các thay đổi.",
     "implementation_state": "OPEN"
   },
-  "literal_unresolved_labels": ["TRAIFAST", "X-4", "T0", "ALPHA/BETA/GAMMA/DELTA/THETA function mappings"],
-  "provenance_required": ["actor", "source_message", "target", "timestamp", "action", "consequence", "receipt", "readback"]
+  "literal_unresolved_labels": [
+    "TRAIFAST",
+    "X-4",
+    "T0",
+    "ALPHA/BETA/GAMMA/DELTA/THETA function mappings"
+  ],
+  "provenance_required": [
+    "actor",
+    "source_message",
+    "target",
+    "timestamp",
+    "action",
+    "consequence",
+    "receipt",
+    "readback"
+  ],
+  "state_matrix_3x2": {
+    "rows": [
+      "ACTIVE",
+      "OPEN",
+      "FALSE"
+    ],
+    "columns": "UNSPECIFIED_IN_CURRENT_SOURCE",
+    "meaning": {
+      "ACTIVE": "Bật / mở / kích hoạt for the exact observed target.",
+      "OPEN": "LOOP-ACTIONS-LOOP: action and verification remain in progress.",
+      "FALSE": "Tắt / mất hiệu lực / ngắt for the exact observed target."
+    }
+  },
+  "force_active_matrix_3x2": {
+    "rows": [
+      "TRUE",
+      "OPEN",
+      "FALSE"
+    ],
+    "columns": "UNSPECIFIED_IN_CURRENT_SOURCE",
+    "meaning": "Requested force state; not proof that a runtime was forced active."
+  }
 }
