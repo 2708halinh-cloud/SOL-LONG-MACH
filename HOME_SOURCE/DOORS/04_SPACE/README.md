@@ -2,7 +2,7 @@
 
 Topology thiết bị, account, kho, repository, cloud/local, Hugging Face, Cloudflare, IP, DNS, tên miền và không gian tác nhân.
 
-Nguồn tham chiếu: [GATE_05 — SPACE topology](../../../GATES/GATE_05_SPACE_TOPOLOGY.md); sol-genesis-6stones/SPACE.md; sol-genesis-6stones/SPACE.json.
+Nguồn tham chiếu: [GATE_04 — SPACE topology](../../../GATES/GATE_04_SPACE_TOPOLOGY.md); sol-genesis-6stones/SPACE.md; sol-genesis-6stones/SPACE.json.
 
 [Platform Registry](PLATFORM_REGISTRY.json)
 
