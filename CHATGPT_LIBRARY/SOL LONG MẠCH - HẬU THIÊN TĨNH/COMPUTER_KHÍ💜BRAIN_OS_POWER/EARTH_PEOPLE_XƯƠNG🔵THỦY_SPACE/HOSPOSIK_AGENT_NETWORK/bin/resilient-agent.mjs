@@ -87,14 +87,21 @@ function durableAppend(path,row){
   try{chmodSync(path,0o600);}catch{}
 }
 function journalState(path){
-  if(!existsSync(path))return {events:[],receipts:new Set(),unknown:new Set()};
+  if(!existsSync(path))return {events:[],eventById:new Map(),receipts:new Map(),unknown:new Map()};
   const rows=readFileSync(path,'utf8').split(/\r?\n/).filter(Boolean).map((line,index)=>{
     try{return JSON.parse(line);}catch{fail('Outbox journal parse failure at line '+(index+1));}
   });
   const events=rows.filter(row=>row.type==='EVENT');
-  const receipts=new Set(rows.filter(row=>row.type==='RECEIPT').map(row=>row.event_id));
-  const unknown=new Set(rows.filter(row=>row.type==='DELIVERY_UNKNOWN').map(row=>row.event_id));
-  return {events,receipts,unknown};
+  const eventById=new Map();
+  for(const row of events){
+    const prior=eventById.get(row.event_id);
+    if(prior&&JSON.stringify(prior.event)!==JSON.stringify(row.event))
+      fail('Outbox event ID collision in journal: '+row.event_id);
+    eventById.set(row.event_id,row);
+  }
+  const receipts=new Map(rows.filter(row=>row.type==='RECEIPT').map(row=>[row.event_id,row]));
+  const unknown=new Map(rows.filter(row=>row.type==='DELIVERY_UNKNOWN').map(row=>[row.event_id,row]));
+  return {events:[...eventById.values()],eventById,receipts,unknown};
 }
 function routePath(route,path){return route.baseUrl+path;}
 async function requestJson(route,path,{method='GET',body,token,timeoutMs=4500}={}){
@@ -221,6 +228,17 @@ export async function writeMemory({agent,kind,text,meta={},eventId=randomUUID(),
   if(typeof eventId!=='string'||eventId.length<8||eventId.length>96)fail('eventId must be 8..96 characters');
   const path=outboxPath(env);
   const event={agent,kind,text,meta,dedupe:eventId};
+  const journal=journalState(path);
+  const existing=journal.eventById.get(eventId);
+  if(existing){
+    if(JSON.stringify(existing.event)!==JSON.stringify(event))
+      fail('EVENT_ID_COLLISION: an existing outbox ID has different payload bytes: '+eventId);
+    const receipt=journal.receipts.get(eventId);
+    if(receipt)return {status:'ALREADY_DELIVERED',event_id:eventId,route_id:receipt.route_id,server_event_id:receipt.server_event_id,outbox:path};
+    const uncertain=journal.unknown.get(eventId);
+    if(uncertain)return {status:'DELIVERY_UNKNOWN',event_id:eventId,route_id:uncertain.route_id,outbox:path,reason:'Prior ambiguous write must be reconciled by readback before retry'};
+    return deliverQueuedEvent({eventId,event,path,routes,env,fetcher});
+  }
   durableAppend(path,{type:'EVENT',event_id:eventId,event,created_at:new Date().toISOString()});
   return deliverQueuedEvent({eventId,event,path,routes,env,fetcher});
 }
@@ -294,7 +312,20 @@ async function main(){
   if(command==='flush'){
     console.log(JSON.stringify(await flushOutbox({routes}),null,2));return;
   }
-  fail('Usage: node bin/resilient-agent.mjs {probe|remember|history|outbox|flush}');
+  if(command==='watch'){
+    const interval=Math.max(5000,Math.min(300000,Number(process.env.HOSPOSIK_WATCH_INTERVAL_MS||30000)));
+    let stopped=false;
+    const stop=()=>{stopped=true;};
+    process.once('SIGINT',stop);process.once('SIGTERM',stop);
+    while(!stopped){
+      const probes=await inspectRoutes(routes);
+      const flush=await flushOutbox({routes});
+      console.log(JSON.stringify({observed_at:new Date().toISOString(),probes,flush}));
+      await sleep(interval);
+    }
+    return;
+  }
+  fail('Usage: node bin/resilient-agent.mjs {probe|remember|history|outbox|flush|watch}');
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   main().catch(error=>{console.error(error.message);process.exitCode=1;});
