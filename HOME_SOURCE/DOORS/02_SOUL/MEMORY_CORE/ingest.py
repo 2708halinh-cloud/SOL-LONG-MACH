@@ -64,12 +64,8 @@ def extract_nodes(obj: Any) -> tuple[str | None, str | None, list[dict[str, Any]
     conv_id = obj.get("conversation_id") or obj.get("thread_id") or obj.get("id")
     title = obj.get("title") or obj.get("name")
     out: list[dict[str, Any]] = []
-    msgs = obj.get("messages")
-    if isinstance(msgs, list):
-        for i, m in enumerate(msgs):
-            if isinstance(m, dict):
-                out.append({"ordinal": i, "node": m})
     mapping = obj.get("mapping")
+    msgs = obj.get("messages")
     if isinstance(mapping, dict):
         for i, (node_id, node) in enumerate(mapping.items()):
             if isinstance(node, dict):
@@ -79,6 +75,10 @@ def extract_nodes(obj: Any) -> tuple[str | None, str | None, list[dict[str, Any]
                     message.setdefault("id", node_id)
                     message.setdefault("parent", node.get("parent"))
                     out.append({"ordinal": i, "node": message})
+    elif isinstance(msgs, list):
+        for i, m in enumerate(msgs):
+            if isinstance(m, dict):
+                out.append({"ordinal": i, "node": m})
     if not out and isinstance(obj.get("message"), dict):
         out.append({"ordinal": 0, "node": obj["message"]})
     return (str(conv_id) if conv_id is not None else None,
@@ -153,7 +153,7 @@ def import_jsonl(db_path: Path, file_path: Path, platform_id: str, source_ref: s
     try:
         with conn:
             conn.execute("INSERT OR IGNORE INTO platforms(platform_id,provider_name,trust_state) VALUES(?,?,?)",
-                         (platform_id, platform_id, "USER_ASSERTED_UNVERIFIED"))
+                         (platform_id, platform_id, "OBSERVED_UNVERIFIED"))
             conn.execute("""INSERT OR IGNORE INTO source_objects
               (source_id,platform_id,source_kind,source_locator,file_name,mime_type,byte_size,sha256,imported_at_utc,import_status,trust_state,raw_access_state)
               VALUES(?,?,?,?,?,?,?,?,?,?,?,?)""",
@@ -206,7 +206,7 @@ def import_jsonl(db_path: Path, file_path: Path, platform_id: str, source_ref: s
                     timestamp_raw = str(timestamp) if timestamp is not None else None
                     timestamp_utc = normalize_timestamp(timestamp)
                     conn.execute("""INSERT OR IGNORE INTO messages
-                      (message_id,conversation_id,source_id,raw_record_id,parent_message_id,source_ordinal,platform_message_id,
+                      (message_id,conversation_id,source_id,raw_record_id,parent_platform_message_id,source_ordinal,platform_message_id,
                        speaker_raw,role_raw,actor_id,timestamp_raw,timestamp_utc,content_type,raw_text,normalized_text,raw_payload_sha256,trust_state)
                       VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                       (message_id, conversation_id, source_id, raw_record_id,
