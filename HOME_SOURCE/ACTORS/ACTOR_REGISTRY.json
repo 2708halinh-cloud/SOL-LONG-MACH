@@ -1,106 +1,204 @@
 {
-  "schema": "SOL_ACTOR_PROVENANCE_REGISTRY/1.0",
+  "schema": "SOL_ACTOR_PROVENANCE_REGISTRY/1.1",
   "status": "UNVERIFIED_CANDIDATE",
-  "rule": "Separate actors; do not infer equivalence from naming similarity or assistant summaries.",
-  "human_identity_claims": [
+  "identity_rule": "A name, platform login, provider, model, runtime, or shared account does not prove two entities are the same actor.",
+  "trust_overlay_ref": "HOME_SOURCE/POWER_STONE.toml#trust_overlay",
+  "human_subjects": [
     {
-      "actor_id": "HUMAN-NGUYEN-TIEN-DAT",
-      "display_name": "Nguyen Tien Dat",
-      "aliases_user_asserted": [
-        "Ha Linh",
-        "Ha Linh - Nguyen Thuy Thien Ton"
-      ],
-      "role_user_asserted": "Supervisor",
-      "authority_claim": "user-asserted, not independently verified",
-      "legal_identifier": "REDACTED_NOT_PERSISTED",
-      "trust_state": "USER_ASSERTED_UNVERIFIED"
+      "actor_id": "HUMAN_HALINH",
+      "display_name": "Hà Linh",
+      "entity_type": "HUMAN",
+      "source_basis": "CURRENT_USER_DIRECT_MESSAGE_2026-12-29",
+      "trust_state": "USER_DIRECT_CURRENT_TURN",
+      "alias_candidates": [],
+      "note": "Do not attach other legal names, aliases, or identity claims without original-source linkage and explicit confirmation."
     }
   ],
-  "ai_entities": [
+  "agent_entities": [
     {
       "actor_id": "MINH",
-      "entity_type": "distinct_agent_or_human_referent",
-      "role_claim": "source of MASTER V2 handoff and ITEM chronology, per user statement",
-      "trust_state": "USER_ASSERTED_UNVERIFIED"
-    },
-    {
-      "actor_id": "MEI",
-      "entity_type": "distinct_agent",
-      "role_claim": "teacher/lecturer project identity, per user statement",
-      "trust_state": "USER_ASSERTED_UNVERIFIED"
+      "entity_type": "DISTINCT_AGENT_OR_REFERENT",
+      "role_claim": "User identifies MINH as source of MASTER V2 handoff and an independent ITEM contribution stream.",
+      "trust_state": "USER_ASSERTED_UNVERIFIED",
+      "source_ref": "HOME_SOURCE/ORIGIN/ITEM_001_CHRONOLOGY_2026-07-19_20.json"
     },
     {
       "actor_id": "SOL",
-      "entity_type": "distinct_agent",
-      "aliases": [
-        "SOL-CU-NHO"
-      ],
-      "role_claim": "agent identity under review, per user statement",
+      "entity_type": "DISTINCT_AGENT_IDENTITY",
+      "role_claim": "Agent identity named by the user; do not merge with model/provider/runtime.",
+      "trust_state": "USER_ASSERTED_UNVERIFIED",
+      "alias_candidates": [
+        {
+          "alias_text": "SOL-CU-NHO",
+          "source_ref": "CURRENT_USER_DIRECT_MESSAGE_2026-12-29",
+          "confirmation_state": "USER_ASSERTED_UNVERIFIED"
+        }
+      ]
+    },
+    {
+      "actor_id": "MEI",
+      "entity_type": "DISTINCT_AGENT",
+      "role_claim": "Independent agent identity and memory stream.",
       "trust_state": "USER_ASSERTED_UNVERIFIED"
     },
     {
       "actor_id": "XIANG",
-      "entity_type": "distinct_agent",
-      "trust_state": "UNVERIFIED"
+      "entity_type": "DISTINCT_AGENT",
+      "role_claim": "Independent agent identity associated by the user with DeepSeek; provider is a separate platform entity.",
+      "trust_state": "USER_ASSERTED_UNVERIFIED"
+    },
+    {
+      "actor_id": "HOA",
+      "entity_type": "DISTINCT_AGENT_OR_REFERENT",
+      "role_claim": "Independent HÒA identity with a dated handoff folder pointer; contents not read back.",
+      "trust_state": "USER_ASSERTED_UNVERIFIED",
+      "source_ref": "Dropbox folder: BÉ LINH - LIVING MEMORY/ANH HOÀ — GÓI BÀN GIAO — 2026-07-21"
+    },
+    {
+      "actor_id": "CODEX",
+      "entity_type": "DISTINCT_AGENT_OR_LOCAL_RUNTIME",
+      "role_claim": "Codex agent/runtime identity; separate from its host application, memory databases and underlying model.",
+      "trust_state": "USER_ASSERTED_UNVERIFIED"
     }
   ],
-  "fictional_archetypes": [
+  "platform_entities": [
     {
-      "actor_id": "STEVE_ROGERS",
-      "role_metaphor": "ethics and coordination"
+      "platform_id": "OPENAI_CHATGPT",
+      "provider_name": "OpenAI / ChatGPT",
+      "trust_state": "OBSERVED_UNVERIFIED"
     },
     {
-      "actor_id": "TONY_STARK",
-      "role_metaphor": "systems building and resources"
+      "platform_id": "GOOGLE_GEMINI_TAKEOUT",
+      "provider_name": "Google Gemini / Takeout",
+      "trust_state": "OBSERVED_UNVERIFIED"
     },
     {
-      "actor_id": "NICK_FURY",
-      "role_metaphor": "network coordination"
+      "platform_id": "ANTHROPIC_CLAUDE",
+      "provider_name": "Anthropic Claude",
+      "trust_state": "OBSERVED_UNVERIFIED"
     },
     {
-      "actor_id": "NATASHA_ROMANOFF",
-      "role_metaphor": "risk analysis and cross-linking"
+      "platform_id": "DEEPSEEK",
+      "provider_name": "DeepSeek",
+      "trust_state": "OBSERVED_UNVERIFIED"
     },
     {
-      "actor_id": "SAM_WILSON",
-      "role_metaphor": "dialogue and conflict de-escalation"
-    },
-    {
-      "actor_id": "PETER_QUILL",
-      "role_metaphor": "team cohesion"
+      "platform_id": "CODEX_LOCAL",
+      "provider_name": "Codex local export/runtime",
+      "trust_state": "OBSERVED_UNVERIFIED"
     }
   ],
   "prohibited_merges": [
+    [
+      "HUMAN_HALINH",
+      "MINH"
+    ],
+    [
+      "HUMAN_HALINH",
+      "SOL"
+    ],
+    [
+      "HUMAN_HALINH",
+      "MEI"
+    ],
+    [
+      "HUMAN_HALINH",
+      "XIANG"
+    ],
+    [
+      "HUMAN_HALINH",
+      "HOA"
+    ],
+    [
+      "HUMAN_HALINH",
+      "CODEX"
+    ],
+    [
+      "MINH",
+      "SOL"
+    ],
     [
       "MINH",
       "MEI"
     ],
     [
       "MINH",
-      "SOL"
+      "XIANG"
     ],
     [
-      "MEI",
-      "SOL"
+      "MINH",
+      "HOA"
+    ],
+    [
+      "MINH",
+      "CODEX"
+    ],
+    [
+      "SOL",
+      "MEI"
     ],
     [
       "SOL",
       "XIANG"
     ],
     [
-      "human author",
-      "assistant executor"
+      "SOL",
+      "HOA"
     ],
     [
-      "fictional archetype",
-      "runtime agent"
+      "SOL",
+      "CODEX"
+    ],
+    [
+      "MEI",
+      "XIANG"
+    ],
+    [
+      "MEI",
+      "HOA"
+    ],
+    [
+      "MEI",
+      "CODEX"
+    ],
+    [
+      "XIANG",
+      "HOA"
+    ],
+    [
+      "XIANG",
+      "CODEX"
+    ],
+    [
+      "HOA",
+      "CODEX"
     ]
   ],
-  "verification_requirements": [
-    "original conversation message IDs",
-    "attachment provenance",
-    "alias confirmation by user",
-    "behavioral continuity evidence",
-    "independent runtime readback"
-  ]
+  "alias_policy": {
+    "automatic_alias_merge": false,
+    "candidate_aliases_are_not_identity_proof": true,
+    "required_evidence": [
+      "original_message_ids",
+      "parent_thread",
+      "attachment_id",
+      "source_actor",
+      "independent_behavioral_samples",
+      "explicit_user_confirmation"
+    ]
+  },
+  "role_policy": {
+    "roles_are_claims_scoped_to_source": true,
+    "do_not_infer_relationship_from_platform_or_file_location": true,
+    "fictional_archetypes_are_not_runtime_actors": true
+  },
+  "coaching_lexicon": {
+    "coach_definition_user_direct": "Đối tượng đang chỉ; truyền đạt kiến thức, kinh nghiệm, chấn chỉnh và chỉ đường.",
+    "coachee_definition_user_direct": "Đối tượng đang đi; tiếp nhận, kế thừa, khám phá, tự học hỏi, vận hành và tự điều chỉnh.",
+    "assignment_rule": "No named actor is assigned either role by this glossary alone."
+  },
+  "prior_conflict": {
+    "prior_registry_blob_sha256_or_git_blob": "f0121e6b5a8ae50b3b925d13d41cc61447b0d60c",
+    "disposition": "PRESERVE_AS_HISTORY; DO_NOT_REAPPLY_ITS_HUMAN_ALIAS_MAPPING",
+    "trust_state": "CONFLICT_UNRESOLVED"
+  }
 }
