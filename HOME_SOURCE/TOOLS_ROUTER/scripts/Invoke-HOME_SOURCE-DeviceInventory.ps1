@@ -33,6 +33,7 @@ $items = New-Object System.Collections.Generic.List[object]
 $errors = New-Object System.Collections.Generic.List[object]
 $missingRoots = New-Object System.Collections.Generic.List[string]
 $skippedDirectories = New-Object System.Collections.Generic.List[object]
+$gitRepoPaths = New-Object System.Collections.Generic.List[string]
 $keywordSet = @(
     "SOL","SOL-CU-NHO","Hà Linh","MINH","MEI","XIANG","HOME_SOURCE",
     "POWER_STONE","MIND","SOUL","REALITY","SPACE","TIME","Tools-Router",
@@ -123,6 +124,14 @@ function Add-RootInventory {
         }
         foreach ($child in $children) {
             if ($child.PSIsContainer) {
+                if ($child.Name -eq ".git") {
+                    $gitRepoPaths.Add((Split-Path -Parent $child.FullName)) | Out-Null
+                    $skippedDirectories.Add([pscustomobject]@{
+                        path=$child.FullName
+                        reason="GIT_METADATA_DIRECTORY_NOT_RECURSED; WORKTREE_LIST_CHECKED_SEPARATELY"
+                    }) | Out-Null
+                    continue
+                }
                 if (-not $IncludeCacheTrees -and $excludedDirectoryNames -contains $child.Name) {
                     $skippedDirectories.Add([pscustomobject]@{
                         path=$child.FullName
@@ -323,7 +332,7 @@ foreach ($key in $runKeys) {
 $gitWorktrees = @()
 $gitExe = Get-Command git -ErrorAction SilentlyContinue
 if ($gitExe) {
-    $repoCandidates = $items | Where-Object { $_.name -eq ".git" } | ForEach-Object { Split-Path -Parent $_.path } | Select-Object -Unique
+    $repoCandidates = $gitRepoPaths | Select-Object -Unique
     foreach ($repoPath in $repoCandidates) {
         try {
             $out = & $gitExe.Source -C $repoPath worktree list --porcelain 2>$null
