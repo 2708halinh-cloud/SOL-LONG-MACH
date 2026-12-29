@@ -1,3 +1,5 @@
+import {createConnection} from 'node:net';
+import {randomBytes} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {mkdtempSync,rmSync} from 'node:fs';
@@ -16,6 +18,54 @@ const ready=new Promise((resolve,reject)=>{
   try{const j=JSON.parse(line);if(j.event==='HOSPOSIK_READY'){clearTimeout(time);resolve(j)}}catch{}
  });
 });
+function decodeServerFrame(buffer){
+ const opcode=buffer[0]&0x0f;let length=buffer[1]&0x7f,offset=2;
+ if(length===126){length=buffer.readUInt16BE(2);offset=4;}
+ else if(length===127)throw Error('test frame unexpectedly huge');
+ return {opcode,payload:buffer.subarray(offset,offset+length),bytes:offset+length};
+}
+async function websocketHandshake(port,token){
+ const socket=createConnection({host:'127.0.0.1',port});
+ return await new Promise((resolve,reject)=>{
+  let buffer=Buffer.alloc(0),settled=false;
+  const timer=setTimeout(()=>{if(!settled){settled=true;socket.destroy();reject(Error('WebSocket handshake/readback timeout'));}},5000);
+  socket.once('error',error=>{if(!settled){settled=true;clearTimeout(timer);reject(error);}});
+  socket.once('connect',()=>{
+   const key=randomBytes(16).toString('base64');
+   const auth=token?'Authorization: Bearer '+token+'\r\n':'';
+   socket.write('GET /v1/memory/ws?agent=gateway&after=0 HTTP/1.1\r\nHost: 127.0.0.1:'+port+'\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: '+key+'\r\nSec-WebSocket-Version: 13\r\n'+auth+'\r\n');
+  });
+  socket.on('data',chunk=>{
+   if(settled)return;
+   buffer=Buffer.concat([buffer,chunk]);
+   const split=buffer.indexOf('\r\n\r\n');if(split<0)return;
+   const headers=buffer.subarray(0,split).toString('utf8');
+   const status=Number(headers.split('\r\n')[0].split(' ')[1]);
+   if(status!==101){settled=true;clearTimeout(timer);socket.destroy();resolve({status,headers});return;}
+   const rest=buffer.subarray(split+4);if(rest.length<2)return;
+   const frame=decodeServerFrame(rest);if(rest.length<frame.bytes)return;
+   settled=true;clearTimeout(timer);
+   resolve({status,headers,event:JSON.parse(frame.payload.toString('utf8')),socket});
+  });
+ });
+}
+async function nextWebSocketEvent(socket){
+ return await new Promise((resolve,reject)=>{
+  const timer=setTimeout(()=>{cleanup();reject(Error('WebSocket live event timeout'));},4000);
+  const onError=e=>{cleanup();reject(e);};
+  const onData=data=>{
+   try{
+    if(data.length<2)return;
+    const frame=decodeServerFrame(data);
+    if(frame.opcode===9)return;
+    if(frame.opcode!==1)return;
+    cleanup();resolve(JSON.parse(frame.payload.toString('utf8')));
+   }catch(e){cleanup();reject(e);}
+  };
+  const cleanup=()=>{clearTimeout(timer);socket.off('data',onData);socket.off('error',onError);};
+  socket.on('data',onData);socket.once('error',onError);
+ });
+}
 let receipt;
 try{
  receipt=await ready;
@@ -39,7 +89,18 @@ try{
  const e=await(await fetch(addr+'/v1/memory/events?agent=gateway',{headers})).json();
  assert.equal(e.events.length,1);
  assert.equal(e.events[0].text,'PUBLIC_MODE_TEST');
- console.log(JSON.stringify({status:'PASS',public_mode:true,port:receipt.http_port,health:'ready',auth:'required',memory:'SQLite WAL/FULL'}));
+ const wsDenied=await websocketHandshake(receipt.http_port,null);
+ assert.equal(wsDenied.status,401);
+ const ws=await websocketHandshake(receipt.http_port,env.HOSPOSIK_TOKEN);
+ assert.equal(ws.status,101);
+ assert.equal(ws.event.text,'PUBLIC_MODE_TEST');
+ const liveEventPromise=nextWebSocketEvent(ws.socket);
+ const livePost=await post('/v1/memory/events',{agent:'gateway',kind:'websocket',text:'PUBLIC_MODE_WS_REALTIME',dedupe:'public-ws-live'});
+ assert.equal(livePost.status,201);
+ const liveEvent=await liveEventPromise;
+ assert.equal(liveEvent.text,'PUBLIC_MODE_WS_REALTIME');
+ ws.socket.destroy();
+ console.log(JSON.stringify({status:'PASS',public_mode:true,port:receipt.http_port,health:'ready',auth:'required',memory:'SQLite WAL/FULL',websocket:'101_AUTH_AND_REALTIME_READBACK'}));
 }finally{
  child.kill('SIGTERM');
  await Promise.race([new Promise(res=>child.once('exit',res)),new Promise(res=>setTimeout(res,3000))]);

@@ -3,7 +3,7 @@ import {createServer} from 'node:http';
 import {createSocket} from 'node:dgram';
 import {readFileSync, writeFileSync, mkdirSync, existsSync, chmodSync} from 'node:fs';
 import {join, resolve} from 'node:path';
-import {randomBytes, timingSafeEqual} from 'node:crypto';
+import {createHash, randomBytes, timingSafeEqual} from 'node:crypto';
 import dnsPacket from 'dns-packet';
 
 const publicMode = process.env.HOSPOSIK_PUBLIC_MODE === 'true';
@@ -38,6 +38,7 @@ const findMessages = db.prepare('SELECT * FROM messages WHERE destination=? AND 
 const ackMessage = db.prepare('UPDATE messages SET ack_at=? WHERE id=? AND destination=? AND ack_at IS NULL');
 const maxMemory = db.prepare('SELECT COALESCE(MAX(id),0) AS last_id FROM memory');
 const eventStreams = new Set();
+const websocketStreams = new Set();
 const JSON_HEADERS={'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'};
 function send(res,status,object){if(res.writableEnded)return;res.writeHead(status,JSON_HEADERS);res.end(JSON.stringify(object));}
 function authorize(req){
@@ -54,18 +55,69 @@ async function bodyJson(req){
  if(!object||typeof object!=='object'||Array.isArray(object))throw Error('object_required');
  return object;
 }
+function wsFrame(opcode,payload=Buffer.alloc(0)){
+ const data=Buffer.isBuffer(payload)?payload:Buffer.from(payload);
+ let header;
+ if(data.length<126)header=Buffer.from([0x80|opcode,data.length]);
+ else if(data.length<=0xffff)header=Buffer.from([0x80|opcode,126,(data.length>>8)&255,data.length&255]);
+ else {header=Buffer.alloc(10);header[0]=0x80|opcode;header[1]=127;header.writeBigUInt64BE(BigInt(data.length),2);}
+ return Buffer.concat([header,data]);
+}
+function closeWs(stream,code=1000,reason='closed',sendFrame=true){
+ if(stream.closed)return;
+ stream.closed=true;
+ clearInterval(stream.pingTimer);
+ websocketStreams.delete(stream);
+ try{
+  if(sendFrame&&stream.socket.writable){
+   const text=Buffer.from(String(reason)).subarray(0,123);
+   const payload=Buffer.alloc(2+text.length);payload.writeUInt16BE(code,0);text.copy(payload,2);
+   stream.socket.end(wsFrame(8,payload));
+  }else if(stream.socket.writable)stream.socket.end();
+ }catch{}
+}
+function sendWsEvent(stream,event){
+ if(stream.closed||event.id<=stream.after)return;
+ if(stream.socket.writableLength>1024*1024){closeWs(stream,1013,'slow consumer');return;}
+ try{stream.socket.write(wsFrame(1,Buffer.from(JSON.stringify(event))));stream.after=event.id;}
+ catch{closeWs(stream,1011,'write failed',false);}
+}
+function consumeWsFrames(stream){
+ let buffer=stream.buffer;
+ while(buffer.length>=2&&!stream.closed){
+  const first=buffer[0],second=buffer[1];
+  const opcode=first&0x0f,masked=(second&0x80)!==0,fin=(first&0x80)!==0;
+  let length=second&0x7f,offset=2;
+  if(length===126){if(buffer.length<4)break;length=buffer.readUInt16BE(2);offset=4;}
+  else if(length===127){if(buffer.length<10)break;const wide=buffer.readBigUInt64BE(2);if(wide>8192n){closeWs(stream,1009,'frame too large');return;}length=Number(wide);offset=10;}
+  if(!masked||!fin){closeWs(stream,1002,'invalid client frame');return;}
+  if(length>8192){closeWs(stream,1009,'frame too large');return;}
+  if(buffer.length<offset+4+length)break;
+  const mask=buffer.subarray(offset,offset+4);offset+=4;
+  const payload=Buffer.from(buffer.subarray(offset,offset+length));
+  for(let i=0;i<payload.length;i++)payload[i]^=mask[i&3];
+  buffer=buffer.subarray(offset+length);
+  if(opcode===8){closeWs(stream,1000,'client closed');return;}
+  if(opcode===9){try{stream.socket.write(wsFrame(10,payload));}catch{closeWs(stream,1011,'pong failed',false);return;}}
+  else if(opcode===10)stream.lastPongAt=Date.now();
+  else if(opcode===1||opcode===2){closeWs(stream,1008,'read-only event stream');return;}
+  else if(opcode!==0){closeWs(stream,1002,'unsupported opcode');return;}
+ }
+ stream.buffer=buffer;
+}
 function streamEvent(event){
  for(const stream of eventStreams) {
   if(stream.agent===event.agent && event.id>stream.after){
    try{stream.res.write('id: '+event.id+'\nevent: memory\ndata: '+JSON.stringify(event)+'\n\n');stream.after=event.id;}catch {}
   }
  }
+ for(const stream of websocketStreams)if(stream.agent===event.agent)sendWsEvent(stream,event);
 }
 const http=createServer(async(req,res)=>{
  try {
   const url=new URL(req.url,'http://127.0.0.1');
   if(req.method==='GET'&&url.pathname==='/health'){
-   return send(res,200,{service:'HOSPOSIK_AGENT_NETWORK',status:'ready',dns_zone:'hosposik.test',memory:'sqlite_wal_full',last_memory_id:publicMode?undefined:maxMemory.get().last_id,local_only:!publicMode});
+   return send(res,200,{service:'HOSPOSIK_AGENT_NETWORK',status:'ready',transports:['http','sse','websocket'],websocket_path:'/v1/memory/ws',dns_zone:'hosposik.test',memory:'sqlite_wal_full',last_memory_id:publicMode?undefined:maxMemory.get().last_id,local_only:!publicMode});
   }
   if(!authorize(req))return send(res,401,{error:'unauthorized'});
   if(req.method==='POST'&&url.pathname==='/v1/agents/register'){
@@ -135,6 +187,41 @@ const http=createServer(async(req,res)=>{
   return send(res,404,{error:'not_found'});
  }catch(e){return send(res,400,{error:e.message||'bad_request'});}
 });
+http.on('upgrade',(req,socket,head)=>{
+ const reject=(status,label)=>{
+  if(!socket.destroyed)socket.end('HTTP/1.1 '+status+'\r\nConnection: close\r\nContent-Length: '+Buffer.byteLength(label)+'\r\nContent-Type: text/plain\r\n\r\n'+label);
+ };
+ try{
+  const url=new URL(req.url,'http://127.0.0.1');
+  if(url.pathname!=='/v1/memory/ws'){reject(404,'not_found');return;}
+  if(!authorize(req)){reject(401,'unauthorized');return;}
+  if(String(req.headers.upgrade||'').toLowerCase()!=='websocket'||!String(req.headers.connection||'').toLowerCase().split(',').map(v=>v.trim()).includes('upgrade')){reject(400,'upgrade_headers_required');return;}
+  if(req.headers['sec-websocket-version']!=='13'){reject(426,'websocket_version_13_required');return;}
+  const key=req.headers['sec-websocket-key'];
+  if(typeof key!=='string'||Buffer.from(key,'base64').length!==16){reject(400,'invalid_websocket_key');return;}
+  const agent=url.searchParams.get('agent');
+  if(!validAgent(agent)){reject(400,'invalid_agent');return;}
+  if(!findAgent.get(agent)){reject(404,'agent_not_registered');return;}
+  const after=Math.max(0,Number(url.searchParams.get('after')||req.headers['last-event-id']||0));
+  if(!Number.isSafeInteger(after)){reject(400,'invalid_cursor');return;}
+  if(websocketStreams.size>=256){reject(503,'websocket_capacity_reached');return;}
+  const accept=createHash('sha1').update(key+'258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64');
+  socket.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: '+accept+'\r\n\r\n');
+  socket.setKeepAlive(true,20000);
+  const stream={agent,after,socket,closed:false,buffer:Buffer.alloc(0),lastPongAt:Date.now()};
+  websocketStreams.add(stream);
+  for(const event of recentMemory.all(after,agent))sendWsEvent(stream,trimEvent(event));
+  stream.pingTimer=setInterval(()=>{
+   if(stream.closed)return;
+   if(Date.now()-stream.lastPongAt>65000){closeWs(stream,1001,'heartbeat timeout');return;}
+   try{socket.write(wsFrame(9,Buffer.from(String(Date.now()))));}catch{closeWs(stream,1011,'heartbeat failed',false);}
+  },20000);
+  socket.on('data',chunk=>{stream.buffer=Buffer.concat([stream.buffer,chunk]);consumeWsFrames(stream);});
+  socket.on('close',()=>closeWs(stream,1000,'socket closed',false));
+  socket.on('error',()=>closeWs(stream,1011,'socket error',false));
+  if(head?.length){stream.buffer=Buffer.concat([stream.buffer,head]);consumeWsFrames(stream);}
+ }catch{reject(400,'bad_websocket_request');}
+});
 const known=new Set(['router.hosposik.test','memory.hosposik.test','agent.hosposik.test','hosposik.test']);
 const udp=publicMode?null:createSocket('udp4');
 udp?.on('message',(message,rinfo)=>{
@@ -162,7 +249,7 @@ http.listen(httpPort,host,()=>{
   console.log(JSON.stringify({event:'HOSPOSIK_READY',host,http_port:http.address().port,transport:'https_reverse_proxy',dns_zone:'gambbrazil.gambbrazil.fun',database:'sqlite_wal_full',public_mode:true}));
  } else {
   udp.bind(dnsPort,host,()=>{
-   console.log(JSON.stringify({event:'HOSPOSIK_READY',host,http_port:http.address().port,dns_port:udp.address().port,dns_zone:'hosposik.test',database:'sqlite_wal_full',token_file:tokenPath}));
+   console.log(JSON.stringify({event:'HOSPOSIK_READY',host,http_port:http.address().port,dns_port:udp.address().port,dns_zone:'hosposik.test',transports:['http','sse','websocket'],websocket_path:'/v1/memory/ws',database:'sqlite_wal_full',token_file:tokenPath}));
   });
  }
 });
@@ -170,6 +257,7 @@ let closing=false;
 async function shutdown(){
  if(closing)return;closing=true;
  for(const listener of eventStreams){try{listener.res.end();}catch{}}
+ for(const stream of [...websocketStreams])closeWs(stream,1001,'server shutdown');
  await new Promise(resolve=>http.close(()=>resolve()));
  if(udp?.address())await new Promise(resolve=>udp.close(()=>resolve()));
  db.close();

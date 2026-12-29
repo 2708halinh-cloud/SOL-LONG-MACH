@@ -14,6 +14,8 @@
 | [04 · Lịch sử & liên tục](GATES/GATE_04_TIME_CONTINUITY.md) | Event, thread, checkpoint, chronology, recovery | TIME |
 | [05 · Runtime & hành động](GATES/GATE_05_POWER_EXECUTION.md) | Công cụ, bridge, workflow, ứng dụng, triển khai | POWER |
 
+**Bản đồ máy đọc toàn kho:** [GATES/ROUTE_MAP_CURRENT.json](GATES/ROUTE_MAP_CURRENT.json) ánh xạ toàn bộ 67 mục gốc vào đúng một cửa chính và các liên kết chéo.
+
 **Lối mang theo đa nền tảng:** [HOME_SOURCE](HOME_SOURCE/README.md). Gói này là registry/pointer nhỏ, không phải kho raw data và không phải bản sao toàn bộ hai kho nguồn.
 
 **Bảo tồn:** không di chuyển, đổi tên, xóa hoặc nhân bản raw source, DB, WAL/SHM, session hay archive khi lập chỉ mục. Không lấy snapshot cũ làm current state nếu chưa đọc lại nguồn.

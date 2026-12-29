@@ -21,6 +21,11 @@ Gói mang theo giữa Local, Cloud và các nền tảng. Nó giữ registry, ke
 4. [SPACE/SPACES](DOORS/04_SPACE/README.md)
 5. [TIME](DOORS/05_TIME/README.md)
 
+## Kernel, registry và bản đồ kho
+
+- [Bản đồ 67 mục gốc / 5 cửa](../GATES/ROUTE_MAP_CURRENT.json)
+- [Bản sao pointer của bản đồ trong gói](ROUTE_MAP.json)
+
 ## Kernel và registry
 
 - [THE_MASTER_TEACHER_NEURON.md](THE_MASTER_TEACHER_NEURON.md)

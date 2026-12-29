@@ -1,7 +1,7 @@
 {
   "schema": "SOL_NETWORK_BINDING_AUDIT/1.0",
   "observed_at": "2026-12-29",
-  "status": "PARTIALLY_VERIFIED",
+  "status": "SOURCE_PATCH_STAGED_NETWORK_ORIGIN_STILL_UNCONFIGURED",
   "endpoint": {
     "host": "160.187.171.100",
     "port": 29400,
@@ -44,7 +44,30 @@
       "HOSPOSIK_TOKEN",
       "reverse proxy"
     ],
-    "public_route": "not configured in readback"
+    "public_route": "not configured in readback",
+    "websockets": {
+      "source_branch": "audit/provenance-and-network-20261229",
+      "server_path": "CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/COMPUTER_KHÍ💜BRAIN_OS_POWER/EARTH_PEOPLE_XƯƠNG🔵THỦY_SPACE/HOSPOSIK_AGENT_NETWORK/src/server.mjs",
+      "server_blob_sha": "a39c907009c69b4ffd20fe63f8f33405f2099c32",
+      "test_path": "CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/COMPUTER_KHÍ💜BRAIN_OS_POWER/EARTH_PEOPLE_XƯƠNG🔵THỦY_SPACE/HOSPOSIK_AGENT_NETWORK/test/public.mjs",
+      "test_blob_sha": "006dc24fc16f9587b817ca58d93a2093cf5ba5cc",
+      "endpoint_candidate": "/v1/memory/ws?agent=<agent>&after=<cursor>",
+      "auth": "Authorization: Bearer <HOSPOSIK_TOKEN>",
+      "expected_handshake": "HTTP 101 Switching Protocols",
+      "features": [
+        "read-only memory event stream",
+        "initial cursor replay",
+        "realtime event push",
+        "20-second ping",
+        "65-second heartbeat timeout",
+        "256 connection cap",
+        "1 MiB slow-consumer guard",
+        "readback test"
+      ],
+      "status": "SOURCE_PATCH_STAGED_ON_AUDIT_BRANCH_NOT_DEPLOYED",
+      "ci_branch_enabled": true,
+      "production_state": "existing Termux runtime remains HTTP+SSE until the new source is deployed"
+    }
   },
   "domain": {
     "hostname": "gambbrazil.gambbrazil.fun",
@@ -64,11 +87,13 @@
     "PAC sends every destination through one HTTP proxy; it returns 407 when proxy authentication is absent or rejected.",
     "The inspected HF Space is static, not the WebSocket backend.",
     "HOSPOSIK exposes local HTTP and SSE, not a WebSocket server; public route and TLS are absent from the inspected manifest.",
-    "The declared domain DNS provider is Hostinger; a Cloudflare Worker does not prove Cloudflare DNS ownership or hostname routing."
+    "The declared domain DNS provider is Hostinger; a Cloudflare Worker does not prove Cloudflare DNS ownership or hostname routing.",
+    "HOSPOSIK source now has a WebSocket implementation candidate on the audit branch, but the running Termux and public services have not been updated."
   ],
   "repair": [
     "Authenticate to the intended forward proxy through its authorized secret store; never put credentials in PAC or GitHub.",
     "Verify CONNECT to the exact wss:// endpoint and require HTTP 101.",
+    "Merge/deploy the authenticated HOSPOSIK WebSocket source only after CI passes and the actual target runtime can be reached.",
     "Select a real WebSocket origin: deploy a dedicated HF/Docker backend or extend HOSPOSIK with WebSocket support.",
     "Create one HTTPS hostname/tunnel to that origin, preserving Bearer auth and persistent storage.",
     "Read back DNS, TLS, tunnel connectors, origin listener and client handshake separately.",
