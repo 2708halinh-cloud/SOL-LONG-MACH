@@ -284,3 +284,152 @@ BEGIN
 END;
 
 -- No secret or raw-biometric value columns are defined in this schema.
+
+
+
+-- Two-class storage contract: no third bulk data class.
+CREATE TABLE IF NOT EXISTS storage_classes (
+  storage_class TEXT PRIMARY KEY CHECK (storage_class IN ('BACKUP_ARCHIVE','EXTRACTED_UNIFIED')),
+  description TEXT NOT NULL,
+  mutability TEXT NOT NULL
+);
+
+INSERT OR IGNORE INTO storage_classes(storage_class, description, mutability) VALUES
+ ('BACKUP_ARCHIVE','Original source bytes and original file formats with immutable provenance','APPEND_ONLY'),
+ ('EXTRACTED_UNIFIED','Single derived normalized actor-separated searchable representation','VERSIONED_DERIVED');
+
+CREATE TABLE IF NOT EXISTS store_roots (
+  store_id TEXT PRIMARY KEY,
+  provider TEXT NOT NULL,
+  folder_id TEXT,
+  source_path TEXT NOT NULL,
+  display_name TEXT,
+  designated_role TEXT,
+  trust_state TEXT NOT NULL,
+  observed_size_bytes INTEGER,
+  access_state TEXT NOT NULL DEFAULT 'OPEN(0)',
+  readback_ref TEXT,
+  observed_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS storage_objects (
+  storage_object_id TEXT PRIMARY KEY,
+  storage_class TEXT NOT NULL REFERENCES storage_classes(storage_class),
+  store_id TEXT REFERENCES store_roots(store_id),
+  provider TEXT NOT NULL,
+  account_namespace TEXT,
+  object_id TEXT,
+  path TEXT,
+  file_name TEXT,
+  original_format TEXT,
+  byte_size INTEGER,
+  raw_sha256 TEXT,
+  provider_content_hash TEXT,
+  revision TEXT,
+  owner_actor_id TEXT REFERENCES actors(actor_id),
+  source_role TEXT,
+  parent_thread_ref TEXT,
+  original_timestamp TEXT,
+  import_order INTEGER,
+  actor_attribution_state TEXT NOT NULL DEFAULT 'OPEN(0)',
+  content_read_state TEXT NOT NULL DEFAULT 'OPEN(0)',
+  readback_ref TEXT,
+  created_at TEXT NOT NULL,
+  notes TEXT
+);
+
+CREATE INDEX IF NOT EXISTS ix_storage_objects_hash
+  ON storage_objects(raw_sha256);
+CREATE INDEX IF NOT EXISTS ix_storage_objects_provider_hash
+  ON storage_objects(provider, provider_content_hash);
+CREATE INDEX IF NOT EXISTS ix_storage_objects_actor
+  ON storage_objects(owner_actor_id, actor_attribution_state);
+CREATE INDEX IF NOT EXISTS ix_storage_objects_store
+  ON storage_objects(store_id, storage_class);
+
+CREATE TABLE IF NOT EXISTS duplicate_groups (
+  duplicate_group_id TEXT PRIMARY KEY,
+  identity_method TEXT NOT NULL CHECK (identity_method IN
+    ('RAW_SHA256','PROVIDER_CONTENT_HASH','NOT_IDENTICAL_CONFLICT','EXTRACTED_TEXT_ONLY')),
+  identity_value TEXT,
+  resolution_state TEXT NOT NULL DEFAULT 'OPEN(0)',
+  normalized_payload_ref TEXT,
+  created_at TEXT NOT NULL,
+  notes TEXT
+);
+
+CREATE TABLE IF NOT EXISTS duplicate_group_members (
+  duplicate_group_id TEXT NOT NULL REFERENCES duplicate_groups(duplicate_group_id),
+  storage_object_id TEXT NOT NULL REFERENCES storage_objects(storage_object_id),
+  source_role TEXT NOT NULL,
+  preserved_archive INTEGER NOT NULL DEFAULT 1 CHECK (preserved_archive=1),
+  PRIMARY KEY(duplicate_group_id, storage_object_id)
+);
+
+CREATE TABLE IF NOT EXISTS actor_attribution_reviews (
+  review_id TEXT PRIMARY KEY,
+  source_artifact_id TEXT REFERENCES source_artifacts(artifact_id),
+  conversation_id TEXT REFERENCES conversations(conversation_id),
+  message_id TEXT REFERENCES raw_messages(message_id),
+  actor_candidate TEXT,
+  source_role TEXT,
+  matching_name_signals TEXT,
+  action_signals TEXT,
+  relation_signals TEXT,
+  parent_chain_ref TEXT,
+  reviewer_or_method TEXT NOT NULL,
+  attribution_state TEXT NOT NULL CHECK (attribution_state IN
+    ('DIRECT','USER_ASSERTED_UNVERIFIED','INFERRED','OPEN(0)','CONFLICT','VERIFIED_BY_CROSS_SOURCE')),
+  supporting_source_refs TEXT,
+  reviewed_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS source_search_runs (
+  search_run_id TEXT PRIMARY KEY,
+  source_store_id TEXT REFERENCES store_roots(store_id),
+  source_namespace TEXT,
+  query_description TEXT NOT NULL,
+  scope_root TEXT,
+  started_at TEXT NOT NULL,
+  completed_at TEXT,
+  objects_seen INTEGER,
+  content_objects_read INTEGER,
+  sha256_objects_verified INTEGER,
+  unreadable_objects INTEGER,
+  skipped_objects INTEGER,
+  state TEXT NOT NULL DEFAULT 'OPEN(0)',
+  raw_result_ref TEXT,
+  notes TEXT
+);
+
+CREATE TABLE IF NOT EXISTS model_artifacts (
+  model_artifact_id TEXT PRIMARY KEY,
+  storage_object_id TEXT REFERENCES storage_objects(storage_object_id),
+  declared_path TEXT NOT NULL,
+  model_name TEXT,
+  model_format TEXT,
+  quantization TEXT,
+  parameter_count TEXT,
+  publisher TEXT,
+  version TEXT,
+  size_bytes INTEGER,
+  sha256 TEXT,
+  runtime_ref TEXT,
+  api_endpoint TEXT,
+  port INTEGER,
+  process_id INTEGER,
+  listening_state TEXT NOT NULL DEFAULT 'OPEN(0)',
+  device_readback_ref TEXT,
+  trust_state TEXT NOT NULL DEFAULT 'OPEN(0)',
+  notes TEXT
+);
+
+CREATE TABLE IF NOT EXISTS component_routes (
+  component_route_id TEXT PRIMARY KEY,
+  component_id TEXT NOT NULL REFERENCES device_component_inventory(component_id),
+  target_tool_route TEXT NOT NULL,
+  replacement_test_ref TEXT,
+  route_state TEXT NOT NULL DEFAULT 'OPEN(0)',
+  disabled_at TEXT,
+  readback_ref TEXT
+);
