@@ -33,7 +33,7 @@ Create the SQLite database on the local project store, not in HOME_SOURCE and no
 
 ```bash
 python ingest.py init --db "<LOCAL_PROJECT_MEMORY_ROOT>/memory.sqlite"
-python seed_registry.py --db "<LOCAL_PROJECT_MEMORY_ROOT>/memory.sqlite" --actors "../../../ACTORS/ACTOR_REGISTRY.json" --platforms "../04_SPACE/PLATFORM_REGISTRY.json"
+python seed_registry.py --db "<LOCAL_PROJECT_MEMORY_ROOT>/memory.sqlite" --actors "../../../ACTORS/ACTOR_REGISTRY.json" --platforms "../../04_SPACE/PLATFORM_REGISTRY.json"
 python ingest.py ingest-jsonl --db "<LOCAL_PROJECT_MEMORY_ROOT>/memory.sqlite" --platform OPENAI_CHATGPT --source-ref "<RAW_EXPORT_ID_OR_PATH>" --file "<RAW_JSONL_FILE>"
 python verify.py --db "<LOCAL_PROJECT_MEMORY_ROOT>/memory.sqlite" --source "<RAW_JSONL_FILE>"
 ```
