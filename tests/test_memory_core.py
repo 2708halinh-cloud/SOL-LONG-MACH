@@ -14,6 +14,7 @@ CORE = ROOT / "HOME_SOURCE" / "DOORS" / "02_SOUL" / "MEMORY_CORE"
 INGEST = CORE / "ingest.py"
 SEED = CORE / "seed_registry.py"
 VERIFY = CORE / "verify.py"
+CONTROL_LOOP = CORE / "control_loop.py"
 SCHEMA = CORE / "schema.sql"
 ACTORS = ROOT / "HOME_SOURCE" / "ACTORS" / "ACTOR_REGISTRY.json"
 PLATFORMS = ROOT / "HOME_SOURCE" / "DOORS" / "04_SPACE" / "PLATFORM_REGISTRY.json"
@@ -80,9 +81,128 @@ class MemoryCoreTests(unittest.TestCase):
             trust_default = conn.execute(
                 "SELECT value FROM schema_meta WHERE key='effective_trust_default'"
             ).fetchone()
-            self.assertEqual(version[0], "1.0.0")
+            self.assertEqual(version[0], "1.1.0")
             self.assertEqual(open_semantics[0], "LOOP_ACTIONS_LOOP")
             self.assertEqual(trust_default[0], "UNVERIFIED_PENDING_SOURCE_RECONCILIATION")
+
+    def test_old_schema_is_not_rewritten_in_place(self) -> None:
+        old_db = self.base / "old-memory.sqlite"
+        with sqlite3.connect(old_db) as conn:
+            conn.execute("CREATE TABLE schema_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
+            conn.execute("INSERT INTO schema_meta(key,value) VALUES('schema_version','1.0.0')")
+        result = run(str(INGEST), "init", "--db", str(old_db), "--schema", str(SCHEMA))
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("SCHEMA_VERSION_MISMATCH", result.stderr)
+        with sqlite3.connect(old_db) as conn:
+            version = conn.execute("SELECT value FROM schema_meta WHERE key='schema_version'").fetchone()
+            table = conn.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='control_loop_records'"
+            ).fetchone()
+        self.assertEqual(version[0], "1.0.0")
+        self.assertIsNone(table)
+
+    def test_control_loop_recorder_validates_open_and_reads_back(self) -> None:
+        seeded = run(
+            str(SEED), "--db", str(self.db),
+            "--actors", str(ACTORS),
+            "--platforms", str(PLATFORMS),
+        )
+        self.assertEqual(seeded.returncode, 0, seeded.stderr or seeded.stdout)
+
+        record = {
+            "loop_record_id": "fixture-loop-001",
+            "cycle_id": "fixture-cycle-001",
+            "actor_id": "SOL",
+            "stamp_band": "STAMP_LIVE",
+            "tense_slot": 1,
+            "phase_tag": "ALPHA-RUNTIME",
+            "action_loop_state": "OPEN",
+            "force_state": "OPEN",
+            "open_semantics": "LOOP-ACTIONS-LOOP",
+            "objective_target": {"goal": "fixture-target"},
+            "observed_state": {"state": "fixture-observation"},
+            "deviation": {"distance": 0.2},
+            "loss_token_units": 17,
+            "loss_response": {"action": "cleanup"},
+            "reward": {"reinforce": True},
+            "activation": {"threshold": 0.7},
+            "optimizer_update": {"path_revision": "fixture-revision"},
+            "regularization": {"prune": []},
+            "route_action": {"action": "record-only"},
+            "state_before": {"state": "before"},
+            "state_during": {"state": "during"},
+            "state_after": {"state": "after"},
+            "trust_state": "UNVERIFIED_PENDING_SOURCE_RECONCILIATION",
+        }
+        record_file = self.base / "control-loop.json"
+        record_file.write_text(json.dumps(record, ensure_ascii=False), encoding="utf-8")
+        result = run(str(CONTROL_LOOP), "--db", str(self.db), "--record", str(record_file))
+        self.assertEqual(result.returncode, 0, result.stderr or result.stdout)
+        receipt = json.loads(result.stdout)
+        self.assertEqual(receipt["status"], "APPENDED_AND_READBACK_MATCHED")
+        self.assertEqual(receipt["action_loop_state"], "OPEN")
+        self.assertEqual(receipt["force_state"], "OPEN")
+        self.assertEqual(receipt["loss_token_units"], 17)
+        self.assertFalse(receipt["runtime_action_executed"])
+        self.assertFalse(receipt["model_weights_updated"])
+        self.assertFalse(receipt["external_tokens_charged"])
+
+        with self.connect() as conn:
+            row = conn.execute(
+                "SELECT stamp_band,phase_tag,action_loop_state,force_state,open_semantics,loss_token_units "
+                "FROM control_loop_records WHERE loop_record_id='fixture-loop-001'"
+            ).fetchone()
+            self.assertEqual(row, (
+                "STAMP_LIVE","ALPHA-RUNTIME","OPEN","OPEN","LOOP-ACTIONS-LOOP",17
+            ))
+            with self.assertRaises(sqlite3.IntegrityError):
+                conn.execute(
+                    "UPDATE control_loop_records SET loss_token_units=0 WHERE loop_record_id='fixture-loop-001'"
+                )
+            conn.rollback()
+
+        invalid = dict(record)
+        invalid["loop_record_id"] = "fixture-loop-invalid-open"
+        invalid.pop("open_semantics")
+        invalid_file = self.base / "control-loop-invalid.json"
+        invalid_file.write_text(json.dumps(invalid), encoding="utf-8")
+        rejected = run(str(CONTROL_LOOP), "--db", str(self.db), "--record", str(invalid_file))
+        self.assertEqual(rejected.returncode, 2)
+        self.assertIn("OPEN requires open_semantics", rejected.stderr)
+
+    def test_control_loop_rejects_unknown_phase_and_sensitive_payload(self) -> None:
+        seeded = run(
+            str(SEED), "--db", str(self.db),
+            "--actors", str(ACTORS),
+            "--platforms", str(PLATFORMS),
+        )
+        self.assertEqual(seeded.returncode, 0, seeded.stderr or seeded.stdout)
+        record = {
+            "loop_record_id": "fixture-loop-invalid-phase",
+            "cycle_id": "fixture-cycle-invalid",
+            "actor_id": "SOL",
+            "phase_tag": "ALPHA_RUNTIME",
+            "action_loop_state": "ACTIVE",
+            "force_state": "TRUE",
+            "objective_target": {},
+            "observed_state": {},
+            "state_before": {},
+            "state_during": {},
+            "state_after": {},
+        }
+        record_file = self.base / "control-loop-phase.json"
+        record_file.write_text(json.dumps(record), encoding="utf-8")
+        rejected = run(str(CONTROL_LOOP), "--db", str(self.db), "--record", str(record_file))
+        self.assertEqual(rejected.returncode, 2)
+        self.assertIn("phase_tag", rejected.stderr)
+
+        record["loop_record_id"] = "fixture-loop-sensitive"
+        record["phase_tag"] = "ALPHA-RUNTIME"
+        record["observed_state"] = {"access_token": "not-for-storage"}
+        record_file.write_text(json.dumps(record), encoding="utf-8")
+        rejected = run(str(CONTROL_LOOP), "--db", str(self.db), "--record", str(record_file))
+        self.assertEqual(rejected.returncode, 2)
+        self.assertIn("Sensitive field", rejected.stderr)
 
     def test_registry_seeding_keeps_actor_and_provider_separate(self) -> None:
         seeded = run(
