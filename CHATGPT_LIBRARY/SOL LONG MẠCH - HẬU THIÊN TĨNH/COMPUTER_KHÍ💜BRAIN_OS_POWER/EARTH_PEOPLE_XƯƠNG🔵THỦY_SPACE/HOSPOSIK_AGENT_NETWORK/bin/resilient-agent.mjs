@@ -149,19 +149,10 @@ function appendReceipt(path,eventId,routeId,serverEventId,response){
     http_status:response.status,raw_response:response.raw
   });
 }
-export async function writeMemory({agent,kind,text,meta={},eventId=randomUUID(),routes=buildRoutes(),env=process.env,fetcher=requestJson}){
-  ensureAgent(agent);
-  if(typeof kind!=='string'||!kind||kind.length>64)fail('Invalid memory kind');
-  if(typeof text!=='string'||Buffer.byteLength(text)>16384)fail('Memory text must be <= 16 KiB');
-  ensureJsonSafe(meta);
-  if(!meta||Array.isArray(meta)||typeof meta!=='object')fail('meta must be a JSON object');
-  if(typeof eventId!=='string'||eventId.length<8||eventId.length>96)fail('eventId must be 8..96 characters');
-  const path=outboxPath(env);
-  const event={agent,kind,text,meta,dedupe:eventId};
-  durableAppend(path,{type:'EVENT',event_id:eventId,event,created_at:new Date().toISOString()});
+async function deliverQueuedEvent({eventId,event,path,routes,env,fetcher}){
   const probes=[];
   let route=null,token=null;
-  // Route selection includes an idempotent agent-registration preflight.
+  // Route selection includes an idempotent registration preflight.
   // A registration may be retried on another route; a memory POST may not.
   for(const candidate of routes){
     let health;
@@ -183,14 +174,12 @@ export async function writeMemory({agent,kind,text,meta={},eventId=randomUUID(),
       continue;
     }
     let registration;
-    try{registration=await registerOn(candidate,agent,candidateToken);}
+    try{registration=await registerOn(candidate,event.agent,candidateToken);}
     catch(error){
       probes.push({route_id:candidate.id,stage:'REGISTER',error:error.cause?.code||error.name||String(error)});
       continue;
     }
-    if(registration.status===200){
-      route=candidate;token=candidateToken;break;
-    }
+    if(registration.status===200){route=candidate;token=candidateToken;break;}
     probes.push({route_id:candidate.id,stage:'REGISTER',status:registration.status,raw_response:registration.raw});
     if(registration.status===401||registration.status===403)
       return {status:'AUTH_BLOCKED',event_id:eventId,route_id:candidate.id,http_status:registration.status,outbox:path,probes};
@@ -201,11 +190,7 @@ export async function writeMemory({agent,kind,text,meta={},eventId=randomUUID(),
   // From this point onward the memory request may have reached an independent DB.
   // Never switch to a second route on ambiguous failure; that risks split-brain writes.
   try{
-    const response=await fetcher(route,'/v1/memory/events',{
-      method:'POST',token,
-      body:event,
-      timeoutMs:6500
-    });
+    const response=await fetcher(route,'/v1/memory/events',{method:'POST',token,body:event,timeoutMs:6500});
     if(response.status===200||response.status===201){
       const serverEventId=response.data?.event?.id??null;
       appendReceipt(path,eventId,route.id,serverEventId,response);
@@ -226,6 +211,38 @@ export async function writeMemory({agent,kind,text,meta={},eventId=randomUUID(),
     });
     return {status:'DELIVERY_UNKNOWN',event_id:eventId,route_id:route.id,error:error.cause?.code||error.name||String(error),outbox:path,probes};
   }
+}
+export async function writeMemory({agent,kind,text,meta={},eventId=randomUUID(),routes=buildRoutes(),env=process.env,fetcher=requestJson}){
+  ensureAgent(agent);
+  if(typeof kind!=='string'||!kind||kind.length>64)fail('Invalid memory kind');
+  if(typeof text!=='string'||Buffer.byteLength(text)>16384)fail('Memory text must be <= 16 KiB');
+  ensureJsonSafe(meta);
+  if(!meta||Array.isArray(meta)||typeof meta!=='object')fail('meta must be a JSON object');
+  if(typeof eventId!=='string'||eventId.length<8||eventId.length>96)fail('eventId must be 8..96 characters');
+  const path=outboxPath(env);
+  const event={agent,kind,text,meta,dedupe:eventId};
+  durableAppend(path,{type:'EVENT',event_id:eventId,event,created_at:new Date().toISOString()});
+  return deliverQueuedEvent({eventId,event,path,routes,env,fetcher});
+}
+export async function flushOutbox({routes=buildRoutes(),env=process.env,fetcher=requestJson}={}){
+  const path=outboxPath(env);
+  const pending=pendingOutbox(env);
+  const receipts=[];
+  for(const row of pending){
+    const receipt=await deliverQueuedEvent({
+      eventId:row.event_id,event:row.event,path,routes,env,fetcher
+    });
+    receipts.push(receipt);
+    if(receipt.status!=='DELIVERED_AND_RECORDED')break;
+  }
+  const remaining=pendingOutbox(env).length;
+  return {
+    status:remaining===0?'OUTBOX_EMPTY':receipts.length?'FLUSH_INCOMPLETE':'QUEUED_OFFLINE',
+    delivered:receipts.filter(x=>x.status==='DELIVERED_AND_RECORDED').length,
+    remaining,
+    receipts,
+    outbox:path
+  };
 }
 export async function readHistory({agent,after=0,routes=buildRoutes(),env=process.env,fetcher=requestJson}){
   ensureAgent(agent);
@@ -274,7 +291,7 @@ async function main(){
   if(command==='outbox'){
     console.log(JSON.stringify({outbox:outboxPath(),pending:pendingOutbox()},null,2));return;
   }
-  fail('Usage: node bin/resilient-agent.mjs {probe|remember|history|outbox}');
+  fail('Usage: node bin/resilient-agent.mjs {probe|remember|history|outbox|flush}');
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   main().catch(error=>{console.error(error.message);process.exitCode=1;});
