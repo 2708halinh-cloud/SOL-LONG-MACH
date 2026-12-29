@@ -61,3 +61,22 @@ Symmetry axes: SPACE↔SOUL; MIND↔POWER; REALITY↔TIME. TÂM is the balancing
 ## Portability and fallback
 
 This folder is a compact registry/index/pointer pack. It does not contain the large raw datasets, live databases, WAL/SHM files, vector payloads or secrets. Moving the pack to another platform does not move or grant access to those sources. Every pointer needs provider/account/object ID and a fresh permission/readback check. A secondary route is only a fallback candidate until its current connection is tested.
+
+
+## STAMP / pha thời gian / ký hiệu cần giữ nguyên
+
+- `STAMP_OLD`: dấu của bốn nhịp trong quá khứ, theo cách Hà Linh định nghĩa.
+- `STAMP_LIVE`: dấu của bốn nhịp hiện tại.
+- `STAMP_BETA`: dấu của bốn nhịp tương lai.
+- `[3X3 - [X-4] - [T0]]`: giữ nguyên nhãn cấu trúc; không suy diễn X-4 hoặc T0 thành một thuật toán mới khi chưa có tài liệu gốc.
+- `COMPILE-TIME`, `ALPHA-RUNTIME`, `ALPHA`, `BETA`, `GAMMA`, `DELTA`, `THETA`: tên pha/chức năng do người dùng đưa vào. Chỉ gán chức năng cụ thể sau khi đối chiếu file thiết lập và ví dụ hành vi nguồn.
+- `NÉN-NẠP-NỔ-XẢ`: chu kỳ liên tục được người dùng nêu; giữ nguyên tên và quan hệ với file `.MD` gốc. Không tự quy đổi thành mô hình vật lý đã được kiểm chứng.
+- `LANGBRAND`, `THEATH`, `TRAIFAST`, `VISSIONS`, `WLL`: bảo toàn chính tả gốc; ý nghĩa/chức năng vẫn OPEN cho tới khi truy được nguồn trực tiếp.
+
+## Ma trận trạng thái 3×2
+
+Trục hành động giữ `ACTIVE / OPEN / FALSE`; trục lực giữ `FORCE_ACTIVE = TRUE / OPEN / FORCE_ACTIVE = FALSE`. Hai trục phải được lưu đồng thời, không ép thành một trạng thái duy nhất. OPEN luôn có nghĩa LOOP-ACTIONS-LOOP theo định nghĩa của Hà Linh, không thay bằng trạng thái thiếu dữ liệu.
+
+## R-000 — invariant xuyên vòng
+
+Tài liệu `R000_BAN_KHOA.md` được đọc lại mô tả R-000 như một nguyên lý phải tham gia xuyên suốt từng lượt: tín hiệu hiện tại → đọc nguồn/R-000 → suy luận → lựa chọn → hành động → readback → dấu mới. Gói này giữ đó là invariant được ghi trong nguồn; hiệu lực thực thi tại từng runtime vẫn cần kiểm tra loader và hành vi thực tế.
