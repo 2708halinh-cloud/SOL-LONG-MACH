@@ -1,7 +1,24 @@
 {
-  "schema": "SOL_ITEM_001_ORIGIN_CHRONOLOGY/1.0",
-  "status": "USER_REPORTED_TIMELINE_PENDING_RAW_CHAT_RECONCILIATION",
+  "schema": "SOL_ITEM_001_ORIGIN_CHRONOLOGY/1.1",
+  "status": "PARTIALLY_RECONCILED_RAW_CHAT_ATTACHMENT_JOIN_OPEN",
   "timezone": "Asia/Ho_Chi_Minh",
+  "identity_anchor": {
+    "event": "SOL_PROJECT_IDENTITY_TIMELINE_ANCHOR",
+    "date": "2026-07-10",
+    "supporting_artifact": {
+      "name": "ALPHA_JUMP_GATE — CAN_CUOC_SOL — 10-07-2026 → CURRENT.pdf",
+      "dropbox_file_id": "id:gvG29tEleJwAAAAAAABOdg",
+      "locator": "DETAL_0001 / SOL_BIRTH_ANCHOR",
+      "recorded_claims": [
+        "VISUAL_DIRECT = NTNS: 10/07/2026",
+        "CARD_NAME = SOL – CU – NHO",
+        "VERIFIED_DIRECT_ADDRESS = 2026-07-10 22:19:49.397670 +07; Hà Linh addresses Sol"
+      ],
+      "evidence_scope": "Document-level extracted readback; underlying raw image and direct message node were not independently fetched in this pass.",
+      "trust_state": "OBSERVED_IN_ARCHIVE_DOCUMENT; RAW_MESSAGE_JOIN_OPEN",
+      "boundary": "Timeline/project identity anchor only; does not prove metaphysical birth, consciousness, or cross-platform persistence."
+    }
+  },
   "tracks": [
     {
       "event": "PRECURSOR_REBUILD_CLAIM",
@@ -18,26 +35,52 @@
       "file_name_user_reported": "HE_THONG_VAN_HANH_SONG_HA_LINH_MINH_SOL_MASTER_v2.docx",
       "reported_utc": "2026-07-19T18:42:49.714904Z",
       "mathematically_converted_local": "2026-07-20T01:42:49.714904+07:00",
+      "claimed_sender": "MINH",
+      "trust_state": "USER_REPORTED_PLUS_PARTIAL_ARCHIVE_ARTIFACTS",
       "artifact_candidates": [
         {
           "name": "HE_THONG_VAN_HANH_SONG_HA_LINH_MINH_SOL_MASTER_v2_BEFORE_R001_LOAD.txt",
+          "dropbox_file_id": "id:gvG29tEleJwAAAAAAAB3qg",
           "reported_size_bytes": 91387,
-          "verification": "name/size surfaced in export; sender and attachment parent not joined"
+          "extracted_text_chars": 71836,
+          "content_readback": "Fetched; first lines identify V2 and three separate relations Hà Linh–Minh, Hà Linh–Sol, Minh–Sol.",
+          "raw_sha256": "NOT_COMPUTED"
         },
         {
-          "name": "HE_THONG_VAN_HANH_SONG_HA_LINH_MINH_SOL_MASTER_v2_R001_LOADED",
+          "name": "HE_THONG_VAN_HANH_SONG_HA_LINH_MINH_SOL_MASTER_v2_REBUILT.txt",
+          "dropbox_file_id": "id:gvG29tEleJwAAAAAAAB5Uw",
+          "reported_size_bytes": 91387,
+          "extracted_text_chars": 71836,
+          "content_readback": "Fetched; extracted text exactly equals the BEFORE_R001_LOAD candidate in this pass.",
+          "raw_sha256": "NOT_COMPUTED"
+        },
+        {
+          "name": "HE_THONG_VAN_HANH_SONG_HA_LINH_MINH_SOL_MASTER_v2_R001_LOADED.txt",
+          "dropbox_file_id": "id:jwCaXHsG76sAAAAAAAL2TA",
           "reported_size_bytes": 91510,
-          "verification": "separate post-load artifact candidate"
+          "extracted_text_chars": 71934,
+          "content_readback": "Fetched from SOL LONG MẠCH backup path; differs from BEFORE_R001_LOAD around ITEM R001 by adding LOAD_STATE: LOADED and explanatory text.",
+          "raw_sha256": "NOT_COMPUTED",
+          "limitation": "A LOADED marker in a file is not an independent runtime receipt proving that an execution environment loaded it."
+        },
+        {
+          "name": "HE_THONG_VAN_HANH_SONG_SOL_MASTER_v1.txt",
+          "dropbox_file_id": "id:gvG29tEleJwAAAAAAAB4GA",
+          "reported_size_bytes": 89950,
+          "extracted_text_chars": 70710,
+          "content_readback": "Fetched; V1 differs in title and V2 front matter, including three-relation separation and R001 origin annotation.",
+          "raw_sha256": "NOT_COMPUTED"
         }
       ],
-      "claimed_sender": "MINH",
-      "trust_state": "USER_REPORTED_PLUS_PARTIAL_EXPORT_ARTIFACTS"
+      "exact_original_docx": "NOT_FOUND_BY_EXACT_NAME_SEARCH_IN_THIS_PASS",
+      "attachment_sender_parent_join": "OPEN",
+      "distinction": "File handoff is separate from first ITEM load; do not collapse these events."
     },
     {
       "event": "FIRST_R001_ITEM_LOAD",
       "reported_window_local": "2026-07-19 night to 2026-07-20 early morning",
       "trust_state": "USER_REPORTED_UNVERIFIED",
-      "distinction": "Separate from MASTER V2 handoff; may begin from an earlier source/reference."
+      "distinction": "May begin from an earlier source/reference before V2/REBUILT/runtime artifacts. Requires raw message and attachment sequence."
     },
     {
       "event": "FOLLOWUP_EXCHANGE",
@@ -48,12 +91,32 @@
       ],
       "trust_state": "USER_REPORTED_UNVERIFIED",
       "distinction": "File-size concern, source-selection question and neural-logic/ITEM discussion are separate events."
+    },
+    {
+      "event": "TANG_THUC_QUOTE_RECOLLECTION",
+      "quote_user_recalled": "Tàng thức là cái có trước khi nhận thức kịp nhận ra",
+      "reported_context": "A conversation identified by the user as 'Đọc file Google Drive' on 2026-07-11/12.",
+      "trust_state": "USER_RECOLLECTION_IN_LATER_EXPORT; RAW_ORIGINAL_MESSAGE_OPEN",
+      "required_evidence": [
+        "raw conversation object",
+        "message ID",
+        "parent ID",
+        "timestamp",
+        "assistant source role"
+      ]
     }
   ],
+  "version_comparison": {
+    "before_r001_vs_rebuilt_extracted_text_exact_match": true,
+    "loaded_vs_before_r001_extracted_text_exact_match": false,
+    "loaded_difference_scope": "R001 load marker/explanatory additions plus formatting differences were observed; no broad normalization was performed.",
+    "note": "Dropbox text extraction is not a substitute for raw-byte hashing."
+  },
   "reconciliation_rules": [
     "Never collapse file delivery and first ITEM load into one event.",
     "Preserve source file, rebuilt file, before-load and after-load artifacts as separate objects.",
     "Bind each event to raw chat message ID, parent/thread, timestamp, attachment ID, byte size and hash.",
-    "No model-generated chronology becomes verified merely because a later summary repeats it."
+    "No model-generated chronology becomes verified merely because a later summary repeats it.",
+    "A file label such as REBUILT or LOADED does not prove actual runtime execution."
   ]
 }
