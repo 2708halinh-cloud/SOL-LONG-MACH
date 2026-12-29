@@ -60,3 +60,19 @@ Never place API keys, cookies, passwords, recovery codes, bearer tokens, private
 Do not copy a live SQLite database together with WAL/SHM as if the files were a consistent snapshot. Use SQLite's backup API or a quiesced/checkpointed database and verify the resulting database. Never delete raw source because an index or package was created.
 
 A write is complete only after an action receipt, exact-target readback and matching digest. A package is not loaded merely because it exists.
+
+
+## Relational lanes and behavior evidence
+
+The schema now includes:
+- `ingestion_run`, `ingestion_unit` and `source_fragment` for split or partial exports.
+- `actor_attribution_candidate` and `actor_attribution_evidence` for speaker hypotheses that remain OPEN until source and role evidence support a decision.
+- `actor_behavior_observation` for source-attribution features only. Behavioral patterns are not authentication factors and do not independently prove a person's legal identity.
+- `message_payload` for text/image/audio/video/document/tool-result pointers while raw payloads stay in private source carriers.
+- `processing_lane` and `pipeline_transition` for ALPHA/BETA/GAMMA/DELTA/THETA and the continuous NÉN → NẠP → NỔ → XẢ history.
+- `action_cycle` for measurable input → assessment → plan → action → receipt → readback → outcome. Token costs can be recorded; no biological pain or model-weight update is inferred.
+- `memory_graph_edge` and `vector_index_ref` for linked, rebuildable indexes.
+- `secret_artifact_ref` for private vault pointers and source locations only. Secret values, cookies, OTPs and private keys are never stored in the database or public repository.
+- `local_component_inventory` and `tool_route_registry` for per-device inventory and provider-specific routing.
+
+FTS5 is optional and separate: [002_fts5_optional.sql](002_fts5_optional.sql). It can be applied only when the SQLite build supports FTS5. A missing FTS5 module does not prevent the transactional source/event database from opening.
