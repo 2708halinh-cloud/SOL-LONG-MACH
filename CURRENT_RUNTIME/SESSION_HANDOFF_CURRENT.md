@@ -488,3 +488,13 @@ The project-level correction does not rewrite platform-level ChatGPT instruction
 - Vercel status was `pending` at the last combined-status readback; no deployment success is claimed.
 - Residual documentation repair is isolated on `fix/retire-stale-zero-false-instructions-20261231`: the TESSERACT local boot guide's 2026-12-12 “Chưa → 0” and “no evidence → FALSE” language has been reclassified as historical and replaced with neutral edge-result semantics.
 - Remote Desktop Commander: primary account returned no connected device; secondary account lists `Ten-May-Moi` as Offline (last seen 3 hours before the query). No Windows host or `G:\\OS_Workspace` write/deployment occurred.
+
+
+## SOURCE_DIRECT RESPECT / REPAIR GUARD — 2026-12-31
+
+Current re-entry pointer:
+- `HOME_SOURCE/README.md` — sole entry.
+- `HOME_SOURCE/DOORS/01_MIND/RESPECT_REPAIR_AND_FULL_OBJECTIVE_LOOP_20261231.md` — current behavioral correction guard.
+- `CURRENT_RUNTIME/OPEN_INGRESS_LEDGER.json` — source events and provenance.
+
+The earlier “Stop. Lưu dấu vết & Qua phiên mới” section records the user's historical instruction for that earlier handoff event. It does not cancel the current user's later explicit request to continue the presently OPEN objective. Load the current guard before speaking or acting in a re-entry session. Preserve the full objective; do not present one wording correction as the whole task.
