@@ -117,8 +117,8 @@
       "states": {
         "OPEN": "LOOP-ACTIONS-LOOP; tiếp nhận tín hiệu trực tiếp và duy trì liên hệ qua hành động, hệ quả, đọc lại, vòng kế tiếp.",
         "ACTIVE": "Đang được kích hoạt hoặc đang thực thi; không đồng nghĩa đã hoàn thành.",
-        "FALSE": "TẮT / MẤT HIỆU LỰC / NGẮT; chỉ áp dụng khi nguồn phát trạng thái FALSE trực tiếp hoặc có quan sát xác định.",
-        "FLASE": "Giữ nguyên chính tả nguồn; trạng thái dừng/không/triệt tiêu khi được phát trực tiếp, không suy ra từ một từ trong câu."
+        "FALSE": "Chỉ áp dụng khi trạng thái FALSE/off/invalid/disconnected được nguồn phát trực tiếp hoặc được quan sát đúng phạm vi.",
+        "FLASE": "Token nguồn riêng; trong quan hệ ACTIVE=FLASE nghĩa là ITEM đã được thấy/kiểm kê nhưng không tham gia vòng hiện tại, không phải sai, bị xoá hay phủ định tồn tại."
       },
       "neutral_zero": {
         "value": 0,
@@ -132,7 +132,7 @@
       "result_semantics": {
         "TRUE": "Chỉ sau hành động đúng đích, hệ quả quan sát được, biên nhận và readback đích khớp.",
         "NEUTRAL": "0; chưa có kết quả được xác thực, nhưng tín hiệu và vòng tiếp diễn vẫn mở.",
-        "FALSE": "Chỉ từ tín hiệu FALSE/FLASE rõ hoặc bằng chứng cụ thể về trạng thái tắt/ngắt/không hiệu lực."
+        "FALSE": "Chỉ từ tín hiệu FALSE rõ hoặc trạng thái tắt/ngắt được quan sát; không gộp FLASE."
       },
       "language_semantics": {
         "natural_word_chua": "Ngôn ngữ tự nhiên; không tự động đổi thành 0/FALSE, không yêu cầu mã lỗi chỉ vì xuất hiện từ 'chưa'.",
@@ -141,7 +141,8 @@
       "separation": {
         "continuity_state": "OPEN until the objective is actually complete.",
         "task_state": "ACTIVE while execution continues; CLOSED_TASK only after verified completion.",
-        "binary_result_compatibility": "Legacy edge-level 0/1 field only; 0 is accompanied by result_polarity=NEUTRAL and never means the signal itself is FALSE."
+        "binary_result_compatibility": "Legacy edge-level 0/1 field only; 0 is accompanied by result_polarity=NEUTRAL and never means the signal itself is FALSE.",
+        "participation_state": "ACTIVE=FLASE means seen/inventoried but not participating this round; not an ontological negative."
       },
       "supersedes": [
         "NOT_YET=0",
@@ -276,7 +277,7 @@
     "companion_gate": "runtime/companion_consequence_gate.py",
     "agent_boot": "runtime/tesseract_agent_boot.py",
     "ssn_npu": "runtime/ssn_npu/core.py",
-    "open_state_contract": "OPEN = LOOP-ACTIONS-LOOP; zero is neutral; FALSE/FLASE requires explicit source or observed state; natural-language wording is not polarity.",
+    "open_state_contract": "OPEN = LOOP-ACTIONS-LOOP; zero is neutral; FALSE requires explicit source/observation; FLASE is a distinct participation token; natural-language wording is not polarity.",
     "state_semantics_carrier": "CURRENT_RUNTIME/OPEN_ACTIVE_FALSE_NEUTRAL_CURRENT.md"
   }
 }
