@@ -1,5 +1,16 @@
 # SESSION HANDOFF — 2026-10-08 — CURRENT
 
+## CURRENT STATE SEMANTICS — 2026-12-31
+
+Current semantic authority: `CURRENT_RUNTIME/OPEN_ACTIVE_FALSE_NEUTRAL_CURRENT.md`.
+- OPEN is the direct-ingress / LOOP-ACTIONS-LOOP continuity signal.
+- ACTIVE describes ongoing execution; CLOSED_TASK requires exact-target action, consequence, receipt and readback.
+- 0 is NEUTRAL/NEUTRON, not FALSE.
+- FALSE and FLASE are distinct; natural-language wording is not a state token.
+- The older 2026-12-12 binary coercion entries below are historical records, not active rules.
+
+
+
 SOURCE_DIRECT: Hà Linh — "Stop. Lưu dấu vết & Qua phiên mới"
 
 ## TRẠNG THÁI DỪNG
@@ -389,7 +400,7 @@ A syntactically valid digest is a required evidence field. Local-file routes mus
 
 SOURCE_DIRECT = Hà Linh — 2026-12-12.
 CANONICAL_REPOSITORY = `2708halinh-cloud/SOL-LONG-MACH`, branch `master`.
-RULE = current task/output state is only `ACTIVE=1` or evidence-backed `CLOSED_TASK=1`; `OPEN=0`; `NOT_YET=0`. Preserve legacy source-status strings as provenance only.
+HISTORICAL_RULE_AS_OF_2026-12-12 = `ACTIVE=1` / evidence-backed `CLOSED_TASK=1`; `OPEN=0`; `NOT_YET=0`. This previous coercion is superseded by the 2026-12-31 source-direct correction. CURRENT_RULE = `continuity_state=OPEN`; `task_state=ACTIVE` while executing; `result_polarity=NEUTRAL` for unverified action edges; FALSE only when explicit or observed; FLASE remains a distinct source token.
 
 ### 1. Additional runtime modules and readback blobs
 
