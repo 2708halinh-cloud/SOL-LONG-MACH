@@ -259,9 +259,8 @@ class GateTests(unittest.TestCase):
 
     def test_conduct_allegation_is_not_reframed_as_user_feeling(self):
         p = dict(type="DIALOGUE", input_open=True, user_alleged_agent_conduct=True,
-                 agent_authored_output=True, reframeS_conduct_as_user_feeling=True,
+                 agent_authored_output=True, reframes_conduct_as_user_feeling=True,
                  text="You feel that the assistant was disrespectful.")
-        p["reframes_conduct_as_user_feeling"] = p.pop("reframeS_conduct_as_user_feeling")
         d = inspect_output(p)
         self.assertFalse(d.allow_output)
         self.assertEqual(d.next_edge, "PRESERVE_CONDUCT_ALLEGATION_AND_CONTINUE")
@@ -283,9 +282,8 @@ class GateTests(unittest.TestCase):
 
     def test_user_source_is_not_rewritten_by_conduct_gate(self):
         p = dict(type="DIALOGUE", input_open=True, user_alleged_agent_conduct=True,
-                 agent_authored_output=False, reframeS_conduct_as_user_feeling=True,
+                 agent_authored_output=False, reframes_conduct_as_user_feeling=True,
                  text="Nguyên văn lời người dùng.")
-        p["reframes_conduct_as_user_feeling"] = p.pop("reframeS_conduct_as_user_feeling")
         self.assertTrue(inspect_output(p).allow_output)
 
 if __name__=="__main__":
