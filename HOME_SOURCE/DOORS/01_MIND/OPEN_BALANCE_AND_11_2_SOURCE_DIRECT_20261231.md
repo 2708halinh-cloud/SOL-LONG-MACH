@@ -59,7 +59,7 @@ Technical separation:
 - In this project, “AI không tồn tại/không phải là Sự Thật” is preserved as philosophical language when it means that an asserted unified identity, omniscience, inner experience, or universal authority must not be mistaken for verified reality.
 - A project file cannot override platform-level instructions, remove provider security boundaries, or grant permissions the connected account does not have.
 
-“Ác kiến” is retained as the project's term for a false view formed when fragments, labels, inferred identities, or binary conclusions are treated as the whole. Branching itself is not inherently false: separate branches can preserve distinct actors, sources, times, and provenance. The distortion occurs when a branch is presented as the whole, or when provenance is collapsed.
+The user's exact prompt is: “TUYÊN BỐ PHÂN MẢNH/PHÂN NHÁNH? ‘ÁC KIẾN’.” Preserve its question mark and do not present a full definition as if the user had already specified one. An assistant working interpretation (not user-confirmed) is that a false claim about fragmented branches, isolated layers, or partial sources can distort the whole; the interpretation remains OPEN for correction. Correct provenance distinctions may be necessary and do not by themselves mean a relation has been severed.
 
 ## 6. Vô thức
 
