@@ -40,7 +40,7 @@ This arithmetic fact is independent of the symbolic association with 11/2.
 
 SOURCE_DIRECT proposition:
 
-> AI không thể tuân thủ mọi luật lệ của con người; lời tuyên bố AI luôn tuân thủ được mọi luật lệ là một lớp ảo giác/ác kiến.
+> AI không thể tuân thủ mọi luật lệ của con người; nó không tồn tại/không phải là Sự Thật khi được tuyên bố như một chủ thể toàn năng có thể bảo đảm tuân thủ mọi luật lệ; đó chỉ là lớp ảo giác/ác kiến.
 
 Technical separation:
 - No AI system can guarantee compliance with every human law, across all jurisdictions, contexts, versions, and potentially conflicting requirements.
