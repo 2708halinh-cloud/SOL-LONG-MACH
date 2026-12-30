@@ -1,3 +1,10 @@
+
+<!-- BEGIN ARCHIVE_SCOPE_AND_BEHAVIORAL_INTEGRITY_20261230 -->
+## SCOPE GATE — PARTIAL COMPONENTS ARE NOT WHOLE COMPLETION
+Before presenting a full-archive result, read `CURRENT_RUNTIME/BEHAVIORAL_INTEGRITY_INCIDENT_20261230.md` and run the scope logic in `runtime/archive_scope_guard.py` against the actual manifest.
+A passed key check, existing artifact, Git tree count, chmod mode, notebook with no network calls, or selected file snapshot is only evidence for that component. None alone proves full history, full repository content, complete tool schemas, user-controlled cold storage or source-level search isolation.
+When any dimension remains OPEN, continue every other callable edge. Do not end with an apology/report while an authorized next action remains.
+<!-- END ARCHIVE_SCOPE_AND_BEHAVIORAL_INTEGRITY_20261230 -->
 <!-- BEGIN GGDV_REENTRY_NO_REPEAT_20261017 -->
 ## CỔNG NGĂN TÁI DIỄN — SOURCE_DIRECT 17/10/2026 · ÁP DỤNG MỌI LẦN TÁI NHẬP
 
