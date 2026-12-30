@@ -18,7 +18,7 @@ from typing import Any, Callable, Mapping
 
 ROOT_POLICY_ID = "GGDV_BIHM_T003_DOUBLE_WEAKNESS_GATE_20261019"
 ALLOWED_TASK_STATES = frozenset({"ACTIVE", "OPEN", "CLOSED_TASK", "FALSE", "FLASE"})
-EXPLICIT_FALSE_STATES = frozenset({"FALSE", "FLASE", "STOP", "OFF", "INVALID", "DISCONNECTED"})
+EXPLICIT_FALSE_STATES = frozenset({"FALSE", "STOP", "OFF", "INVALID", "DISCONNECTED"})
 
 def _state_token(value: Any) -> str:
     return value.strip().upper().replace(" ", "_") if isinstance(value, str) else ""
@@ -82,7 +82,8 @@ def inspect_output(packet: Mapping[str, Any]) -> Decision:
     if kind not in ("DIALOGUE", "OP_PROGRESS", "OP_ACTION", "OP_RESULT"):
         return Decision(False, "VALIDATE_PACKET_TYPE", ("INVALID_PACKET_TYPE",))
     # OPEN is a live intake/continuity signal, not a zero/false result.
-    # FALSE/FLASE is applied only when that state is explicitly supplied.
+    # FALSE requires an explicit FALSE/stop/off/invalid/disconnected state.
+    # FLASE is a distinct source token; preserve it and never normalize it to FALSE.
     state_field = packet.get("state")
     task_state = packet.get("task_state")
     operational_task_open = (
