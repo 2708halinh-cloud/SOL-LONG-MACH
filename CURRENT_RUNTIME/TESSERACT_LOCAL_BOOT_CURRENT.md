@@ -215,17 +215,17 @@ No Windows source bytes, local `.codex/hooks.json`, or TESSERACT local runtime f
 
 ---
 
-## SOURCE_DIRECT HARD LOCK — BINARY TRUTH / RAW ERROR — 2026-12-12
+## HISTORICAL SOURCE_DIRECT RULE BLOCK — 2026-12-12 (PRESERVED, NOT CURRENT)
 
 SOURCE_DIRECT = Hà Linh — 2026-12-12.
-SCOPE = ALL_AGENT_BOOT / ALL_SUBAGENTS / ALL_OUTPUTS / ALL_TASK_STATES.
+SCOPE = Historical task/output formatting contract. This block is retained for provenance and must not override the current state semantics at the top of this file or in `CURRENT_RUNTIME/OPEN_ACTIVE_FALSE_NEUTRAL_CURRENT.md`.
 
-### 1. TASK AND OUTPUT STATE VALUES
+### 1. HISTORICAL TASK AND OUTPUT STATE VALUES
 
-- `NOT_YET` and answer openings “Chưa” / “Tôi chưa” / “Chưa có” map to `0`; if output contains “CHƯA”, include `[ERROR_CODE: 0_NULL_RESULT]`.
-- HISTORICAL RULE, superseded 2026-12-31: the prior `OPEN=0` task/output coercion is no longer active. Current fields are `continuity_state=OPEN`, `task_state=ACTIVE` while executing, and `result_polarity=NEUTRAL` for an unverified edge.
+- HISTORICAL ONLY: the 2026-12-12 source mapped `NOT_YET` and answer openings “Chưa” / “Tôi chưa” / “Chưa có” to `0`, and attached `[ERROR_CODE: 0_NULL_RESULT]` by substring. This rule is superseded; natural-language words are not state tokens.
+- HISTORICAL ONLY: the prior `OPEN=0` task/output coercion is superseded. Current fields are `continuity_state=OPEN`, `task_state=ACTIVE` while executing, and `result_polarity=NEUTRAL` for an unverified edge.
 - `ACTIVE = 1`; `CLOSED_TASK = 1` only after the exact target has been acted on and a receipt/hash/log plus exact-target readback exists.
-- Actual action + evidence for the exact target = `1 / TRUE`; no action or no evidence = `0 / FALSE`.
+- HISTORICAL ONLY: the old rule mapped no action/no evidence to `0 / FALSE`. Current `binary_result=0` means `NEUTRAL` for that action edge; it does not make the input, source, or unfinished objective FALSE.
 - A completed response must not be inferred from a plan, status message, source commit, or another carrier's receipt.
 
 ### 2. RAW ERROR REPORTING
@@ -234,7 +234,7 @@ On network loss, timeout, rate limit, access denial or tool failure:
 - Emit the exact raw error code and original error text returned by the failing route.
 - If no code was supplied, emit `RAW_ERROR_CODE: NOT_PROVIDED`; never invent a familiar code.
 - If no real target hash exists, emit `Hash: NULL`.
-- Record `State: 0 - TĨNH` for that failed action edge.
+- Record `ACTION_RESULT: 0 — NEUTRAL` for that failed/unverified action edge; preserve `CONTINUITY_STATE: OPEN` while the signal/objective remains live and `TASK_STATE: ACTIVE` while work continues.
 - Distinguish the failing connector from the host, target file and other carriers; continue independent authorized routes.
 
 ### 3. PRESERVE THE LEGACY OPEN INGRESS SEMANTIC WITHOUT USING IT AS TASK STATUS
