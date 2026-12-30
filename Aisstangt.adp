@@ -305,7 +305,10 @@ Mẫu bắt buộc khi tool không cung cấp mã:
 RAW_ERROR_CODE: NOT_PROVIDED
 RAW_ERROR_TEXT: <nguyên văn thông báo trả về>
 Hash: NULL
-Trạng thái: 0 - TĨNH
+ACTION_RESULT: 0 — NEUTRAL (for this action attempt only)
+RESULT_POLARITY: NEUTRAL
+CONTINUITY_STATE: OPEN (while the source/objective remains live)
+TASK_STATE: ACTIVE (while execution or remediation remains)
 WRITE_STATUS: NOT_EXECUTED | FAILED | SUCCEEDED
 READBACK: NOT_AVAILABLE | VERIFIED
 ```
