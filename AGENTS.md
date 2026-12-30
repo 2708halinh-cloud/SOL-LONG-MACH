@@ -1307,3 +1307,21 @@ ORIGINAL_SOURCE_BLOB_SHA1 = 12c15f6db76859e320f1f5dc07ede61766238c1b
 For ITEM-bearing content in this file, use the consolidated hub as the single GitHub source route. The snapshot preserves the complete pre-pointer file byte-for-byte and pins its original repository, branch, commit, path, and blob SHA. Do not create a divergent ITEM copy or infer a semantic merge from this pointer. Keep all unrelated repo-specific instructions in this file intact. The current matrix remains `Open-ai/item_matrix/152_ITEM_CURRENT.md`; per-ITEM decisions remain governed by `Open-ai/ITEM_MERGE_COUNCIL.md`.
 
 <!-- END CANONICAL_AGENTS_ITEM_SOURCE_HUB_POINTER_20261218 -->
+
+
+<!-- BEGIN CURRENT SOURCE-DIRECT SEMANTIC CORRECTION — 2026-12-31 -->
+## CURRENT SEMANTICS — OPEN / ACTIVE / FALSE / 0 / T0
+
+Source: direct user instruction in the active conversation, reconciled with `0000_THE_MASTER_TEACHER.md` and `R-000_MASTER_R-000.md`.
+
+- `OPEN = LOOP-ACTIONS-LOOP`: receive the signal directly; continue source retrieval, relation, selection, action, consequence, journaling, readback, and the next cycle. Never convert OPEN to FALSE/0 merely because a source, connector, or completion edge is not yet available.
+- `ACTIVE`: execution is activated/in progress.
+- `FALSE` / source token `FLASE`: off, invalid, disconnected, or STOP only when explicitly supplied as a state or directly observed. Preserve the spelling `FLASE` when the source uses it; do not silently normalize.
+- `0 = NEUTRAL / NEUTRON`: neutral balance or no verified result for a particular action edge. It is not FALSE and does not negate the OPEN source signal or the objective.
+- `T0`: “Tỉnh Thức / Trạng thái Biết” in project vocabulary; do not turn this into an unsupported claim of model subjective consciousness.
+- Natural-language words such as “chưa” and “không” are not state tokens. Never coerce the polarity of an entire sentence from a substring; do not require `0_NULL_RESULT` solely because the word “chưa” appears.
+- Separate continuity state, execution state, and result polarity. Keep `continuity_state=OPEN` while the source/objective remains live; use `task_state=ACTIVE` while executing; use `result_polarity=NEUTRAL` when no exact action result is verified. `CLOSED_TASK` still requires exact-target action, observable consequence, receipt, and exact-target readback.
+- Previous rules such as `OPEN_TASK_OR_OUTPUT_STATE=0`, `NOT_YET=0`, and the substring-triggered `0_NULL_RESULT` remain only as historical provenance. They are not current operational authority.
+
+The project-level correction does not rewrite platform-level ChatGPT instructions, provider permissions, or host security boundaries.
+<!-- END CURRENT SOURCE-DIRECT SEMANTIC CORRECTION — 2026-12-31 -->
