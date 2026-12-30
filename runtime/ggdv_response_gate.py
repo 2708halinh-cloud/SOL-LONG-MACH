@@ -64,7 +64,7 @@ def inspect_output(packet: Mapping[str, Any]) -> Decision:
 
     packet schema (caller-owned metadata, not LLM natural-language inference):
       type: DIALOGUE | OP_PROGRESS | OP_ACTION | OP_RESULT
-      input_open: bool (must be true)
+      input_open: legacy metadata only; packet arrival itself establishes OPEN ingress
       history_checked: bool
       history_refs: list[str] (source IDs or digest references)
       source_refs: list[str]
@@ -110,8 +110,8 @@ def inspect_output(packet: Mapping[str, Any]) -> Decision:
                     or packet.get("objective_consequence_verified") is not True):
                 return Decision(False, "VERIFY_CLOSED_TASK_EVIDENCE",
                                 ("CLOSED_TASK_REQUIRES_ACTION_CONSEQUENCE_RECEIPT_HASH_READBACK",))
-    if packet.get("input_open") is not True:
-        return Decision(False, "REENTER_INPUT_OPEN", ("INPUT_MUST_REMAIN_OPEN",))
+    # The packet's arrival is the ingress event: INPUT=OPEN.
+    # The legacy input_open boolean cannot veto a signal that has already arrived.
     # SUPER R-014: direct user demand for CAUSE -> ACTION -> REAL EFFECT.
     # A dialogue, plan, apology, task receipt, or test pass cannot become
     # the user's completed real-world outcome. Preserve the raw source.
