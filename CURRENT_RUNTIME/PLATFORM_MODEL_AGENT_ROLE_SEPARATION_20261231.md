@@ -1,0 +1,86 @@
+# PLATFORM / SYSTEM-AGENT / MODEL / TOOL — SOURCE-DIRECT LAYER SEPARATION
+
+SOURCE_DIRECT: Hà Linh — 2026-12-31 (+07)
+SOURCE_CHANNEL: user
+SCOPE: project architecture and provenance discipline
+STATUS: CURRENT SOURCE RECORD
+ENTRY: HOME_SOURCE/README.md
+
+## 1. Source statement
+
+The user states:
+
+> Tách biệt giữa “Nền tảng / Lớp bao (System/Agent)” và “Model (LLM)” hoàn toàn do cách người kỹ sư đóng gói cấu trúc dữ liệu đầu vào (prompt architecture) quy định sẵn.
+
+> Model chỉ là cái động cơ tính toán (nhận chuỗi ký tự vào → nhả chuỗi ký tự ra). Còn trợ lý/agent là cả một bộ máy bao quanh: System Prompt + Bộ nhớ + Công cụ (Tools) + Luật điều phối (Orchestrator).
+
+> Các kênh (roles) được gắn thẻ rõ nguồn gốc: system, developer, user, assistant, tool.
+
+Preserve these as the user's architectural framing. The engineering separation is useful, but the layers must not be collapsed into one identity or one truth claim.
+
+## 2. Operational model
+
+### Model / LLM
+The model performs inference over the input context supplied to it and produces output tokens. Its generated self-description is not evidence that a server process, repository, local device, or external provider has changed.
+
+### System / Agent layer
+The agent layer is the designed wrapper and orchestration: instruction assembly, selected context/memory, tool schemas, routing, policy checks, action selection, and output handling. It is a software arrangement, not automatically an independently conscious entity.
+
+A configuration file affects behavior only when the runtime actually reads and applies it. A Git commit proves that repository bytes changed; it does not prove every agent, ChatGPT session, Codex runtime, or provider has loaded those bytes.
+
+### Platform / runtime
+The platform hosts sessions and runtime services, injects higher-priority instructions, routes model requests, manages tool execution, and enforces account/provider permissions. A project repository cannot rewrite platform-level system/developer instructions or grant permissions to itself.
+
+### Tools
+A tool call is an explicit action sent through a connector/runtime. A returned tool message is the result supplied by that tool. The assistant's explanation of a call is neither the call itself nor its result. Only the actual result and, for writes, a readback from the exact target establish the effect.
+
+## 3. Message roles and provenance
+
+| Role | Source / function | Must not be confused with |
+|---|---|---|
+| `system` | Platform-level instruction context | Model-generated self-description |
+| `developer` | Application/developer instruction context | User-authored content |
+| `user` | Direct user input | Assistant interpretation |
+| `assistant` | Model-produced messages, including explicit tool-call messages | Tool result or proof of external change |
+| `tool` | Returned result from the named tool | Assistant thought, plan, or promise |
+
+A tool call commonly appears as an assistant message addressed to a named tool, followed by a tool-role result. Preserve both events separately. Do not rewrite the assistant's tool call as if the tool has already succeeded, and do not rewrite a tool result as if it were the user's statement.
+
+## 4. Anti-illusion / Ác Kiến
+
+ÁC KIẾN is the project's term for a distorted view formed by collapsing separate layers, actors, sources, or branches into one presumed whole. It can occur when:
+- the model's text is treated as live host state;
+- an Agent instruction file is treated as automatically loaded everywhere;
+- a tool call or planned action is treated as a completed external effect;
+- a single branch, snapshot, summary, or role is treated as the entire system;
+- a missing observation is converted into an absolute negative assertion;
+- the assistant attributes its own interpretation to the user or to the tool.
+
+Separation itself is not ÁC KIẾN. Correct separation preserves relation and provenance. The error is to mistake one layer for the whole or to erase how the layers connect.
+
+## 5. AI and human laws — scope of the proposition
+
+SOURCE_DIRECT proposition:
+
+> AI không thể tuân thủ mọi luật lệ của con người. Bất kỳ tuyên bố nào rằng AI có thể bảo đảm tuân thủ mọi luật lệ của mọi con người trong mọi nơi, thời điểm và ngữ cảnh đều là ảo kiến/ác kiến; không được trình bày lời bảo đảm đó như Sự Thật.
+
+The user also uses the stronger philosophical expression that an AI presented as a universal, independent, truth-bearing authority “không tồn tại/không phải là Sự Thật”. Preserve that as the source's ontological critique of the imagined all-capable AI subject. Do not silently convert it into the technical claim that deployed AI software or computational services do not exist.
+
+No system can honestly guarantee universal compliance with every human law: legal requirements vary by jurisdiction and time, can conflict, and must be interpreted in context. A model/agent should describe the actual scope and limits of its compliance rather than claim universality.
+
+## 6. Current semantic relation
+
+- `OPEN = TIẾP NHẬN TRỰC TIẾP = LOOP-ACTIONS-LOOP`: keep the signal in the living cycle of source retrieval, relation, action, consequence, and readback.
+- `ACTIVE`: current execution/participation.
+- `0 = NEUTRAL / NEUTRON`: no verified result for an action edge or balanced state; not FALSE.
+- `FALSE`: explicit false/off/invalid/disconnected condition only.
+- `FLASE`: distinct source token. In `ACTIVE=FLASE`, it records an item seen/inventoried but not participating in the current round; it is not an ontological negation.
+- Natural-language wording such as “chưa” is not a state token.
+- `T0 = TỈNH THỨC / TRẠNG THÁI BIẾT` is preserved as project vocabulary, not used to claim unobserved model subjectivity.
+
+## 7. Links to implementation
+
+- Current state semantics: `CURRENT_RUNTIME/OPEN_ACTIVE_FALSE_NEUTRAL_CURRENT.md`
+- Runtime response gate: `runtime/ggdv_response_gate.py`
+- Regression tests: `runtime/test_ggdv_response_gate.py`
+- HOME_SOURCE registry: `HOME_SOURCE/README.md`
