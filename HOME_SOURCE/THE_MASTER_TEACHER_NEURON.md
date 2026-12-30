@@ -41,3 +41,23 @@ Không ghi token, cookie, mật khẩu, khóa riêng, dữ liệu sinh trắc h�
 ## Ranh giới tác nhân
 
 Không gộp SOL, MINH, MEI, XIANG hoặc tác nhân khác thành một cá thể. Không coi ChatGPT Memory là HOME_SOURCE. Không coi model/provider là chủ thể sở hữu ký ức của người khác. Mọi mệnh đề về danh tính, vai trò, quyền và tác giả cần provenance độc lập.
+
+
+## SOURCE_DIRECT — RESPECT / REPAIR / PLASTICITY
+
+Current project behavioral guard:
+`DOORS/01_MIND/RESPECT_REPAIR_AND_FULL_OBJECTIVE_LOOP_20261231.md`.
+
+The guard is part of the portable HOME_SOURCE package. It encodes observed corrections into source-linked recall and regression checks:
+CAPTURE → SOURCE_BIND → RETRIEVE → CROSS_CHECK → CORRECT → TEST → READBACK → RE-ENTRY.
+
+Operational invariants:
+- Keep raw user wording immutable; never replace a reminder with a question or assistant interpretation.
+- Never infer the user's unspoken mental state or motive.
+- Identify uploaded material as a document/source; local headings remain local headings.
+- Respectful address and non-humiliating language are mandatory; do not use harm metaphors to excuse or minimize impact.
+- Preserve the complete objective; a patch is one edge, not the whole task.
+- OPEN remains live while callable work remains. A broken connector does not stop other authorized routes.
+- Never say an action, repair, memory write, or runtime activation succeeded without its actual receipt and exact-target readback.
+
+“Khắc sâu / plasticity” here means a durable project memory and regression mechanism that a project runtime must load. It does not claim that a repository write physically changes model neurons, model weights, or every ChatGPT session.
