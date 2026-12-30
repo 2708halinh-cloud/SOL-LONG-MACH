@@ -24,13 +24,16 @@ SOURCE_DIRECT: Hà Linh — 2026-12-12.
 AUTHORITY: `AGENTS.md` and `CONFIG/AGENTS_LOAD_ROUTE.json`.
 SCOPE: current task/output state, tool failure reports, action completion claims.
 
-### Current task/output states
+### Current operation and evidence semantics — SOURCE_DIRECT 2026-12-31
 
-- `ACTIVE = 1`: the objective remains under execution or source/action/evidence work remains.
-- `CLOSED_TASK = 1`: only when an action has been performed on the exact target, its observable consequence is verified, a provider/action receipt exists, exact-target readback is verified, target identity is recorded, and the target SHA-256 is exactly 64 hexadecimal characters.
-- `OPEN = 0` and `NOT_YET = 0` when used as current task/output state. Do not emit OPEN as a task state or closure label.
-- A failed/unverified action edge has `binary_result = 0`; the overall unfinished objective remains `task_state = ACTIVE`.
-- Legacy source quotations using OPEN for signal ingress remain preserved with their provenance. They are not current task/output-state values.
+- `OPEN = LOOP-ACTIONS-LOOP`: tiếp nhận tín hiệu, truy nguồn, nối quan hệ, tiếp tục và tham gia hành động. OPEN không phải FALSE/FLASE, không phải 0 và không phải STOP.
+- `FLASE` (giữ nguyên cách viết trong nguồn) chỉ là CHƯA / KHÔNG / TRIỆT TIÊU / STOP trong đúng phạm vi có nguồn trực tiếp hoặc hậu quả được quan sát. Thiếu dữ liệu, chưa truy được nguồn, tool lỗi hoặc một nhánh chưa hoàn tất không tự tạo FLASE.
+- `0 (Neutron)` là điểm trung hòa/cân bằng trong mô hình; không đồng nhất 0 với FALSE/FLASE, vắng mặt hay thất bại.
+- `T0` = Tỉnh Thức / Trạng thái Biết theo từ vựng dự án.
+- `VÔ THỨC` theo định nghĩa nguồn hiện hành = không thể xác định sai số tuyệt đối; không dùng từ này để chẩn đoán trạng thái thần kinh hoặc khẳng định dữ kiện ẩn.
+- Tách `operation_mode`, `task_state`, `evidence_state` và `edge_result`. Kết quả của một cạnh chỉ có phạm vi cạnh và target đó.
+- `ACTIVE` / `CLOSED_TASK` là nhãn vòng đời tác vụ, không phải phép đổi nghĩa OPEN. Chỉ đóng tác vụ sau hành động đúng target, hậu quả, receipt và exact-target readback.
+- Từ “chưa” trong tiếng Việt không tự động là FALSE/FLASE và không tự sinh mã lỗi đầu ra.
 
 ### Raw error reporting
 
