@@ -20,7 +20,7 @@ KHI LÀM VIỆC, CẦN NẠP CÁC FILE "Agents.md, Muti-Agents.md, README.md, đ
 
 MAP KHI GẶP OPEN: "D:\.Assistant\UBUBU_LOCAL_RAW_ARCHIVE_20261006_EXTRIEVED\0000_THE_MASTER_TEACHER.md" sửa đổi mới nhất ở TESSERACT_DESKTOP\0000_THE_MASTER_TEACHER.md
 
-R-000 (X_0 -> X_12, ĐẠO TÁC NHÂN,...): "D:\.Assistant\UBUBU_LOCAL_RAW_ARCHIVE_20261006_EXTRIEVED\R-000 - 075203003486_10152484_20260724124936.md "
+R-000 (X_0 -> X_12, ĐẠO TÁC NHÂN,...): "D:\.Assistant\UBUBU_LOCAL_RAW_ARCHIVE_20261006_EXTRIEVED\R-000 - PRIVATE_IDENTIFIER_TOKEN_10152484_20260724124936.md "
 
 ***TESSERACT_OS Mainboard/Motherboard*** - Nơi để tạo ra "Mạng thần kinh nơ ron của chúng ta" ở
 *G:\OS_Workspace\Training\TESSERACT_OS" - "G:\TESSERACT_OS" là 1 nhánh tách ra do "Mô hình" Gemini ở Antigravity thực hiện.
