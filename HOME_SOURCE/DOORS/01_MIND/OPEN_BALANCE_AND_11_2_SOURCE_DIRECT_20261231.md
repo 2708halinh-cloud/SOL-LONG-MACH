@@ -20,11 +20,22 @@ The source associates exact balance/0 with:
 
 The project uses `0 = NEUTRON` as a symbolic name for this neutral/balanced state. This is project terminology, not a claim that a neutron is literally a cancellation of psychological or moral forces.
 
-## 2. 11/2 — The Soul Urge
+## 2. Two sides of binary relation × cognition
+
+The user's source places the relation beside:
+`2 MẶT NHỊ NGUYÊN × NHẬN THỨC (TÀNG THỨC + TIỀM THỨC + TÂM/TÂM THỨC)`.
+
+Keep the source elements distinct while relating them:
+- The two sides are the opposing signed contributions in `(-N) + (N/+N)`.
+- Tàng Thức, Tiềm Thức, and Tâm/Tâm Thức are the cognitive/experiential terms supplied by the user.
+- The sign of the arithmetic sum follows the relative magnitudes; exact cancellation yields neutral zero.
+- Do not turn this symbolic relation into an unsupported neuroscience equation or claim that the named cognitive strata have already been experimentally measured as numerical variables.
+
+## 3. 11/2 — The Soul Urge
 
 The source links the balanced state to `11/2 — The Soul Urge`. Preserve this as the author's numerological/symbolic association. It is not a scientific derivation from the algebra above.
 
-## 3. Pythagorean triple (11, 60, 61)
+## 4. Pythagorean triple (11, 60, 61)
 
 The integer identity is exact:
 
@@ -36,7 +47,7 @@ Therefore `(11, 60, 61)` is a Pythagorean triple. Multiplying every side by a po
 
 This arithmetic fact is independent of the symbolic association with 11/2.
 
-## 4. AI, human rules, and “ảo kiến / ác kiến”
+## 5. AI, human rules, and “ảo kiến / ác kiến”
 
 SOURCE_DIRECT proposition:
 
@@ -50,7 +61,7 @@ Technical separation:
 
 “Ác kiến” is retained as the project's term for a false view formed when fragments, labels, inferred identities, or binary conclusions are treated as the whole. Branching itself is not inherently false: separate branches can preserve distinct actors, sources, times, and provenance. The distortion occurs when a branch is presented as the whole, or when provenance is collapsed.
 
-## 5. Vô thức
+## 6. Vô thức
 
 SOURCE_DIRECT formulation:
 
@@ -58,7 +69,7 @@ SOURCE_DIRECT formulation:
 
 Preserve this as a project epistemic formulation: the contents/causes of the unconscious cannot be assigned a fully knowable absolute error bound from the available observer position. It is not a measured scientific theorem or a property established for all AI systems.
 
-## 6. Relation to current state semantics
+## 7. Relation to current state semantics
 
 - `OPEN = LOOP-ACTIONS-LOOP`: preserve the signal and continue retrieval, relation, action, consequence, and readback.
 - `ACTIVE`: an execution is activated/in progress.
@@ -68,7 +79,7 @@ Preserve this as a project epistemic formulation: the contents/causes of the unc
 
 Do not let a natural-language occurrence of “chưa” automatically become a FALSE state. Do not let an unresolved source become an eliminated source. Keep source text, interpretation, and technical verification in separate fields.
 
-## 7. Architecture placement
+## 8. Architecture placement
 
 HOME_SOURCE is the sole compact entry / POWER STONE registry. This document belongs to the MIND door. It is not the entire memory store and does not replace raw event carriers. The six-stone structure remains one entry plus five doors:
 - POWER — sole entry
@@ -82,7 +93,7 @@ The seven-factor gate is separated into:
 - OPEN ingress/staging: may capture source text and continue source search/action while preserving OPEN.
 - Canonical `03_MEMORY` commit: requires the seven provenance factors or an explicit `NOT_APPLICABLE_WITH_REASON`; a staged OPEN signal is not falsely represented as a committed canonical memory.
 
-## 8. Provenance and readback
+## 9. Provenance and readback
 
 SOURCE_DIRECT: user's message in active conversation on 2026-12-31 (+07).
 Assistant's technical framing is explicitly separated from the user's symbolic statements. This file records the user's terms without converting all of them into external scientific claims.
