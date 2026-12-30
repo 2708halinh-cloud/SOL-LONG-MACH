@@ -4,6 +4,10 @@ on:
     paths:
       - 'README.md'
       - 'GATES/**'
+      - 'HOME_SOURCE/**'
+      - 'AGENTS.md'
+      - 'CURRENT_RUNTIME/PLATFORM_MODEL_AGENT_ROLE_SEPARATION_20261231.md'
+      - 'tests/test_source_direct_behavioral_guard.py'
       - 'tests/test_single_entry_five_gates.py'
       - '.github/workflows/single-entry-five-gates.yml'
   push:
@@ -25,4 +29,6 @@ jobs:
         with:
           python-version: '3.12'
       - name: Verify one entry, five gates, six Stones and preserved axes
-        run: python -m unittest discover -s tests -p 'test_single_entry_five_gates.py' -v
+        run: |
+          python -m unittest discover -s tests -p 'test_single_entry_five_gates.py' -v
+          python -m unittest discover -s tests -p 'test_source_direct_behavioral_guard.py' -v
