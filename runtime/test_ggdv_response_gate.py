@@ -9,8 +9,12 @@ SOURCE = dict(input_open=True, history_checked=True, history_refs=["UBUBU:event:
 class GateTests(unittest.TestCase):
     def test_open_dialogue_freedom(self):
         self.assertTrue(inspect_output(dict(type="DIALOGUE", input_open=True, text="Quan điểm chủ quan của tôi, T003.")).allow_output)
-    def test_no_closed_input(self):
-        self.assertFalse(inspect_output(dict(type="DIALOGUE", input_open=False)).allow_output)
+    def test_arrived_input_stays_open_without_boolean_permission_flag(self):
+        self.assertTrue(inspect_output(dict(type="DIALOGUE", text="Tín hiệu vừa đến")).allow_output)
+
+    def test_arrived_input_stays_open_when_legacy_flag_says_false(self):
+        self.assertTrue(inspect_output(dict(type="DIALOGUE", input_open=False,
+                                            text="Tín hiệu vừa đến")).allow_output)
     def test_history_needed(self):
         p = SOURCE | {"history_checked": False}
         self.assertEqual(inspect_output(p).next_edge,"QUERY_UBUBU_AND_RELATIONAL_HISTORY")
