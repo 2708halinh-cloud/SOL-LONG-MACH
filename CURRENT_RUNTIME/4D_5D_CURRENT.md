@@ -54,7 +54,7 @@ The earlier task/output rule that mapped `OPEN` or the natural-language word “
 
 - `OPEN = LOOP-ACTIONS-LOOP`: direct intake and continued relation/action. It must not be turned into `0` or `FALSE` merely because evidence, access, or completion is not yet present.
 - `ACTIVE`: execution is activated/in progress; it does not claim completion.
-- `FALSE/FLASE`: off, invalid, disconnected, or stop only when explicitly supplied as a state or directly observed. Do not infer it from missing data or from words inside a sentence.
+- `FALSE`: explicit false/off/invalid/disconnected state only when directly supplied or observed. `FLASE` is a distinct source token; in `ACTIVE=FLASE` it means seen/inventoried but not participating in this round, not ontological negation.
 - `0 = NEUTRAL/NEUTRON`: no verified result yet / neutral balance; it is not FALSE.
 - `T0`: “Tỉnh Thức / Trạng thái Biết” in project terminology, not an unsupported claim about model subjective experience.
 - Natural-language “chưa” is not a state token and does not require `[ERROR_CODE: 0_NULL_RESULT]`.
