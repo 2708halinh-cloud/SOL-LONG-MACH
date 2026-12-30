@@ -272,7 +272,7 @@ class TesseractMotherboard:
                 )
 
     def _state(self, checkpoint: Checkpoint) -> str:
-        """Emit only the two current binary task states; never emit OPEN as state."""
+        """Execution state only; continuity_state separately preserves OPEN until completion."""
         return "CLOSED_TASK" if checkpoint.objective_done() else "ACTIVE"
 
     def _state_reason(self, checkpoint: Checkpoint) -> str:
@@ -366,14 +366,20 @@ class TesseractMotherboard:
                 "objective_id": checkpoint.objective_id,
                 "state": state,
                 "state_value": 1,
+                "continuity_state": "OPEN",
+                "result_polarity": "NEUTRAL",
                 "binary_result": 0,
+                "binary_result_semantics": "NEUTRAL_NO_VERIFIED_EDGE_RESULT",
                 "reason_code": state_reason,
                 "checkpoint_sha256": sha256(self.checkpoint_path.read_bytes()).hexdigest(),
             })
             return {
                 "state": state,
                 "state_value": 1,
+                "continuity_state": "OPEN",
+                "result_polarity": "NEUTRAL",
                 "binary_result": 0,
+                "binary_result_semantics": "NEUTRAL_NO_VERIFIED_EDGE_RESULT",
                 "state_reason": state_reason,
                 "steps": 0,
                 "objective_done": False,
@@ -406,7 +412,13 @@ class TesseractMotherboard:
             "history_refs": list(history_refs),
             "state": state,
             "state_value": 1,
+            "continuity_state": "CLOSED_TASK" if checkpoint.objective_done() else "OPEN",
+            "result_polarity": "TRUE" if checkpoint.objective_done() else "NEUTRAL",
             "binary_result": execution.get("binary_result", 0),
+            "binary_result_semantics": (
+                "VERIFIED_EDGE_ACTION" if execution.get("binary_result", 0) == 1
+                else "NEUTRAL_NO_VERIFIED_EDGE_RESULT"
+            ),
             "state_reason": state_reason,
             "successful_actions": execution.get("successful_actions", 0),
             "steps": execution.get("steps", 0),
@@ -420,7 +432,13 @@ class TesseractMotherboard:
         return {
             "state": state,
             "state_value": 1,
+            "continuity_state": "CLOSED_TASK" if checkpoint.objective_done() else "OPEN",
+            "result_polarity": "TRUE" if checkpoint.objective_done() else "NEUTRAL",
             "binary_result": execution.get("binary_result", 0),
+            "binary_result_semantics": (
+                "VERIFIED_EDGE_ACTION" if execution.get("binary_result", 0) == 1
+                else "NEUTRAL_NO_VERIFIED_EDGE_RESULT"
+            ),
             "state_reason": state_reason,
             "successful_actions": execution.get("successful_actions", 0),
             "steps": execution.get("steps", 0),

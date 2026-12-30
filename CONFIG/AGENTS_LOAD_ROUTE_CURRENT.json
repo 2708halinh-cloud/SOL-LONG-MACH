@@ -163,7 +163,9 @@
   "source_signal_ingress": {
     "carrier": "CONFIG_SOL/TESSERACT_SIGNAL_INGRESS_CURRENT.md",
     "source_first": true,
-    "derived_descriptions_separate": true
+    "derived_descriptions_separate": true,
+    "continuity_state": "OPEN",
+    "message_arrival_establishes_ingress": true
   },
   "required_carrier_rule_vi": "Mỗi lần tái nhập phải đọc mới toàn bộ vật mang bắt buộc; vật mang thiếu hoặc không đọc được là lỗi nạp, không được xem như ngữ cảnh rỗng.",
   "tesseract_agent_boot": {
@@ -176,52 +178,121 @@
     "live_device_state": "REQUIRES_LOCAL_READBACK"
   },
   "legacy_ingress_open": {
-    "meaning": "DIRECT_SIGNAL_INGRESS / OPEN_PROPOSITION",
-    "is_operational_state": false,
+    "meaning": "DIRECT_SIGNAL_INGRESS / OPEN_PROPOSITION / LOOP-ACTIONS-LOOP",
+    "is_operational_state": true,
+    "state_axis": "CONTINUITY_STATE",
+    "not_a_task_state": true,
+    "current_task_output_state": "continuity_state=OPEN; task_state=ACTIVE while executing; result_polarity=NEUTRAL for an unverified action edge",
     "route": [
       "SIGNAL",
       "OPEN",
+      "SOURCE_RETRIEVAL",
       "RELATION",
-      "SEARCH_OR_REENTRY_IF_RELEVANT",
       "SELECTION",
       "ACTION",
       "CONSEQUENCE",
+      "JOURNAL/RECEIPT",
       "READBACK",
       "STATE_N_PLUS_1"
     ],
     "insufficient_source_does_not_imply": [
       "PENDING",
-      "UNVERIFIED",
+      "UNVERIFIED_AS_SOURCE_POLARITY",
       "BLOCKED",
       "FALSE",
-      "FAIL"
+      "FAIL",
+      "STOP"
     ],
     "localized_vi": {
-      "meaning": "TIẾP_NHẬN_TÍN_HIỆU_TRỰC_TIẾP / MỆNH_ĐỀ_MỞ",
+      "meaning": "TIẾP_NHẬN_TÍN_HIỆU_TRỰC_TIẾP / MỆNH_ĐỀ_MỞ / VÒNG_HÀNH_ĐỘNG_TIẾP_DIỄN",
       "route": [
         "TÍN_HIỆU",
-        "MỞ",
+        "OPEN",
+        "TRUY_NGUỒN",
         "QUAN_HỆ",
-        "TÌM_HOẶC_TÁI_NHẬP_KHI_LIÊN_QUAN",
         "LỰA_CHỌN",
         "HÀNH_ĐỘNG",
         "HẬU_QUẢ",
+        "BIÊN_NHẬN",
         "ĐỌC_LẠI",
         "TRẠNG_THÁI_KẾ_TIẾP"
       ],
       "insufficient_source_does_not_imply": [
         "ĐANG_CHỜ",
-        "CHƯA_XÁC_MINH",
+        "CHƯA_XÁC_MINH_LÀM_PHỦ_ĐỊNH",
         "BỊ_CHẶN",
         "SAI",
-        "THẤT_BẠI"
+        "THẤT_BẠI",
+        "DỪNG"
       ]
     },
-    "source_role": "LEGACY_SIGNAL_INGRESS_ONLY",
-    "not_a_task_state": true,
-    "current_task_output_state": "OPEN=0"
+    "source_role": "CURRENT_DIRECT_SIGNAL_INGRESS_AND_CONTINUITY",
+    "supersedes_2026_12_12_task_output_coercion": true
   },
   "task_output_contract": {
+    "source": "SOURCE_DIRECT_HA_LINH_2026-12-31",
+    "state_axes": [
+      "continuity_state",
+      "task_state",
+      "result_polarity"
+    ],
+    "states": {
+      "continuity_state_OPEN": "OPEN / DIRECT_INGRESS_AND_LOOP_CONTINUATION",
+      "task_state_ACTIVE": 1,
+      "task_state_CLOSED_TASK": 1,
+      "result_polarity_TRUE": "VERIFIED_RESULT",
+      "result_polarity_NEUTRAL": "0 / NEUTRON",
+      "result_polarity_FALSE": "EXPLICIT_OR_OBSERVED_FALSE_ONLY",
+      "FLASE": "DISTINCT_SOURCE_TOKEN_NOT_FALSE"
+    },
+    "allowed_current_task_states": [
+      "ACTIVE",
+      "CLOSED_TASK"
+    ],
+    "continuity_state": "OPEN until objective completion",
+    "result_polarity": "NEUTRAL until a specific action result is verified",
+    "not_yet_error_marker": null,
+    "natural_language_substring_classification": false,
+    "raw_error_reporting": {
+      "emit_exact_raw_code_and_text": true,
+      "absent_code": "RAW_ERROR_CODE: NOT_PROVIDED",
+      "missing_target_hash": "Hash: NULL",
+      "failed_action_result": "binary_result=0; result_polarity=NEUTRAL; preserve continuity_state=OPEN and task_state=ACTIVE",
+      "invent_error_code": false
+    },
+    "closed_task_requires": [
+      "ACTION_ON_EXACT_TARGET",
+      "OBSERVABLE_CONSEQUENCE",
+      "PROVIDER_OR_ACTION_RECEIPT",
+      "EXACT_TARGET_READBACK_VERIFIED",
+      "TARGET_IDENTITY",
+      "SHA256_64_HEX_FROM_TARGET_BYTES"
+    ],
+    "failed_or_unverified_action_edge": {
+      "binary_result": 0,
+      "result_polarity": "NEUTRAL",
+      "continuity_state": "OPEN",
+      "overall_unfinished_objective": "ACTIVE"
+    },
+    "carrier_separation": "Every physical, cloud, Git, Dropbox, and local file carrier requires its own write/readback receipt."
+  },
+  "hard_lock_authority": {
+    "file": "CURRENT_RUNTIME/OPEN_ACTIVE_FALSE_NEUTRAL_CURRENT.md",
+    "canonical_source_repo": "2708halinh-cloud/SOL-LONG-MACH",
+    "current_source_branch": "fix/open-loop-neutral-semantics-20261231",
+    "implementation": [
+      "runtime/ggdv_response_gate.py",
+      "runtime/tesseract_mainboard.py",
+      "runtime/cloud_survival_scheduler.py::project_binary_task_state"
+    ],
+    "regression_tests": [
+      "runtime/test_ggdv_response_gate.py",
+      "tests/test_tesseract_mainboard_integration.py",
+      "tests/test_cloud_survival_scheduler.py"
+    ],
+    "activation_boundary": "This repository-level contract affects only a runtime that actually loads it; it does not replace platform-level system/developer instructions or grant provider permissions."
+  },
+  "historical_task_output_contract_2026_12_12": {
     "source": "SOURCE_DIRECT_HA_LINH_2026-12-12",
     "states": {
       "ACTIVE": 1,
@@ -255,11 +326,40 @@
     },
     "carrier_separation": "Every physical, cloud, Git, Dropbox, and local file carrier requires its own write/readback receipt."
   },
-  "hard_lock_authority": {
-    "file": "AGENTS.md",
-    "canonical_source_repo": "2708halinh-cloud/SOL-LONG-MACH",
-    "branch": "master",
-    "runtime_route": "CONFIG/AGENTS_LOAD_ROUTE.json",
-    "implementation": "runtime/continuity_guard.py::readback_verified"
+  "state_semantics_current": {
+    "source": "SOURCE_DIRECT_HA_LINH_2026-12-31",
+    "scope": "ALL_AGENT_BOOT_ALL_SUBAGENTS_ALL_OUTPUTS_ALL_TASK_STATES",
+    "continuity_state": {
+      "OPEN": "DIRECT_SIGNAL_INGRESS_AND_LOOP_ACTIONS_CONTINUATION",
+      "CLOSED_TASK": "CONTINUITY_CLOSED_ONLY_AFTER_OBJECTIVE_COMPLETION"
+    },
+    "execution_state": {
+      "ACTIVE": "EXECUTION_OR_PARTICIPATION_IN_PROGRESS",
+      "CLOSED_TASK": "EXACT_TARGET_OBJECTIVE_COMPLETED_WITH_EVIDENCE"
+    },
+    "result_polarity": {
+      "TRUE": "EXACT_ACTION_AND_CONSEQUENCE_AND_RECEIPT_AND_READBACK_VERIFIED",
+      "NEUTRAL": "0 / NEUTRON; NO_VERIFIED_RESULT_FOR_THIS_ACTION_EDGE; DOES_NOT_NEGATE_OPEN_SIGNAL",
+      "FALSE": "EXPLICIT_FALSE_OR_OBSERVED_OFF_INVALID_DISCONNECTED_CONDITION_ONLY"
+    },
+    "source_tokens": {
+      "FLASE": "DISTINCT_SOURCE_TOKEN; ACTIVE=FLASE MEANS SEEN_OR_INVENTORIED_BUT_NOT_PARTICIPATING_THIS_ROUND; NOT_FALSE",
+      "OPEN": "NOT_ZERO; NOT_FALSE; NOT_PENDING; NOT_BLOCKED; NOT_STOP"
+    },
+    "language": {
+      "natural_words": [
+        "chưa",
+        "không",
+        "có",
+        "đã",
+        "sẽ"
+      ],
+      "rule": "NATURAL_LANGUAGE_IS_NOT_A_STATE_TOKEN; DO_NOT_INFER_POLARITY_FROM_SUBSTRING",
+      "no_substring_error_marker": true
+    },
+    "input_ingress": {
+      "event": "MESSAGE_OR_PACKET_ARRIVAL_ITSELF_ESTABLISHES_OPEN_INGRESS",
+      "legacy_input_open_boolean": "METADATA_ONLY; CANNOT_VETO_ALREADY_RECEIVED_INPUT"
+    }
   }
 }

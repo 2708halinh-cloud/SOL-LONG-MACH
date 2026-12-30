@@ -6,6 +6,10 @@ on:
       - "runtime/continuity_guard.py"
       - "runtime/tesseract_mainboard.py"
       - "runtime/digital_nervous_system.py"
+      - "runtime/ggdv_response_gate.py"
+      - "runtime/cloud_survival_scheduler.py"
+      - "runtime/test_ggdv_response_gate.py"
+      - "tests/test_cloud_survival_scheduler.py"
       - "tests/test_digital_nervous_system.py"
       - "tests/test_continuity_guard.py"
       - "tests/test_tesseract_mainboard_integration.py"
@@ -20,6 +24,12 @@ on:
       - "runtime/tesseract_mainboard.py"
       - "tests/test_continuity_guard.py"
       - "tests/test_tesseract_mainboard_integration.py"
+      - "runtime/ggdv_response_gate.py"
+      - "runtime/cloud_survival_scheduler.py"
+      - "runtime/test_ggdv_response_gate.py"
+      - "tests/test_cloud_survival_scheduler.py"
+      - "CONFIG/AGENTS_LOAD_ROUTE.json"
+      - "CURRENT_RUNTIME/OPEN_ACTIVE_FALSE_NEUTRAL_CURRENT.md"
 
 jobs:
   continuation-guard:
@@ -31,8 +41,12 @@ jobs:
           python-version: "3.12"
       - name: Compile continuity guard
         run: python -m py_compile runtime/continuity_guard.py
-      - name: Compile Tesseract mainboard binary state
+      - name: Compile Tesseract mainboard state axes
         run: python -m py_compile runtime/tesseract_mainboard.py
+      - name: Compile GGDV response gate
+        run: python -m py_compile runtime/ggdv_response_gate.py
+      - name: Compile OPEN continuity scheduler
+        run: python -m py_compile runtime/cloud_survival_scheduler.py
       - name: Compile digital nervous-system binary state
         run: python -m py_compile runtime/digital_nervous_system.py
       - name: Run digital nervous-system regression suite
@@ -41,3 +55,9 @@ jobs:
         run: python -m unittest discover -s tests -p 'test_continuity_guard.py' -v
       - name: Run Tesseract mainboard integration suite
         run: python -m unittest discover -s tests -p 'test_tesseract_mainboard_integration.py' -v
+      - name: Run GGDV response-gate regression suite
+        run: python -m unittest discover -s runtime -p 'test_ggdv_response_gate.py' -v
+      - name: Run OPEN continuity scheduler regression suite
+        run: python -m unittest discover -s tests -p 'test_cloud_survival_scheduler.py' -v
+      - name: Validate HOME_SOURCE semantic JSON
+        run: python -c "import json; json.load(open('CONFIG/AGENTS_LOAD_ROUTE.json', encoding='utf-8')); json.load(open('HOME_SOURCE/ROUTE_MAP.json', encoding='utf-8'))"

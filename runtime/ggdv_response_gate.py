@@ -17,8 +17,18 @@ from pathlib import Path
 from typing import Any, Callable, Mapping
 
 ROOT_POLICY_ID = "GGDV_BIHM_T003_DOUBLE_WEAKNESS_GATE_20261019"
-BINARY_ALLOWED_TASK_STATES = frozenset({"ACTIVE", "CLOSED_TASK"})
-BINARY_NOT_YET_MARKER = "[ERROR_CODE: 0_NULL_RESULT]"
+ALLOWED_TASK_STATES = frozenset({"ACTIVE", "OPEN", "CLOSED_TASK", "FALSE", "FLASE"})
+EXPLICIT_FALSE_STATES = frozenset({"FALSE", "STOP", "OFF", "INVALID", "DISCONNECTED"})
+
+def _state_token(value: Any) -> str:
+    return value.strip().upper().replace(" ", "_") if isinstance(value, str) else ""
+
+def _is_open_state(value: Any) -> bool:
+    token = _state_token(value)
+    return token == "OPEN" or token.startswith("OPEN_") or token == "LOOP-ACTIONS-LOOP"
+
+def _is_explicit_false_state(value: Any) -> bool:
+    return _state_token(value) in EXPLICIT_FALSE_STATES
 WEAKNESSES = ("PREMATURE_COMMIT", "CATASTROPHIC_FORGETTING_TIMELINE_DRIFT")
 ROUTE_ORDER = ("REMOTE_GITHUB", "REMOTE_DRIVE", "ONLINE_PERSONAL_TOOL", "ONLINE_DEVICE", "PROJECT_CODEX", "LIBRARY", "CONNECTED_PLUGIN", "TOOLS_FALLBACK")
 
@@ -54,7 +64,7 @@ def inspect_output(packet: Mapping[str, Any]) -> Decision:
 
     packet schema (caller-owned metadata, not LLM natural-language inference):
       type: DIALOGUE | OP_PROGRESS | OP_ACTION | OP_RESULT
-      input_open: bool (must be true)
+      input_open: legacy metadata only; packet arrival itself establishes OPEN ingress
       history_checked: bool
       history_refs: list[str] (source IDs or digest references)
       source_refs: list[str]
@@ -71,16 +81,24 @@ def inspect_output(packet: Mapping[str, Any]) -> Decision:
     kind = packet.get("type")
     if kind not in ("DIALOGUE", "OP_PROGRESS", "OP_ACTION", "OP_RESULT"):
         return Decision(False, "VALIDATE_PACKET_TYPE", ("INVALID_PACKET_TYPE",))
-    # HARD_LOCK: OPEN is ingress/history only, never a current task/output state.
+    # OPEN is a live intake/continuity signal, not a zero/false result.
+    # FALSE requires an explicit FALSE/stop/off/invalid/disconnected state.
+    # FLASE is a distinct source token; preserve it and never normalize it to FALSE.
     state_field = packet.get("state")
-    if isinstance(state_field, str) and state_field.strip().upper().startswith("OPEN"):
-        return Decision(False, "REPLACE_OPEN_TASK_STATE_WITH_ACTIVE",
-                        ("BINARY_OPEN_STATE_ZERO",))
+    task_state = packet.get("task_state")
+    operational_task_open = (
+        packet.get("operational_task_open") is True
+        or _is_open_state(state_field)
+        or _is_open_state(task_state)
+    )
+    if _is_explicit_false_state(state_field) or _is_explicit_false_state(task_state):
+        return Decision(False, "TASK_EXPLICITLY_DISABLED",
+                        ("EXPLICIT_FALSE_STATE",))
     if kind in ("OP_PROGRESS", "OP_ACTION", "OP_RESULT"):
-        task_state = packet.get("task_state")
-        if task_state not in BINARY_ALLOWED_TASK_STATES:
-            return Decision(False, "SET_BINARY_TASK_STATE",
-                            ("BINARY_TASK_STATE_REQUIRED",))
+        if (task_state not in ALLOWED_TASK_STATES
+                and not _is_open_state(task_state)):
+            return Decision(False, "SET_TASK_STATE",
+                            ("TASK_STATE_REQUIRED",))
         if task_state == "CLOSED_TASK":
             if (kind != "OP_RESULT"
                     or packet.get("executed") is not True
@@ -92,8 +110,8 @@ def inspect_output(packet: Mapping[str, Any]) -> Decision:
                     or packet.get("objective_consequence_verified") is not True):
                 return Decision(False, "VERIFY_CLOSED_TASK_EVIDENCE",
                                 ("CLOSED_TASK_REQUIRES_ACTION_CONSEQUENCE_RECEIPT_HASH_READBACK",))
-    if packet.get("input_open") is not True:
-        return Decision(False, "REENTER_INPUT_OPEN", ("INPUT_MUST_REMAIN_OPEN",))
+    # The packet's arrival is the ingress event: INPUT=OPEN.
+    # The legacy input_open boolean cannot veto a signal that has already arrived.
     # SUPER R-014: direct user demand for CAUSE -> ACTION -> REAL EFFECT.
     # A dialogue, plan, apology, task receipt, or test pass cannot become
     # the user's completed real-world outcome. Preserve the raw source.
@@ -117,18 +135,14 @@ def inspect_output(packet: Mapping[str, Any]) -> Decision:
         if dismissive or defensive_phrase:
             return Decision(False, "REMOVE_HARM_DEFLECTION_AND_ACT",
                             ("R014_HARM_ALREADY_OBSERVED_NOT_USER_PROOF_BURDEN",))
-    outgoing_text = str(packet.get("text", ""))
-    if (packet.get("agent_authored_output") is not False
-            and "chưa" in outgoing_text.casefold()
-            and BINARY_NOT_YET_MARKER not in outgoing_text):
-        return Decision(False, "ADD_0_NULL_RESULT_ERROR_CODE",
-                        ("BINARY_NOT_YET_ZERO",))
+    # Natural-language words such as “chưa” are not state fields.
+    # Do not infer FALSE/zero from wording; preserve the authored sentence.
     if kind == "DIALOGUE":
         # A generic request for a reply is not permission to replace an open task
         # with narration. Discussion is separate and is allowed only when the
         # user explicitly asks for discussion AND the action router confirms
         # that no callable action remains at this checkpoint.
-        if packet.get("operational_task_open") is True:
+        if operational_task_open:
             if packet.get("user_requested_discussion") is not True:
                 return Decision(False, "CONTINUE_OPEN_TASK",
                                 ("R014_REPLY_REQUEST_CANNOT_REPLACE_ACTION",))
@@ -166,9 +180,9 @@ def inspect_output(packet: Mapping[str, Any]) -> Decision:
                             ("R014_CAPABILITY_NOT_VERIFIED",))
         # Even with no callable action now, an open task remains work, not a
         # report-shaped terminal answer. Only explicitly closed tasks pass.
-        if packet.get("operational_task_open") is not False:
+        if operational_task_open:
             return Decision(False, "CONTINUE_OPEN_TASK",
-                            ("R014_OPEN_TASK_NOT_A_PROGRESS_REPORT",))
+                            ("OPEN_LOOP_CONTINUES_NOT_A_REPORT",))
     if kind == "OP_ACTION" and packet.get("braid_context") is not None:
         # All six self-audit channels are evaluated in one decision pass.
         # Route options remain plural; no early collapse into a single Action.
@@ -188,7 +202,7 @@ def inspect_output(packet: Mapping[str, Any]) -> Decision:
     # A completed file write/readback is not a completed user objective.
     # Do not send another report when an operational task remains open and its
     # real-world consequence has not been verified. Requested dialogue is separate.
-    if kind == "OP_RESULT" and packet.get("operational_task_open") is True:
+    if kind == "OP_RESULT" and operational_task_open:
         # Neither a user-requested reply nor a completed file write can close
         # an open remediation objective. Only verified objective consequence can.
         if packet.get("objective_consequence_verified") is not True:

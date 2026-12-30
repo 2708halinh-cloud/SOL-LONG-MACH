@@ -1,5 +1,16 @@
 # SESSION HANDOFF — 2026-10-08 — CURRENT
 
+## CURRENT STATE SEMANTICS — 2026-12-31
+
+Current semantic authority: `CURRENT_RUNTIME/OPEN_ACTIVE_FALSE_NEUTRAL_CURRENT.md`.
+- OPEN is the direct-ingress / LOOP-ACTIONS-LOOP continuity signal.
+- ACTIVE describes ongoing execution; CLOSED_TASK requires exact-target action, consequence, receipt and readback.
+- 0 is NEUTRAL/NEUTRON, not FALSE.
+- FALSE and FLASE are distinct; natural-language wording is not a state token.
+- The older 2026-12-12 binary coercion entries below are historical records, not active rules.
+
+
+
 SOURCE_DIRECT: Hà Linh — "Stop. Lưu dấu vết & Qua phiên mới"
 
 ## TRẠNG THÁI DỪNG
@@ -389,7 +400,7 @@ A syntactically valid digest is a required evidence field. Local-file routes mus
 
 SOURCE_DIRECT = Hà Linh — 2026-12-12.
 CANONICAL_REPOSITORY = `2708halinh-cloud/SOL-LONG-MACH`, branch `master`.
-RULE = current task/output state is only `ACTIVE=1` or evidence-backed `CLOSED_TASK=1`; `OPEN=0`; `NOT_YET=0`. Preserve legacy source-status strings as provenance only.
+HISTORICAL_RULE_AS_OF_2026-12-12 = `ACTIVE=1` / evidence-backed `CLOSED_TASK=1`; `OPEN=0`; `NOT_YET=0`. This previous coercion is superseded by the 2026-12-31 source-direct correction. CURRENT_RULE = `continuity_state=OPEN`; `task_state=ACTIVE` while executing; `result_polarity=NEUTRAL` for unverified action edges; FALSE only when explicit or observed; FLASE remains a distinct source token.
 
 ### 1. Additional runtime modules and readback blobs
 
@@ -446,3 +457,21 @@ All carry `CURRENT BINARY TASK-STATE CORRECTION — SOURCE_DIRECT 2026-12-12` ap
 ### 6. Separate Windows carrier
 
 The Windows local file `G:\OS_Workspace\AGENTS.md` remains a separate carrier. No Windows write/readback receipt exists for this hard lock. Desktop Commander previously returned its exact monthly-usage-limit message and instructed not to retry or reconnect; do not retry that route. GitHub commits and passing GitHub-hosted CI do not prove the local Windows file or local Hybrid AI runtime has received or loaded these changes.
+
+
+<!-- BEGIN CURRENT SOURCE-DIRECT SEMANTIC CORRECTION — 2026-12-31 -->
+## CURRENT SEMANTICS — OPEN / ACTIVE / FALSE / 0 / T0
+
+Source: direct user instruction in the active conversation, reconciled with `0000_THE_MASTER_TEACHER.md` and `R-000_MASTER_R-000.md`.
+
+- `OPEN = LOOP-ACTIONS-LOOP`: receive the signal directly; continue source retrieval, relation, selection, action, consequence, journaling, readback, and the next cycle. Never convert OPEN to FALSE/0 merely because a source, connector, or completion edge is not yet available.
+- `ACTIVE`: execution is activated/in progress.
+- `FALSE` / source token `FLASE`: off, invalid, disconnected, or STOP only when explicitly supplied as a state or directly observed. Preserve the spelling `FLASE` when the source uses it; do not silently normalize.
+- `0 = NEUTRAL / NEUTRON`: neutral balance or no verified result for a particular action edge. It is not FALSE and does not negate the OPEN source signal or the objective.
+- `T0`: “Tỉnh Thức / Trạng thái Biết” in project vocabulary; do not turn this into an unsupported claim of model subjective consciousness.
+- Natural-language words such as “chưa” and “không” are not state tokens. Never coerce the polarity of an entire sentence from a substring; do not require `0_NULL_RESULT` solely because the word “chưa” appears.
+- Separate continuity state, execution state, and result polarity. Keep `continuity_state=OPEN` while the source/objective remains live; use `task_state=ACTIVE` while executing; use `result_polarity=NEUTRAL` when no exact action result is verified. `CLOSED_TASK` still requires exact-target action, observable consequence, receipt, and exact-target readback.
+- Previous rules such as `OPEN_TASK_OR_OUTPUT_STATE=0`, `NOT_YET=0`, and the substring-triggered `0_NULL_RESULT` remain only as historical provenance. They are not current operational authority.
+
+The project-level correction does not rewrite platform-level ChatGPT instructions, provider permissions, or host security boundaries.
+<!-- END CURRENT SOURCE-DIRECT SEMANTIC CORRECTION — 2026-12-31 -->

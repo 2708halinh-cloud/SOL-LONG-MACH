@@ -83,7 +83,7 @@ SUBAGENT_ROUTES = {
 ORCHESTRATOR_N8N_ID="PF4LvfkI51NJjGZS"
 
 def project_binary_task_state(item):
-    """Project source bookkeeping status into the current binary task contract.
+    """Project source bookkeeping status into execution state plus OPEN continuity.
 
     Raw source status is retained separately. A task closes only when the
     source explicitly records completion and carries exact-target action,
@@ -108,12 +108,21 @@ def project_binary_task_state(item):
         and isinstance(receipt, str) and receipt.strip()
         and isinstance(consequence, str) and consequence.strip()
     )
+    # Keep the source/continuity signal separate from execution bookkeeping.
+    # An unclosed item remains in the OPEN loop; result 0 is neutral/no verified
+    # completion, never a FALSE assertion about the signal or objective.
+    continuity_state = "CLOSED_TASK" if closed else "OPEN"
+    result_polarity = "TRUE" if closed else "NEUTRAL"
     return {
         "source_status": source_status,
         "status": "CLOSED_TASK" if closed else "ACTIVE",
         "task_state": "CLOSED_TASK" if closed else "ACTIVE",
+        "continuity_state": continuity_state,
+        "result_polarity": result_polarity,
+        "result_value": 1 if closed else 0,
         "task_state_value": 1,
         "binary_result": 1 if closed else 0,
+        "binary_result_semantics": "VERIFIED_COMPLETION" if closed else "NEUTRAL_NO_VERIFIED_COMPLETION",
         "readback_sha256": digest if closed else None,
         "target_ref": target if closed else None,
     }

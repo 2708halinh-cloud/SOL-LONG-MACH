@@ -67,8 +67,11 @@ class CloudSurvivalTests(unittest.TestCase):
             self.assertEqual(projected["source_status"], source_status)
             self.assertEqual(projected["status"], "ACTIVE")
             self.assertEqual(projected["task_state"], "ACTIVE")
-            self.assertEqual(projected["task_state_value"], 1)
+            self.assertEqual(projected["continuity_state"], "OPEN")
+            self.assertEqual(projected["result_polarity"], "NEUTRAL")
+            self.assertEqual(projected["result_value"], 0)
             self.assertEqual(projected["binary_result"], 0)
+            self.assertEqual(projected["binary_result_semantics"], "NEUTRAL_NO_VERIFIED_COMPLETION")
 
     def test_terminal_source_without_hash_and_receipt_stays_active(self):
         projected = survivor.project_binary_task_state({
@@ -82,6 +85,8 @@ class CloudSurvivalTests(unittest.TestCase):
             "consequence_ref": "effect://one",
         })
         self.assertEqual(projected["task_state"], "ACTIVE")
+        self.assertEqual(projected["continuity_state"], "OPEN")
+        self.assertEqual(projected["result_polarity"], "NEUTRAL")
         self.assertEqual(projected["binary_result"], 0)
 
     def test_closed_task_requires_exact_target_sha256(self):
@@ -110,6 +115,8 @@ class CloudSurvivalTests(unittest.TestCase):
                             route["source_status"] == "IN_PROGRESS")
             self.assertEqual(route["status"], "ACTIVE")
             self.assertEqual(route["task_state"], "ACTIVE")
+            self.assertEqual(route["continuity_state"], "OPEN")
+            self.assertEqual(route["result_polarity"], "NEUTRAL")
             self.assertEqual(route["binary_result"], 0)
 
     def test_agent_route_rejects_missing_source_without_mutating_ledger(self):

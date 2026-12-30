@@ -49,15 +49,17 @@
   },
   "current_source": {
     "source_type": "USER_VERBATIM_MESSAGE_IN_ACTIVE_CONVERSATION",
-    "source_date": "2026-12-26",
-    "exact_source_excerpt": "OPEN = MAP / NỐI; OPEN = TIẾP TỤC; OPEN = TRUY TÌM; OPEN = THAM GIA VẬN HÀNH; OPEN = LIÊN TỤC"
+    "source_date": "2026-12-31",
+    "exact_source_excerpt": "OPEN = TIẾP NHẬN TRỰC TIẾP = LOOP-ACTIONS-LOOP; 0 is neutral at exact balance; FALSE and FLASE are distinct.",
+    "source_carrier": "CURRENT_RUNTIME/OPEN_INGRESS_LEDGER.json"
   },
   "memory_policy": {
     "Auto_save_Memory_chatgpt": "never",
     "assistant_initiated_memory_write_for_this_checkpoint": false,
     "account_level_toggle_changed": false,
     "user_characterization_of_chatgpt_memory": "lừa đảo",
-    "characterization_is_verified_platform_finding": false
+    "characterization_is_verified_platform_finding": false,
+    "state_semantics_reference": "CURRENT_RUNTIME/OPEN_ACTIVE_FALSE_NEUTRAL_CURRENT.md"
   },
   "streams": {
     "Alpha": "current path / normative / fast execution",
@@ -87,15 +89,19 @@
   },
   "task_state_contract": {
     "operation_mode": "OPEN",
-    "current_task_status": "ACTIVE=TRUE",
-    "completion_status": "CLOSED_TASK=1 only after exact-target readback and target-byte SHA-256",
+    "continuity_state": "OPEN while the signal/objective remains live",
+    "current_task_status": "ACTIVE while execution or remediation remains",
+    "result_polarity": "NEUTRAL for an action edge with no verified result",
+    "completion_status": "CLOSED_TASK only after exact-target action, observable consequence, receipt and exact-target readback",
     "open_must_not_be_emitted_as_task_status": true,
-    "current_task_status_correction": {
-      "date": "2026-12-26",
-      "source_type": "CURRENT_USER_DIRECTIVE",
-      "exact_value": "ACTIVE = TRUE",
-      "supersedes_assistant_normalization": "ACTIVE = 1",
-      "rule": "Do not coerce the status to an integer or attribute the integer form to the user."
+    "current_state_axes_source": "CURRENT_RUNTIME/OPEN_ACTIVE_FALSE_NEUTRAL_CURRENT.md",
+    "historical_2026_12_26_correction": {
+      "prior_claim": "OPEN(0) means unresolved or not yet verified",
+      "original_verbatim_source_available": false,
+      "source_message_id_available": false,
+      "author_account_actor_available": false,
+      "adjudication": "QUARANTINED_UNVERIFIED_ATTRIBUTION",
+      "must_not_be_used_as_canonical_definition": true
     }
   },
   "canonical_agents_action_dimensions": [
@@ -110,5 +116,30 @@
     "AGENTS.md: GGDV_REENTRY_NO_REPEAT_20261017",
     "AGENTS.md: LIVE_ACTION_GATE_20261207",
     "AGENTS.md: RAW ERROR & BINARY TRUTH HARD LOCK 2026-12-12"
-  ]
+  ],
+  "historical_source_20261226": {
+    "source_type": "USER_VERBATIM_MESSAGE_IN_ACTIVE_CONVERSATION",
+    "source_date": "2026-12-26",
+    "exact_source_excerpt": "OPEN = MAP / NỐI; OPEN = TIẾP TỤC; OPEN = TRUY TÌM; OPEN = THAM GIA VẬN HÀNH; OPEN = LIÊN TỤC"
+  },
+  "state_axes_20261231": {
+    "continuity_state": {
+      "OPEN": "DIRECT_SIGNAL_INGRESS_AND_LOOP_ACTIONS_CONTINUATION",
+      "rule": "Message arrival itself establishes OPEN ingress."
+    },
+    "task_state": {
+      "ACTIVE": "EXECUTION_OR_PARTICIPATION_IN_PROGRESS",
+      "CLOSED_TASK": "EXACT_TARGET_OBJECTIVE_COMPLETED_WITH_ACTION_CONSEQUENCE_RECEIPT_READBACK"
+    },
+    "result_polarity": {
+      "TRUE": "A specific exact-target outcome with evidence",
+      "NEUTRAL": "0 / NEUTRON; no verified result for one action edge or exact balance; not FALSE",
+      "FALSE": "Only explicit false/off/invalid/disconnected state from source or direct observation"
+    },
+    "source_tokens": {
+      "FLASE": "Distinct source token; ACTIVE=FLASE means seen/inventoried but not participating this round; not FALSE.",
+      "OPEN": "Not 0, not FALSE, not STOP."
+    },
+    "language": "Natural language such as 'chưa' and 'không' is not a state token; no substring-to-polarity inference."
+  }
 }

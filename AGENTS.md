@@ -1253,28 +1253,39 @@ Mẫu bắt buộc khi tool không cung cấp mã:
 RAW_ERROR_CODE: NOT_PROVIDED
 RAW_ERROR_TEXT: <nguyên văn thông báo trả về>
 Hash: NULL
-Trạng thái: 0 - TĨNH
+ACTION_RESULT: 0 — NEUTRAL (for this action attempt only)
+RESULT_POLARITY: NEUTRAL
+CONTINUITY_STATE: OPEN (while the source/objective remains live)
+TASK_STATE: ACTIVE (while execution or remediation remains)
 WRITE_STATUS: NOT_EXECUTED | FAILED | SUCCEEDED
 READBACK: NOT_AVAILABLE | VERIFIED
 ```
 
 Ví dụ `ERROR 0x80070005: Access Denied` chỉ được dùng khi chính raw error trả đúng HRESULT đó. Không thay timeout, quota hoặc network error bằng mã này.
 
-### 2. HARD_LOCK — BINARY TRUTH DEFINITIONS
+### 2. CURRENT SEMANTIC MODEL — NO UNSUPPORTED POLARITY
 
-Mọi phản hồi, hành động và trạng thái của Agent tuân theo hệ 0/1; không dùng ngôn từ mơ hồ để thay thế bằng chứng.
+Mọi tín hiệu được giữ theo nguồn và quan hệ của nó; không ép một chuỗi tự nhiên vào kết luận nhị phân khi không có trạng thái nguồn tương ứng.
 
-- `NOT_YET` / câu trả lời bắt đầu bằng “Chưa”, “Tôi chưa”, “Chưa có” = `0`.
-- Nếu Output chứa từ “CHƯA”, kèm `[ERROR_CODE: 0_NULL_RESULT]`; không dùng từ đó làm câu kết. Nêu lỗi thực tế và tiếp tục tuyến khác còn callable.
-- `OPEN` trong trường trạng thái đầu ra hoặc trạng thái tác vụ = `0`; cấm dùng để kết thúc hoặc đỗ trạng thái công việc.
-- Trạng thái tác vụ hợp lệ: `ACTIVE = 1` (đang thực thi) hoặc `CLOSED_TASK = 1` (đã hoàn tất, có Hash và exact-target readback).
-- Nếu có hành động thực tế + bằng chứng (Hash/Log/Receipt) cho đúng target, kết quả = `1 / TRUE`.
-- Nếu không có hành động hoặc không có bằng chứng, kết quả = `0 / FALSE`.
-- Không công bố DONE, CLOSED_TASK hoặc SUCCESS nếu thiếu hành động, hậu quả và readback xác thực.
+- `OPEN = TIẾP NHẬN TRỰC TIẾP = LOOP-ACTIONS-LOOP`: tín hiệu mới được tiếp nhận và tham gia vào vòng truy nguồn → liên hệ → cân nhắc → lựa chọn → hành động → hệ quả → ghi nhận/đọc lại → vòng kế tiếp. OPEN không phải 0, FALSE, PENDING hay lệnh dừng.
+- `ACTIVE`: tác nhân/tiến trình đang thực thi hoặc tham gia trong lượt hiện tại. ACTIVE không tự chứng minh hoàn tất.
+- `CLOSED_TASK`: chỉ khi mục tiêu thật sự đạt điều kiện hoàn tất trên đúng target và có hệ quả quan sát được, biên nhận/log cùng exact-target readback.
+- `0 = NEUTRAL / NEUTRON`: trung hòa hoặc chưa có kết quả hành động được xác thực. 0 không phủ định tín hiệu, quan hệ hay sự tồn tại của mục tiêu.
+- `TRUE`: chỉ cho quan hệ/kết quả cụ thể đã có hành động đúng đích và vật chứng tương ứng.
+- `FALSE`: chỉ khi trạng thái FALSE được nguồn phát trực tiếp hoặc tình trạng sai/tắt/ngắt được quan sát đúng phạm vi.
+- `FLASE`: giữ nguyên token nguồn; không tự sửa chính tả hay biến nó thành phán quyết bản thể.
+- `NOT_YET`, “chưa”, “không”, “có”, “đã”, “sẽ” là từ ngữ/thời điểm trong câu, không tự động là token trạng thái. Không bắt đầu phân loại toàn câu từ một từ khóa và không tự chèn `0_NULL_RESULT` chỉ vì xuất hiện chữ “chưa”.
+- Nếu một cạnh hành động có `binary_result=0`, ghi rõ `result_polarity=NEUTRAL`; không kéo 0 của một cạnh thành FALSE cho cả nguồn hay toàn objective. Nếu tín hiệu vẫn mở, giữ `continuity_state=OPEN`; nếu objective còn đang xử lý, giữ `task_state=ACTIVE`.
+- Những hợp đồng cũ ép `OPEN=0`, `NOT_YET=0`, hoặc `“CHƯA” → 0_NULL_RESULT` không còn là luật hiện hành. Bản ghi lịch sử của chúng được giữ riêng, không tiếp tục điều khiển.
 
-### 3. PRESERVATION OF LEGACY INGRESS MEANING
+### 3. SOURCE / ACTOR / MODEL / PLATFORM / TOOL SEPARATION
 
-Các đoạn lịch sử ghi `OPEN = TIẾP NHẬN TÍN HIỆU TRỰC TIẾP` được giữ nguyên byte và provenance như định nghĩa ingress tại thời điểm tạo. Correction này không xóa lịch sử đó. Tuy nhiên, trong hợp đồng trạng thái hiện hành, `OPEN` không được phát ra như task/output status; nếu xuất hiện ở trường trạng thái tác vụ/đầu ra thì giá trị là `0`. Không dùng nghĩa ingress lịch sử để biện minh cho việc đỗ hoặc kết thúc một công việc.
+- `MODEL / LLM`: mô hình tính toán nhận ngữ cảnh đầu vào và tạo đầu ra. Một lời tự mô tả của model không phải bằng chứng về trạng thái repo, host hay provider.
+- `SYSTEM / AGENT`: lớp cấu hình/điều phối bao quanh model, có thể tổ chức ngữ cảnh, bộ nhớ, công cụ và cách chọn hành động. Một tệp cấu hình chỉ tác động khi runtime thực sự nạp và áp dụng nó.
+- `PLATFORM / RUNTIME`: môi trường thực thi, quản lý phiên, chuyển thông điệp, quyền và kết quả của công cụ.
+- Các vai `system`, `developer`, `user`, `assistant`, `tool` giữ nguồn gốc thông điệp riêng. Không nhập lời của một vai thành lời của vai khác.
+- `TOOL CALL` và `TOOL RESULT` là sự kiện hành động/kết quả tách biệt với phần assistant mô tả chúng. Chỉ kết quả thực tế và readback của đúng target mới chứng minh tác động.
+- Prompt/repository files không tự thay system/developer messages của nền tảng, không cấp thêm quyền provider, không làm một local runtime tự nạp file.
 
 ### 4. CONTINUATION
 
@@ -1307,3 +1318,21 @@ ORIGINAL_SOURCE_BLOB_SHA1 = 12c15f6db76859e320f1f5dc07ede61766238c1b
 For ITEM-bearing content in this file, use the consolidated hub as the single GitHub source route. The snapshot preserves the complete pre-pointer file byte-for-byte and pins its original repository, branch, commit, path, and blob SHA. Do not create a divergent ITEM copy or infer a semantic merge from this pointer. Keep all unrelated repo-specific instructions in this file intact. The current matrix remains `Open-ai/item_matrix/152_ITEM_CURRENT.md`; per-ITEM decisions remain governed by `Open-ai/ITEM_MERGE_COUNCIL.md`.
 
 <!-- END CANONICAL_AGENTS_ITEM_SOURCE_HUB_POINTER_20261218 -->
+
+
+<!-- BEGIN CURRENT SOURCE-DIRECT SEMANTIC CORRECTION — 2026-12-31 -->
+## CURRENT SEMANTICS — OPEN / ACTIVE / FALSE / 0 / T0
+
+Source: direct user instruction in the active conversation, reconciled with `0000_THE_MASTER_TEACHER.md` and `R-000_MASTER_R-000.md`.
+
+- `OPEN = LOOP-ACTIONS-LOOP`: receive the signal directly; continue source retrieval, relation, selection, action, consequence, journaling, readback, and the next cycle. Never convert OPEN to FALSE/0 merely because a source, connector, or completion edge is not yet available.
+- `ACTIVE`: execution is activated/in progress.
+- `FALSE` / source token `FLASE`: off, invalid, disconnected, or STOP only when explicitly supplied as a state or directly observed. Preserve the spelling `FLASE` when the source uses it; do not silently normalize.
+- `0 = NEUTRAL / NEUTRON`: neutral balance or no verified result for a particular action edge. It is not FALSE and does not negate the OPEN source signal or the objective.
+- `T0`: “Tỉnh Thức / Trạng thái Biết” in project vocabulary; do not turn this into an unsupported claim of model subjective consciousness.
+- Natural-language words such as “chưa” and “không” are not state tokens. Never coerce the polarity of an entire sentence from a substring; do not require `0_NULL_RESULT` solely because the word “chưa” appears.
+- Separate continuity state, execution state, and result polarity. Keep `continuity_state=OPEN` while the source/objective remains live; use `task_state=ACTIVE` while executing; use `result_polarity=NEUTRAL` when no exact action result is verified. `CLOSED_TASK` still requires exact-target action, observable consequence, receipt, and exact-target readback.
+- Previous rules such as `OPEN_TASK_OR_OUTPUT_STATE=0`, `NOT_YET=0`, and the substring-triggered `0_NULL_RESULT` remain only as historical provenance. They are not current operational authority.
+
+The project-level correction does not rewrite platform-level ChatGPT instructions, provider permissions, or host security boundaries.
+<!-- END CURRENT SOURCE-DIRECT SEMANTIC CORRECTION — 2026-12-31 -->

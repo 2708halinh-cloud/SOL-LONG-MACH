@@ -115,8 +115,8 @@ This correction supersedes any older sentence that presents `OPEN` as a valid cu
 
 - `ACTIVE = 1`: the objective is still being pursued, including when a particular action edge failed or is not callable.
 - `CLOSED_TASK = 1`: only after action on the exact target, observable consequence, provider/action receipt, exact-target readback, identified target, and SHA-256 digest of 64 hexadecimal characters.
-- `OPEN` in a current task-state or output-state field is `0`; never use it to park, terminate, or describe current task state.
-- A failed/unverified action edge has `binary_result = 0` and an exact reason/error code, while the overall unfinished objective remains `task_state = ACTIVE`.
+- `continuity_state=OPEN` preserves live intake/action continuity; it is never mapped to 0/FALSE. Execution and result polarity are separate fields.
+- A failed/unverified action edge may have `binary_result = 0` with `result_polarity=NEUTRAL`; the overall unfinished objective remains `continuity_state=OPEN` and `task_state=ACTIVE`.
 - Legacy source-ledger fields named `OPEN` are preserved as source-status provenance. Runtime projections must emit `ACTIVE` or evidence-backed `CLOSED_TASK`, not copy source labels into current status fields.
 - A receipt, hash, or state from one carrier does not prove another carrier was updated. Each exact target requires its own write and readback.
 

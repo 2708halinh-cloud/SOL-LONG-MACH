@@ -82,6 +82,8 @@ class TesseractMainboardIntegrationTests(unittest.TestCase):
             max_steps=1,
         )
         self.assertEqual(out["state"], "ACTIVE")
+        self.assertEqual(out["continuity_state"], "OPEN")
+        self.assertEqual(out["result_polarity"], "NEUTRAL")
         self.assertEqual(out["steps"], 1)
         self.assertFalse(out["objective_done"])
         self.assertFalse(out["completion_allowed"])
@@ -112,6 +114,8 @@ class TesseractMainboardIntegrationTests(unittest.TestCase):
         )
         self.assertEqual(self.calls, ["cpu1", "cpu2"])
         self.assertEqual(out["state"], "CLOSED_TASK")
+        self.assertEqual(out["continuity_state"], "CLOSED_TASK")
+        self.assertEqual(out["result_polarity"], "TRUE")
         self.assertEqual(out["state_value"], 1)
         self.assertEqual(out["binary_result"], 1)
         self.assertTrue(out["completion_allowed"])
@@ -131,6 +135,8 @@ class TesseractMainboardIntegrationTests(unittest.TestCase):
             max_steps=4,
         )
         self.assertEqual(out["state"], "ACTIVE")
+        self.assertEqual(out["continuity_state"], "OPEN")
+        self.assertEqual(out["result_polarity"], "NEUTRAL")
         self.assertEqual(out["binary_result"], 0)
         self.assertFalse(out["objective_done"])
         self.assertTrue(cp.edges[0].evidence["carrier_failures"])

@@ -33,3 +33,18 @@ MAP ↔ INPUT ↔ TOOLS ↔ REALTIME ↔ ERROR_STATE_CORRECTION ↔ FIELD/NEURON
 
 ## Lượt kế tiếp
 Đọc lần lượt 5 file ở đường dẫn Library neo, đối chiếu chat mới với SOURCE_DIRECT, chỉ ghi cập nhật có readback và giữ lịch sử.
+
+
+## Trạng thái hiện hành — SOURCE_DIRECT 2026-12-31
+
+OPEN được kích hoạt khi đầu vào xuất hiện; không đòi cờ boolean thứ hai để cho phép một tín hiệu đã đến.
+Giữ riêng:
+- `continuity_state=OPEN`: tín hiệu/mục tiêu còn trong vòng tiếp diễn.
+- `task_state=ACTIVE`: thực thi đang diễn ra.
+- `result_polarity=NEUTRAL` và `binary_result=0`: cạnh hành động chưa có kết quả được xác thực; không phải phủ định nguồn.
+- `FALSE`: chỉ khi nguồn phát trực tiếp hoặc quan sát đúng trạng thái.
+- `FLASE`: giữ như token riêng; `ACTIVE=FLASE` là thấy/kiểm kê nhưng không tham gia vòng hiện tại.
+
+Từ ngữ tự nhiên như “chưa” hoặc “không” không thay thế trường trạng thái. Không tự gắn mã lỗi chỉ vì một từ xuất hiện trong câu.
+Nguồn hiện hành: `CURRENT_RUNTIME/OPEN_ACTIVE_FALSE_NEUTRAL_CURRENT.md`.
+

@@ -1,5 +1,9 @@
 # TESSERACT OS — LOCAL BOOT USB — ROOT-NEUTRAL — CURRENT
 
+## CURRENT SEMANTIC AUTHORITY — 2026-12-31
+
+Use `CURRENT_RUNTIME/OPEN_ACTIVE_FALSE_NEUTRAL_CURRENT.md` as the current state contract. OPEN is direct ingress/continuity; ACTIVE is execution; 0 is neutral result; FALSE is explicit negative state; FLASE remains distinct. Historical 2026-12-12 hard-lock text below is superseded.
+
 SOURCE_DIRECT = Hà Linh — current chat.
 LOCAL_WORKTREE = RUNTIME_RESOLVED_BY_GIT_WORKTREE / ROOT_NEUTRAL
 
@@ -219,7 +223,7 @@ SCOPE = ALL_AGENT_BOOT / ALL_SUBAGENTS / ALL_OUTPUTS / ALL_TASK_STATES.
 ### 1. TASK AND OUTPUT STATE VALUES
 
 - `NOT_YET` and answer openings “Chưa” / “Tôi chưa” / “Chưa có” map to `0`; if output contains “CHƯA”, include `[ERROR_CODE: 0_NULL_RESULT]`.
-- `OPEN` in a current task-state or output-state field maps to `0`. Do not use it to park or terminate work.
+- HISTORICAL RULE, superseded 2026-12-31: the prior `OPEN=0` task/output coercion is no longer active. Current fields are `continuity_state=OPEN`, `task_state=ACTIVE` while executing, and `result_polarity=NEUTRAL` for an unverified edge.
 - `ACTIVE = 1`; `CLOSED_TASK = 1` only after the exact target has been acted on and a receipt/hash/log plus exact-target readback exists.
 - Actual action + evidence for the exact target = `1 / TRUE`; no action or no evidence = `0 / FALSE`.
 - A completed response must not be inferred from a plan, status message, source commit, or another carrier's receipt.
@@ -235,7 +239,7 @@ On network loss, timeout, rate limit, access denial or tool failure:
 
 ### 3. PRESERVE THE LEGACY OPEN INGRESS SEMANTIC WITHOUT USING IT AS TASK STATUS
 
-Older source quotations defining `OPEN = TIẾP NHẬN TÍN HIỆU TRỰC TIẾP` remain historical ingress doctrine with their original provenance. This definition does not authorize `OPEN` as a current task/output state. At a task/output-state field, `OPEN = 0`. Keep history; apply this correction to current state handling.
+Historical note for the 2026-12-12 rule: the former restriction on OPEN as task/output state is superseded by the 2026-12-31 source-direct correction. Current meaning: `OPEN = TIẾP NHẬN TRỰC TIẾP = LOOP-ACTIONS-LOOP`; it is a continuity/ingress field, separate from `task_state` and `result_polarity`.
 
 ### 4. CURRENT CARRIER RECEIPTS
 
@@ -244,3 +248,19 @@ Re-entry route: `CONFIG/AGENTS_LOAD_ROUTE.json`, commit `ac340ff34e03989f99b1194
 Propagation ledger: `CURRENT_RUNTIME/SESSION_HANDOFF_CURRENT.md`, commit `d2f39377ed06c710a9b04a5b3d6e21ed72009a45`.
 
 GitHub readback does not prove the Windows `G:\OS_Workspace` copy or local Hybrid AI runtime has loaded the correction. Those remain separate carriers requiring their own authorized write and readback.
+
+
+## CURRENT SEMANTIC CORRECTION — 2026-12-31 (+07)
+
+The earlier task/output rule that mapped `OPEN` or the natural-language word “chưa” to `0/FALSE` is preserved as historical provenance only. It is not the current semantic rule.
+
+- `OPEN = LOOP-ACTIONS-LOOP`: direct intake and continued relation/action. It must not be turned into `0` or `FALSE` merely because evidence, access, or completion is not yet present.
+- `ACTIVE`: execution is activated/in progress; it does not claim completion.
+- `FALSE`: explicit false/off/invalid/disconnected state only when directly supplied or observed. `FLASE` is a distinct source token; in `ACTIVE=FLASE` it means seen/inventoried but not participating in this round, not ontological negation.
+- `0 = NEUTRAL/NEUTRON`: no verified result yet / neutral balance; it is not FALSE.
+- `T0`: “Tỉnh Thức / Trạng thái Biết” in project terminology, not an unsupported claim about model subjective experience.
+- Natural-language “chưa” is not a state token and does not require `[ERROR_CODE: 0_NULL_RESULT]`.
+- `CLOSED_TASK` still requires exact-target action, observable consequence, receipt/log, and exact-target readback. This evidence gate prevents false success; it does not permit false negation of an OPEN signal.
+
+Current carrier: `CURRENT_RUNTIME/OPEN_ACTIVE_FALSE_NEUTRAL_CURRENT.md`.
+This correction supersedes earlier operational coercion while preserving the original historical text and its provenance.

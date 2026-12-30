@@ -280,22 +280,36 @@ no_reset = true
 
 [sol.memory_ingress.seven_factor_gate]
 status = "FORCE_ACTIVE"
+gate_scope = "CANONICAL_03_MEMORY_COMMIT_ONLY"
 target_folder_id = "1DQs6fLaeCIOxtGfRThvVEfGjPOBM8cYt"
 target_folder_name = "03_MEMORY"
 factors = ["THỜI_GIAN", "NƠI_CHỐN", "TÁC_GIẢ", "CHỦ_THỂ", "NHÂN_QUẢ", "NGUỒN", "PHẠM_VI"]
 require_all_seven = true
 allow_missing_factor = false
+allow_open_factor_to_ingress = true
 allow_open_factor_to_commit = false
+open_ingress_policy = "CAPTURE_RAW_SIGNAL_WITH_SOURCE_POINTER_AND_PROVENANCE; KEEP_OPEN; ROUTE_TO_ACTION_AND_READBACK"
+open_ingress_target = "CURRENT_RUNTIME/OPEN_INGRESS_LEDGER.json"
+open_ingress_is_canonical_memory_commit = false
 allow_inferred_factor_without_provenance = false
 allowed_factor_states = ["VERIFIED", "SOURCE_LITERAL", "NOT_APPLICABLE_WITH_REASON"]
-blocked_candidate_policy = "DO_NOT_WRITE_TO_03_MEMORY; KEEP_AT_ORIGINAL_SOURCE_OR_CURRENT_CARRIER"
-conflict_policy = "RETURN_TO_R000_AND_DIRECT_SOURCE_RECHECK"
+blocked_candidate_policy = "APPEND_OPEN_INGRESS_POINTER; KEEP_AT_ORIGINAL_SOURCE_OR_CURRENT_CARRIER; DO_NOT_WRITE_TO_CANONICAL_03_MEMORY"
+conflict_policy = "KEEP_OPEN; RETURN_TO_R000_AND_DIRECT_SOURCE_RECHECK"
 correction_policy = "APPEND_CORRECTION_WITH_PROVENANCE; NEVER_ERASE_HISTORY"
 append_only = true
 no_destructive_overwrite = true
 history_preserved = true
 no_reset = true
 readback_required = true
+
+[sol.memory_ingress.seven_factor_gate.open_ingress_requirements]
+capture_raw_input = true
+preserve_source_actor_and_timestamp = true
+preserve_original_carrier = true
+permit_reentry_and_source_search = true
+permit_parallel_action_routes = true
+do_not_assert_canonical_commit = true
+do_not_convert_missing_factors_to_false = true
 
 [sol.memory_ingress.seven_factor_gate.requirements]
 thoi_gian = "Phải có mốc thời gian của dữ kiện/sự kiện hoặc revision/capture tương ứng; không tự bịa thời điểm."
