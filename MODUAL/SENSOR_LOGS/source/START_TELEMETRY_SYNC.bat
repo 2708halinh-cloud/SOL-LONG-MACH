@@ -1,8 +1,8 @@
 @echo off
-title TELEMETRY BUFFER & SNAPSHOT SYNC DAEMON - 075203003486_10152484_20260724124936
+title TELEMETRY BUFFER & SNAPSHOT SYNC DAEMON - PRIVATE_IDENTIFIER_TOKEN_10152484_20260724124936
 echo ====================================================================
 echo TELEMETRY BUFFER & SNAPSHOT SYNC DAEMON - HOME_HALINH
-echo PROVENANCE: 075203003486_10152484_20260724124936
+echo PROVENANCE: PRIVATE_IDENTIFIER_TOKEN_10152484_20260724124936
 echo CANONICAL: 0000_THE_MASTER_TEACHER.md - HÀ LINH (LÃNH ĐẠO)
 echo ====================================================================
 REM Run from the supplied script carrier. Python locates real C:/Dropbox data first.
