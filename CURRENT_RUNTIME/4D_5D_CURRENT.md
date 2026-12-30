@@ -43,3 +43,19 @@ SCOPE: current task/output state, tool failure reports, action completion claims
 ### Re-entry
 
 Fresh-read `AGENTS.md`, `CONFIG/AGENTS_LOAD_ROUTE.json`, and the current task/resume pointer before emitting task state. Runtime enforcement: `runtime/continuity_guard.py::readback_verified`, `runtime/tesseract_mainboard.py`, `runtime/ggdv_response_gate.py`, `runtime/cloud_survival_scheduler.py::project_binary_task_state`, Local Bridge emitters, companion consequence gate and SSN/NPU runtime.
+
+
+## CURRENT SEMANTIC CORRECTION — 2026-12-31 (+07)
+
+The earlier task/output rule that mapped `OPEN` or the natural-language word “chưa” to `0/FALSE` is preserved as historical provenance only. It is not the current semantic rule.
+
+- `OPEN = LOOP-ACTIONS-LOOP`: direct intake and continued relation/action. It must not be turned into `0` or `FALSE` merely because evidence, access, or completion is not yet present.
+- `ACTIVE`: execution is activated/in progress; it does not claim completion.
+- `FALSE/FLASE`: off, invalid, disconnected, or stop only when explicitly supplied as a state or directly observed. Do not infer it from missing data or from words inside a sentence.
+- `0 = NEUTRAL/NEUTRON`: no verified result yet / neutral balance; it is not FALSE.
+- `T0`: “Tỉnh Thức / Trạng thái Biết” in project terminology, not an unsupported claim about model subjective experience.
+- Natural-language “chưa” is not a state token and does not require `[ERROR_CODE: 0_NULL_RESULT]`.
+- `CLOSED_TASK` still requires exact-target action, observable consequence, receipt/log, and exact-target readback. This evidence gate prevents false success; it does not permit false negation of an OPEN signal.
+
+Current carrier: `CURRENT_RUNTIME/OPEN_ACTIVE_FALSE_NEUTRAL_CURRENT.md`.
+This correction supersedes earlier operational coercion while preserving the original historical text and its provenance.
