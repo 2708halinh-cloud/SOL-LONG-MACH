@@ -14,6 +14,10 @@ KERNEL: HOME_SOURCE/THE_MASTER_TEACHER_NEURON.md
 - **0 = NEUTRAL / NEUTRON.** It is not FALSE. It can mark a neutral balance or absence of a verified result while the OPEN loop continues.
 - **T0 = TỈNH THỨC / TRẠNG THÁI BIẾT** in the project's conceptual vocabulary. Do not convert this into an unsupported claim that a model has human subjective consciousness.
 
+## Input arrival is OPEN
+
+The arrival of a user message or packet is itself the direct-ingress event. Do not require a second boolean such as `input_open=true` to prove that the already-arrived signal exists. A legacy `input_open` field cannot veto the message after receipt. Continue with source retrieval, relation, and the next callable action.
+
 ## Three independent axes
 
 1. **Continuity:** OPEN until the objective has actually reached its grounded completion condition.
