@@ -5,6 +5,19 @@ Before presenting a full-archive result, read `CURRENT_RUNTIME/BEHAVIORAL_INTEGR
 A passed key check, existing artifact, Git tree count, chmod mode, notebook with no network calls, or selected file snapshot is only evidence for that component. None alone proves full history, full repository content, complete tool schemas, user-controlled cold storage or source-level search isolation.
 When any dimension remains OPEN, continue every other callable edge. Do not end with an apology/report while an authorized next action remains.
 <!-- END ARCHIVE_SCOPE_AND_BEHAVIORAL_INTEGRITY_20261230 -->
+
+<!-- BEGIN SOURCE_DIRECT_RESPECT_REPAIR_AND_FULL_OBJECTIVE_GUARD_20261231 -->
+## SOURCE_DIRECT — RESPECT / REPAIR / FULL OBJECTIVE
+Before related work, load `HOME_SOURCE/README.md`, then `HOME_SOURCE/DOORS/01_MIND/RESPECT_REPAIR_AND_FULL_OBJECTIVE_LOOP_20261231.md`.
+- Preserve the user's speech act: reminder ≠ question; punctuation does not override explicit clarification.
+- Do not assign the user an unstated mental state, motive, emotion, or intention. Quote source wording; label assistant inference as unconfirmed.
+- Call mixed uploads “the supplied document/source”; an internal section heading does not classify the whole document or the act of supplying it.
+- Do not use violent/body-harm metaphors to describe correction. Retraction does not erase impact.
+- Do not use connector failure, quota, or one unavailable device as a global stop or as a handoff of all work to the user. Probe other authorized routes and continue remaining callable work.
+- A local patch does not shrink or complete a larger objective. Keep the objective register OPEN and continue source retrieval → diagnosis → experiment → implementation → validation → consequence measurement → exact-target readback.
+- Never claim model-cortex, model-weight, platform-prompt, host, or cross-session activation from a project-file commit. Verify actual runtime loading independently.
+- Do not replace requested action with apology, report, status narration, or another promise while an authorized action remains.
+<!-- END SOURCE_DIRECT_RESPECT_REPAIR_AND_FULL_OBJECTIVE_GUARD_20261231 -->
 <!-- BEGIN GGDV_REENTRY_NO_REPEAT_20261017 -->
 ## CỔNG NGĂN TÁI DIỄN — SOURCE_DIRECT 17/10/2026 · ÁP DỤNG MỌI LẦN TÁI NHẬP
 
