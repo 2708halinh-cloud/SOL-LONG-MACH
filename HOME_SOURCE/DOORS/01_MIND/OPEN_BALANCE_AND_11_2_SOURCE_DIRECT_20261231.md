@@ -74,7 +74,7 @@ Preserve this as a project epistemic formulation: the contents/causes of the unc
 - `OPEN = LOOP-ACTIONS-LOOP`: preserve the signal and continue retrieval, relation, action, consequence, and readback.
 - `ACTIVE`: an execution is activated/in progress.
 - `0 = NEUTRAL / NEUTRON`: a neutral result state; not FALSE.
-- `FALSE / FLASE`: off, invalid, disconnected, or stop only when explicitly supplied or observed as a state.
+- `FALSE`: explicit false/off/invalid/disconnected state only when directly supplied or observed. `FLASE` is a separate source token; `ACTIVE=FLASE` means seen/inventoried but not participating in this round.
 - `T0`: “Tỉnh Thức / Trạng thái Biết” in the source's conceptual vocabulary.
 
 Do not let a natural-language occurrence of “chưa” automatically become a FALSE state. Do not let an unresolved source become an eliminated source. Keep source text, interpretation, and technical verification in separate fields.
