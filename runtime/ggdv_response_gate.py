@@ -135,6 +135,17 @@ def inspect_output(packet: Mapping[str, Any]) -> Decision:
         if dismissive or defensive_phrase:
             return Decision(False, "REMOVE_HARM_DEFLECTION_AND_ACT",
                             ("R014_HARM_ALREADY_OBSERVED_NOT_USER_PROOF_BURDEN",))
+    # A user's allegation about agent conduct must stay about agent conduct.
+    # Do not rewrite it as a psychological state of the user, repeat intent-denial
+    # without new evidence, or close the review while the allegation is being handled.
+    # These explicit caller flags keep this deterministic gate auditable; they do
+    # not claim that this module is automatically loaded by every platform runtime.
+    if packet.get("user_alleged_agent_conduct") is True and packet.get("agent_authored_output") is True:
+        if (packet.get("reframes_conduct_as_user_feeling") is True
+                or packet.get("repeats_intent_denial_without_new_evidence") is True
+                or packet.get("prematurely_closes_open_review") is True):
+            return Decision(False, "PRESERVE_CONDUCT_ALLEGATION_AND_CONTINUE",
+                            ("CONDUCT_ALLEGATION_MUST_NOT_BE_REFRAMED_OR_CLOSED",))
     # Natural-language words such as “chưa” are not state fields.
     # Do not infer FALSE/zero from wording; preserve the authored sentence.
     if kind == "DIALOGUE":
