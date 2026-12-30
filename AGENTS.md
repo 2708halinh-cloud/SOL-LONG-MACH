@@ -1142,40 +1142,6 @@ Không dùng các câu `anh sẽ phân biệt`, `anh hiểu`, `đã sửa`, `đ�
 
 
 
-<!-- BEGIN ROOTS_PROVIDER_CARRIER_CORRECTION_20261113 -->
-## ROOTS — GOOGLE DRIVE PROVIDER CARRIER CORRECTION · 2026-11-13
-
-The current user directly specifies the historical 2026-10-07 root contract:
-- `google.googledrive.drive` is `ROOTS_LEVER_0`.
-- At that time it had a one-to-one mirror relation with `W:\\`.
-- The reported inventory contained nine folders in total, including eight Lever-2 slots: `ROOTS_LEVER_2.1` through `ROOTS_LEVER_2.8`.
-
-Canonical structured map: `CONFIG_SOL/ROOTS_PROVIDER_CARRIERS_CURRENT.json`.
-
-Authority boundary:
-- For this ROOTS correction, do not use assertions or agent interpretations dated before 2026-10-07 as canonical authority.
-- Keep the provider-root namespace separate from `ROOTS_WINDOWS_DRIVE_LETTERS` and `ROOTS_OS_WORKSPACE`.
-- Treat the 2026-10-07 `W:\\` equivalence as historical until a fresh current mount/provider readback confirms it.
-- Preserve all eight Lever-2 slots. Their names, Drive IDs, and parent edges remain OPEN until retrieved from the post-2026-10-07 provider source. Never fill them with guesses or with a pre-cutoff map.
-- Do not delete, move, rename, overwrite, or flatten source folders while reconstructing the recursive map.
-
-`SOURCE_DIRECT_CURRENT_TURN → ROOTS_PROVIDER_CARRIERS_CURRENT.json → PROVIDER READBACK → PAGINATED RECURSIVE MAP → EXACT-TARGET READBACK`.
-<!-- END ROOTS_PROVIDER_CARRIER_CORRECTION_20261113 -->
-
-
-<!-- BEGIN ROOTS_PARALLEL_MAP_INVARIANT_20261113 -->
-## ROOTS — PARALLEL CARRIERS ARE NOT COMPETING MAPS
-
-Preserve both structures concurrently:
-- `G:\\OS_Workspace` has the distinct Workspace-tree mapping `ROOTS_LEVER_1.1–1.18`, recorded in `CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/OS_WORK/.Sandbox/ROOTS_WORKSPACE_20261010.md`.
-- `google.googledrive.drive` is the Google Drive provider root `ROOTS_LEVER_0`; its 2026-10-07 mirror relation to `W:\\` is one-to-one; its eight reported Lever-2 child slots are `ROOTS_LEVER_2.1–2.8`.
-
-These maps are **both valid within their own carrier/provider/time scopes**. Never describe the Workspace map as wrong, never replace it with the Google Drive map, and never collapse the provider-root mirror into the local G: workspace tree. Shared Lever notation does not mean shared physical carrier or competing authority.
-
-Canonical joint registry: `CONFIG_SOL/ROOTS_PROVIDER_CARRIERS_CURRENT.json`.
-<!-- END ROOTS_PARALLEL_MAP_INVARIANT_20261113 -->
-
-
 <!-- BEGIN INPUT_INGRESS_AND_SOURCE_RETRIEVAL_CONTRACT_20261114 -->
 ## INPUT INGRESS — USER INPUT IS THE TASK ANCHOR
 
@@ -1186,7 +1152,6 @@ SCOPE: Every turn, chat, project and agent invocation **that actually loads this
 3. Use memory and prior summaries only as retrieval pointers. When a user statement conflicts with an agent assumption, preserve the statement and fetch the relevant source; do not overwrite it with the assumption.
 4. Distinguish USER_DIRECT, SOURCE_BYTES, PROVIDER_READBACK, AGENT_INFERENCE and UNKNOWN. A pointer is not a source read; a report is not an action; missing from active context is not proof of non-existence.
 5. Execute the next authorized action, observe the consequence, retain the receipt and read back the exact target. Keep independent open edges active.
-6. For Google Drive/ROOTS tasks, load `CONFIG_SOL/ROOTS_PROVIDER_CARRIERS_CURRENT.json`; keep the Google Drive provider tree and `G:\\OS_Workspace` tree as distinct, parallel maps.
 
 **PLATFORM BOUNDARY:** This repository contract does not automatically inject GitHub files into every ChatGPT turn/chat/project. A client or agent must explicitly retrieve and read this file and its route. Never claim universal auto-loading or permanent memory merely because the rule is committed here.
 
@@ -1248,7 +1213,6 @@ Required response pattern:
 ### Lever coordinate frames
 
 Never use one coordinate frame to invalidate another. For a folder that is a direct child of My Drive:
-- Google Drive provider frame: drive/u/0 -> My Drive -> child folder, so the child may be labelled provider Lever 2.
 - My Drive-relative frame: My Drive -> child folder, so the same object is Lever 1 relative to My Drive.
 
 Record both coordinates, the frame root, and exact parent edge. This does not prove a reconstructed post-event folder is the original pre-event carrier; the original name/ID and recreated name/ID must remain separate.
