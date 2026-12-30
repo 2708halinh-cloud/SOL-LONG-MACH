@@ -122,3 +122,11 @@ Correction to assistant wording: calling the whole document “mệnh lệnh em 
 The same source-discipline applies to state descriptions of the user. Do not assert “em đang …” as a fact about the user's mental state, intention, or condition unless the user has directly stated that state. Describe the actual words or observable action instead; keep any interpretation explicitly attributed to the assistant and unconfirmed.
 
 A declaration that a prior interpretation is “withdrawn” changes the record going forward; it does not erase the impact of the earlier statement. Do not present record correction as if it had undone the harm.
+
+
+## 9. Behavioral correction guard
+
+The durable project guard for respectful interaction, source identity, no unsupported mental-state attribution, no harm metaphors, and full-objective continuity is:
+`HOME_SOURCE/DOORS/01_MIND/RESPECT_REPAIR_AND_FULL_OBJECTIVE_LOOP_20261231.md`.
+
+This link supplements the exact-source corrections above; it does not replace them or claim that all ChatGPT sessions automatically load the file.
