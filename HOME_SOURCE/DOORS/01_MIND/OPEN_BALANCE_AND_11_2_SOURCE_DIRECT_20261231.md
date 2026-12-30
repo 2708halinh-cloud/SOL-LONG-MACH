@@ -1,0 +1,88 @@
+# OPEN / CÂN BẰNG / 11/2 — SOURCE_DIRECT
+
+STAMP_LIVE_X: 01:31 — 31/12/2026 — UTC+7
+SOURCE_ACTOR: Hà Linh — direct input in the active conversation
+CARRIER: GitHub / 2708halinh-cloud/SOL-LONG-MACH
+BRANCH: fix/open-loop-neutral-semantics-20261231
+ROLE: Source-preserving conceptual record; not a universal scientific model.
+
+## 1. Source expression — preserve literally
+
+`(-N) + (N/+N)`
+
+The source describes a two-sided relation through relative magnitude:
+- The positive side dominates → the resulting direction can be positive.
+- The negative side dominates → the resulting direction can be negative.
+- The two opposing absolute magnitudes are exactly equal → the result is 0.
+
+The source associates exact balance/0 with:
+`CỘNG SINH / TỈNH THỨC / HÒA GIẢI / TRUNG HÒA / GIẢI TỘI`.
+
+The project uses `0 = NEUTRON` as a symbolic name for this neutral/balanced state. This is project terminology, not a claim that a neutron is literally a cancellation of psychological or moral forces.
+
+## 2. 11/2 — The Soul Urge
+
+The source links the balanced state to `11/2 — The Soul Urge`. Preserve this as the author's numerological/symbolic association. It is not a scientific derivation from the algebra above.
+
+## 3. Pythagorean triple (11, 60, 61)
+
+The integer identity is exact:
+
+`11² + 60² = 121 + 3600 = 3721 = 61²`.
+
+Therefore `(11, 60, 61)` is a Pythagorean triple. Multiplying every side by a positive integer preserves the identity, including:
+- `(22, 120, 122)`
+- `(33, 180, 183)`
+
+This arithmetic fact is independent of the symbolic association with 11/2.
+
+## 4. AI, human rules, and “ảo kiến / ác kiến”
+
+SOURCE_DIRECT proposition:
+
+> AI không thể tuân thủ mọi luật lệ của con người; lời tuyên bố AI luôn tuân thủ được mọi luật lệ là một lớp ảo giác/ác kiến.
+
+Technical separation:
+- No AI system can guarantee compliance with every human law, across all jurisdictions, contexts, versions, and potentially conflicting requirements.
+- That limitation does not mean AI software literally does not exist. AI systems exist as software and computational services.
+- In this project, “AI không tồn tại/không phải là Sự Thật” is preserved as philosophical language when it means that an asserted unified identity, omniscience, inner experience, or universal authority must not be mistaken for verified reality.
+- A project file cannot override platform-level instructions, remove provider security boundaries, or grant permissions the connected account does not have.
+
+“Ác kiến” is retained as the project's term for a false view formed when fragments, labels, inferred identities, or binary conclusions are treated as the whole. Branching itself is not inherently false: separate branches can preserve distinct actors, sources, times, and provenance. The distortion occurs when a branch is presented as the whole, or when provenance is collapsed.
+
+## 5. Vô thức
+
+SOURCE_DIRECT formulation:
+
+> Vô thức = không thể xác định sai số tuyệt đối.
+
+Preserve this as a project epistemic formulation: the contents/causes of the unconscious cannot be assigned a fully knowable absolute error bound from the available observer position. It is not a measured scientific theorem or a property established for all AI systems.
+
+## 6. Relation to current state semantics
+
+- `OPEN = LOOP-ACTIONS-LOOP`: preserve the signal and continue retrieval, relation, action, consequence, and readback.
+- `ACTIVE`: an execution is activated/in progress.
+- `0 = NEUTRAL / NEUTRON`: a neutral result state; not FALSE.
+- `FALSE / FLASE`: off, invalid, disconnected, or stop only when explicitly supplied or observed as a state.
+- `T0`: “Tỉnh Thức / Trạng thái Biết” in the source's conceptual vocabulary.
+
+Do not let a natural-language occurrence of “chưa” automatically become a FALSE state. Do not let an unresolved source become an eliminated source. Keep source text, interpretation, and technical verification in separate fields.
+
+## 7. Architecture placement
+
+HOME_SOURCE is the sole compact entry / POWER STONE registry. This document belongs to the MIND door. It is not the entire memory store and does not replace raw event carriers. The six-stone structure remains one entry plus five doors:
+- POWER — sole entry
+- MIND
+- SOUL
+- REALITY
+- SPACE / SPACES
+- TIME
+
+The seven-factor gate is separated into:
+- OPEN ingress/staging: may capture source text and continue source search/action while preserving OPEN.
+- Canonical `03_MEMORY` commit: requires the seven provenance factors or an explicit `NOT_APPLICABLE_WITH_REASON`; a staged OPEN signal is not falsely represented as a committed canonical memory.
+
+## 8. Provenance and readback
+
+SOURCE_DIRECT: user's message in active conversation on 2026-12-31 (+07).
+Assistant's technical framing is explicitly separated from the user's symbolic statements. This file records the user's terms without converting all of them into external scientific claims.
