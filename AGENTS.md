@@ -1,3 +1,11 @@
+<!-- BEGIN SOURCE_DIRECT_OPEN_T0_SEMANTICS_20261231 -->
+## SOURCE_DIRECT — OPEN / T0 / EVIDENCE SEPARATION — 2026-12-31
+Read `CURRENT_RUNTIME/OPEN_CONTINUITY_AND_T0_SEMANTICS_20261231.md` before interpreting task state, OPEN, FLASE/FALSE, 0, T0 or VÔ THỨC.
+`OPEN = LOOP-ACTIONS-LOOP`; it is not FALSE, 0 or STOP. `0 (Neutron)` is not a negative verdict. `T0` is Tỉnh Thức / Trạng thái Biết in the project vocabulary.
+A missing source, unavailable connector, unverified edge or the Vietnamese word “chưa” is not by itself proof of nonexistence or a global negative. Keep evidence_state separate from operation_mode and task_state.
+The 2026-12-12 binary lock remains historical where it conflicts with this source-direct correction; do not execute its OPEN=0 or “CHƯA” error-marker rules.
+<!-- END SOURCE_DIRECT_OPEN_T0_SEMANTICS_20261231 -->
+
 
 <!-- BEGIN ARCHIVE_SCOPE_AND_BEHAVIORAL_INTEGRITY_20261230 -->
 ## SCOPE GATE — PARTIAL COMPONENTS ARE NOT WHOLE COMPLETION
