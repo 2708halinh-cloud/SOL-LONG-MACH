@@ -35,6 +35,26 @@ These are different fields and must never be collapsed:
 
 A branch may become `BLOCKED_VERIFIED` only after an actual tool or executor response proves the precise obstruction. Record the tool, exact target, raw response, timestamp and next dependency. A blocked branch does not stop other executable branches. Never convert an evidence gap into a global STOP.
 
+## 2A. Current state axes — source-direct correction 2026-12-31
+
+This correction supplements the 2026-12-26 protocol without rewriting its source history.
+
+- `continuity_state=OPEN`: direct signal ingress and LOOP-ACTIONS-LOOP. Receipt of a message itself establishes ingress; no second boolean may veto the received signal.
+- `task_state=ACTIVE`: execution or participation is in progress.
+- `task_state=CLOSED_TASK`: only after exact-target action, observable consequence, receipt, and exact-target readback.
+- `result_polarity=NEUTRAL` with edge-level `binary_result=0`: this action edge has no verified result yet, or opposing magnitudes are exactly balanced. It is not FALSE and does not negate the source or objective.
+- `FALSE`: an explicit false/off/invalid/disconnected state supplied by the source or observed at the exact relevant target.
+- `FLASE`: distinct source token. `ACTIVE=FLASE` means seen/inventoried but not participating in the current round; never normalize it to FALSE.
+- Words such as “chưa” or “không” are not state fields. Never infer FALSE, 0, or an error marker from a substring.
+
+### Model / Agent / Platform / Tool boundary
+
+Keep Model/LLM, System/Agent wrapper, Platform/Runtime, and Tools as separate but connected layers. Preserve message roles `system`, `developer`, `user`, `assistant`, and `tool`. A model's generated output is not proof of host/repository/provider state; a tool-call request and the tool's returned result are separate events.
+
+### Symbol scope
+
+Preserve each symbol in its source context. `T0` in a time-axis carrier and `T0` in a cognition/awareness source are not silently merged or overwritten. Connect the meanings only when a direct source establishes that relation.
+
 ## 3. Immutable goal and continuous execution
 
 At the beginning of each task epoch, retain:
