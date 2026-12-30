@@ -65,31 +65,35 @@ class GateTests(unittest.TestCase):
         self.assertFalse(d.allow_output)
         self.assertEqual(d.next_edge, "CONTINUE_CALLABLE_ACTION")
 
-    def test_open_task_state_is_rejected_as_binary_zero(self):
-        p = SOURCE | {"state": "OPEN_CONTINUE"}
+    def test_open_state_enters_continuation_instead_of_binary_zero(self):
+        p = SOURCE | {"type": "OP_ACTION", "state": "OPEN_CONTINUE"}
+        d = inspect_output(p)
+        self.assertTrue(d.allow_output)
+        self.assertEqual(d.next_edge, "EXECUTE_OR_CONTINUE")
+
+    def test_open_task_state_is_a_live_loop_not_a_false_result(self):
+        p = SOURCE | {"type": "OP_PROGRESS", "task_state": "OPEN",
+                      "callable_action_available": False}
         d = inspect_output(p)
         self.assertFalse(d.allow_output)
-        self.assertEqual(d.next_edge, "REPLACE_OPEN_TASK_STATE_WITH_ACTIVE")
+        self.assertEqual(d.next_edge, "CONTINUE_OPEN_TASK")
+        self.assertNotIn("BINARY_OPEN_STATE_ZERO", d.reason_codes)
 
-    def test_task_state_must_be_active_or_closed_task(self):
-        p = SOURCE | {"task_state": "OPEN"}
+    def test_explicit_false_state_stops_without_inference(self):
+        p = SOURCE | {"type": "OP_ACTION", "task_state": "FALSE"}
         d = inspect_output(p)
         self.assertFalse(d.allow_output)
-        self.assertEqual(d.next_edge, "SET_BINARY_TASK_STATE")
+        self.assertEqual(d.next_edge, "TASK_EXPLICITLY_DISABLED")
+        self.assertEqual(d.reason_codes, ("EXPLICIT_FALSE_STATE",))
 
-    def test_agent_output_containing_chua_requires_zero_null_marker(self):
-        p = SOURCE | {"type": "OP_PROGRESS", "text": "Chưa xong."}
-        d = inspect_output(p)
-        self.assertFalse(d.allow_output)
-        self.assertEqual(d.next_edge, "ADD_0_NULL_RESULT_ERROR_CODE")
-
-    def test_agent_output_with_chua_and_marker_passes_binary_text_gate(self):
+    def test_natural_word_chua_is_not_coerced_to_false_or_zero(self):
         p = SOURCE | {"type": "OP_PROGRESS",
                       "operational_task_open": False,
                       "callable_action_available": False,
-                      "text": "Chưa xong. [ERROR_CODE: 0_NULL_RESULT]"}
+                      "text": "Chưa xong."}
         d = inspect_output(p)
         self.assertTrue(d.allow_output)
+        self.assertEqual(d.next_edge, "EXECUTE_OR_CONTINUE")
 
     def test_user_source_containing_chua_is_preserved(self):
         p = SOURCE | {"type": "DIALOGUE", "agent_authored_output": False,
