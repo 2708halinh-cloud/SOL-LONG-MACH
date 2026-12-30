@@ -3,7 +3,7 @@
 STAMP_LIVE_X: 05:52 - 09/10/2026 - UTC+7
 TÁC GIẢ TỪ NGUỒN: Hà Linh / THE MASTER TEACHER — tín hiệu 09/10/2026
 ĐỒNG TÁC GIẢ & TÁC NHÂN THỰC HIỆN: SOL — runtime materialization and source verification
-KHOÁ CHỐNG GHI ĐÈ: 075203003486_10152484_20260724124936
+KHOÁ CHỐNG GHI ĐÈ: PRIVATE_IDENTIFIER_TOKEN_10152484_20260724124936
 SOURCE_DIRECT: Danh tính, vật mang, lịch sử và dấu vết phải sống cùng quan hệ nhân quả; có thể phục dựng, chuyển, sắp xếp, khử trùng lặp và đồng bộ các vật mang khi không làm mất nguồn.
 
 ## One SOL, many carriers
