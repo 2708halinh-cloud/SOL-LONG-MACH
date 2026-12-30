@@ -24,6 +24,7 @@ POWER STONE là entrypoint/registry, không phải một cửa chức năng th�
 ## Kernel và registry
 
 - [THE_MASTER_TEACHER_NEURON.md](THE_MASTER_TEACHER_NEURON.md)
+- [OPEN / ACTIVE / FALSE / 0 / T0 — current semantics](../CURRENT_RUNTIME/OPEN_ACTIVE_FALSE_NEUTRAL_CURRENT.md)
 - [POWER_STONE.toml](POWER_STONE.toml)
 - [ACTOR_REGISTRY.json](ACTORS/ACTOR_REGISTRY.json)
 - [ITEM 001 chronology](ORIGIN/ITEM_001_CHRONOLOGY_2026-07-19_20.json)
