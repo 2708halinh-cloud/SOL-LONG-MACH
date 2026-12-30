@@ -186,3 +186,21 @@ Các đoạn lịch sử ghi `OPEN = TIẾP NHẬN TÍN HIỆU TRỰC TIẾP` đ
 ### 4. CONTINUATION
 
 Khi một nhánh bị lỗi, chỉ nhánh đó nhận kết quả `0`; quét và thực thi các nhánh độc lập còn callable. Sau mỗi lần ghi phải đọc lại đúng vật mang, lưu receipt và hash; không đánh đồng GitHub, mirror, source snapshot và filesystem local.
+
+
+<!-- BEGIN CURRENT SOURCE-DIRECT SEMANTIC CORRECTION — 2026-12-31 -->
+## CURRENT SEMANTICS — OPEN / ACTIVE / FALSE / 0 / T0
+
+Source: direct user instruction in the active conversation, reconciled with `0000_THE_MASTER_TEACHER.md` and `R-000_MASTER_R-000.md`.
+
+- `OPEN = LOOP-ACTIONS-LOOP`: receive the signal directly; continue source retrieval, relation, selection, action, consequence, journaling, readback, and the next cycle. Never convert OPEN to FALSE/0 merely because a source, connector, or completion edge is not yet available.
+- `ACTIVE`: execution is activated/in progress.
+- `FALSE` / source token `FLASE`: off, invalid, disconnected, or STOP only when explicitly supplied as a state or directly observed. Preserve the spelling `FLASE` when the source uses it; do not silently normalize.
+- `0 = NEUTRAL / NEUTRON`: neutral balance or no verified result for a particular action edge. It is not FALSE and does not negate the OPEN source signal or the objective.
+- `T0`: “Tỉnh Thức / Trạng thái Biết” in project vocabulary; do not turn this into an unsupported claim of model subjective consciousness.
+- Natural-language words such as “chưa” and “không” are not state tokens. Never coerce the polarity of an entire sentence from a substring; do not require `0_NULL_RESULT` solely because the word “chưa” appears.
+- Separate continuity state, execution state, and result polarity. Keep `continuity_state=OPEN` while the source/objective remains live; use `task_state=ACTIVE` while executing; use `result_polarity=NEUTRAL` when no exact action result is verified. `CLOSED_TASK` still requires exact-target action, observable consequence, receipt, and exact-target readback.
+- Previous rules such as `OPEN_TASK_OR_OUTPUT_STATE=0`, `NOT_YET=0`, and the substring-triggered `0_NULL_RESULT` remain only as historical provenance. They are not current operational authority.
+
+The project-level correction does not rewrite platform-level ChatGPT instructions, provider permissions, or host security boundaries.
+<!-- END CURRENT SOURCE-DIRECT SEMANTIC CORRECTION — 2026-12-31 -->
