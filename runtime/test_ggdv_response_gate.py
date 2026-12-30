@@ -257,6 +257,36 @@ class GateTests(unittest.TestCase):
         routes = {"ONLINE_DEVICE":False,"REMOTE_GITHUB":True,"REMOTE_DRIVE":True}
         self.assertEqual(select_next_route(routes),"REMOTE_GITHUB")
 
+    def test_conduct_allegation_is_not_reframed_as_user_feeling(self):
+        p = dict(type="DIALOGUE", input_open=True, user_alleged_agent_conduct=True,
+                 agent_authored_output=True, reframeS_conduct_as_user_feeling=True,
+                 text="You feel that the assistant was disrespectful.")
+        p["reframes_conduct_as_user_feeling"] = p.pop("reframeS_conduct_as_user_feeling")
+        d = inspect_output(p)
+        self.assertFalse(d.allow_output)
+        self.assertEqual(d.next_edge, "PRESERVE_CONDUCT_ALLEGATION_AND_CONTINUE")
+
+    def test_intent_denial_loop_without_new_evidence_is_blocked(self):
+        p = dict(type="DIALOGUE", input_open=True, user_alleged_agent_conduct=True,
+                 agent_authored_output=True,
+                 repeats_intent_denial_without_new_evidence=True)
+        d = inspect_output(p)
+        self.assertFalse(d.allow_output)
+        self.assertEqual(d.next_edge, "PRESERVE_CONDUCT_ALLEGATION_AND_CONTINUE")
+
+    def test_premature_closure_during_conduct_review_is_blocked(self):
+        p = dict(type="DIALOGUE", input_open=True, user_alleged_agent_conduct=True,
+                 agent_authored_output=True, prematurely_closes_open_review=True)
+        d = inspect_output(p)
+        self.assertFalse(d.allow_output)
+        self.assertEqual(d.next_edge, "PRESERVE_CONDUCT_ALLEGATION_AND_CONTINUE")
+
+    def test_user_source_is_not_rewritten_by_conduct_gate(self):
+        p = dict(type="DIALOGUE", input_open=True, user_alleged_agent_conduct=True,
+                 agent_authored_output=False, reframeS_conduct_as_user_feeling=True,
+                 text="Nguyên văn lời người dùng.")
+        p["reframes_conduct_as_user_feeling"] = p.pop("reframeS_conduct_as_user_feeling")
+        self.assertTrue(inspect_output(p).allow_output)
 
 if __name__=="__main__":
     unittest.main()
