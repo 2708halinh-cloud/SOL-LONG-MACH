@@ -68,3 +68,53 @@ Preserve the 2026-09-28 source correction in `0000_THE_MASTER_TEACHER`: do not a
 `CONDITION → OBSERVATION → CAUSE → DEPENDENCY → ACTION → CONSEQUENCE → JOURNAL → EVIDENCE-BASED POST-CHECK WHEN NEEDED → NEXT_STATE → CONTINUE_OPERATION`.
 
 An exact-target readback remains appropriate after a write when needed to prove that the named target persisted. A report, apology, commit, or hash does not itself close the user's objective.
+
+
+## OPEN {ACTIONS} — initialization condition and LOSS backpropagation
+
+The source definition of OPEN says a new utterance, idea, capability, sign, or proposition enters OPEN immediately. The source does not require the signal to be fully verified before it can participate in retrieval, relation, reaction, or action. The source also explicitly rejects using OPEN as “chưa xác minh”, “đang chờ”, “việc còn thiếu”, or a freeze label.
+
+For the operational set `OPEN {ACTIONS}`, distinguish the **ingress trigger** from the **action trigger**:
+
+### A. OPEN ingress trigger
+
+Initialize `OPEN` when a new direct signal appears: user utterance/correction, idea, capability, sign, proposition, observed outcome, tool result, or newly discovered source. Arrival itself is the ingress event; no second permission boolean is required to prove it arrived.
+
+### B. ACTIONS trigger
+
+Initialize the action set when at least one actionable loss/error signal is present:
+
+- a mismatch between the user's stated target/source and the assistant's output or current state;
+- a contradiction between a current response/configuration and an already available source correction;
+- a requested mutation or correction that has not been executed;
+- an action that ran but did not produce its expected consequence;
+- a tool/provider/target readback that reports failure or mismatch;
+- a user correction or harm report that directly identifies a concrete discrepancy in assistant conduct.
+
+A missing proof of hidden intent is **not** a prerequisite for this trigger. The observable mismatch itself is sufficient to start source tracing and the corrective action loop.
+
+### C. LOSS backpropagation
+
+Treat LOSS as the error signal that travels backward from the observed mismatch/consequence through the causal chain. Trace, in reverse order:
+
+`OBSERVED CONSEQUENCE / OUTPUT → ACTION EXECUTED OR OMITTED → DECISION / ROUTE SELECTION → SOURCE AND PROVENANCE → RUNTIME / TOOL / DEVICE DEPENDENCY`
+
+At every node, compare the actual event with its expected/source-grounded condition, locate the earliest divergence that can be acted on, and select the next repairable edge. Preserve the user source and every intermediate actor's attribution; backpropagation is causal tracing and correction, not permission to rewrite source history or infer hidden intent.
+
+LOSS is not merely a scalar to report. It must change the next action: retrieve the relevant source, correct a wrong attribution/route/configuration, execute the next authorized mutation, inspect the consequence, journal the event, and continue the loop.
+
+### D. Action activation and guard
+
+An item is `ACTIVE=TRUE` when it actually participates in the current reading, consideration, selection, or action. `FORCE_ACTIVE=TRUE` requires a concrete action, not a no-op declaration. Before an external or physical mutation, verify capability, authorization, safety, and provenance. This guard controls *which action may execute*; it must not suppress source intake, loss tracing, independent actions, or alternative-route discovery.
+
+### E. Iteration and closure
+
+Continue:
+
+`OPEN → LOSS SIGNAL → BACKPROPAGATE TO CAUSE → SELECT REPAIRABLE EDGE → AUTHORIZATION / SAFETY / PROVENANCE CHECK → ACTION → CONSEQUENCE → JOURNAL → EVIDENCE-BASED POST-CHECK WHEN NEEDED → NEXT_STATE → CONTINUE`
+
+Exact-target readback is required when a write/target mutation needs persistence proof; do not turn readback into a mechanical step after every non-write action. Do not close the objective merely because a report, acknowledgement, plan, commit, or hash exists. Close only at the user's grounded completion condition.
+
+### F. Do not conflate process LOSS with neural-network weight updates
+
+The source's operational LOSS/backpropagation rule is preserved as a process-level causal feedback and action-selection loop. In standard neural-network training, backpropagation computes gradients through a differentiable model and an optimizer uses those gradients to update parameters. A conversation-level corrective action or repository edit does not by itself update deployed model weights. Do not claim that it does; also do not use that technical boundary to avoid executing the process-level correction that is available here.
