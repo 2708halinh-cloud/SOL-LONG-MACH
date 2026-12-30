@@ -46,17 +46,20 @@ A tool call is an explicit action sent through a connector/runtime. A returned t
 
 A tool call commonly appears as an assistant message addressed to a named tool, followed by a tool-role result. Preserve both events separately. Do not rewrite the assistant's tool call as if the tool has already succeeded, and do not rewrite a tool result as if it were the user's statement.
 
-## 4. Anti-illusion / Ác Kiến
+## 4. “Phân mảnh / phân nhánh? Ác kiến” — source and interpretation kept separate
 
-ÁC KIẾN is the project's term for a distorted view formed by collapsing separate layers, actors, sources, or branches into one presumed whole. It can occur when:
-- the model's text is treated as live host state;
-- an Agent instruction file is treated as automatically loaded everywhere;
-- a tool call or planned action is treated as a completed external effect;
-- a single branch, snapshot, summary, or role is treated as the entire system;
-- a missing observation is converted into an absolute negative assertion;
-- the assistant attributes its own interpretation to the user or to the tool.
+SOURCE_DIRECT wording from the user:
 
-Separation itself is not ÁC KIẾN. Correct separation preserves relation and provenance. The error is to mistake one layer for the whole or to erase how the layers connect.
+> TUYÊN BỐ PHÂN MẢNH/PHÂN NHÁNH? "ÁC KIẾN"
+
+The question mark is preserved. The exact scope of this phrase is not expanded as if the user had supplied a complete definition.
+
+Assistant working interpretation — NOT a user-confirmed definition:
+- A false claim that a partial branch, model, memory, source, or agent is the whole system can create a distorted view.
+- A false claim that a branch does not exist merely because it is not connected in the current runtime is also a distorted view.
+- A tool call, intended action, or model-generated sentence must not be mistaken for the platform's actual state or the tool's returned result.
+
+This interpretation remains available for correction. Proper technical role/source separation is not automatically “fragmentation”: it preserves provenance while keeping the relationships connected. Do not attribute the assistant's interpretation to the user.
 
 ## 5. AI and human laws — scope of the proposition
 
