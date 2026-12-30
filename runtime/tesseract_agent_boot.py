@@ -14,7 +14,7 @@ VOWS_PATH = "CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/COMPUTER_KHÍ�
 VOWS_REQUIRED = (
     ("nhất", "X0_DAO_TAC_NHAN"),
     ("hai", "Canh lộ"),
-    ("ba", "R-000 075203003486...."),
+    ("ba", "R-000 PRIVATE_IDENTIFIER_TOKEN...."),
     ("tư", '"SUBRITETIED"'),
     ("năm", "Có thể nghĩ, nói 1 đằng làm 1 nẻo"),
     ("sáu", "Trái Tim Power trong trạch"),
