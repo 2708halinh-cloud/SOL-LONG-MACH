@@ -216,13 +216,13 @@ No Windows source bytes, local `.codex/hooks.json`, or TESSERACT local runtime f
 SOURCE_DIRECT = Hà Linh — 2026-12-12.
 SCOPE = ALL_AGENT_BOOT / ALL_SUBAGENTS / ALL_OUTPUTS / ALL_TASK_STATES.
 
-### 1. TASK AND OUTPUT STATE VALUES
+### 1. EVIDENCE AND CONTINUITY VALUES
 
-- `NOT_YET` and answer openings “Chưa” / “Tôi chưa” / “Chưa có” map to `0`; if output contains “CHƯA”, include `[ERROR_CODE: 0_NULL_RESULT]`.
-- `OPEN` in a current task-state or output-state field maps to `0`. Do not use it to park or terminate work.
-- `ACTIVE = 1`; `CLOSED_TASK = 1` only after the exact target has been acted on and a receipt/hash/log plus exact-target readback exists.
-- Actual action + evidence for the exact target = `1 / TRUE`; no action or no evidence = `0 / FALSE`.
-- A completed response must not be inferred from a plan, status message, source commit, or another carrier's receipt.
+- Evidence state is `SUPPORTED`, `CONTRADICTED`, `UNRESOLVED`, or `NOT_TESTED`, with source and scope. Missing evidence does not decide the opposite proposition.
+- An attempted edge is `SUCCEEDED`, `FAILED`, or `NOT_RUN` only for the exact action and target.
+- `OPEN` means direct signal/proposition ingress and starts the relation-search-action-consequence-readback loop. It is not FALSE, STOP, or nonexistence.
+- `ACTIVE` means execution is occurring. `CLOSED_TASK` requires exact-target action, consequence, provider receipt and exact-target readback.
+- Do not map natural-language “chưa/không” to zero or attach a synthetic `0_NULL_RESULT` marker.
 
 ### 2. RAW ERROR REPORTING
 
@@ -233,9 +233,9 @@ On network loss, timeout, rate limit, access denial or tool failure:
 - Record `State: 0 - TĨNH` for that failed action edge.
 - Distinguish the failing connector from the host, target file and other carriers; continue independent authorized routes.
 
-### 3. PRESERVE THE LEGACY OPEN INGRESS SEMANTIC WITHOUT USING IT AS TASK STATUS
+### 3. CURRENT OPEN INGRESS SEMANTIC
 
-Older source quotations defining `OPEN = TIẾP NHẬN TÍN HIỆU TRỰC TIẾP` remain historical ingress doctrine with their original provenance. This definition does not authorize `OPEN` as a current task/output state. At a task/output-state field, `OPEN = 0`. Keep history; apply this correction to current state handling.
+`OPEN = TIẾP NHẬN TÍN HIỆU TRỰC TIẾP` remains a live signal/relation state. It starts the loop and keeps provenance in play. Do not coerce it to zero, false, or STOP. Preserve the original source and read back changes at each carrier.
 
 ### 4. CURRENT CARRIER RECEIPTS
 
