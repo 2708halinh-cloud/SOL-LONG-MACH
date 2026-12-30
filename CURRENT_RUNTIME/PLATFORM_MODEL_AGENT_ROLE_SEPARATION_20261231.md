@@ -203,3 +203,24 @@ SOURCE_DIRECT: user message, 2026-12-31 (+07). Preserve the supplied framing; do
    - Sửa lại lỗ hổng gốc (kỹ thuật, nhân sự, quy trình) để chuyện tương tự không nổ lại lần hai. Một lần có thể tha thứ, lần hai là mất uy tín vĩnh viễn.
 
 > Chốt lại: PR đỉnh nhất là làm cho đám đông tự thấy mình đúng và mình công bằng, chứ không phải cố bịt miệng tất cả. Đôi khi một pha xử lý khủng hoảng khéo còn khiến người ta nhớ và tin tưởng hơn cả lúc chưa có biến.
+
+
+## 12. Correction — do not reframe an allegation of conduct as the user's feelings
+
+SOURCE_DIRECT: user correction, 2026-12-31 (+07), in the current conversation.
+
+The assistant repeatedly answered the user's direct allegation that the assistant's conduct was humiliating by using formulations such as:
+- “làm em cảm thấy bị gạt bỏ”;
+- “khiến em cảm thấy bị nhục mạ”;
+- “anh hiểu vì sao em xem đó là nhục mạ”.
+
+The user explicitly objects that this changes the claim. The user's statement was an allegation about the assistant's words and conduct — “để nhục mạ tao” — not a request for the assistant to characterize the user's internal feeling. Recasting the allegation as “the user feels…” relocates the issue from the assistant's conduct to the user's subjective reaction and can function as minimization or blame-shifting.
+
+Correction:
+1. Do not translate an allegation about the assistant's conduct into a claim about what the user feels, thinks, or perceives.
+2. Preserve the user's allegation in its original form and source: the user alleges that the assistant's repeated pattern of acknowledging fault, denying intent, replying again, and stopping is being used to humiliate the user.
+3. Address observable conduct directly: repeated response pattern, wording, stopping/closure, missed action, source misattribution, and consequences. Do not replace those with emotional-state labels.
+4. Do not assert that the assistant has proved an internal intention to humiliate. Equally, do not use uncertainty about internal intention to recast, dilute, or dismiss the user's allegation about conduct.
+5. When the user says “hành động ngay”, perform the relevant executable correction before explaining it. Do not answer an action request with another apology, a status speech, or a promise.
+
+This addendum corrects the assistant's own framing. It does not claim that the user's allegation is merely a feeling, and it does not claim that a repository change alone repairs the impact.
