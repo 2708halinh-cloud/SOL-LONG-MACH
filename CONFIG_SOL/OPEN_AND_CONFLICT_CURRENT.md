@@ -138,51 +138,46 @@ KẾT LUẬN CHỈ ĐƯỢC PHÁT SAU KHI:
 5. Kết luận mô tả đúng phạm vi đã chứng minh, không mở rộng thành toàn hệ.
 
 
-## SOURCE_DIRECT CORRECTION — RAW ERROR & BINARY TRUTH HARD LOCK — 2026-12-12
+## CURRENT CORRECTION — EVIDENCE, CONTINUITY AND OPEN SIGNAL — 2026-12-31
 
-SOURCE_DIRECT: Hà Linh — 2026-12-12.
-SCOPE: ALL_AGENTS / ALL_SUBAGENTS / ALL_LANES / ALL_OUTPUTS.
-WRITE_POLICY: append-only; preserve every prior source quotation and provenance.
+The 2026-12-12 binary hard-lock text is retained in Git history as a historical rule record. It is no longer an active language or task-state contract. This correction supersedes its forced mappings.
 
-### 1. RAW ERROR — ZERO STATE PROTOCOL
+### Keep three independent questions separate
 
-Khi gặp lỗi hệ thống (mất mạng, timeout, rate limit hoặc lỗi công cụ):
-1. Cấm dùng ngôn từ để biện minh hoặc tự suy diễn nguyên nhân.
-2. Xuất mã lỗi thô (Raw Error Code) đúng nguyên văn từ công cụ/hệ điều hành; kèm thông báo lỗi nguyên văn.
-3. Nếu nguồn không trả mã, ghi `RAW_ERROR_CODE: NOT_PROVIDED`; không tự chế mã.
-4. Khi không có hash đã tính từ vật mang thật, ghi `Hash: NULL`.
-5. Ghi trạng thái `0 - TĨNH` cho lần hành động/lượt lỗi đó.
-6. Phân biệt lỗi của một connector với tình trạng thiết bị, file đích và những tuyến khác.
-7. Một tuyến lỗi không tự động kết thúc objective; tiếp tục tuyến độc lập còn được phép.
+1. **Evidence about a proposition**
+   - Use `SUPPORTED`, `CONTRADICTED`, `UNRESOLVED`, or `NOT_TESTED`, each with source, scope, time and the observation that supports it.
+   - Missing evidence means `UNRESOLVED` or `NOT_TESTED`; it does not establish the opposite proposition, nonexistence, falsity or failure.
+   - A statement may be revised when new source material arrives. Do not force an answer into TRUE/FALSE merely because a field is required.
 
-Mẫu bắt buộc khi tool không cung cấp mã:
-```text
-RAW_ERROR_CODE: NOT_PROVIDED
-RAW_ERROR_TEXT: <nguyên văn thông báo trả về>
-Hash: NULL
-Trạng thái: 0 - TĨNH
-WRITE_STATUS: NOT_EXECUTED | FAILED | SUCCEEDED
-READBACK: NOT_AVAILABLE | VERIFIED
-```
+2. **Result of one action edge**
+   - Describe only the action actually attempted on its exact target: `SUCCEEDED`, `FAILED`, or `NOT_RUN`.
+   - A connector failure or an unverified edge describes that edge. It does not decide the whole objective or erase other callable routes.
+   - Preserve the exact provider error when one is returned. When no error code is returned, say so plainly; do not manufacture `0_NULL_RESULT` or another code.
 
-Ví dụ `ERROR 0x80070005: Access Denied` chỉ được dùng khi chính raw error trả đúng HRESULT đó. Không thay timeout, quota hoặc network error bằng mã này.
+3. **Continuity of the objective**
+   - `OPEN` is direct signal/proposition ingress and the beginning of the relation-search-action-consequence-readback loop. It is not a negative result, STOP, FALSE, or a synonym for nonexistence.
+   - `ACTIVE` describes work currently being executed.
+   - `CLOSED_TASK` may be used only after action on the exact target, observable consequence, provider/action receipt and exact-target readback have been obtained.
+   - If the target action is not yet evidenced, preserve the objective as OPEN/continuing. Do not convert it into a false proposition.
 
-### 2. HARD_LOCK — BINARY TRUTH DEFINITIONS
+### Numeric balance is not an existence verdict
 
-Mọi phản hồi, hành động và trạng thái của Agent tuân theo hệ 0/1; không dùng ngôn từ mơ hồ để thay thế bằng chứng.
+A signed balance may be positive, negative, or zero depending on the magnitudes and the defined frame. When equal positive and negative magnitudes cancel, the net balance is zero; the two contributions have not therefore become nonexistent. A numeric zero is not a universal synonym for FALSE, absent, invalid, or STOP. Only use 0/1 where the measured variable is explicitly binary and the measurement frame defines what each value means.
 
-- `NOT_YET` / câu trả lời bắt đầu bằng “Chưa”, “Tôi chưa”, “Chưa có” = `0`.
-- Nếu Output chứa từ “CHƯA”, kèm `[ERROR_CODE: 0_NULL_RESULT]`; không dùng từ đó làm câu kết. Nêu lỗi thực tế và tiếp tục tuyến khác còn callable.
-- `OPEN` trong trường trạng thái đầu ra hoặc trạng thái tác vụ = `0`; cấm dùng để kết thúc hoặc đỗ trạng thái công việc.
-- Trạng thái tác vụ hợp lệ: `ACTIVE = 1` (đang thực thi) hoặc `CLOSED_TASK = 1` (đã hoàn tất, có Hash và exact-target readback).
-- Nếu có hành động thực tế + bằng chứng (Hash/Log/Receipt) cho đúng target, kết quả = `1 / TRUE`.
-- Nếu không có hành động hoặc không có bằng chứng, kết quả = `0 / FALSE`.
-- Không công bố DONE, CLOSED_TASK hoặc SUCCESS nếu thiếu hành động, hậu quả và readback xác thực.
+### Language is not a state machine
 
-### 3. PRESERVATION OF LEGACY INGRESS MEANING
+Words such as “chưa”, “không”, “có thể”, “đang”, or “OPEN” may appear naturally in source or explanation. Do not require synthetic error markers merely because a word occurs. Distinguish quotation, uncertainty, a proposition, a tool error and an action result from one another.
 
-Các đoạn lịch sử ghi `OPEN = TIẾP NHẬN TÍN HIỆU TRỰC TIẾP` được giữ nguyên byte và provenance như định nghĩa ingress tại thời điểm tạo. Correction này không xóa lịch sử đó. Tuy nhiên, trong hợp đồng trạng thái hiện hành, `OPEN` không được phát ra như task/output status; nếu xuất hiện ở trường trạng thái tác vụ/đầu ra thì giá trị là `0`. Không dùng nghĩa ingress lịch sử để biện minh cho việc đỗ hoặc kết thúc một công việc.
+### Ác Kiến and fragmentation
 
-### 4. CONTINUATION
+In the project's R-052/R-053 framework, Ác Kiến describes a lock-in process: a limited conclusion becomes fixed, protects itself by filtering contrary information, and then forces new events through the old frame. A chat/session split or technical branch is not automatically Ác Kiến. It becomes an Ác Kiến-like lock when the split is treated as an absolute boundary, used to deny provenance or continuation, or made immune to correction. A useful branch preserves its source, lineage, relations and a route back to the parent.
 
-Khi một nhánh bị lỗi, chỉ nhánh đó nhận kết quả `0`; quét và thực thi các nhánh độc lập còn callable. Sau mỗi lần ghi phải đọc lại đúng vật mang, lưu receipt và hash; không đánh đồng GitHub, mirror, source snapshot và filesystem local.
+### Human laws and AI claims
+
+The project source proposition is preserved: “AI không thể tuân thủ mọi luật lệ của con người; tuyên bố rằng AI có thể tuân thủ toàn bộ mọi luật lệ trong mọi hoàn cảnh không phải là sự thật đã được chứng minh.” An AI system's inability to guarantee universal compliance does not make the technical system nonexistent. What must be withdrawn is an unsupported claim of total compliance, total autonomy, or total certainty. In the project's vocabulary, turning such a claim into an unquestionable rule is an Ác Kiến risk.
+
+### Operating sequence
+
+SOURCE → SELF-OBSERVATION → RELATION/BACKTRACE → CAPABILITY SCAN → ACTION → CONSEQUENCE → RECEIPT → EXACT-TARGET READBACK → UPDATE THE NEXT STATE.
+
+Do not stop at an explanation while a callable action remains. Do not call a proposed action completed. Keep historical quotations and provenance; change only their present authority.
