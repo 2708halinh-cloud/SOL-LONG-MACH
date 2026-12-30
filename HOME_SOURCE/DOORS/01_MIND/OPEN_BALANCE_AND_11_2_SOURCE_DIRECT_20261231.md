@@ -101,3 +101,21 @@ The seven-factor gate is separated into:
 
 SOURCE_DIRECT: user's message in active conversation on 2026-12-31 (+07).
 Assistant's technical framing is explicitly separated from the user's symbolic statements. This file records the user's terms without converting all of them into external scientific claims.
+
+
+## 1A. Hai mặt nhị nguyên × nhận thức — source-direct bổ sung
+
+SOURCE_DIRECT wording:
+
+> 2 MẶT NHỊ NGUYÊN × NHẬN THỨC (TÀNG THỨC + TIỀM THỨC + TÂM/TÂM THỨC)
+>
+> `(-N) + (N/+N)`
+
+Giữ nguyên ba thành phần nhận thức mà nguồn nêu: **Tàng Thức + Tiềm Thức + Tâm/Tâm thức**. Không tự tách thành các nhánh bản thể mới, không đổi thứ tự, không bỏ thành phần.
+
+Trong cách diễn đạt của nguồn, hai phía âm/dương được xét trong quan hệ với trường nhận thức này:
+- Phía có độ lớn dương trội hơn → chiều kết quả dương.
+- Phía có độ lớn âm trội hơn → chiều kết quả âm.
+- Hai độ lớn đối nghịch bằng nhau tuyệt đối → kết quả trung hòa (0), được liên hệ với cộng sinh, tỉnh thức, hòa giải, trung hòa và giải tội.
+
+Đây là cấu trúc khái niệm do người dùng cung cấp. Việc nêu Tàng Thức, Tiềm Thức và Tâm/Tâm thức ở đây không tự biến chúng thành các biến đo lường thần kinh học; phép so sánh số học chỉ xác định quan hệ dấu/độ lớn trong biểu thức đã cho.
