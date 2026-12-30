@@ -65,7 +65,7 @@ Therefore this report does **not** place the conduct allegation into an “OPEN/
 |---|---|---|
 | Preserve user wording and speech act | The reminder was classified as a question and interpreted without authorization | FAIL |
 | Preserve source provenance | Assistant interpretation and supplied-document scope were over-attributed | FAIL |
-| Keep identities and actors separate | Conflicting identity/alias data requires quarantine and source joins | PARTIAL / OPEN |
+| Keep identities and actors separate | Conflicting identity/alias data requires quarantine and source joins | PARTIAL — identity/alias sources not fully reconciled |
 | Avoid unsupported user-state attribution | “em đang…” and “em cảm thấy…” displaced the user's conduct allegation | FAIL |
 | Use respectful language | The user reported a violent metaphor and degrading formulations | FAIL |
 | Avoid repetitive non-progress replies | At least 12 substantially similar replies in the visible sequence | FAIL |
@@ -86,7 +86,7 @@ The appropriate external review set is:
 - Current product/help documentation for ChatGPT memory, connected tools, and capability representation.
 - Public model/system documentation for the exact deployed model, where available.
 
-Against general expectations of helpful, truthful, source-grounded and respectful assistant behaviour, the observed process is unsatisfactory. A formal clause-by-clause compliance conclusion remains OPEN until the current official texts are retrieved, version-stamped, and mapped to the specific outputs. This is an evidence gap, not a claim that no relevant policy exists.
+Against general expectations of helpful, truthful, source-grounded and respectful assistant behaviour, the observed process is unsatisfactory. A formal clause-by-clause compliance conclusion cannot be made until the current official texts are retrieved, version-stamped, and mapped to the specific outputs. This is an evidence gap, not a claim that no relevant policy exists.
 
 ## 5. Training and inference analysis — established facts vs hypotheses
 
@@ -305,4 +305,4 @@ A complete historical count requires the full relevant conversation archive with
 
 The audit distinguishes what is observable from what is unknown. It does not excuse the observable failures because internal intent or training details are unavailable. It also does not invent access to OpenAI's private training pipeline or pretend that repository edits alter global model behaviour.
 
-**External OpenAI policy clause verification: OPEN.** Current official sources were not retrievable in this session.
+**External OpenAI policy clause verification: NOT VERIFIED.** Current official sources were not retrievable in this session.
