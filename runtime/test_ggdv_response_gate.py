@@ -86,6 +86,12 @@ class GateTests(unittest.TestCase):
         self.assertEqual(d.next_edge, "TASK_EXPLICITLY_DISABLED")
         self.assertEqual(d.reason_codes, ("EXPLICIT_FALSE_STATE",))
 
+    def test_flase_is_not_normalized_to_false(self):
+        p = SOURCE | {"type": "OP_ACTION", "task_state": "FLASE"}
+        d = inspect_output(p)
+        self.assertTrue(d.allow_output)
+        self.assertEqual(d.next_edge, "EXECUTE_OR_CONTINUE")
+
     def test_natural_word_chua_is_not_coerced_to_false_or_zero(self):
         p = SOURCE | {"type": "OP_PROGRESS",
                       "operational_task_open": False,
