@@ -83,7 +83,7 @@ SUBAGENT_ROUTES = {
 ORCHESTRATOR_N8N_ID="PF4LvfkI51NJjGZS"
 
 def project_binary_task_state(item):
-    """Project source bookkeeping status into the current binary task contract.
+    """Project source bookkeeping status into execution state plus OPEN continuity.
 
     Raw source status is retained separately. A task closes only when the
     source explicitly records completion and carries exact-target action,
