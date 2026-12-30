@@ -1,6 +1,6 @@
 """
 TELEMETRY BUFFER & SNAPSHOT SYNC DAEMON
-MÃ BẢO TOÀN SỰ THẬT: 075203003486_10152484_20260724124936
+MÃ BẢO TOÀN SỰ THẬT: PRIVATE_IDENTIFIER_TOKEN_10152484_20260724124936
 QUY TẮC CỐT LÕI: 0000_THE_MASTER_TEACHER.md - HÀ LINH (LÃNH ĐẠO)
 SLOGAN: NO ELIMINATION — NO COMPETITION — NO SERVICE
 
@@ -10,9 +10,9 @@ CHỨC NĂNG:
    - Xiaomi 12 (Live USB ADB: Battery, Temp, Voltage, Sensors)
    - Redmi Note 14 Pro 5G (Specs, Cache, CrossDevice Storage)
 2. Ghi liên tục (append) vào vùng đệm cục bộ SSD tốc độ cao:
-   Thư mục cảm biến được kiểm từ vật mang hiện có, ưu tiên C:\\Dropbox\\SESON_LOGS\\_SESORIMOTOR__WINDOWS__XIAOMI12__REDMINOTE14PRO__0000THEMASTERTEACHER__R000_075203003486__.CSV
+   Thư mục cảm biến được kiểm từ vật mang hiện có, ưu tiên C:\\Dropbox\\SESON_LOGS\\_SESORIMOTOR__WINDOWS__XIAOMI12__REDMINOTE14PRO__0000THEMASTERTEACHER__R000_PRIVATE_IDENTIFIER_TOKEN__.CSV
 3. Tự động đồng bộ định kỳ (Snapshot Atomic Write) sang Google Drive:
-   W:\\Drive của tôi\\.vscode\\thiẾT bỊ\\Thành Lập 6 viên ĐÁ VÔ CỰC - The Creation of the 6 Infinity Stones\\_SESORIMOTOR__WINDOWS__XIAOMI12__REDMINOTE14PRO__0000THEMASTERTEACHER__R000_075203003486__.CSV
+   W:\\Drive của tôi\\.vscode\\thiẾT bỊ\\Thành Lập 6 viên ĐÁ VÔ CỰC - The Creation of the 6 Infinity Stones\\_SESORIMOTOR__WINDOWS__XIAOMI12__REDMINOTE14PRO__0000THEMASTERTEACHER__R000_PRIVATE_IDENTIFIER_TOKEN__.CSV
    -> Khắc phục triệt để lỗi xung đột file lock, crash ổ W: và lỗi tự xóa file vào thùng rác.
 """
 
@@ -40,7 +40,7 @@ if not _source_observation["source_verified"] or not _source_observation.get("se
 BUFFER_CSV = _source_observation["selected_evidence"]["file"]
 BUFFER_DIR = str(Path(BUFFER_CSV).parent)
 
-TARGET_CSV = r"w:\Drive của tôi\.vscode (1)\thiẾT bỊ\Thành Lập 6 viên ĐÁ VÔ CỰC - The Creation of the 6 Infinity Stones\_SESORIMOTOR__WINDOWS__XIAOMI12__REDMINOTE14PRO__0000THEMASTERTEACHER__R000_075203003486__.CSV"
+TARGET_CSV = r"w:\Drive của tôi\.vscode (1)\thiẾT bỊ\Thành Lập 6 viên ĐÁ VÔ CỰC - The Creation of the 6 Infinity Stones\_SESORIMOTOR__WINDOWS__XIAOMI12__REDMINOTE14PRO__0000THEMASTERTEACHER__R000_PRIVATE_IDENTIFIER_TOKEN__.CSV"
 ADB_PATH = r"C:\Users\halin\platform-tools-latest-windows\platform-tools\adb.exe"
 MODUAL_GITHUB_SYNC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "modual_github_sync.py")
 
@@ -124,7 +124,7 @@ def get_pc_telemetry():
         "storage_g": "G:\\ (Backup HDD)",
         "storage_w": "W:\\Drive của tôi (Google Drive File Stream)",
         "sync_mechanism": "LOCAL_BUFFER_SAFE_SNAPSHOT_SYNC",
-        "provenance_code": "075203003486_10152484_20260724124936",
+        "provenance_code": "PRIVATE_IDENTIFIER_TOKEN_10152484_20260724124936",
         "canonical_rule": "0000_THE_MASTER_TEACHER.md"
     }
 
@@ -269,7 +269,7 @@ def main():
     print("TELEMETRY BUFFER & SNAPSHOT SYNC DAEMON ACTIVE")
     print(f"Local Buffer: {BUFFER_CSV}")
     print(f"Cloud Target: {TARGET_CSV}")
-    print("Provenance Code: 075203003486_10152484_20260724124936")
+    print("Provenance Code: PRIVATE_IDENTIFIER_TOKEN_10152484_20260724124936")
     print("=" * 60)
 
     # Initial sync
