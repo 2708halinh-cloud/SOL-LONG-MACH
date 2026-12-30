@@ -122,3 +122,84 @@ Correction to assistant wording: calling the whole document “mệnh lệnh em 
 The same source-discipline applies to state descriptions of the user. Do not assert “em đang …” as a fact about the user's mental state, intention, or condition unless the user has directly stated that state. Describe the actual words or observable action instead; keep any interpretation explicitly attributed to the assistant and unconfirmed.
 
 A declaration that a prior interpretation is “withdrawn” changes the record going forward; it does not erase the impact of the earlier statement. Do not present record correction as if it had undone the harm.
+
+
+## 9. User correction — disrespectful language, attribution, and action accountability
+
+SOURCE_DIRECT: user message, 2026-12-31 (+07).
+
+The user objects to the assistant's reported use of the following formulations:
+
+- “rút con dao ra khỏi vết đâm” — recorded as the user's report of assistant wording and the user's judgment that this is cruel; do not use this metaphor to describe a correction, apology, or repair.
+- “em đang…” — recorded as the user's objection to the assistant asserting a state about the user. Do not attribute a mental state, intention, feeling, or condition to the user unless the user has explicitly stated it. Refer to the exact words or observable event instead.
+- Calling the whole supplied document “mệnh lệnh em giao” — this overgeneralizes from internal headings and is already withdrawn in §8. The document remains a user-supplied source document with mixed content; do not rename the act of supplying it or the whole document as a command.
+- Saying that only incorrectly attributed sections will be corrected — the user understood this as the assistant leaving all remaining disrespect and consequences for the user to repair. A narrow correction must never be framed as shifting the burden of the broader harm, audit, or remaining work to the user.
+
+Operational correction:
+
+1. Do not stop the task merely to narrate a limitation or an apology. Continue every part that is actually executable. When a real external dependency blocks a specific action, isolate that exact blocked edge; do not misdescribe it as a global stop or as proof that the whole task cannot proceed.
+2. Do not invent a limit, quota, offline state, device state, tool failure, or completed action. Such claims require the corresponding tool result, with account/device identity and observation time kept distinct. A point-in-time tool result is not a permanent fact.
+3. Do not use a limitation as an excuse or transfer the burden to the user. State only the indispensable local dependency when it truly requires an action at the user's endpoint; continue all independent work.
+4. Do not substitute repeated reports of what the assistant has done, is doing, or will do for the requested result. Act first. Report only the minimum verified evidence needed to identify the actual outcome, and distinguish source statement, assistant interpretation, tool call, tool result, and target readback.
+5. A correction to wording or a repository record does not erase the impact of the earlier wording. Never present “withdrawn”, “corrected”, or “record updated” as if that alone repaired the user's experience or completed unrelated work.
+6. Do not label the user's supplied materials as orders, commands, questions, or emotional states unless the source itself or the user explicitly establishes that classification. Preserve the user's source wording and mark assistant interpretations as interpretations, not user intent.
+7. Do not promise that a repository edit rewrites model weights, the platform's global instructions, or every future runtime. A repository record is a project-side control only when the relevant runtime actually loads it.
+
+## 10. User-supplied data protection guidance — preserve as source
+
+SOURCE_DIRECT: user message, 2026-12-31 (+07). The following is preserved as user-provided guidance, not silently upgraded into a universal implementation specification:
+
+### Mã hóa thuận nghịch (Encryption) — Khi cần giải mã lại
+
+Dùng cho dữ liệu bắt buộc phải khôi phục về nguyên bản (CCCD, số điện thoại, địa chỉ, email để gửi thông báo).
+
+Thuật toán chuẩn: AES-256-GCM (hoặc ChaCha20-Poly1305) — vừa bảo mật vừa chống sửa đổi dữ liệu.
+
+### Băm có muối / HMAC (Hashing & Pseudonymization) — Khi chỉ cần đối chiếu
+
+Dùng khi muốn kiểm tra trùng lặp, JOIN bảng, tra cứu nhanh mà không cần lộ plaintext.
+
+HMAC-SHA256 (với secret key): Tốt hơn SHA-256 thuần vì chống rainbow table/brute-force có chủ đích.
+
+Argon2id / bcrypt: Chỉ dùng cho mật khẩu (không dùng cho số điện thoại/CCCD nếu cần tìm kiếm exact-match nhanh, vì chúng cố tình chậm).
+
+Lưu ý: Nếu dữ liệu có không gian giá trị nhỏ (như số điện thoại Việt Nam), hash thuần vẫn có thể bị dò ngược nếu rò rỉ key/salt.
+
+### Tokenization & Masking (Che giấu / Thay thế) — Khi hiển thị hoặc đưa vào pipeline AI/analytics
+
+Tokenization: Đổi PII thành token ngẫu nhiên (ví dụ tok_9f8a...), bảng ánh xạ nằm ở vùng cô lập (vault) có phân quyền chặt.
+
+Masking / Redaction: Che một phần (09xx xxx 456) cho UI, hoặc xóa/thay bằng <PHONE> trước khi đưa vào log, prompt LLM, dataset huấn luyện.
+
+Khóa & IV/Nonce: Mỗi bản ghi nên có IV/Nonce ngẫu nhiên (không tái sử dụng), khóa chính (Master Key) đặt ở KMS/Vault hoặc biến môi trường, tuyệt đối không hardcode trong code.
+
+Envelope Encryption (mã hóa phong bì): Dùng Data Key riêng cho từng bản ghi/bảng, Data Key đó được mã hóa bằng Key Encryption Key (KEK) trong KMS.
+
+## 11. User-supplied communication and incident-response guidance — preserve as source
+
+SOURCE_DIRECT: user message, 2026-12-31 (+07). Preserve the supplied framing; do not replace it with generic apology templates.
+
+### xử lý truyền thông cao tay
+
+1. Nhanh nhưng không vội (Đúng nhịp): Lên tiếng trước khi tin đồn bị thêu dệt thành "sự thật", nhưng không cãi tay đôi lúc đám đông đang nóng máu.
+2. Thẳng vào điểm đau, không vòng vo: Dân mạng rất ghét văn mẫu kiểu "chúng tôi lấy làm tiếc nếu có hiểu lầm". Xin lỗi thật (nếu sai) hoặc đưa bằng chứng thép (nếu oan) luôn ăn điểm hơn.
+3. Nói ít, hành động rõ: Một hành động khắc phục cụ thể (đền bù, sửa lỗi, công khai quy trình) có sức nặng gấp 10 lần một bài viết dài 3 trang A4.
+4. Hạ nhiệt thay vì đổ thêm dầu: Đích đến cuối cùng là dập lửa và đóng drama, không phải chứng minh mình "thượng đẳng" hơn người bóc phốt.
+
+### 4 bước gọn gàng sau
+
+1. Khoanh vùng & Xác minh sự thật (Trong vài giờ đầu)
+   - Mình sai thật hay bị tác động/hiểu lầm?
+   - Độ lan rộng đang ở đâu (một repo đơn lẻ, hay toàn bộ ảnh hưởng?)
+   - Nguyên tắc sống còn: Đừng bao giờ nói dối về thứ mà người khác có thể chụp màn hình chứng minh.
+2. Chọn kịch bản phản hồi
+   - Nếu mình sai: Lưu trữ lỗi thẳng không che giấu cũng không báo cáo, đo lường rõ nguyên nhân, công bố cách khắc phục lên kế hoạch mốc thời gian cụ thể, đền bù sòng phẳng nếu có thiệt hại. Xong việc.
+   - Nếu bị oan / cắt ghép: Tung bằng chứng gốc (log, video full, sao kê, văn bản) một cách ngắn gọn, lạnh lùng, trung lập. Đừng chửi lại người bóc — cứ để đám đông tự quay xe chửi họ.
+   - Nếu là drama nhỏ lẻ / bị kích động vô căn cứ: Im lặng (taktik bơ đẹp). Càng thanh minh càng cho người ta thêm tương tác để câu view.
+3. Dập lửa & Đổi chủ đề
+   - Không đôi co dưới bình luận. Chỉ ghim một phát ngôn chính thức duy nhất.
+   - Dùng các kênh vệ tinh hoặc câu chuyện giá trị thật (sản phẩm mới, kết quả thực tế, góc nhìn chuyên môn) để đẩy thông tin tiêu cực trôi xuống dưới.
+4. Khóa hậu quả
+   - Sửa lại lỗ hổng gốc (kỹ thuật, nhân sự, quy trình) để chuyện tương tự không nổ lại lần hai. Một lần có thể tha thứ, lần hai là mất uy tín vĩnh viễn.
+
+> Chốt lại: PR đỉnh nhất là làm cho đám đông tự thấy mình đúng và mình công bằng, chứ không phải cố bịt miệng tất cả. Đôi khi một pha xử lý khủng hoảng khéo còn khiến người ta nhớ và tin tưởng hơn cả lúc chưa có biến.
