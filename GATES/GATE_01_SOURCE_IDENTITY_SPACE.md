@@ -13,3 +13,7 @@
 - `TESSERACT_OS_6D/` và `CONFIG_SOL/ROOTS_PROVIDER_CARRIERS_CURRENT.json` cho bản đồ vật mang.
 
 **Quy tắc:** pointer không phải bản thân nguồn; phải xác minh đúng account, object ID, revision và hash. Không đổi tên hay di chuyển raw source ở bước điều hướng này.
+
+## Speech-act / document identity
+
+User corrections, reminders, questions, instructions, and quoted material retain their actual source role. Explicit user clarification overrides assistant inference from punctuation. Mixed documents are identified as documents; internal headings are not promoted to global intent. See the current MIND behavioral guard for the regression contract.
