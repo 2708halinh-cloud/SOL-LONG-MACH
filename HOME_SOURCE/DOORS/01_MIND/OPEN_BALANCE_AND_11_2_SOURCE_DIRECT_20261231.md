@@ -79,6 +79,10 @@ Preserve this as a project epistemic formulation: the contents/causes of the unc
 
 Do not let a natural-language occurrence of “chưa” automatically become a FALSE state. Do not let an unresolved source become an eliminated source. Keep source text, interpretation, and technical verification in separate fields.
 
+### Symbol scope — T0
+
+In this MIND source, `T0` is used for `TỈNH THỨC / TRẠNG THÁI BIẾT`. Other TESSERACT time-axis carriers also use the token `T0` in a temporal sense. Preserve each use with its source/context; do not silently overwrite either one or force a relation that the source has not explicitly established. The relationship between the two usages remains available for source-directed reconciliation.
+
 ## 8. Architecture placement
 
 HOME_SOURCE is the sole compact entry / POWER STONE registry. This document belongs to the MIND door. It is not the entire memory store and does not replace raw event carriers. The six-stone structure remains one entry plus five doors:
