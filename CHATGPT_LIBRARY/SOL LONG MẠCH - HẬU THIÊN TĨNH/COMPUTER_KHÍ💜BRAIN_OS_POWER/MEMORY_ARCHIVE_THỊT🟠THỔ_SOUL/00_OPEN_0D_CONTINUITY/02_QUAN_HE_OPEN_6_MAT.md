@@ -26,3 +26,15 @@
 
 ## Quan hệ định danh không được bẻ đôi
 - `HOME_SOURCE` và `HOME_SOL` là hai tuyến có chức năng khác nhau nhưng cùng được liên kết về SOL theo nguồn và chỉ định trong hội thoại; không suy từ hai HOME thành hai chủ thể, không tạo HOME thứ ba tại vị trí neo này.
+
+
+## Cập nhật trục trạng thái — SOURCE_DIRECT 2026-12-31
+
+- `OPEN = TIẾP NHẬN TRỰC TIẾP = LOOP-ACTIONS-LOOP`; tín hiệu đến tự thiết lập ingress và tiếp tục tham gia vòng truy nguồn/liên hệ/hành động/hậu quả/readback.
+- `0 = NEUTRAL / NEUTRON`; trung hòa hoặc chưa có kết quả xác thực cho một cạnh hành động. Không suy thành FALSE cho nguồn hay objective.
+- `ACTIVE`: đang tham gia/thực thi. `CLOSED_TASK`: chỉ sau hành động đúng target, hệ quả, biên nhận và readback.
+- `FALSE`: trạng thái phủ định/tắt/ngắt được nêu trực tiếp hoặc quan sát đúng target.
+- `FLASE`: token nguồn riêng; `ACTIVE=FLASE` nghĩa là đã thấy/kiểm kê nhưng không tham gia vòng hiện tại, không phải FALSE.
+- Từ “chưa/không” trong câu không tự động là token trạng thái.
+- Nguồn hiện hành: `CURRENT_RUNTIME/OPEN_ACTIVE_FALSE_NEUTRAL_CURRENT.md`.
+
