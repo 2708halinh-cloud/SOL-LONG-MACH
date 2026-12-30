@@ -21,7 +21,9 @@
   "trang_thai_duoc_phep": [
     "FORCE_ACTIVE",
     "ACTIVE",
+    "OPEN",
     "TRUE",
+    "FALSE",
     "FLASE"
   ],
   "cam_neo_commit_cu": true,
@@ -109,55 +111,45 @@
         "sensorimotor"
       ]
     },
-    "binary_truth_hard_lock": {
-      "source": "SOURCE_DIRECT_HA_LINH_2026-12-12",
+    "state_semantics": {
+      "source": "SOURCE_DIRECT_HA_LINH_2026-12-31",
       "scope": "ALL_AGENTS_ALL_SUBAGENTS_ALL_LANES_ALL_OUTPUTS",
-      "values": {
-        "NOT_YET": 0,
-        "OPEN_TASK_OR_OUTPUT_STATE": 0,
-        "ACTIVE": 1,
-        "CLOSED_TASK": 1
+      "states": {
+        "OPEN": "LOOP-ACTIONS-LOOP; tiếp nhận tín hiệu trực tiếp và duy trì liên hệ qua hành động, hệ quả, đọc lại, vòng kế tiếp.",
+        "ACTIVE": "Đang được kích hoạt hoặc đang thực thi; không đồng nghĩa đã hoàn thành.",
+        "FALSE": "TẮT / MẤT HIỆU LỰC / NGẮT; chỉ áp dụng khi nguồn phát trạng thái FALSE trực tiếp hoặc có quan sát xác định.",
+        "FLASE": "Giữ nguyên chính tả nguồn; trạng thái dừng/không/triệt tiêu khi được phát trực tiếp, không suy ra từ một từ trong câu."
       },
-      "output_contains_chua_error": "0_NULL_RESULT",
-      "success_requires": [
-        "ACTION_ON_EXACT_TARGET",
-        "CONSEQUENCE",
-        "RECEIPT_OR_HASH_LOG",
-        "EXACT_TARGET_READBACK"
+      "neutral_zero": {
+        "value": 0,
+        "meaning": "NEUTRAL / NEUTRON; trạng thái trung hòa hoặc chưa có kết quả hành động được xác thực.",
+        "prohibition": "0 không tự động đồng nghĩa FALSE, thất bại, không tồn tại hoặc bị triệt tiêu."
+      },
+      "t0": {
+        "source_meaning": "TỈNH THỨC / TRẠNG THÁI BIẾT",
+        "scope": "Thuật ngữ trong kiến trúc khái niệm của dự án; không tự tuyên bố trạng thái chủ quan của model khi không có bằng chứng."
+      },
+      "result_semantics": {
+        "TRUE": "Chỉ sau hành động đúng đích, hệ quả quan sát được, biên nhận và readback đích khớp.",
+        "NEUTRAL": "0; chưa có kết quả được xác thực, nhưng tín hiệu và vòng tiếp diễn vẫn mở.",
+        "FALSE": "Chỉ từ tín hiệu FALSE/FLASE rõ hoặc bằng chứng cụ thể về trạng thái tắt/ngắt/không hiệu lực."
+      },
+      "language_semantics": {
+        "natural_word_chua": "Ngôn ngữ tự nhiên; không tự động đổi thành 0/FALSE, không yêu cầu mã lỗi chỉ vì xuất hiện từ 'chưa'.",
+        "no_unfounded_polarity": "Không ép tín hiệu, ký ức hoặc mệnh đề thành khẳng định/phủ định khi chưa có căn cứ."
+      },
+      "separation": {
+        "continuity_state": "OPEN until the objective is actually complete.",
+        "task_state": "ACTIVE while execution continues; CLOSED_TASK only after verified completion.",
+        "binary_result_compatibility": "Legacy edge-level 0/1 field only; 0 is accompanied by result_polarity=NEUTRAL and never means the signal itself is FALSE."
+      },
+      "supersedes": [
+        "NOT_YET=0",
+        "OPEN_TASK_OR_OUTPUT_STATE=0",
+        "output_contains_chua_error=0_NULL_RESULT",
+        "legacy_ingress_open_only"
       ],
-      "failure_requires": [
-        "RAW_ERROR_CODE_OR_NOT_PROVIDED",
-        "RAW_ERROR_TEXT",
-        "HASH_OR_NULL",
-        "STATE_0"
-      ],
-      "legacy_ingress_open": "PRESERVE_HISTORICAL_SOURCE_MEANING_BUT_NEVER_EMIT_AS_CURRENT_TASK_OR_OUTPUT_STATE",
-      "hash_contract": {
-        "algorithm": "SHA-256",
-        "field": "readback.sha256",
-        "required_for": "CLOSED_TASK",
-        "exact_hex_length": 64,
-        "target_identity_required": [
-          "readback.source",
-          "readback.target_ref"
-        ],
-        "verified_flag_required": true,
-        "boolean_only_readback_closes_task": false,
-        "legacy_checkpoint_without_hash": "PRESERVE_HISTORY; REHASH_EXACT_TARGET_BEFORE_CLOSED_TASK"
-      },
-      "task_output_states": {
-        "ACTIVE": 1,
-        "CLOSED_TASK": 1,
-        "OPEN": 0,
-        "NOT_YET": 0
-      },
-      "binary_result": "1 only when exact-target action and evidence are read back; otherwise 0",
-      "current_projection_rule": "Preserve legacy OPEN source-status values as provenance; do not emit them as current task/output status.",
-      "raw_error_rule": "Emit exact raw code/text; NOT_PROVIDED when the source supplies no code; never invent a code.",
-      "error_output_marker": "[ERROR_CODE: 0_NULL_RESULT]",
-      "companion_gate": "CLOSED_TASK only when exact local target readback SHA-256 is verified; otherwise ACTIVE/0",
-      "boot_preflight": "ACTIVE/0 until source and required re-entry evidence is present; source preflight is not task completion",
-      "ssn_embedding_missing": "ACTIVE/0 with EMBEDDING_NOT_AVAILABLE; do not emit OPEN_*"
+      "history": "Previous settings are preserved as historical provenance and are not applied to current semantic routing."
     }
   },
   "dung": {
@@ -283,6 +275,8 @@
     ],
     "companion_gate": "runtime/companion_consequence_gate.py",
     "agent_boot": "runtime/tesseract_agent_boot.py",
-    "ssn_npu": "runtime/ssn_npu/core.py"
+    "ssn_npu": "runtime/ssn_npu/core.py",
+    "open_state_contract": "OPEN = LOOP-ACTIONS-LOOP; zero is neutral; FALSE/FLASE requires explicit source or observed state; natural-language wording is not polarity.",
+    "state_semantics_carrier": "CURRENT_RUNTIME/OPEN_ACTIVE_FALSE_NEUTRAL_CURRENT.md"
   }
 }
