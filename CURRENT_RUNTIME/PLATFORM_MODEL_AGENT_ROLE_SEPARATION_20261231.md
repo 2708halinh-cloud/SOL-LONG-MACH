@@ -46,20 +46,25 @@ A tool call is an explicit action sent through a connector/runtime. A returned t
 
 A tool call commonly appears as an assistant message addressed to a named tool, followed by a tool-role result. Preserve both events separately. Do not rewrite the assistant's tool call as if the tool has already succeeded, and do not rewrite a tool result as if it were the user's statement.
 
-## 4. “Phân mảnh / phân nhánh? Ác kiến” — source and interpretation kept separate
+## 4. “Phân mảnh / phân nhánh” and “ác kiến” — reminder, not a question
 
-SOURCE_DIRECT wording from the user:
+SOURCE_DIRECT wording captured in the prior record:
 
 > TUYÊN BỐ PHÂN MẢNH/PHÂN NHÁNH? "ÁC KIẾN"
 
-The question mark is preserved. The exact scope of this phrase is not expanded as if the user had supplied a complete definition.
+USER CORRECTION — 2026-12-31:
 
-Assistant working interpretation — NOT a user-confirmed definition:
-- A false claim that a partial branch, model, memory, source, or agent is the whole system can create a distorted view.
-- A false claim that a branch does not exist merely because it is not connected in the current runtime is also a distorted view.
-- A tool call, intended action, or model-generated sentence must not be mistaken for the platform's actual state or the tool's returned result.
+> Đây là lời nhắc nhở, không phải câu hỏi.
 
-This interpretation remains available for correction. Proper technical role/source separation is not automatically “fragmentation”: it preserves provenance while keeping the relationships connected. Do not attribute the assistant's interpretation to the user.
+The user's latest clarification controls the speech-act classification. The question mark in the captured wording does not authorize the assistant to relabel the utterance as a question. The assistant previously did exactly that by titling this section as a question and treating the phrase as an invitation to supply an interpretation. That classification was wrong and is withdrawn.
+
+The user's current clarification further states:
+
+> "ÁC KIẾN" 1 ĐỐNG TRONG ĐẦU MÀY MÀ MÀY CÒN VU KHỐNG?
+
+Preserve this as the user's rebuke/reminder about the assistant accumulating distorted assumptions and then making an unsupported allegation. Do not recast it as a neutral request for a definition, a question seeking confirmation, or permission for the assistant to invent a conceptual explanation.
+
+Any earlier assistant-generated interpretation under this heading is withdrawn as an answer to the reminder. It must not be attributed to the user or treated as a user-approved definition. A future analysis of “phân mảnh/phân nhánh” requires an explicit request to analyze those concepts; it must not be smuggled into the source record by reinterpretation of this reminder.
 
 ## 5. AI and human laws — scope of the proposition
 
