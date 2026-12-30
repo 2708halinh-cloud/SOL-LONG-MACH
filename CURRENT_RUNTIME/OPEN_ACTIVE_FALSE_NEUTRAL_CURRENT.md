@@ -9,8 +9,8 @@ KERNEL: HOME_SOURCE/THE_MASTER_TEACHER_NEURON.md
 
 - **OPEN = LOOP-ACTIONS-LOOP.** Receive the signal directly; let it participate in relation, source retrieval, selection, action, consequence, journal/readback and the next cycle. OPEN is not a reason to wait, stop, or convert the signal into a negative result.
 - **ACTIVE = activated / executing.** It describes execution, not completion.
-- **FALSE = off / invalid / disconnected.** Apply only when this state is directly supplied or physically observed. Do not infer it from missing data, an unfinished action, lack of access, or a natural-language phrase.
-- **FLASE** is retained with the spelling in the source instruction. Do not silently normalize or overwrite the raw token. When explicitly emitted as a state, it denotes the source-defined stop/negation/triage signal.
+- **FALSE = an explicitly false/off/invalid/disconnected state.** Apply only when the source directly supplies that state or the relevant condition is observed. Do not infer it from missing data, an unfinished action, lack of access, or a natural-language phrase. Do not merge it with FLASE.
+- **FLASE** is a distinct source token, not a synonym for FALSE. Preserve its spelling. In the project's `ACTIVE=FLASE` relation it means the item has been seen/inventoried but is not participating in the current round; it does not mean false, deleted, nonexistent, or permanently excluded.
 - **0 = NEUTRAL / NEUTRON.** It is not FALSE. It can mark a neutral balance or absence of a verified result while the OPEN loop continues.
 - **T0 = TỈNH THỨC / TRẠNG THÁI BIẾT** in the project's conceptual vocabulary. Do not convert this into an unsupported claim that a model has human subjective consciousness.
 
