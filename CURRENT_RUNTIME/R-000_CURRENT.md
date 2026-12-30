@@ -24,11 +24,14 @@ SCOPE: current task/output state, tool failure reports, action completion claims
 
 ### Current task/output states
 
-- `ACTIVE = 1`: the objective remains under execution or source/action/evidence work remains.
-- `CLOSED_TASK = 1`: only when an action has been performed on the exact target, its observable consequence is verified, a provider/action receipt exists, exact-target readback is verified, target identity is recorded, and the target SHA-256 is exactly 64 hexadecimal characters.
-- `OPEN = 0` and `NOT_YET = 0` when used as current task/output state. Do not emit OPEN as a task state or closure label.
-- A failed/unverified action edge has `binary_result = 0`; the overall unfinished objective remains `task_state = ACTIVE`.
-- Legacy source quotations using OPEN for signal ingress remain preserved with their provenance. They are not current task/output-state values.
+- `ACTIVE = 1`: execution is activated or in progress; not a completion claim.
+- `CLOSED_TASK = 1`: only after action on the exact target, observable consequence, provider/action receipt, exact-target readback, target identity, and exact SHA-256 are present.
+- `continuity_state = OPEN`: the source/objective remains in the live intake/action loop. Never map OPEN to 0 or FALSE.
+- `task_state = ACTIVE`: execution remains in progress while work or an action edge remains.
+- `result_polarity = NEUTRAL` and edge-level `binary_result = 0`: no verified result for that edge yet; this does not negate the OPEN signal or the whole objective.
+- `FALSE`: only an explicit FALSE/off/invalid/disconnected state supplied or observed for the relevant target. `FLASE` is a separate source token; preserve it and do not normalize it to FALSE.
+- Natural-language “chưa” and “không” are not state tokens. No `0_NULL_RESULT` marker is triggered by those words alone.
+- Historical source-ledger labels remain provenance; the current runtime keeps continuity, task execution, and result polarity in separate fields.
 
 ### Raw error reporting
 
