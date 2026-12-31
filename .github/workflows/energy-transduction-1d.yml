@@ -1,0 +1,26 @@
+name: Energy Transduction 1D
+on:
+  push:
+    branches: [main]
+    paths:
+      - "runtime/energy_transduction_1d.py"
+      - "tests/test_energy_transduction_1d.py"
+      - "CONFIG_SOL/CORE_1D_ENERGY_TRANSDUCTION_CURRENT.md"
+      - ".github/workflows/energy-transduction-1d.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile controller and tests
+        run: python -m py_compile runtime/energy_transduction_1d.py tests/test_energy_transduction_1d.py
+      - name: Run 1D transduction tests
+        run: python -m unittest discover -s tests -p "test_energy_transduction_1d.py" -v
