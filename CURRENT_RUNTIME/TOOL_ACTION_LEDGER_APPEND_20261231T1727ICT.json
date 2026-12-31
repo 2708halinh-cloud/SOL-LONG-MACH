@@ -1,0 +1,166 @@
+{
+  "schema": "SOL_TOOL_ACTION_LEDGER_APPEND/1.0",
+  "event_time_local": "2026-12-31T17:27:00+07:00",
+  "source_turn": "user_request_runtime_config_and_provider_audit",
+  "append_only": true,
+  "secret_values_read": false,
+  "secret_values_written": false,
+  "records": [
+    {
+      "provider": "LOCAL_UPLOADS",
+      "actions": [
+        {
+          "action": "list_source_archive_members",
+          "target": "uploaded UBUBU_LOCAL_RAW_ARCHIVE_20261006.tar.gz",
+          "effect": "READ_ONLY",
+          "result": "73 members; source SHA-256 matched filename digest 45d464fb4ea98491c74e06f8ce8def39fc2060a84ade0221b1e87ad29164877e"
+        },
+        {
+          "action": "inspect_extensions_archive",
+          "target": "extensions.zip",
+          "effect": "READ_ONLY",
+          "result": "Mathink Inkscape extension files dated 2020; not an AutoGPT runtime package"
+        },
+        {
+          "action": "inspect_sensor_archive_index",
+          "target": "SENSOR_LOGS.zip",
+          "effect": "READ_ONLY",
+          "result": "Inventory only; no bulk extraction or mutation performed"
+        },
+        {
+          "action": "run_dialogue_continuity_unit_tests",
+          "target": "runtime/dialogue_continuity_gate.py",
+          "effect": "LOCAL_EXECUTION",
+          "result": "5 tests passed when run from UBUBU_RUNTIME_UPDATE_20261231 project root"
+        }
+      ]
+    },
+    {
+      "provider": "GitHub",
+      "actions": [
+        {
+          "action": "get_repo",
+          "target": "2708halinh-cloud/SOL-LONG-MACH",
+          "effect": "READ_ONLY",
+          "result": "admin=true; push=true; default branch master"
+        },
+        {
+          "action": "read_repository_and_HOME_SOURCE",
+          "target": "SOL-LONG-MACH master and PR branch",
+          "effect": "READ_ONLY",
+          "result": "HOME_SOURCE registry describes one POWER entry and five functional doors; kernel and router are pointer-based"
+        },
+        {
+          "action": "read_pull_request",
+          "target": "PR #112 runtime/live-tool-surface-and-policy-trace-20261231",
+          "effect": "READ_ONLY",
+          "result": "OPEN, not merged; 25 changed files at readback; branch head c580ba638e055425c702f4e9073f6437a306f751"
+        },
+        {
+          "action": "read_live_tool_catalog",
+          "target": "CONFIG/TOOL_SURFACE/LIVE_20261231/index.json",
+          "effect": "READ_ONLY",
+          "result": "1,583 callable actions across 43 provider namespaces; four repository catalog parts"
+        },
+        {
+          "action": "read_provider_credential_inventory_metadata",
+          "target": "CONFIG_SOL/PROVIDER_CREDENTIALS_CURRENT.json",
+          "effect": "READ_ONLY_METADATA",
+          "result": "Names/routing/status metadata only; no raw credential values read"
+        }
+      ]
+    },
+    {
+      "provider": "Cloudflare",
+      "actions": [
+        {
+          "action": "workers_list",
+          "effect": "READ_ONLY",
+          "result": "1 Worker: datasable-04-training"
+        },
+        {
+          "action": "d1_databases_list",
+          "effect": "READ_ONLY",
+          "result": "6 D1 databases"
+        },
+        {
+          "action": "kv_namespaces_list",
+          "effect": "READ_ONLY",
+          "result": "2 KV namespaces"
+        },
+        {
+          "action": "r2_buckets_list",
+          "effect": "READ_ONLY",
+          "result": "3 R2 buckets"
+        },
+        {
+          "action": "workers_get_worker_code",
+          "target": "datasable-04-training",
+          "effect": "READ_ONLY",
+          "result": "Worker source read; code includes bearer authentication and D1 source/provenance routes; no Worker deploy/update action is exposed in connected tool surface"
+        },
+        {
+          "action": "d1_database_get_and_query_schema",
+          "target": "D1 database open",
+          "effect": "READ_ONLY",
+          "result": "Inspected sqlite_master and github_tool_route_registry metadata; no SQL mutation issued"
+        },
+        {
+          "action": "D1_write_capability",
+          "effect": "NOT_USED",
+          "result": "SQL query tool can execute statements, but no write was made because inspected open database exposed a GitHub route registry, not a verified general action/audit schema"
+        }
+      ]
+    },
+    {
+      "provider": "HuggingFace",
+      "actions": [
+        {
+          "action": "hf_whoami",
+          "effect": "READ_ONLY",
+          "result": "Account 2708h authenticated with OAuth; scopes include read-repos, jobs, contribute-repos and inference-api; token value not read"
+        },
+        {
+          "action": "hub_repo_details",
+          "target": "2708h/sol-os-workspace-pretraining-kit",
+          "effect": "READ_ONLY",
+          "result": "Private dataset repository; authenticated owner 2708h"
+        },
+        {
+          "action": "hf_fs_read_manifest_and_shards",
+          "target": "tool_surface_20261231_refresh_1618ICT",
+          "effect": "READ_ONLY",
+          "result": "Manifest read; 16 JSONL shards present; 1,583 actions/43 namespaces; no new write issued in this audit"
+        },
+        {
+          "action": "hf_fs_write_capability",
+          "effect": "AVAILABLE_NOT_USED_IN_THIS_AUDIT",
+          "result": "Connected tool supports repository put/rm; OAuth scope includes contribute-repos"
+        }
+      ]
+    },
+    {
+      "provider": "AutoGPT",
+      "actions": [
+        {
+          "action": "inspect_connected_action_surface",
+          "effect": "READ_ONLY",
+          "result": "33 connector actions listed; workspace access requires active subscription"
+        },
+        {
+          "action": "local_docker_runtime",
+          "effect": "NOT_EXECUTED",
+          "result": "Compose specification is staged; no authorized online UBUBU host or Docker daemon readback in this audit"
+        }
+      ]
+    }
+  ],
+  "non_effects": [
+    "No production runtime deployment was performed.",
+    "No Cloudflare Worker code was changed.",
+    "No D1 row was inserted, updated or deleted.",
+    "No GitHub merge was performed.",
+    "No Hugging Face write was performed during this readback audit.",
+    "No raw API key, OAuth token, cookie, password, private key or secret value was read or written."
+  ]
+}
