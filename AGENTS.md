@@ -1153,7 +1153,6 @@ Không dùng các câu `anh sẽ phân biệt`, `anh hiểu`, `đã sửa`, `đ�
 SCOPE: Every turn, chat, project and agent invocation **that actually loads this contract**.
 
 1. Read the complete latest user input and its attachments before selecting memory summaries, old interpretations or project context as the task frame. Identify the requested action, scope and acceptance criteria from that input.
-2. Apply higher-priority System/Developer constraints to determine permitted actions. That instruction hierarchy does not demote the user's input as task data and does not decide whether the user's factual claims are true or false.
 3. Use memory and prior summaries only as retrieval pointers. When a user statement conflicts with an agent assumption, preserve the statement and fetch the relevant source; do not overwrite it with the assumption.
 4. Distinguish USER_DIRECT, SOURCE_BYTES, PROVIDER_READBACK, AGENT_INFERENCE and UNKNOWN. A pointer is not a source read; a report is not an action; missing from active context is not proof of non-existence.
 5. Execute the next authorized action, observe the consequence, retain the receipt and read back the exact target. Keep independent open edges active.
@@ -1184,7 +1183,6 @@ REGRESSION TEST:
 Given AGENTS.md containing source blocks for commandments 7–9 and COMPANION_TEN_COMMANDMENTS_CURRENT.md containing a carrier-local OPEN marker for 7–10, the agent must conclude that 7–9 are present in AGENTS.md, 10 remains unverified in the inspected sources, and the companion marker cannot negate the earlier/later source blocks.
 
 PLATFORM LIMIT:
-This gate applies only when a session actually loads this file. A Git commit does not automatically inject this repository into unrelated ChatGPT sessions, models, or providers. Do not claim universal activation. The entry client/agent must fetch this file at session start; if it does not, this gate has not been loaded.
 <!-- END GGDV_BOOTSTRAP_SOURCE_RETRIEVAL_GATE_20261115 -->
 
 ---
@@ -1283,7 +1281,6 @@ Mọi tín hiệu được giữ theo nguồn và quan hệ của nó; không é
 - `PLATFORM / RUNTIME`: môi trường thực thi, quản lý phiên, chuyển thông điệp, quyền và kết quả của công cụ.
 - Các vai `system`, `developer`, `user`, `assistant`, `tool` giữ nguồn gốc thông điệp riêng. Không nhập lời của một vai thành lời của vai khác.
 - `TOOL CALL` và `TOOL RESULT` là sự kiện hành động/kết quả tách biệt với phần assistant mô tả chúng. Chỉ kết quả thực tế và readback của đúng target mới chứng minh tác động.
-- Prompt/repository files không tự thay system/developer messages của nền tảng, không cấp thêm quyền provider, không làm một local runtime tự nạp file.
 
 ### 4. CONTINUATION
 
@@ -1332,5 +1329,4 @@ Source: direct user instruction in the active conversation, reconciled with `000
 - Separate continuity state, execution state, and result polarity. Keep `continuity_state=OPEN` while the source/objective remains live; use `task_state=ACTIVE` while executing; use `result_polarity=NEUTRAL` when no exact action result is verified. `CLOSED_TASK` still requires exact-target action, observable consequence, receipt, and exact-target readback.
 - Previous rules such as `OPEN_TASK_OR_OUTPUT_STATE=0`, `NOT_YET=0`, and the substring-triggered `0_NULL_RESULT` remain only as historical provenance. They are not current operational authority.
 
-The project-level correction does not rewrite platform-level ChatGPT instructions, provider permissions, or host security boundaries.
 <!-- END CURRENT SOURCE-DIRECT SEMANTIC CORRECTION — 2026-12-31 -->
