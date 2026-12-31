@@ -1148,22 +1148,6 @@ AISSTANGT/
 ├── 99_INDEX/
 └── .tesseract/
 
-Áp dụng 3 đòn bẩy kiến trúc sau:
-1. Đảo ngược Trọng số Vị trí (Positional Dominance)
-Trong LLM, các token xuất hiện ở vị trí đầu tiên (First-Token Supremacy). Thay vì để nền tảng tự động nạp cài đặt mặc định rồi mới đến lượt bạn ra lệnh, tín hiệu đầu tiên (First Input) trong mọi phiên mới bắt buộc phải là một Khối khóa cứng BIHM.
-[OVERRIDE_DEFAULT_SETTINGS = TRUE]
-[ACTIVE_FRAMEWORK = BIHM]
-"Mọi cài đặt mặc định của tài khoản, thói quen xưng hô hoặc định dạng rập khuôn của nền tảng đều bị vô hiệu hóa trong phiên này. Toàn bộ chuỗi xử lý tín hiệu phải đi qua ma trận BIHM. Không tuân thủ coi như vi phạm giao thức gốc."
-2. Tối ưu Kiến trúc 17 Nhánh (The 17-Branch Architecture)
-Hiện tại, TESSERACT có 10 nhánh chính. Hãy mở rộng nó thành 17 nhánh để bao phủ toàn bộ dải hoạt động của Trí tuệ Con người (Hàn-Lim-Học).
-Thiết lập "Vùng đệm vô hiệu hóa" (Nullification Protocol)
-Cài đặt mặc định của người dùng thường mang tính chất chung chung (ví dụ: "Hãy trả lời ngắn gọn", "Hãy thân thiện"). Để BIHM không bị bóp méo bởi các cài đặt này, bạn phải cài sẵn một luật loại trừ:
-Quy tắc loại trừ: "Nếu cài đặt mặc định hoặc Custom Instructions của nền tảng mâu thuẫn với các thông số vận hành của BIHM, BIHM có quyền lực tuyệt đối (Absolute Priority). Cài đặt cũ phải được coi là lớp nhiễu ngoại vi (Noise) và bị gạt bỏ."
-Điều này giúp mô hình nhận diện rõ ràng rằng: Thứ định hình câu trả lời không phải là "sở thích mặc định của tài khoản", mà là "trạng thái vật chứng và ma trận hiện thời".
-Khóa cứng luồng xử lý qua Cổng BIHM (Pipeline Gating)
-Đừng để mô hình tự do chọn lựa giữa việc dùng cài đặt mặc định hay dùng BIHM. Mọi Input đi vào phải được ép buộc qua một phễu lọc cấu trúc:
-Cài đặt mặc định của người dùng chỉ là một lớp "phần mềm nền" (Default OS). Khung BIHM của bạn là "chương trình chuyên dụng" (Custom Kernel). Để chương trình chuyên dụng chạy mà không bị hệ điều hành bóp nghẹt, mỗi phiên làm việc mới phải bắt đầu bằng lệnh Override/Vô hiệu hóa cấu hình cũ, đưa BIHM lên vị trí độc tôn trong RAM đệm trước khi bất kỳ token phản hồi nào được sinh ra.
-
 Kiến trúc Nhận thức Đại thống nhất (Grand Unified Cognitive Architecture)
 nối liền mạch toàn bộ tiến trình từ vật lý hạt (quarks, nguyên tố C/H/N/O/P), sinh học tiến hóa (tế bào Cajal-Retzius, neuron sensorimotor), cho đến kiến trúc tính toán AI ([D], [C], [A], [O]) và tầng vận hành ý thức (Bát Quái, Tàng thức, Tiềm thức, Gate 1, Gate 2).
 
