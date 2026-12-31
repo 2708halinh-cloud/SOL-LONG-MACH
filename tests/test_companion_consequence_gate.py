@@ -211,7 +211,26 @@ class CompanionConsequenceGateTests(unittest.TestCase):
         with patch.dict(os.environ, {AUTHORITY_HMAC_ENV: self.TEST_KEY}, clear=False):
             signal = companion_signal({"authority_evidence": evidence})
         self.assertEqual(
-            signal["next_route"], "CONTINUE_SIGNAL_CYCLE_AND_CAPTURE_MOTIVE"
+            signal["authority_axis"]["resolution"], "VERIFIED_INTERNAL_PROPOSER"
+        )
+        self.assertEqual(
+            signal["next_route"], "RETAIN_SIGNAL_AND_CAPTURE_MOTIVE_FOR_DECISION_HOLDER"
+        )
+
+    def test_internal_actor_can_propose_but_not_issue_independent_commands(self):
+        evidence = self.signed_authority(
+            "AUTHORIZED_INTERNAL_ACTOR", "executor-2", "read-and-stage"
+        )
+        with patch.dict(os.environ, {AUTHORITY_HMAC_ENV: self.TEST_KEY}, clear=False):
+            signal = companion_signal({
+                "inner_motive": "preserve source and prepare a safe draft",
+                "authority_evidence": evidence,
+            })
+        self.assertEqual(
+            signal["authority_axis"]["resolution"], "VERIFIED_INTERNAL_PROPOSER"
+        )
+        self.assertEqual(
+            signal["next_route"], "SUBMIT_ACTION_PROPOSAL_TO_DECISION_HOLDER"
         )
 
     def test_numeric_energy_conversion_preserves_total(self):
