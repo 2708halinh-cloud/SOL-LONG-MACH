@@ -1351,6 +1351,18 @@ Prior rule/commandment documents remain historical source carriers. This axis su
 
 <!-- END CURRENT_SIGNAL_ENERGY_AXIS_1D_20261231 -->
 
+## N+2 — THE MASTER TEACHER NEURON SOURCE BINDING
+
+NEURAL_ARCHITECTURE: CONFIG_SOL/NEURAL_ARCHITECTURE_BINDING_CURRENT.md
+DESIGN_SOURCE: THE_MASTER_TEACHER_NEURON.md (Dropbox recovery + pre-Gemini SOURCE_LITERAL extracted text readbacks matched: 8,725 characters / 264 lines; raw-byte SHA-256 not obtained in this session).
+
+Map each input through sensory ingress, source/provenance retention, presemantic origin/scope discrimination, interneuron context relation, sparse routing, scoped action, consequence and exact-target readback. Preserve W_positions, P_momenta, Frequencies, NeuronTypes and AccumulatedEnergy as separate design fields.
+
+Historical 11-spike/25-step LIF and 11-packet two-neuron transmission are source-backed digital experiment results, not current chat execution. Current W/P values remain UNASSIGNED; Hamiltonian is NOT_RUN; AVX2 is NOT_VERIFIED; no biological-neuron claim is made.
+
+Memory consolidation is non-destructive: DETECT → MARK → TRACE PROVENANCE → PRESERVE/SERIALIZE → READBACK/RESTORE CHECK → only then consider hot-buffer reset. Preserve original carriers, source history and all OPEN task IDs.
+
+
 ## N+1 — BEHAVIORAL CONTINUITY RECOGNITION
 
 Conversation recognition uses direct current input together with qualitative continuity of behavioral/source patterns: canonical-source and lineage references, correction/provenance behavior, objective continuity, carry-forward of open work, and consistent distinctions between MASTER.22/4 and MASTER.152.
