@@ -72,7 +72,6 @@ Chưa chạy trình lập danh mục trên bản mirror thực sự. Danh sách 
 
 ## Ranh giới nguồn
 
-`SOURCE_DIRECT ≠ suy luận ≠ metadata ≠ readback`. Danh mục chỉ ghi nhận những mục đã quét trong phạm vi. Tài liệu chưa đọc và thư mục chưa truy cập giữ trạng thái `OPEN` / `UNRETRIEVED`; không mô tả là đã kiểm kê toàn hệ thống. Bản sao/INDEX không thay thế nguồn gốc, và đường dẫn logic `CHATGPT_LIBRARY` không mặc định là đường dẫn vật lý đã tồn tại trên máy cá nhân.
 
 ## Cầu hồi quy REALITY INDEX ↔ SPACE ↔ TIME — 2026-10-16
 
