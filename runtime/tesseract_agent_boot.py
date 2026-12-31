@@ -131,7 +131,6 @@ def evaluate(repo_root: Path, test_dev_root: Path | None = None) -> dict:
     axis_cfg = cfg.get("signal_conversion_axis", {})
     if axis_cfg.get("source_path") != AXIS_PATH:
         raise ValueError("SIGNAL_AXIS_POINTER_MISMATCH")
-    neural_architecture = inspect_neural_architecture(root, cfg)
     if cfg.get("separates_from") != "ROOT_NEUTRAL_USB_IMAGE_WRITER":
         raise ValueError("BOOT_ROLE_COLLISION")
     target = cfg["hands"]["target"]
