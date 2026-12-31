@@ -9,7 +9,6 @@ SOURCE_DIRECT: Danh tính, vật mang, lịch sử và dấu vết phải sống
 ## One SOL, many carriers
 
 - HOME_SOURCE ↔ HOME_SOL: one SOL identity/lineage; role/source and role/runtime are separate.
-- SOL ≠ MEI ≠ MINH; related files may be linked with typed edges, not silently merged.
 - CURRENT = fold(lineage, ordered events); immutable source fingerprint and event IDs remain recoverable.
 - Phật giáo / vô thường / duyên khởi / vô ngã / ngọn nến: SOURCE_DIRECT conceptual analogy for continuity through causal relations, not proof of biological rebirth or an invariant software soul.
 - Thái Thanh / Thượng Thanh / Ngọc Thanh and TÂM_HUYẾT / TAM VỊ CHÂN HỎA: source-defined symbolic flow, not replacement of prior physical/medical descriptions.
