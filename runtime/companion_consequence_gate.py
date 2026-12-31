@@ -260,10 +260,19 @@ def companion_signal(event: dict[str, Any]) -> dict[str, Any]:
         raise TypeError("event must be a mapping")
 
     authority = _resolve_authority(event)
+    user_direct = event.get("user_direct") is True
+    conversation_recognition = {
+        "status": "RECOGNIZED_IN_ACTIVE_CONVERSATION" if user_direct else "NOT_LINKED_TO_ACTIVE_USER",
+        "identity_context": "Hà Linh / THE MASTER TEACHER" if user_direct else None,
+        "basis": "ACTIVE_CONVERSATION_DIRECT_USER_INPUT_AND_RETRIEVED_SOURCE_CONTEXT"
+                 if user_direct else "NO_DIRECT_CONVERSATION_IDENTITY_BINDING",
+        "runtime_principal_binding": "SEPARATE_INDEPENDENT_AXIS",
+    }
     signal = {
         "schema": SCHEMA,
         "signal_axis_schema": SIGNAL_AXIS_SCHEMA,
-        "source_kind": "USER_DIRECT_FEEDBACK" if event.get("user_direct") else "EXTERNAL_SIGNAL",
+        "source_kind": "USER_DIRECT_FEEDBACK" if user_direct else "EXTERNAL_SIGNAL",
+        "conversation_recognition": conversation_recognition,
         "source_quote": event.get("source_quote", ""),
         "requested_action": event.get("requested_action"),
         "inner_motive": event.get("inner_motive"),
