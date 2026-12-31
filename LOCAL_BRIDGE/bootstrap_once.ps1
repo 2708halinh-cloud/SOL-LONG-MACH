@@ -4,6 +4,14 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 
+# Safe default: do not create an elevated logon task unless the local operator
+# explicitly opts in after reviewing this bridge.
+$autoStartOptIn = ([string]$env:SOL_GGDV_AUTOSTART_ENABLE).Trim().ToLowerInvariant()
+if ($autoStartOptIn -notin @("1", "true", "yes", "on")) {
+  Write-Warning "SOL_BRIDGE_SAFE_MODE: scheduled-task installation is disabled. Set SOL_GGDV_AUTOSTART_ENABLE=1 locally only after review."
+  exit 78
+}
+
 function Find-GgdvWslRoot {
   param([string]$DistroName)
   $discover = @'
