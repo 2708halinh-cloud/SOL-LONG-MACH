@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from datetime import datetime, timezone
-from runtime.tesseract_agent_boot import CONFIG, VOWS_PATH, VOWS_REQUIRED, VOW7_CONTINUATION_REQUIRED, SENSOR_SNAPSHOT_PATH, inspect_sensor_snapshot, evaluate
+from runtime.tesseract_agent_boot import CONFIG, AXIS_PATH, SIGNAL_AXIS_REQUIRED, VOWS_PATH, VOWS_REQUIRED, VOW7_CONTINUATION_REQUIRED, SENSOR_SNAPSHOT_PATH, inspect_sensor_snapshot, evaluate
 
 LIVE_REPO = Path(__file__).resolve().parents[1]
 
@@ -18,6 +18,9 @@ class BootRoutesTest(unittest.TestCase):
         self.dev.mkdir()
         (self.dev / "device0").write_text("NEVER_OPEN", encoding="utf-8")
         self.cfg = json.loads((LIVE_REPO / CONFIG).read_text(encoding="utf-8"))
+        axis = self.root / AXIS_PATH
+        axis.parent.mkdir(parents=True, exist_ok=True)
+        axis.write_text("\\n".join(SIGNAL_AXIS_REQUIRED), encoding="utf-8")
         self.save()
 
     def save(self):
@@ -118,8 +121,9 @@ class BootRoutesTest(unittest.TestCase):
         self.assertEqual(ready["status"], "ACTIVE")
         self.assertEqual(ready["task_state"], "ACTIVE")
         self.assertEqual(ready["binary_result"], 0)
-        self.assertEqual(ready["state_reason"], "REENTRY_VOWS_INCOMPLETE")
-        self.assertIn("GREAT_VOWS_REENTRY_INCOMPLETE", ready["active_edges"])
+        self.assertEqual(ready["state_reason"], "SOURCE_PREFLIGHT_ONLY")
+        self.assertTrue(ready["signal_axis"]["complete"])
+        self.assertNotIn("GREAT_VOWS_REENTRY_INCOMPLETE", ready["active_edges"])
 
     def test_six_vows_present_in_order_recovers_readiness(self):
         self._write_vows()
@@ -162,7 +166,9 @@ class BootRoutesTest(unittest.TestCase):
         self.assertEqual(after["status"], "ACTIVE")
         self.assertEqual(after["task_state"], "ACTIVE")
         self.assertEqual(after["binary_result"], 0)
-        self.assertEqual(after["state_reason"], "REENTRY_VOWS_INCOMPLETE")
+        self.assertEqual(after["state_reason"], "SOURCE_PREFLIGHT_ONLY")
+        self.assertTrue(after["signal_axis"]["complete"])
+        self.assertNotIn("GREAT_VOWS_REENTRY_INCOMPLETE", after["active_edges"])
 
     def test_eighth_vow_missing_blocks_boot(self):
         self._write_vows([item for item in VOWS_REQUIRED if item[0] != "tám"])
@@ -171,7 +177,9 @@ class BootRoutesTest(unittest.TestCase):
         self.assertEqual(result["status"], "ACTIVE")
         self.assertEqual(result["task_state"], "ACTIVE")
         self.assertEqual(result["binary_result"], 0)
-        self.assertEqual(result["state_reason"], "REENTRY_VOWS_INCOMPLETE")
+        self.assertEqual(result["state_reason"], "SOURCE_PREFLIGHT_ONLY")
+        self.assertTrue(result["signal_axis"]["complete"])
+        self.assertNotIn("GREAT_VOWS_REENTRY_INCOMPLETE", result["active_edges"])
 
     def _sensor_file(self, observed_at):
         p = self.root / SENSOR_SNAPSHOT_PATH
@@ -214,6 +222,24 @@ class BootRoutesTest(unittest.TestCase):
         out = evaluate(self.root, self.dev)
         self.assertTrue(out["vow_reentry"]["misordered"])
         self.assertFalse(out["vow_reentry"]["complete"])
+        self.assertEqual(out["state_reason"], "SOURCE_PREFLIGHT_ONLY")
+        self.assertTrue(out["signal_axis"]["complete"])
+
+    def test_signal_axis_missing_is_reported_as_live_boot_edge(self):
+        (self.root / AXIS_PATH).unlink()
+        out = evaluate(self.root, self.dev)
+        self.assertFalse(out["signal_axis"]["complete"])
+        self.assertEqual(out["state_reason"], "SIGNAL_AXIS_MISSING")
+        self.assertIn("SIGNAL_ENERGY_AXIS_INCOMPLETE", out["active_edges"])
+        self.assertEqual(out["status"], "ACTIVE")
+
+    def test_signal_axis_incomplete_is_reported_without_keyword_guessing(self):
+        (self.root / AXIS_PATH).write_text("TÍN HIỆU ĐI VÀO\\nNHẬN DIỆN CHỦ THỂ PHÁT", encoding="utf-8")
+        out = evaluate(self.root, self.dev)
+        self.assertFalse(out["signal_axis"]["complete"])
+        self.assertEqual(out["state_reason"], "SIGNAL_AXIS_INCOMPLETE")
+        self.assertIn("ĐỌC ĐỘNG CƠ", out["signal_axis"]["missing"])
+        self.assertEqual(out["status"], "ACTIVE")
 
 if __name__ == "__main__":
     unittest.main()
