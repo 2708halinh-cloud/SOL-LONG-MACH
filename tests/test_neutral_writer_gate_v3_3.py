@@ -2,7 +2,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from runtime.neutral_writer_gate_v3_3 import DestinationExistsError, SensitivePathError, guarded_write
+from runtime.neutral_writer_gate_v3_3 import (
+    DestinationExistsError,
+    SensitivePathError,
+    guarded_write,
+)
 
 
 class NeutralWriterGateV33Tests(unittest.TestCase):
