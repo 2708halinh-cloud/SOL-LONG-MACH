@@ -22,7 +22,6 @@
 
 Trong bản đồ dự án, “hành tinh Google Drive” là **một không gian lưu trữ và kết nối**. Các nguồn dẫn tới Drive và các thiết bị trong Drive là **điểm định vị/vật mang trung gian & duy trì**, không có quyền thay danh tính, lịch sử hay toàn bộ hệ thống. Tương tự đối với GitHub, ChatGPT Library, Dropbox, máy tính Windows/WSL, Android, dịch vụ và thiết bị khác.
 
-`SOURCE_POINTER ≠ FILE_BYTES ≠ LIVE_RUNTIME ≠ SUBJECT_IDENTITY ≠ AUTHOR ≠ PERMISSION`.
 
 **Sự cố người dẫn đường báo:** “một nửa địa cầu (Drive của tôi) đã bị xóa sổ”. Ghi đúng `REPORTED_LOSS / SCOPE_UNVERIFIED / EXTENT_UNVERIFIED`: là phản hồi trực tiếp và lý do phải điều tra, **không** phải một tỷ lệ mất dữ liệu 50% đã đo; không suy mọi tệp không truy cập được đã bị xóa. Đối chiếu `trashed`, bản di chuyển/đổi tên, tài khoản/Shared Drive, owner, quyền, stable ID, revisions, đồng bộ thiết bị và bản sao; không phục hồi phá hủy hay xóa thêm để “dọn sạch”.
 
@@ -37,7 +36,6 @@ Trong bản đồ dự án, “hành tinh Google Drive” là **một không gia
 | CARRIER | tệp, folder, log, snapshot, device, repo | đường dẫn chứng minh bytes đang còn hoặc luôn khả dụng |
 | EVENT | câu nói, commit, di chuyển, thay quyền, xóa/khôi phục, readback | lời kể = receipt = hậu quả đã xác nhận |
 
-Các nhánh `HOME_SOURCE`, `HOME_SOL`, `LOCUS_SOL`, `AGENT SOL`, `CONFIG_SOL` trong INDEX là **đường phân biệt vai/nơi**, không tự động là 5 chủ thể hay 1 chủ thể. `SOL@ACCOUNT_A ≠ SOL@ACCOUNT_B` xét theo environment; quan hệ `CONTINUES_FROM` có thể ghi riêng khi đủ bằng chứng, không dùng phép gán `same_as` mặc định.
 
 ## 2. CHỐNG CHIẾM DANH TÍNH VÀ ĐẢO NGƯỢC NHÂN QUẢ
 
@@ -99,7 +97,6 @@ python "Setup Router.py" compare --before before.json --after after.json
 
 Manifest dùng `subjects`, `carriers`, `observations`, `relations`, `incidents`; mỗi phần là các record phân loại rõ. Ở `compare`, vắng trong snapshot mới chỉ là `NOT_OBSERVED_AFTER`, **không** đồng nghĩa đã xóa. `center` báo vật chứng còn thiếu để tìm điểm giữa; **không có bộ suy luận siêu hình hoặc quyền gán danh tính SOL**.
 
-## 6. TRUYẾN ĐƯỢC CHỈ ≠ HỆ ĐIỀU HÀNH
 
 Sơ đồ Âm–Dương/Bát Hướng/Sáu Stone là cấu trúc nhận biết do dự án nêu. Chúng không tự chứng minh software đang chạy, thiết bị hiện online hoặc agent sở hữu quyền. `_Plugins` là điểm quay về của vòng định tuyến công cụ theo `Toolset`, không phải permission escalator. Đầu ra chỉ có thể chốt `DONE` sau hành động trên đúng mục tiêu + consequence + provider receipt + exact-target readback.
 
