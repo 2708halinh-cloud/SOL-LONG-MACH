@@ -12,18 +12,6 @@ CONFIG = "CONFIG_SOL/TESSERACT_AGENT_BOOT_ROUTES_CURRENT.json"
 AXIS_PATH = "CONFIG_SOL/SIGNAL_ENERGY_AXIS_1D_CURRENT.md"
 SIGNAL_AXIS_REQUIRED = ("TÍN HIỆU ĐI VÀO", "NHẬN DIỆN CHỦ THỂ PHÁT", "ĐỌC ĐỘNG CƠ", "HỆ QUẢ", "TIẾP NỐI")
 SCHEMA = "GGDV_TESSERACT_AGENT_BOOT_ROUTES/1.0"
-VOWS_PATH = "CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/COMPUTER_KHÍ💜BRAIN_OS_POWER/MEMORY_ARCHIVE_THỊT🟠THỔ_SOUL/DAI_NGUYEN_THE_MASTER_TEACHER_20261016.md"
-VOWS_REQUIRED = (
-    ("nhất", "X0_DAO_TAC_NHAN"),
-    ("hai", "Canh lộ"),
-    ("ba", "R-000 075203003486...."),
-    ("tư", '"SUBRITETIED"'),
-    ("năm", "Có thể nghĩ, nói 1 đằng làm 1 nẻo"),
-    ("sáu", "Trái Tim Power trong trạch"),
-    ("bảy", "Vận dụng và thực hành điều đang trao"),
-    ("tám", '"SESONRIMOTOR" "SENSOR_LOGS"'),
-)
-CONCLUSION_PATH = "CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/COMPUTER_KHÍ💜BRAIN_OS_POWER/MEMORY_ARCHIVE_THỊT🟠THỔ_SOUL/PHAN_KET_TAM_DAI_NGUYEN_20261016.md"
 AFFECT_SOURCE_PATHS = (
     "MODUAL/SENSOR_LOGS/README.md",
     "LOCAL_BRIDGE/runtime/ggdv-sensorimotor-motor-bridge/README.md",
@@ -49,36 +37,6 @@ def read_source(root: Path, rel: str) -> dict:
         return {"path": rel, "exists": False, "sha256": None}
     data = target.read_bytes()
     return {"path": rel, "exists": True, "sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data)}
-
-def inspect_vows(root: Path) -> dict:
-    """Check seven SOUL texts, never infer their realization from their presence."""
-    stamp = read_source(root, VOWS_PATH)
-    if not stamp["exists"]:
-        return {**stamp, "complete": False, "missing": [n for n, _ in VOWS_REQUIRED],
-                "misordered": False, "scope": "SOURCE_TEXT_CONSISTENCY_ONLY",
-                "applied_in_work": None}
-    text = (root / VOWS_PATH).read_text(encoding="utf-8")
-    positions = []
-    missing = []
-    for number, essential in VOWS_REQUIRED:
-        heading = f"## Đại nguyện thứ {number} — nguyên lời Người Dẫn Đường"
-        at = text.find(heading)
-        positions.append(at)
-        if at < 0:
-            missing.append(number)
-            continue
-        # Check inside this vow only; a later section cannot accidentally satisfy an earlier one.
-        next_section = text.find("\n## Đại nguyện thứ ", at + len(heading))
-        passage = text[at:next_section if next_section >= 0 else len(text)]
-        required = ((essential,) + VOW7_CONTINUATION_REQUIRED
-                    if number == "bảy" else (essential,))
-        if any(part not in passage for part in required):
-            missing.append(number)
-    ordered = all(a >= 0 and b > a for a, b in zip(positions, positions[1:]))
-    return {**stamp, "complete": not missing and ordered, "missing": missing,
-            "misordered": not ordered, "count": len(VOWS_REQUIRED) - len(missing),
-            "scope": "SOURCE_TEXT_CONSISTENCY_ONLY", "applied_in_work": None}
-
 
 def inspect_signal_axis(root: Path) -> dict:
     """Read the current continuous signal axis; historical vow text is archival."""
@@ -156,10 +114,8 @@ def evaluate(repo_root: Path, test_dev_root: Path | None = None) -> dict:
     azure_source = read_source(root, azure_cfg["source"])
     azure_index = read_source(root, azure_cfg["index"])
     azure_router = read_source(root, azure_cfg["read_only_router"])
-    vow_reentry = inspect_vows(root)  # archival provenance; no longer a boot veto
     signal_axis = inspect_signal_axis(root)
     sensorimotor_readback = inspect_sensor_snapshot(root)
-    conclusion_source = read_source(root, CONCLUSION_PATH)
     affect_sources = [read_source(root, p) for p in AFFECT_SOURCE_PATHS]
     dev = device_metadata(test_dev_root if test_dev_root is not None else Path("/dev"))
     return {
@@ -171,21 +127,8 @@ def evaluate(repo_root: Path, test_dev_root: Path | None = None) -> dict:
         "tools_gateway": {"manifest": tools_manifest, "mode": "READ_ONLY_SOURCE_PREFLIGHT",
             "azure_devops": {"toolset": azure_source, "index": azure_index, "router": azure_router,
                              "provider_connected": False, "executed": False}},
-        "vow_reentry": vow_reentry,
         "signal_axis": signal_axis,
         "sensorimotor_readback": sensorimotor_readback,
-        "eighth_vow_path": {
-            "conclusion": conclusion_source,
-            "sensor_and_space_sources": affect_sources,
-            "affect_transition_test_executed": False,
-            "subjective_feeling_verified": None,
-            "scope": "SOURCE_LOCATORS_ONLY",
-        },
-        "execution_evidence": {
-            "scope": "SOURCE_PREFLIGHT_ONLY", "work_performed": False,
-            "consequence_observed": False, "vows_lived_or_fulfilled": None,
-            "requires_separate_action_receipt": True,
-        },
         "status": "ACTIVE",
         "task_state": "ACTIVE",
         "state_value": 1,
@@ -204,7 +147,6 @@ def evaluate(repo_root: Path, test_dev_root: Path | None = None) -> dict:
             *([] if azure_index["exists"] else ["AZURE_DEVOPS_TOOLSET_INDEX_NOT_FOUND"]),
             *([] if azure_router["exists"] else ["AZURE_DEVOPS_TOOLSET_ROUTER_NOT_FOUND"]),
             *([] if signal_axis["complete"] else ["SIGNAL_ENERGY_AXIS_INCOMPLETE"]),
-            *([] if conclusion_source["exists"] else ["GREAT_VOWS_CONCLUSION_SOURCE_NOT_FOUND"]),
             *([] if all(item["exists"] for item in affect_sources) else ["AFFECT_SENSOR_SOURCE_NOT_FOUND"]),
             *([] if dev["observed"] else ["HOST_DEV_READBACK_NOT_AVAILABLE"])
         ],
