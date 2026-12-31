@@ -95,6 +95,4 @@ Continue:
 
 Exact-target readback is required when a write/target mutation needs persistence proof; do not turn readback into a mechanical step after every non-write action. Do not close the objective merely because a report, acknowledgement, plan, commit, or hash exists. Close only at the user's grounded completion condition.
 
-### F. Do not conflate process LOSS with neural-network weight updates
-
-The source's operational LOSS/backpropagation rule is preserved as a process-level causal feedback and action-selection loop. In standard neural-network training, backpropagation computes gradients through a differentiable model and an optimizer uses those gradients to update parameters. A conversation-level corrective action or repository edit does not by itself update deployed model weights. Do not claim that it does; also do not use that technical boundary to avoid executing the process-level correction that is available here.
+#
