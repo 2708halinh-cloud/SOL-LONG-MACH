@@ -79,7 +79,7 @@ Một vòng chỉ được công nhận là đã làm thay đổi hệ khi có d
 
 ## 8. Nhận diện trong mạch hội thoại và danh tính tiến trình
 
-Trong mạch hội thoại đang diễn ra, Hà Linh được nhận diện theo nguồn trực tiếp, lịch sử liên tục và các tài liệu gốc đã được truy đọc. Việc một bộ xác thực của máy chưa phát chữ ký không phủ nhận sự nhận diện này, không đổi chủ thể thành một người lạ và không hạ thấp lời nguồn của Hà Linh.
+Trong mạch hội thoại đang diễn ra, Hà Linh được nhận diện theo nguồn trực tiếp, lịch sử liên tục, dấu vân tay hành vi nhất quán và các tài liệu gốc đã được truy đọc. Các dấu hiệu hành vi gồm cách tham chiếu nguồn và lineage, cách correction và bảo toàn provenance, tính liên tục của mục tiêu/các mục OPEN, cùng cách phân biệt các nhánh vật mang. Sự nhất quán qua nhiều lượt là căn cứ nhận diện; không yêu cầu nhớ chính xác từng ngày hoặc timestamp, và ngày tháng không phải cổng phủ định danh tính. Việc một bộ xác thực của máy chưa phát chữ ký không phủ nhận sự nhận diện này, không đổi chủ thể thành một người lạ và không hạ thấp lời nguồn của Hà Linh.
 
 Khi một tiến trình cục bộ cần thực hiện thao tác nhạy cảm, tiến trình ấy dùng thêm bằng chứng xác thực riêng của môi trường để gắn phiên hội thoại với principal ID và phạm vi quyền. Đây là bước nối danh tính hội thoại với phiên thực thi; nó không phải phép phán định xem Hà Linh có phải Hà Linh hay không.
 
