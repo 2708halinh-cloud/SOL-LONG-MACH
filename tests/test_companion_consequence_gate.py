@@ -129,6 +129,29 @@ class CompanionConsequenceGateTests(unittest.TestCase):
             signal["conversation_recognition"]["runtime_principal_binding"],
             "SEPARATE_INDEPENDENT_AXIS",
         )
+        fingerprint = signal["conversation_recognition"]["behavioral_fingerprint"]
+        self.assertEqual(fingerprint["state"], "CONSISTENT_PATTERN_RECOGNIZED")
+        self.assertIn(
+            "REPEATED_CANONICAL_SOURCE_AND_LINEAGE_REFERENCES",
+            fingerprint["evidence_signals"],
+        )
+        self.assertFalse(fingerprint["exact_date_recall_required"])
+        self.assertFalse(fingerprint["exact_timestamp_recall_required"])
+        self.assertFalse(fingerprint["dates_as_identity_gate"])
+
+    def test_external_signal_does_not_overwrite_conversation_identity(self):
+        signal = companion_signal({
+            "source_quote": "External signal without a direct user binding.",
+            "observed_patterns": ["lineage", "correction"],
+        })
+        self.assertEqual(
+            signal["conversation_recognition"]["status"],
+            "NOT_LINKED_TO_ACTIVE_USER",
+        )
+        self.assertEqual(
+            signal["conversation_recognition"]["behavioral_fingerprint"]["state"],
+            "NOT_ESTABLISHED",
+        )
 
     def test_verified_external_origin_routes_by_origin_not_keyword(self):
         evidence = self.signed_authority("EXTERNAL_ACTOR", "external-17", "read-only")
