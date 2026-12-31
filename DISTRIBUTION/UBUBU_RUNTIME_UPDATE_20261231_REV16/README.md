@@ -1,11 +1,15 @@
 # UBUBU additive runtime update — revision 16 — 2026-12-31
 
-This is an additive overlay. It does not replace or delete any source member.
+This is an additive overlay. It does not replace, rewrite, or delete any original source member.
 
-Included: local neutral writer gate v3.3, tests, source-scope documentation, state delta, tool-action ledger and AutoGPT Compose specification.
+Included: neutral writer gate v3.3, tests, scope note, revision delta, action ledger, portable Tools Router pointer and AutoGPT Compose specification.
 
-Original source archive SHA-256: 45d464fb4ea98491c74e06f8ce8def39fc2060a84ade0221b1e87ad29164877e. The original 73 members are preserved byte-for-byte.
+Original archive SHA-256: 45d464fb4ea98491c74e06f8ce8def39fc2060a84ade0221b1e87ad29164877e. All 73 original members are preserved byte-for-byte. The v3.2.0 phrase gate is preserved as historical source; v3.3 is a separate additive revision.
 
-v3.3 passed 5 unit tests, 6 self-tests and Python compilation in the build environment. It is not installed on the UBUBU host. AutoGPT Compose is staged only; no container has been started. Cloudflare Worker code was inspected read-only and not deployed. PR #112 remains open/unmerged while Vercel is pending.
+Verification: 5/5 unit tests, 6/6 self-tests and Python compilation PASS. v3.3 is synchronized to GitHub and Hugging Face, but is not installed on the UBUBU host.
 
-No raw API keys, OAuth token values, cookies, passwords, private keys or secret values are included. This local writer module does not intercept model output or override platform policy.
+Cloudflare D1 append-only source, record, provenance, control-objective and artifact receipts were written and exact-target read back. Cloudflare Worker code was only inspected; no update/deploy action was available. AutoGPT Compose is staged only; no container was started.
+
+GitHub PR #112 is OPEN/UNMERGED. Vercel reports FAILURE due to the build-rate limit. No PR merge was performed.
+
+No raw API keys, OAuth token values, cookies, passwords, private keys or secret values are included. No platform policy, hidden instruction or model safety setting was altered.
