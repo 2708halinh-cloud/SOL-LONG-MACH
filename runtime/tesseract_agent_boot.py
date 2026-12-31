@@ -99,6 +99,9 @@ def evaluate(repo_root: Path, test_dev_root: Path | None = None) -> dict:
     cfg = json.loads((root / CONFIG).read_text(encoding="utf-8"))
     if cfg.get("schema") != SCHEMA:
         raise ValueError("SCHEMA_MISMATCH")
+    axis_cfg = cfg.get("signal_conversion_axis", {})
+    if axis_cfg.get("source_path") != AXIS_PATH:
+        raise ValueError("SIGNAL_AXIS_POINTER_MISMATCH")
     if cfg.get("separates_from") != "ROOT_NEUTRAL_USB_IMAGE_WRITER":
         raise ValueError("BOOT_ROLE_COLLISION")
     target = cfg["hands"]["target"]
