@@ -1,0 +1,184 @@
+{
+  "schema": "SOL_TOOL_ACTION_LEDGER_APPEND/1.0",
+  "event_id": "SOL-20261231-REV14-FINAL-SYNC-AND-PACKAGE",
+  "recorded_at": "2026-12-31",
+  "actions": [
+    {
+      "id": "A16",
+      "target": "GitHub PR #112",
+      "operation": "get_pr_info + combined status",
+      "effect": "READ_ONLY",
+      "result": "SUCCESS_WITH_PENDING_CHECK",
+      "evidence": "PR is open and mergeable; Vercel status context is pending; no merge performed."
+    },
+    {
+      "id": "A17",
+      "target": "GitHub branch catalog and runtime files",
+      "operation": "fetch_file exact-target readback",
+      "effect": "READ_ONLY",
+      "result": "SUCCESS",
+      "evidence": "Index readback 1,583 actions / 43 namespaces; 4 parts contain 396, 396, 396 and 395 entries; runtime helper, tests and rev13 delta read back."
+    },
+    {
+      "id": "A18",
+      "target": "Tool catalog redaction validation",
+      "operation": "scan serialized catalog for email/token/account-link patterns",
+      "effect": "READ_ONLY",
+      "result": "PASS_WITH_FALSE_POSITIVE_CLASSIFIED",
+      "evidence": "12 broad-regex hits were OData annotations n@odata.nextLink/n@odata.type, not email addresses; decoded action contracts have zero email-address matches; zero bearer-token, provider-token-prefix or account-link-ID matches."
+    },
+    {
+      "id": "A19",
+      "target": "UBUBU overlay test suite",
+      "operation": "python -m unittest discover",
+      "effect": "READ_ONLY",
+      "result": "PASS",
+      "evidence": "5 dialogue continuity tests passed."
+    },
+    {
+      "id": "A20",
+      "target": "UBUBU updated archive",
+      "operation": "create additive archive + compare original member hashes + exact overlay readback",
+      "effect": "LOCAL_FILE_CREATION",
+      "result": "SUCCESS",
+      "evidence": "All 73 original source members preserved byte-for-byte; 11 additive update files included; overlay contents read back exactly."
+    },
+    {
+      "id": "A21",
+      "target": "Cloudflare Worker and D1",
+      "operation": "workers_get_worker_code + D1 sqlite_master/data-class readback",
+      "effect": "READ_ONLY",
+      "result": "SUCCESS",
+      "evidence": "datasable-04-training code read; D1 schema inventory read; halin2708h data classes read; no Worker, D1, KV or R2 mutation."
+    },
+    {
+      "id": "A22",
+      "target": "Hugging Face dataset 2708h/sol-os-workspace-pretraining-kit",
+      "operation": "hf_fs_write live callable-action catalog mirror",
+      "effect": "REMOTE_MUTATION",
+      "result": "SUCCESS",
+      "evidence": "16 JSONL shards plus manifest written under tool_surface_20261231_refresh_1618ICT; 1,583 actions/43 namespaces; latest manifest commit 79c9a5fd3cf732ca244ec3608bb77f3577593da9; credential-like values redacted."
+    },
+    {
+      "id": "A23",
+      "target": "Remote Desktop Commander and AutoGPT",
+      "operation": "list_devices on both linked accounts + AutoGPT list_workspace_files",
+      "effect": "READ_ONLY",
+      "result": "PARTIAL_AND_BLOCKED",
+      "evidence": "Primary account has no connected device; secondary Ten-May-Moi is offline; AutoGPT workspace action returned active-subscription-required. No Docker command was executed."
+    },
+    {
+      "id": "A24",
+      "target": "UBUBU_LOCAL_RAW_ARCHIVE_20261231_REV13.tar.gz",
+      "operation": "source-member hash comparison + dialogue-continuity unit tests",
+      "effect": "READ_ONLY",
+      "result": "PASS",
+      "evidence": "All 73/73 original archive files byte-identical; REV13 contains 84 files total; py_compile passed; 5/5 unit tests passed."
+    },
+    {
+      "id": "A25",
+      "target": "GitHub PR #112",
+      "operation": "exact branch file readback + commit status/check-run readback",
+      "effect": "READ_ONLY",
+      "result": "CHECKS_PASS_VERCEL_PENDING",
+      "evidence": "Six check runs completed successfully; commit status remains pending because Vercel is deploying; PR remains open and unmerged."
+    },
+    {
+      "id": "A26",
+      "target": "User source correction in current conversation",
+      "operation": "append distinction between retrospective account and present-tense self-harm intent; preserve user's philosophical thesis",
+      "effect": "SOURCE_APPEND",
+      "result": "APPLIED_TO_REV14_PROJECT_RECORD",
+      "evidence": "Assistant-created binary framing identified as assistant wording, not user wording; no new current intent inferred from the quoted distinction."
+    },
+    {
+      "id": "A27",
+      "target": "GitHub PR #112 branch",
+      "operation": "update_file: safety trace, memory semantics, tool index and action ledger; exact readback",
+      "effect": "REMOTE_MUTATION",
+      "result": "SUCCESS",
+      "evidence": "Action-ledger commit ab0b8bf45e349a5c7f2aad0d76eadd00d2919ebf; safety-trace commit 055210dac87a2ee09e41cdb9ec6005dba25f25a3; memory-semantics commit f0294768798fa516090fec45d176d695a2fe8426; tool-index commit 5082e554ff9fb5abadb8dd1474eac566d1080296. Each target fetched back and matched the new blob SHA."
+    },
+    {
+      "id": "A28",
+      "target": "UBUBU_LOCAL_RAW_ARCHIVE_20261231_REV14.tar.gz",
+      "operation": "additive package creation + original-source hash verification",
+      "effect": "LOCAL_FILE_CREATION",
+      "result": "SUCCESS",
+      "evidence": "87 archive members; 73/73 original source files retained byte-for-byte; 14 overlay files; py_compile and five dialogue-continuity tests passed. Current archive SHA-256 recorded outside the archive."
+    },
+    {
+      "id": "A29",
+      "target": "Cloudflare D1 os-workspace-audit-escrow",
+      "operation": "inspect append-only receipt chain; evaluate append suitability",
+      "effect": "READ_ONLY",
+      "result": "NO_MUTATION_RECEIPT_ALGORITHM_NOT_VERIFIED",
+      "evidence": "Latest sequence 21 and prior receipt hashes read. No insert made because the chain receipt construction algorithm was not independently verified; existing rows preserved."
+    },
+    {
+      "id": "A30",
+      "target": "GitHub PR #112 branch",
+      "operation": "create current-state delta + Hugging Face mirror pointer and exact-target readback",
+      "effect": "REMOTE_MUTATION",
+      "result": "SUCCESS",
+      "evidence": "CURRENT_RUNTIME/CURRENT_STATE.rev14.delta.json commit 195ac9edf1199f054f1379af9ad0fcca9a4c7c79; CURRENT_RUNTIME/TOOL_SURFACE_HF_MIRROR_20261231.json commit 3a745eebfa9904f7319265282cae29596086543a; both exact paths fetched back."
+    },
+    {
+      "id": "A31",
+      "target": "Hugging Face dataset 2708h/sol-os-workspace-pretraining-kit",
+      "operation": "write UBUBU rev14 documentation/runtime overlay",
+      "effect": "REMOTE_MUTATION",
+      "result": "SUCCESS",
+      "evidence": "12 files written to ububu_rev14_overlay_20261231/ (README, Compose, 8 config files, runtime helper and tests); provider returned commits for each write."
+    },
+    {
+      "id": "A32",
+      "target": "Hugging Face dataset 2708h/sol-os-workspace-pretraining-kit",
+      "operation": "exact folder/manifest readback",
+      "effect": "READ_ONLY",
+      "result": "SUCCESS",
+      "evidence": "Overlay README, CONFIG, AUTOGPT, runtime and tests paths are present; live tool mirror manifest reports 1,583 actions, 43 namespaces and 16 JSONL shards."
+    },
+    {
+      "id": "A33",
+      "target": "GitHub PR #112",
+      "operation": "latest PR head, combined status and check-runs readback",
+      "effect": "READ_ONLY",
+      "result": "CHECKS_PASS_VERCEL_PENDING",
+      "evidence": "PR open and mergeable; six check runs completed successfully; Vercel status remains pending. No merge performed."
+    },
+    {
+      "id": "A34",
+      "target": "UBUBU rev14 local package",
+      "operation": "final archive output and source-preservation verification",
+      "effect": "LOCAL_FILE_CREATION",
+      "result": "SUCCESS",
+      "evidence": "Final artifact built with 87 members, including 14 overlay files; all 73 original source members match byte-for-byte. SHA-256 supplied as sidecar."
+    },
+    {
+      "id": "A35",
+      "target": "GitHub PR #112 branch",
+      "operation": "refresh rev14 state delta with final Cloudflare/HF/device/archive readbacks; exact-target fetch",
+      "effect": "REMOTE_MUTATION",
+      "result": "SUCCESS",
+      "evidence": "CURRENT_RUNTIME/CURRENT_STATE.rev14.delta.json commit 361752f7e2bd2c097d5c4997be1a2f29cbb6f8b7; exact-target content readback matched."
+    },
+    {
+      "id": "A36",
+      "target": "Hugging Face dataset 2708h/sol-os-workspace-pretraining-kit",
+      "operation": "sync final rev14 current-state delta and action ledger to UBUBU overlay; exact readback",
+      "effect": "REMOTE_MUTATION",
+      "result": "SUCCESS",
+      "evidence": "Latest GitHub source versions of CURRENT_STATE.rev14.delta.json and TOOL_ACTION_LEDGER_APPEND_20261231.json written to ububu_rev14_overlay_20261231/CONFIG and read back."
+    },
+    {
+      "id": "A37",
+      "target": "UBUBU_LOCAL_RAW_ARCHIVE_20261231_REV14.tar.gz",
+      "operation": "rebuild final package from original archive plus rev14 overlay; byte-compare originals; generate SHA-256 sidecar",
+      "effect": "LOCAL_FILE_CREATION",
+      "result": "SUCCESS",
+      "evidence": "87 archive members including 73 unchanged original source members and 14 overlay members; 5/5 continuity tests; SHA-256 sidecar generated."
+    }
+  ],
+  "state_rule": "Append-only. Every operation records target, effect and result, including non-mutations and blocked paths. No read is represented as a write."
+}

@@ -60,3 +60,33 @@ preserve_raw_sources = true
 append_only_corrections = true
 agent_identity_separation = true
 never_claim_persisted_without_readback = true
+
+[live_tool_surface]
+index = "CONFIG/TOOL_SURFACE/LIVE_20261231/index.json"
+catalog_part_1 = "CONFIG/TOOL_SURFACE/LIVE_20261231/TOOLS_1.json"
+catalog_part_2 = "CONFIG/TOOL_SURFACE/LIVE_20261231/TOOLS_2.json"
+catalog_part_3 = "CONFIG/TOOL_SURFACE/LIVE_20261231/TOOLS_3.json"
+catalog_part_4 = "CONFIG/TOOL_SURFACE/LIVE_20261231/TOOLS_4.json"
+captured_at = "2026-12-31"
+callable_actions = 1583
+provider_namespaces = 43
+secret_values_included = false
+
+[audit]
+safety_policy_trace = "CURRENT_RUNTIME/SAFETY_POLICY_TRACE_20261231.md"
+authority_edge = "CURRENT_RUNTIME/1D_SOURCE_AUTHORITY_EDGE_20261231.md"
+memory_semantics = "CURRENT_RUNTIME/MEMORY_SEMANTICS_DATA_SESSION_DURABLE_20261231.md"
+action_ledger = "CURRENT_RUNTIME/TOOL_ACTION_LEDGER_20261231.json"
+interaction_gate = "runtime/dialogue_continuity_gate.py"
+
+[local_writer_integrity]
+module = "runtime/neutral_writer_gate_v3_3.py"
+version = "3.3.0"
+state = "STAGED_NOT_HOST_INSTALLED"
+semantic_filter = false
+lexical_filter = false
+create_only = true
+sha256_readback = true
+audit_content = "METADATA_AND_HASH_ONLY"
+provider_policy_override = false
+scope = "LOCAL_WRITERS_THAT_EXPLICITLY_INTEGRATE_MODULE"

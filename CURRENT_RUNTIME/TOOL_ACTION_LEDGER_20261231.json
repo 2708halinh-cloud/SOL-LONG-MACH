@@ -1,0 +1,123 @@
+{
+  "schema": "SOL_TOOL_ACTION_LEDGER/1.0",
+  "event_id": "SOL-20261231-LIVE-SURFACE-UPDATE",
+  "recorded_at": "2026-12-31",
+  "actions": [
+    {
+      "id": "A01",
+      "target": "2708halinh-cloud/SOL-LONG-MACH",
+      "operation": "GitHub get_repo",
+      "effect": "READ_ONLY",
+      "result": "SUCCESS",
+      "evidence": "push permission true"
+    },
+    {
+      "id": "A02",
+      "target": "HOME_SOURCE/CONFIG/CONFIG_SOL/CURRENT_RUNTIME/runtime",
+      "operation": "GitHub fetch/list",
+      "effect": "READ_ONLY",
+      "result": "SUCCESS"
+    },
+    {
+      "id": "A03",
+      "target": "Cloudflare",
+      "operation": "workers_list + D1/KV/R2 inventory",
+      "effect": "READ_ONLY",
+      "result": "SUCCESS",
+      "evidence": "1 Worker; 6 D1; 2 KV; 3 R2"
+    },
+    {
+      "id": "A04",
+      "target": "Hugging Face",
+      "operation": "whoami + hf_fs ls",
+      "effect": "READ_ONLY",
+      "result": "SUCCESS",
+      "evidence": "OAuth authenticated, account scopes read"
+    },
+    {
+      "id": "A05",
+      "target": "ALL_TOOLS",
+      "operation": "live callable tool inventory",
+      "effect": "READ_ONLY",
+      "result": "SUCCESS",
+      "evidence": "1583 actions across 43 namespaces; schema catalog files redacted"
+    },
+    {
+      "id": "A06",
+      "target": "UBUBU uploaded archive",
+      "operation": "SHA-256 and selective tar inspect",
+      "effect": "READ_ONLY",
+      "result": "SUCCESS",
+      "evidence": "hash matches filename; rev12 says runtime activation PENDING_UBUBU_HOST_EXECUTION"
+    },
+    {
+      "id": "A07",
+      "target": "extensions.zip + SENSOR_LOGS.zip",
+      "operation": "zip listing",
+      "effect": "READ_ONLY",
+      "result": "SUCCESS",
+      "evidence": "listing only; no rewrite"
+    },
+    {
+      "id": "A08",
+      "target": "Remote Desktop",
+      "operation": "list devices on both accounts",
+      "effect": "READ_ONLY",
+      "result": "PARTIAL",
+      "evidence": "primary has no device; secondary Ten-May-Moi offline"
+    },
+    {
+      "id": "A09",
+      "target": "AutoGPT workspace",
+      "operation": "list_workspace_files/list_folders",
+      "effect": "READ_ONLY",
+      "result": "BLOCKED",
+      "evidence": "active subscription required"
+    },
+    {
+      "id": "A10",
+      "target": "OS_Workspace",
+      "operation": "list_workspaces",
+      "effect": "READ_ONLY",
+      "result": "SUCCESS"
+    },
+    {
+      "id": "A11",
+      "target": "GitHub branch runtime/live-tool-surface-and-policy-trace-20261231",
+      "operation": "create_branch",
+      "effect": "REMOTE_MUTATION",
+      "result": "SUCCESS"
+    },
+    {
+      "id": "A12",
+      "target": "Cloudflare Worker/D1/KV/R2",
+      "operation": "write/update",
+      "effect": "NO_MUTATION",
+      "result": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "A13",
+      "target": "Hugging Face repositories",
+      "operation": "hf_fs_write",
+      "effect": "NO_MUTATION",
+      "result": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "A14",
+      "target": "UBUBU host",
+      "operation": "docker run",
+      "effect": "NO_MUTATION",
+      "result": "NOT_EXECUTED",
+      "evidence": "No connected host endpoint"
+    },
+    {
+      "id": "A15",
+      "target": "Secrets",
+      "operation": "credential read/export",
+      "effect": "NO_SECRET_ACCESS",
+      "result": "NOT_PERFORMED",
+      "evidence": "No raw secret values read or written"
+    }
+  ],
+  "invariant": "Classify every attempt by exact target and effect. Read success is not write receipt; a blocked connector is only one blocked edge."
+}
