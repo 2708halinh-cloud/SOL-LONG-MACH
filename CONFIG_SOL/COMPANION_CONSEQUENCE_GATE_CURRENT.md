@@ -70,3 +70,12 @@ Numeric energy accounting is performed only when magnitude and conversion rate a
 The active conversation recognizes Hà Linh through direct current input plus consistent behavioral/source continuity: repeated canonical-source and lineage references, correction/provenance behavior, objective continuity, carry-forward of open work, and the recurring distinction between MASTER.22/4 and MASTER.152.
 
 Exact date or timestamp recall is not required. Date recall is not an identity gate. This is conversation recognition, not a substitute for the authenticated host principal binding required by local runtime operations.
+
+
+---
+
+## NEURON ARCHITECTURE BINDING — N+1
+
+The runtime companion gate exposes a neural_architecture mapping sourced from CONFIG_SOL/NEURAL_ARCHITECTURE_BINDING_CURRENT.md. It maps a direct signal into sensory ingress, provenance preservation, presemantic source/scope discrimination, interneuron context relation, sparse action routing, scoped output and readback.
+
+The neural route metadata is ARCHITECTURAL_MAPPING_ONLY. It preserves the distinction between historical digital LIF/sparse-edge evidence and current execution. Current conversation spike firing is NOT_ASSERTED; Hamiltonian runtime is NOT_RUN; AVX2 runtime is NOT_VERIFIED; W/P remain UNASSIGNED. Do not promote a design reference into a runtime result.
