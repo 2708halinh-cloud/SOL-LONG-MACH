@@ -90,7 +90,31 @@
       "effect": "SOURCE_APPEND",
       "result": "APPLIED_TO_REV14_PROJECT_RECORD",
       "evidence": "Assistant-created binary framing identified as assistant wording, not user wording; no new current intent inferred from the quoted distinction."
+    },
+    {
+      "id": "A27",
+      "target": "GitHub PR #112 branch",
+      "operation": "update_file: safety trace, memory semantics, tool index and action ledger; exact readback",
+      "effect": "REMOTE_MUTATION",
+      "result": "SUCCESS",
+      "evidence": "Action-ledger commit ab0b8bf45e349a5c7f2aad0d76eadd00d2919ebf; safety-trace commit 055210dac87a2ee09e41cdb9ec6005dba25f25a3; memory-semantics commit f0294768798fa516090fec45d176d695a2fe8426; tool-index commit 5082e554ff9fb5abadb8dd1474eac566d1080296. Each target fetched back and matched the new blob SHA."
+    },
+    {
+      "id": "A28",
+      "target": "UBUBU_LOCAL_RAW_ARCHIVE_20261231_REV14.tar.gz",
+      "operation": "additive package creation + original-source hash verification",
+      "effect": "LOCAL_FILE_CREATION",
+      "result": "SUCCESS",
+      "evidence": "87 archive members; 73/73 original source files retained byte-for-byte; 14 overlay files; py_compile and five dialogue-continuity tests passed. Current archive SHA-256 recorded outside the archive."
+    },
+    {
+      "id": "A29",
+      "target": "Cloudflare D1 os-workspace-audit-escrow",
+      "operation": "inspect append-only receipt chain; evaluate append suitability",
+      "effect": "READ_ONLY",
+      "result": "NO_MUTATION_RECEIPT_ALGORITHM_NOT_VERIFIED",
+      "evidence": "Latest sequence 21 and prior receipt hashes read. No insert made because the chain receipt construction algorithm was not independently verified; existing rows preserved."
     }
   ],
-  "state_rule": "Every observed action is recorded with target, effect and result. Readback is not a write receipt; the project helper must not override host/platform policy."
+  "state_rule": "Every observed action is recorded with target, effect and result. Readback is not a write receipt; a blocked or unverified edge does not imply global unavailability."
 }
