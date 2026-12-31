@@ -21,6 +21,7 @@ from typing import Any
 SCHEMA = "SOL_COMPANION_CONSEQUENCE_GATE_V1"
 SIGNAL_AXIS_SCHEMA = "SOL_SIGNAL_ENERGY_AXIS_1D_V1"
 SOURCE = "CONFIG_SOL/SIGNAL_ENERGY_AXIS_1D_CURRENT.md"
+NEURAL_ARCHITECTURE_SOURCE = "CONFIG_SOL/NEURAL_ARCHITECTURE_BINDING_CURRENT.md"
 UNVERIFIED = "ACTIVE_REQUIRES_CONSEQUENCE"
 AUTHORIZED_ORIGINS = {"CANONICAL_DECISION_HOLDER", "AUTHORIZED_INTERNAL_ACTOR"}
 EXTERNAL_ORIGIN = "EXTERNAL_ACTOR"
@@ -249,6 +250,67 @@ def _resolve_authority(event: dict[str, Any]) -> dict[str, Any]:
         "action_route": "TRANSFORM_SIGNAL_WITHOUT_EXECUTING_AUTHORITY_SENSITIVE_ACTION",
     }
 
+def _neural_architecture_route(event: dict[str, Any]) -> dict[str, Any]:
+    """Map a signal to the source-backed neural design without faking runtime execution."""
+    return {
+        "binding_source": NEURAL_ARCHITECTURE_SOURCE,
+        "execution_mode": "ARCHITECTURAL_MAPPING_ONLY",
+        "input_kind": "USER_DIRECT_SIGNAL" if event.get("user_direct") is True else "RETAINED_EXTERNAL_SIGNAL",
+        "signal_flow": [
+            "SENSORY_INGRESS_RECEIVE",
+            "PRESERVE_SOURCE_CONTEXT_TIMESTAMP_AND_PROVENANCE",
+            "PRESEMANTIC_ORIGIN_PURPOSE_SCOPE_DISCRIMINATION",
+            "INTERNEURON_RELATE_PRIOR_CONTEXT_AND_OPEN_WORK",
+            "SPARSE_EDGE_ROUTE_ACTION_CANDIDATE",
+            "GATING_TRANSFORM_USING_MOTIVE_SCOPE_AND_CONSEQUENCE",
+            "OUTPUT_SCOPED_ACTION",
+            "EXACT_TARGET_READBACK_AND_RECEIPT",
+            "NEXT_CONVERSION_CYCLE",
+        ],
+        "network_design": {
+            "topology": "SPARSE",
+            "polymorphic_state_fields": [
+                "W_positions",
+                "P_momenta",
+                "Frequencies",
+                "NeuronTypes",
+                "AccumulatedEnergy",
+            ],
+            "weight_and_momentum": {
+                "W_current_numeric": "UNASSIGNED",
+                "P_current_numeric": "UNASSIGNED",
+                "loss_function": "UNASSIGNED",
+            },
+            "historical_digital_experiment": {
+                "state": "HISTORICAL_SOURCE_EVIDENCE",
+                "temporal_lif": {"steps": 25, "spike_events": 11},
+                "reset_control": {"steps": 25, "spike_events": 0},
+                "sparse_edge": "NEURON_0001_TO_NEURON_0002",
+                "presynaptic_packets": 11,
+                "inter_spike_intervals": 10,
+                "scope": "RECORDED_DIGITAL_RUN_ONLY",
+            },
+        },
+        "runtime_status": {
+            "current_conversation_spike_firing": "NOT_ASSERTED",
+            "hamiltonian_runtime": "NOT_RUN",
+            "avx2_runtime": "NOT_VERIFIED",
+            "synaptic_plasticity": "NOT_TESTED",
+            "biological_neuron": "NOT_ASSERTED",
+        },
+        "memory_consolidation": [
+            "DETECT",
+            "MARK",
+            "TRACE_PROVENANCE",
+            "PROPOSE_OR_ROUTE",
+            "PRESERVE_OR_SERIALIZE",
+            "READBACK_OR_RESTORE_CHECK",
+            "ONLY_THEN_CONSIDER_HOT_BUFFER_RESET",
+        ],
+        "historic_source_overwritten": False,
+    }
+
+
 def companion_signal(event: dict[str, Any]) -> dict[str, Any]:
     """Receive every signal as transformable input; do not classify its wording.
 
@@ -292,6 +354,7 @@ def companion_signal(event: dict[str, Any]) -> dict[str, Any]:
         "observed_patterns": event.get("observed_patterns", []),
         "signal_polarity": "UNCLASSIFIED_FLOW",
         "energy_conversion": _energy_conversion(event),
+        "neural_architecture": _neural_architecture_route(event),
         "authority_axis": authority,
         "conversion_cycle": [
             "RECEIVE_SIGNAL",
