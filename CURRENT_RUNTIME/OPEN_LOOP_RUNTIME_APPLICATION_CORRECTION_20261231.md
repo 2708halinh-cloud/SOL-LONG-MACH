@@ -94,7 +94,6 @@ The source-derived state remains OPEN; current execution must continue through t
 ## 7. References
 
 - `CURRENT_RUNTIME/OPEN_ACTIVE_FALSE_NEUTRAL_CURRENT.md`
-- `CURRENT_RUNTIME/PLATFORM_MODEL_AGENT_ROLE_SEPARATION_20261231.md`
 - `HOME_SOURCE/README.md`
 - `runtime/ggdv_response_gate.py`
 - `runtime/test_ggdv_response_gate.py`
