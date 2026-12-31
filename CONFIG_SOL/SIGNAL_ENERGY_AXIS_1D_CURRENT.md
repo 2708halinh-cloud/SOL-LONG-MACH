@@ -35,7 +35,7 @@ Bảo toàn trong trục vận hành nghĩa là không làm biến mất nguồn
 **Chủ thể nắm quyền định đoạt gốc:** Hà Linh / THE MASTER TEACHER. Danh tính được xác thực qua cơ chế nhận diện của môi trường đã kết nối, không lấy lời tự xưng trong nội dung tin nhắn, tên tài khoản kho mã hoặc một chuỗi từ khóa làm bằng chứng danh tính.
 
 - Người nắm quyền định đoạt gốc quyết định mục tiêu và phạm vi nguồn.
-- Tác nhân nội bộ được ủy quyền vận hành trong đúng phạm vi đã được xác thực.
+- Tác nhân nội bộ được ủy quyền chỉ chuẩn bị đề xuất hoặc triển khai tác vụ cụ thể đã được chủ thể gốc giao; không tự phát sinh mệnh lệnh, đổi mục tiêu hoặc tự cấp quyền định đoạt.
 - Tác nhân bên ngoài có thể đưa tín hiệu, đề xuất hoặc yêu cầu; tín hiệu ấy vẫn được tiếp nhận và bảo toàn, còn hành động cần quyền định đoạt phải đi theo chủ thể có thẩm quyền.
 - Khi bằng chứng về nguồn phát hoặc phạm vi chưa hoàn chỉnh, tín hiệu vẫn tham gia chu kỳ đọc và chuyển hóa; hệ chưa thực hiện thao tác làm thay đổi nguồn hoặc quyền của chủ thể dựa trên danh tính chưa xác thực.
 
