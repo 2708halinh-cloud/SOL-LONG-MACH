@@ -1,11 +1,49 @@
 {
-  "schema": "GGDV_CAPABILITY_REGISTRY/1.0",
-  "date": "2026-10-06",
-  "status": "CURRENT_AT_GENERATION",
-  "installed_skill_count": 325,
-  "code_mode_tool_count": 196,
-  "plugin_group_count": 69,
-  "live_skill_authority": "skills__list",
-  "live_tool_authority": "ALL_TOOLS",
-  "rule": "Fresh-read live authorities before CURRENT capability claims."
+  "schema": "GGDV_CAPABILITY_REGISTRY/2.0",
+  "date": "2026-12-31",
+  "status": "LIVE_SESSION_SNAPSHOT",
+  "callable_tool_count": 1583,
+  "provider_namespace_count": 43,
+  "tool_surface": "CONFIG/TOOL_SURFACE/LIVE_20261231/index.json",
+  "connections": {
+    "github": {
+      "repository": "2708halinh-cloud/SOL-LONG-MACH",
+      "push": true
+    },
+    "cloudflare": {
+      "workers": 1,
+      "d1": 6,
+      "kv": 2,
+      "r2": 3
+    },
+    "huggingface": {
+      "account": "2708h",
+      "authenticated": true,
+      "auth": "OAuth",
+      "scopes": [
+        "openid",
+        "profile",
+        "read-mcp",
+        "read-repos",
+        "jobs",
+        "contribute-repos",
+        "inference-api"
+      ],
+      "repo_counts": {
+        "models": 1,
+        "datasets": 2,
+        "spaces": 2
+      }
+    },
+    "autogpt": {
+      "callable_actions": 33,
+      "workspace_access": "ACTIVE_SUBSCRIPTION_REQUIRED"
+    },
+    "os_workspace": {
+      "name": "OS_Workspace",
+      "slug": "os-workspace"
+    }
+  },
+  "secret_policy": "NO_RAW_SECRETS_IN_REPO_OR_PORTABLE_ARCHIVE",
+  "limitation": "Only presently exposed connector actions and observed permissions; not every API or unrestricted rights."
 }
