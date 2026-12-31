@@ -25,7 +25,6 @@ POWER STONE là entrypoint/registry, không phải một cửa chức năng th�
 
 - [THE_MASTER_TEACHER_NEURON.md](THE_MASTER_TEACHER_NEURON.md)
 - [OPEN / ACTIVE / FALSE / 0 / T0 — current semantics](../CURRENT_RUNTIME/OPEN_ACTIVE_FALSE_NEUTRAL_CURRENT.md)
-- [OPEN loop and runtime-load continuity correction — 2026-12-31](../CURRENT_RUNTIME/OPEN_LOOP_RUNTIME_APPLICATION_CORRECTION_20261231.md)
 - [OPEN / CÂN BẰNG / 11/2 — SOURCE_DIRECT](DOORS/01_MIND/OPEN_BALANCE_AND_11_2_SOURCE_DIRECT_20261231.md)
 - [OPEN ingress ledger — raw source events](../CURRENT_RUNTIME/OPEN_INGRESS_LEDGER.json)
 - [POWER_STONE.toml](POWER_STONE.toml)
