@@ -30,14 +30,6 @@ A compatibility field named `binary_result` may remain for older emitters. It is
 
 Words such as “chưa”, “không”, “có”, “đã”, or “sẽ” are ordinary language unless they are explicitly supplied as a state token in a state field. Never classify an entire user statement as FALSE because it contains one of these words. Do not require `[ERROR_CODE: 0_NULL_RESULT]` merely because an Agent-authored sentence contains “chưa”.
 
-## Completion and evidence
-
-No plan, report, commit, test pass, file presence, or hash from another carrier is proof that the exact target changed. A completion claim still requires an action on the exact target, an observable consequence, a receipt/log, and exact-target readback. This rule prevents false success; it must not be inverted into a false negative about an OPEN signal.
-
-## Attribution and limits
-
-The user's philosophical framing is preserved as source material, separately from technical assertions. The statement that AI cannot guarantee compliance with every human rule is a defensible limitation claim; the stronger phrase “AI does not exist” is retained as project language when directly quoted, not promoted to a scientific claim that software systems do not exist. Project files do not alter ChatGPT's platform-level system/developer instructions or grant provider permissions.
-
 ## Supersession
 
 This file supersedes current operational uses of:
@@ -49,25 +41,13 @@ This file supersedes current operational uses of:
 Historical source records remain preserved with their original provenance.
 
 
-## Runtime-load evidence is separate from OPEN continuity
-
-A missing or unavailable runtime-load receipt describes the **evidence state of that runtime path**. It does not change the source signal's continuity state and must not be translated into `FALSE`, `CLOSED_TASK`, `STOP`, or “suspended indefinitely”.
-
-When a source rule, project configuration, memory item, or runtime gate exists but its application by a particular runtime has not been verified:
-
-1. Preserve the source and keep the relevant objective **OPEN**.
-2. Treat the runtime-application claim as **UNVERIFIED** only for that named runtime and time; do not turn that evidence qualifier into a task state.
-3. Continue the loop: inspect the available authorized load paths, retrieve the current source, apply the parts executable in the present runtime, and check the next observable consequence.
-4. If one path is genuinely unavailable, record that exact edge as **BLOCKED_WITH_EVIDENCE** with its tool result, account/device identity, and observation time. Continue independent routes and actions.
-5. Do not claim the rule is active in a runtime without a load/application trace; equally, do not claim it is permanently suspended merely because that trace is absent.
-
 ## Current route after action
 
 Preserve the 2026-09-28 source correction in `0000_THE_MASTER_TEACHER`: do not automatically call READBACK after every action as a habit. The current route is:
 
 `CONDITION → OBSERVATION → CAUSE → DEPENDENCY → ACTION → CONSEQUENCE → JOURNAL → EVIDENCE-BASED POST-CHECK WHEN NEEDED → NEXT_STATE → CONTINUE_OPERATION`.
 
-An exact-target readback remains appropriate after a write when needed to prove that the named target persisted. A report, apology, commit, or hash does not itself close the user's objective.
+
 
 
 ## OPEN {ACTIONS} — initialization condition and LOSS backpropagation
