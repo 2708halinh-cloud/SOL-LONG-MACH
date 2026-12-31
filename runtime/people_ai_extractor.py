@@ -13,8 +13,10 @@ from pathlib import Path
 from typing import Any, Iterable
 
 TEXT_KEYS = re.compile(r"(text|content|message|prompt|response|answer|body|note|cue|decision|reason|value|style|thought|summary|transcript|utterance)", re.I)
-POSITIVE = {"đồng ý","chấp nhận","tốt","đúng","ưu tiên","nên","giữ","bảo vệ","xác minh","hoàn thành","agree","accept","good","correct","prefer","should","keep","protect","verify","complete"}
-NEGATIVE = {"không","đừng","sai","cấm","từ chối","nguy cơ","lỗi","thiếu","bịa","xóa","dừng","not","don't","wrong","deny","risk","error","missing","fabricate","delete","stop"}
+NEGATION_MARKERS = {"không","đừng","chưa","not","don't","never"}
+CORRECTION_MARKERS = {"sai","lỗi","sửa","wrong","error","correction","sửa lỗi"}
+ACCEPTANCE_MARKERS = {"đồng ý","chấp nhận","yes","accept","agree"}
+SCOPE_MARKERS = {"cấm","từ chối","xóa","dừng","delete","stop","forbidden","prohibited","deny","boundary"}
 EVIDENCE = {"nguồn","vật chứng","xác minh","đối chiếu","đọc lại","bằng chứng","source","evidence","verify","readback","provenance"}
 ACTION = {"thực hiện","triển khai","sửa","chạy","kiểm thử","đồng bộ","xây dựng","execute","implement","fix","run","test","sync","build"}
 GOVERNANCE = {"quy tắc","nguyên tắc","cổng","gate","chính sách","quyền","an toàn","policy","rule","principle","safety","permission"}
@@ -38,8 +40,10 @@ def features(text: str) -> dict[str, float]:
         "evidence_orientation": float(bucket_count(unique,EVIDENCE,normalized_text)),
         "action_orientation": float(bucket_count(unique,ACTION,normalized_text)),
         "governance_orientation": float(bucket_count(unique,GOVERNANCE,normalized_text)),
-        "negative_constraint_orientation": float(bucket_count(unique,NEGATIVE,normalized_text)),
-        "positive_preference_orientation": float(bucket_count(unique,POSITIVE,normalized_text)),
+        "negation_signal_count": float(bucket_count(unique,NEGATION_MARKERS,normalized_text)),
+        "correction_signal_count": float(bucket_count(unique,CORRECTION_MARKERS,normalized_text)),
+        "acceptance_signal_count": float(bucket_count(unique,ACCEPTANCE_MARKERS,normalized_text)),
+        "scope_signal_count": float(bucket_count(unique,SCOPE_MARKERS,normalized_text)),
         "humor_orientation": float(bucket_count(unique,HUMOR,normalized_text)),
         "question_mark_rate": round(text.count("?")/max(1,len(text)),6),
         "imperative_signal": float(bool(re.search(r"\b(hãy|phải|cần|đừng|thực hiện|kiểm tra|must|shall|do not|verify|execute)\b",text,re.I))),
@@ -123,7 +127,7 @@ def main():
                 records.append(rec)
         except (OSError,sqlite3.Error,ValueError) as e:
             skipped.append({"source":str(src),"reason":type(e).__name__,"detail":str(e)[:300]})
-    numeric=[k for k in (records[0].keys() if records else []) if k in {"length_tokens","lexical_diversity","mean_sentence_tokens","evidence_orientation","action_orientation","governance_orientation","negative_constraint_orientation","positive_preference_orientation","humor_orientation","question_mark_rate","imperative_signal","first_person_rate"}]
+    numeric=[k for k in (records[0].keys() if records else []) if k in {"length_tokens","lexical_diversity","mean_sentence_tokens","evidence_orientation","action_orientation","governance_orientation","negation_signal_count","correction_signal_count","acceptance_signal_count","scope_signal_count","humor_orientation","question_mark_rate","imperative_signal","first_person_rate"}]
     # Standardized matrix; constant columns map to 0 rather than divide by zero.
     means={k:sum(float(r[k]) for r in records)/len(records) for k in numeric} if records else {}
     stds={k:math.sqrt(sum((float(r[k])-means[k])**2 for r in records)/len(records)) for k in numeric} if records else {}
@@ -137,7 +141,7 @@ def main():
     raw=out/"extraction_records.jsonl"
     with raw.open("w",encoding="utf-8",newline="\n") as f:
         for r in records: f.write(json.dumps(r,ensure_ascii=False,separators=(",",":"))+"\n")
-    summary={"schema":"TESSERACT_PEOPLE_AI_FEATURES/1.0","created_at":datetime.now(timezone.utc).isoformat(),"records":len(records),"sources_requested":len(sources),"sources_skipped":skipped,"feature_names":numeric,"means":means,"stddevs":stds,"outputs":{"matrix":str(matrix),"records":str(raw)},"privacy":{"source_databases_opened_read_only":True,"raw_text_in_outputs":bool(args.include_text),"model_training_performed":False,"psychological_truth_claimed":False}}
+    summary={"schema":"TESSERACT_PEOPLE_AI_FEATURES/2.0","created_at":datetime.now(timezone.utc).isoformat(),"records":len(records),"sources_requested":len(sources),"sources_skipped":skipped,"feature_names":numeric,"means":means,"stddevs":stds,"outputs":{"matrix":str(matrix),"records":str(raw)},"privacy":{"source_databases_opened_read_only":True,"raw_text_in_outputs":bool(args.include_text),"model_training_performed":False,"psychological_truth_claimed":False}}
     (out/"extraction_receipt.json").write_text(json.dumps(summary,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(json.dumps(summary,ensure_ascii=False,indent=2))
     return 0 if records else 2
