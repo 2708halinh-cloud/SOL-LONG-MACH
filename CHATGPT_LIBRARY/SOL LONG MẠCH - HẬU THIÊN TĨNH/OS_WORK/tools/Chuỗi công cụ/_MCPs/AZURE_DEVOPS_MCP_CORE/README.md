@@ -28,4 +28,3 @@ Tài liệu đầu mối: `../AZURE_DEVOPS_MCP_TOOLSET_ENTRY.md`.
 
 Đã nối đường nguồn đến `../TOOLS_ROUTER_CURRENT.json#capability_blueprints.azure_devops_mcp`, `CONFIG_SOL/TESSERACT_AGENT_BOOT_ROUTES_CURRENT.json#tools_gateway.azure_devops_toolset` và preflight `runtime/tesseract_agent_boot.py`. Xem [SOL_PROJECT_APPLICATION_20261016.md](SOL_PROJECT_APPLICATION_20261016.md) để biết 9 nhóm toolset đã được ánh xạ vào checkpoint TESSERACT/PR #6, kết quả GitHub live và những việc còn mở.
 
-**Phân biệt:** index verified ≠ Azure MCP connected ≠ pipeline test passed ≠ SOL project done.
