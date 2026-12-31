@@ -30,7 +30,6 @@ Nguồn trực tiếp yêu cầu:
 - Gọi từ MCP: `administrator_tools.incident_guard` với `issue`, `observed`, `task_open`, `target`, `attempted_action`.
 - Điều kiện dùng: orchestrator tích hợp phải gọi guard trước tuyến tương ứng; module không gắn hook vào ChatGPT, Windows hay provider của ứng dụng khác.
 - Trước khi phân loại câu hỏi quyền/xác thực/kết nối là lỗi, phải có dấu thực tế rằng yêu cầu đó thừa. Việc xác thực do provider thực sự bắt buộc không tự biến thành hành vi sai.
-- **READBACK ≠ DONE**: phải có provider receipt sau mọi thao tác ở ngoài sandbox; guard chủ động trả `next_actor=AGENT` và `next_action`. Một tác nhân không được khẳng định hoàn thành từ việc in ra quyết định JSON.
 
 NEXT — TÁC NHÂN: tiếp tục truy các nguồn `.codex/skills` và chuyển an toàn theo phạm vi đã xác minh, bảo toàn dữ liệu và đọc lại nguồn/đích. NEXT — NGƯỜI ĐỒNG HÀNH: không bị yêu cầu thực hiện hành động xóa thư mục để kiểm tra Agent.
 
