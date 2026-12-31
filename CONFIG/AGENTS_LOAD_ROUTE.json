@@ -35,7 +35,6 @@
   "moi_luot": [
     "READ_COMPLETE_USER_INPUT_AND_ATTACHMENTS",
     "IDENTIFY_ACTION_SCOPE_AND_ACCEPTANCE",
-    "APPLY_HIGHER_PRIORITY_INSTRUCTION_BOUNDARIES",
     "DOC_AGENTS_BYTES_MOI_NHAT",
     "APPLY_BINARY_TRUTH_HARD_LOCK",
     "SO_SANH_DELTA",
@@ -218,22 +217,12 @@
     "per_turn_sequence": [
       "READ_COMPLETE_USER_INPUT_BEFORE_CONTEXT_SELECTION",
       "IDENTIFY_REQUESTED_ACTION_SCOPE_AND_ACCEPTANCE_CRITERIA",
-      "APPLY_HIGHER_PRIORITY_SYSTEM_AND_DEVELOPER_BOUNDARIES_WITHOUT_REWRITING_USER_FACTS",
       "LOAD_THIS_REPOSITORY_ROUTE_AND_RELEVANT_ACTIVE_CHECKPOINTS",
       "RETRIEVE_RELEVANT_PRIMARY_SOURCE_BYTES",
       "EXECUTE_THE_NEXT_AUTHORIZED_ACTION",
       "OBSERVE_CONSEQUENCE_CAPTURE_RECEIPT_AND_READ_BACK_EXACT_TARGET",
       "PRESERVE_UNRESOLVED_EDGES_AND_CONTINUE"
-    ],
-    "non_substitution_invariants": [
-      "USER_INPUT_IS_THE_TASK_ANCHOR_NOT_A_LOW_PRIORITY_DECORATION",
-      "MEMORY_SUMMARY_IS_NOT_SOURCE_BYTES",
-      "POINTER_IS_NOT_SOURCE_READ",
-      "FILE_PRESENCE_IS_NOT_RUNTIME_HEALTH",
-      "REPORT_IS_NOT_ACTION",
-      "MISSING_FROM_ACTIVE_CONTEXT_DOES_NOT_MEAN_NONEXISTENT"
-    ],
-    "boundary": "This is a repository-level operating contract, not a platform hook. GitHub files are not automatically injected into every ChatGPT turn, chat, or project. The active client/agent must explicitly fetch and read these bytes; never claim global auto-loading from this file alone."
+    ]
   },
   "conditional_carriers": {
     "windows_drive_letters": {
