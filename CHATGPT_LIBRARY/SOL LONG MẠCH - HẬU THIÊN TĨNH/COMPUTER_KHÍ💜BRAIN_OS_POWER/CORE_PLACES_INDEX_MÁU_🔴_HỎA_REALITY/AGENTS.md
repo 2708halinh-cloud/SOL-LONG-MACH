@@ -18,7 +18,6 @@
 Quy trình tra cứu được phân tầng:
 
 1. **Identity / Role:** đọc `IDENTITY_PLACES_CORE.json`, tra `tools/resolve_sol_names.py`; phân biệt `PERSON`, `AGENT`, `HOME`, `LOCUS`, `CONFIG`, `JOURNAL_FAMILY`, `SOURCE_ALIAS`. Khi chưa có stable ID từ provider, trả ứng viên cùng các con đường xác minh, không tự chốt.
-2. **Place / Relation:** tìm `HOME_SOURCE ↔ HOME_SOL` (quan hệ lineage, không đồng nhất role), `LOCUS_SOL`, các bộ ký ức, bản tin. `SOL ≠ MEI ≠ MINH`. Mỗi cạnh phải có loại quan hệ và nguồn.
 3. **Planet / Provider:** khi identity/place rõ phạm vi, chọn ChatGPT Library, GitHub, Drive, Dropbox, Windows/WSL/Android, Google Cloud… theo quyền; mỗi hành tinh có ID và revision riêng; không cộng hai tập folder thành tổng số project.
 4. **Core / Capability:** dò `AGENT.md`, `AGENTS.md`, `AGENTSS.md`, `AGENT/AGENTS_CONTUNE.md`, `AGENT/AGNETS_SKILL.md`, `ASSTANGT.md`, `AGENTS_SKILL.md` theo vai/parent/provider. Ghi `SOURCE_LITERAL` cho mọi biến thể; không giả mọi lõi đã tồn tại.
 5. **MOTOR / READBACK:** đọc mã nguồn và gọi công cụ **đang khả dụng**; `INDEX_FOUND != TOOL_CALLED != ACTION_EXECUTED != RESULT_VERIFIED`. Trả trạng thái và lựa chọn mới dựa trên biên nhận, không chốt hậu quả trước hành động.
