@@ -233,12 +233,12 @@ def _resolve_authority(event: dict[str, Any]) -> dict[str, Any]:
     if origin_class == "AUTHORIZED_INTERNAL_ACTOR":
         motive_present = isinstance(motive, str) and bool(motive.strip())
         return {
-            "resolution": "VERIFIED_AUTHORIZED_INTERNAL_ACTOR",
+            "resolution": "VERIFIED_INTERNAL_PROPOSER",
             "principal_id": principal_id,
             "authority_scope": authority_scope,
             "motive_context": motive,
-            "action_route": "CONTINUE_WITHIN_VERIFIED_SCOPE" if motive_present
-                            else "CONTINUE_SIGNAL_CYCLE_AND_CAPTURE_MOTIVE",
+            "action_route": "SUBMIT_ACTION_PROPOSAL_TO_DECISION_HOLDER" if motive_present
+                            else "RETAIN_SIGNAL_AND_CAPTURE_MOTIVE_FOR_DECISION_HOLDER",
         }
 
     return {
