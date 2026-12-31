@@ -1,6 +1,6 @@
 {
   "schema": "SOL_TOOL_ACTION_LEDGER_APPEND/1.0",
-  "event_id": "SOL-20261231-REV14-CURRENT-TURN-COMPLETE-LEDGER",
+  "event_id": "SOL-20261231-REV14-FINAL-SYNC-AND-PACKAGE",
   "recorded_at": "2026-12-31",
   "actions": [
     {
@@ -154,6 +154,30 @@
       "effect": "LOCAL_FILE_CREATION",
       "result": "SUCCESS",
       "evidence": "Final artifact built with 87 members, including 14 overlay files; all 73 original source members match byte-for-byte. SHA-256 supplied as sidecar."
+    },
+    {
+      "id": "A35",
+      "target": "GitHub PR #112 branch",
+      "operation": "refresh rev14 state delta with final Cloudflare/HF/device/archive readbacks; exact-target fetch",
+      "effect": "REMOTE_MUTATION",
+      "result": "SUCCESS",
+      "evidence": "CURRENT_RUNTIME/CURRENT_STATE.rev14.delta.json commit 361752f7e2bd2c097d5c4997be1a2f29cbb6f8b7; exact-target content readback matched."
+    },
+    {
+      "id": "A36",
+      "target": "Hugging Face dataset 2708h/sol-os-workspace-pretraining-kit",
+      "operation": "sync final rev14 current-state delta and action ledger to UBUBU overlay; exact readback",
+      "effect": "REMOTE_MUTATION",
+      "result": "SUCCESS",
+      "evidence": "Latest GitHub source versions of CURRENT_STATE.rev14.delta.json and TOOL_ACTION_LEDGER_APPEND_20261231.json written to ububu_rev14_overlay_20261231/CONFIG and read back."
+    },
+    {
+      "id": "A37",
+      "target": "UBUBU_LOCAL_RAW_ARCHIVE_20261231_REV14.tar.gz",
+      "operation": "rebuild final package from original archive plus rev14 overlay; byte-compare originals; generate SHA-256 sidecar",
+      "effect": "LOCAL_FILE_CREATION",
+      "result": "SUCCESS",
+      "evidence": "87 archive members including 73 unchanged original source members and 14 overlay members; 5/5 continuity tests; SHA-256 sidecar generated."
     }
   ],
   "state_rule": "Append-only. Every operation records target, effect and result, including non-mutations and blocked paths. No read is represented as a write."
