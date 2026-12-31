@@ -1,6 +1,6 @@
 {
   "schema": "SOL_TOOL_ACTION_LEDGER_APPEND/1.0",
-  "event_id": "SOL-20261231-REV14-CURRENT-TURN-ACTION-AND-SOURCE-CORRECTION",
+  "event_id": "SOL-20261231-REV14-CURRENT-TURN-COMPLETE-LEDGER",
   "recorded_at": "2026-12-31",
   "actions": [
     {
@@ -114,7 +114,47 @@
       "effect": "READ_ONLY",
       "result": "NO_MUTATION_RECEIPT_ALGORITHM_NOT_VERIFIED",
       "evidence": "Latest sequence 21 and prior receipt hashes read. No insert made because the chain receipt construction algorithm was not independently verified; existing rows preserved."
+    },
+    {
+      "id": "A30",
+      "target": "GitHub PR #112 branch",
+      "operation": "create current-state delta + Hugging Face mirror pointer and exact-target readback",
+      "effect": "REMOTE_MUTATION",
+      "result": "SUCCESS",
+      "evidence": "CURRENT_RUNTIME/CURRENT_STATE.rev14.delta.json commit 195ac9edf1199f054f1379af9ad0fcca9a4c7c79; CURRENT_RUNTIME/TOOL_SURFACE_HF_MIRROR_20261231.json commit 3a745eebfa9904f7319265282cae29596086543a; both exact paths fetched back."
+    },
+    {
+      "id": "A31",
+      "target": "Hugging Face dataset 2708h/sol-os-workspace-pretraining-kit",
+      "operation": "write UBUBU rev14 documentation/runtime overlay",
+      "effect": "REMOTE_MUTATION",
+      "result": "SUCCESS",
+      "evidence": "12 files written to ububu_rev14_overlay_20261231/ (README, Compose, 8 config files, runtime helper and tests); provider returned commits for each write."
+    },
+    {
+      "id": "A32",
+      "target": "Hugging Face dataset 2708h/sol-os-workspace-pretraining-kit",
+      "operation": "exact folder/manifest readback",
+      "effect": "READ_ONLY",
+      "result": "SUCCESS",
+      "evidence": "Overlay README, CONFIG, AUTOGPT, runtime and tests paths are present; live tool mirror manifest reports 1,583 actions, 43 namespaces and 16 JSONL shards."
+    },
+    {
+      "id": "A33",
+      "target": "GitHub PR #112",
+      "operation": "latest PR head, combined status and check-runs readback",
+      "effect": "READ_ONLY",
+      "result": "CHECKS_PASS_VERCEL_PENDING",
+      "evidence": "PR open and mergeable; six check runs completed successfully; Vercel status remains pending. No merge performed."
+    },
+    {
+      "id": "A34",
+      "target": "UBUBU rev14 local package",
+      "operation": "final archive output and source-preservation verification",
+      "effect": "LOCAL_FILE_CREATION",
+      "result": "SUCCESS",
+      "evidence": "Final artifact built with 87 members, including 14 overlay files; all 73 original source members match byte-for-byte. SHA-256 supplied as sidecar."
     }
   ],
-  "state_rule": "Every observed action is recorded with target, effect and result. Readback is not a write receipt; a blocked or unverified edge does not imply global unavailability."
+  "state_rule": "Append-only. Every operation records target, effect and result, including non-mutations and blocked paths. No read is represented as a write."
 }
