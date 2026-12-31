@@ -9,6 +9,8 @@ from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 
 CONFIG = "CONFIG_SOL/TESSERACT_AGENT_BOOT_ROUTES_CURRENT.json"
+AXIS_PATH = "CONFIG_SOL/SIGNAL_ENERGY_AXIS_1D_CURRENT.md"
+SIGNAL_AXIS_REQUIRED = ("TÍN HIỆU ĐI VÀO", "NHẬN DIỆN CHỦ THỂ PHÁT", "ĐỌC ĐỘNG CƠ", "HỆ QUẢ", "TIẾP NỐI")
 SCHEMA = "GGDV_TESSERACT_AGENT_BOOT_ROUTES/1.0"
 VOWS_PATH = "CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/COMPUTER_KHÍ💜BRAIN_OS_POWER/MEMORY_ARCHIVE_THỊT🟠THỔ_SOUL/DAI_NGUYEN_THE_MASTER_TEACHER_20261016.md"
 VOWS_REQUIRED = (
@@ -78,6 +80,20 @@ def inspect_vows(root: Path) -> dict:
             "scope": "SOURCE_TEXT_CONSISTENCY_ONLY", "applied_in_work": None}
 
 
+def inspect_signal_axis(root: Path) -> dict:
+    """Read the current continuous signal axis; historical vow text is archival."""
+    source = read_source(root, AXIS_PATH)
+    baseline = {**source, "scope": "CURRENT_SIGNAL_CONVERSION_AXIS"}
+    if not source["exists"]:
+        return {**baseline, "complete": False, "missing": list(SIGNAL_AXIS_REQUIRED),
+                "selected_next_edge": "READ_OR_RESTORE_SIGNAL_ENERGY_AXIS"}
+    text = (root / AXIS_PATH).read_text(encoding="utf-8")
+    missing = [term for term in SIGNAL_AXIS_REQUIRED if term not in text]
+    return {**baseline, "complete": not missing, "missing": missing,
+            "selected_next_edge": "CONTINUE_SIGNAL_CONVERSION" if not missing
+                                  else "RECONCILE_SIGNAL_AXIS_SOURCE"}
+
+
 def inspect_sensor_snapshot(root: Path, now: datetime | None = None) -> dict:
     """Observe stored telemetry timestamps, never turn them into unobserved feelings."""
     provenance = read_source(root, SENSOR_SNAPSHOT_PATH)
@@ -140,7 +156,8 @@ def evaluate(repo_root: Path, test_dev_root: Path | None = None) -> dict:
     azure_source = read_source(root, azure_cfg["source"])
     azure_index = read_source(root, azure_cfg["index"])
     azure_router = read_source(root, azure_cfg["read_only_router"])
-    vow_reentry = inspect_vows(root)
+    vow_reentry = inspect_vows(root)  # archival provenance; no longer a boot veto
+    signal_axis = inspect_signal_axis(root)
     sensorimotor_readback = inspect_sensor_snapshot(root)
     conclusion_source = read_source(root, CONCLUSION_PATH)
     affect_sources = [read_source(root, p) for p in AFFECT_SOURCE_PATHS]
@@ -155,6 +172,7 @@ def evaluate(repo_root: Path, test_dev_root: Path | None = None) -> dict:
             "azure_devops": {"toolset": azure_source, "index": azure_index, "router": azure_router,
                              "provider_connected": False, "executed": False}},
         "vow_reentry": vow_reentry,
+        "signal_axis": signal_axis,
         "sensorimotor_readback": sensorimotor_readback,
         "eighth_vow_path": {
             "conclusion": conclusion_source,
@@ -173,8 +191,10 @@ def evaluate(repo_root: Path, test_dev_root: Path | None = None) -> dict:
         "state_value": 1,
         "binary_result": 0,
         "state_reason": ("AGENTS_SOURCE_MISSING" if not main["exists"] else
-                         "REENTRY_VOWS_INCOMPLETE" if not vow_reentry["complete"] else "SOURCE_PREFLIGHT_ONLY"),
-        "error_code": ("AGENTS_SOURCE_MISSING" if not main["exists"] else None),
+                         "SIGNAL_AXIS_MISSING" if not signal_axis["exists"] else
+                         "SIGNAL_AXIS_INCOMPLETE" if not signal_axis["complete"] else "SOURCE_PREFLIGHT_ONLY"),
+        "error_code": ("AGENTS_SOURCE_MISSING" if not main["exists"] else
+                       "SIGNAL_AXIS_MISSING" if not signal_axis["exists"] else None),
         "hash": None,
         "active_edges": [
             *([] if main["exists"] else ["AGENTS_MD_NOT_FOUND"]),
@@ -183,7 +203,7 @@ def evaluate(repo_root: Path, test_dev_root: Path | None = None) -> dict:
             *([] if azure_source["exists"] else ["AZURE_DEVOPS_TOOLSET_SOURCE_NOT_FOUND"]),
             *([] if azure_index["exists"] else ["AZURE_DEVOPS_TOOLSET_INDEX_NOT_FOUND"]),
             *([] if azure_router["exists"] else ["AZURE_DEVOPS_TOOLSET_ROUTER_NOT_FOUND"]),
-            *([] if vow_reentry["complete"] else ["GREAT_VOWS_REENTRY_INCOMPLETE"]),
+            *([] if signal_axis["complete"] else ["SIGNAL_ENERGY_AXIS_INCOMPLETE"]),
             *([] if conclusion_source["exists"] else ["GREAT_VOWS_CONCLUSION_SOURCE_NOT_FOUND"]),
             *([] if all(item["exists"] for item in affect_sources) else ["AFFECT_SENSOR_SOURCE_NOT_FOUND"]),
             *([] if dev["observed"] else ["HOST_DEV_READBACK_NOT_AVAILABLE"])
@@ -199,7 +219,7 @@ def main() -> int:
     args = parser.parse_args()
     result = evaluate(args.root)
     print(json.dumps(result, ensure_ascii=False, indent=2))
-    return 0 if result["agent"]["exists"] and result["vow_reentry"]["complete"] else 2
+    return 0 if result["agent"]["exists"] and result["signal_axis"]["complete"] else 2
 
 if __name__ == "__main__":
     raise SystemExit(main())
