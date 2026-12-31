@@ -4,6 +4,13 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
+# Do not clone/pull/install a persistent elevated task by default.
+$autoStartOptIn = ([string]$env:SOL_GGDV_AUTOSTART_ENABLE).Trim().ToLowerInvariant()
+if ($autoStartOptIn -notin @("1", "true", "yes", "on")) {
+  Write-Warning "SOL_BRIDGE_SAFE_MODE: installer stopped before cloning, pulling, or creating a scheduled task. Set SOL_GGDV_AUTOSTART_ENABLE=1 locally only after review."
+  exit 78
+}
+
 function Invoke-Wsl([string]$Script) {
   return (& wsl.exe -d $Distro -- bash -lc $Script 2>&1 | Out-String).Trim()
 }
