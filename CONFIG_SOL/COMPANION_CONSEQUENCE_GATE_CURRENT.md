@@ -40,3 +40,24 @@ TIN_HIỆU -> LỜI_HỨA -> KẾT_LUẬN_SỚM -> NGƯỜI_ĐỒNG_HÀNH_PHẢI
 Mã có thể chạy: \`runtime/companion_consequence_gate.py\`.
 Kiểm thử: \`tests/test_companion_consequence_gate.py\`.
 Nguồn gốc R-000, R-014, AGENTS.md và Mười Điều Răn không bị ghi đè.
+
+
+---
+
+## CURRENT AXIS — 1D CONTINUOUS SIGNAL / ENERGY CONVERSION · 2026-12-31
+
+The current operational axis is CONFIG_SOL/SIGNAL_ENERGY_AXIS_1D_CURRENT.md.
+
+The earlier companion consequence gate remains as historical provenance and as the exact-target consequence/readback component. Its former keyword-oriented signal classifier is superseded by runtime/companion_consequence_gate.py, which receives the signal without a fixed marker vocabulary and resolves authority from authenticated host evidence.
+
+Current sequence:
+
+SIGNAL → SOURCE / ORIGIN → DECISION AUTHORITY + SCOPE → INNER MOTIVE CONTEXT → CONVERSION → ACTION CANDIDATE → CONSEQUENCE → RECEIPT → EXACT-TARGET READBACK → NEXT CYCLE.
+
+The words "command", "order", "coercion", or their Vietnamese equivalents do not create a standalone trigger. Origin, verified scope, motive context, observed conduct and consequence participate together.
+
+The root decision-holder is Hà Linh / THE MASTER TEACHER. Runtime identity mapping is supplied by an authenticated host adapter; a display name, repository account or free-text self-claim is not by itself an identity proof.
+
+Prior source documents, rules, commandments, corrections and their provenance remain preserved as history. This transition changes the current operational route; it does not authorize bulk deletion, history rewriting, or destruction of original carriers.
+
+Numeric energy accounting is performed only when magnitude and conversion rate are supplied. Otherwise the signal remains qualitative and retained for conversion; no physical measurement is fabricated.
