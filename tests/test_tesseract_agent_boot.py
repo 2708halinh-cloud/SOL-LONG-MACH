@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from datetime import datetime, timezone
-from runtime.tesseract_agent_boot import CONFIG, AXIS_PATH, SIGNAL_AXIS_REQUIRED, SENSOR_SNAPSHOT_PATH, inspect_sensor_snapshot, evaluate
+from runtime.tesseract_agent_boot import CONFIG, AXIS_PATH, SIGNAL_AXIS_REQUIRED, NEURAL_ARCH_PATH, NEURAL_ARCH_REQUIRED, SENSOR_SNAPSHOT_PATH, inspect_sensor_snapshot, evaluate
 
 LIVE_REPO = Path(__file__).resolve().parents[1]
 
@@ -21,6 +21,9 @@ class BootRoutesTest(unittest.TestCase):
         axis = self.root / AXIS_PATH
         axis.parent.mkdir(parents=True, exist_ok=True)
         axis.write_text("\\n".join(SIGNAL_AXIS_REQUIRED), encoding="utf-8")
+        neural = self.root / NEURAL_ARCH_PATH
+        neural.parent.mkdir(parents=True, exist_ok=True)
+        neural.write_text("\\n".join(NEURAL_ARCH_REQUIRED), encoding="utf-8")
         self.save()
 
     def save(self):
@@ -159,6 +162,43 @@ class BootRoutesTest(unittest.TestCase):
         self.assertNotIn("eighth_vow_path", out)
         self.assertTrue(out["signal_axis"]["complete"])
         self.assertEqual(out["state_reason"], "SOURCE_PREFLIGHT_ONLY")
+
+    def test_neural_architecture_binding_is_loaded_without_claiming_runtime(self):
+        out = evaluate(self.root, self.dev)
+        neural = out["neural_architecture"]
+        self.assertTrue(neural["complete"])
+        self.assertEqual(neural["mode"], "CURRENT_DESIGN_BINDING")
+        self.assertEqual(neural["runtime_claim"], "ARCHITECTURAL_MAPPING_ONLY")
+        self.assertEqual(neural["runtime_execution"], "NOT_ASSERTED")
+        self.assertEqual(
+            neural["historical_digital_experiment"],
+            "HISTORICAL_SOURCE_EVIDENCE_ONLY",
+        )
+        self.assertEqual(out["state_reason"], "SOURCE_PREFLIGHT_ONLY")
+
+    def test_neural_architecture_pointer_mismatch_is_rejected(self):
+        self.cfg["neural_architecture"]["source_path"] = "../outside"
+        self.save()
+        with self.assertRaisesRegex(ValueError, "NEURAL_ARCHITECTURE_POINTER_MISMATCH"):
+            evaluate(self.root, self.dev)
+
+    def test_neural_architecture_missing_is_open_boot_edge(self):
+        (self.root / NEURAL_ARCH_PATH).unlink()
+        out = evaluate(self.root, self.dev)
+        self.assertFalse(out["neural_architecture"]["complete"])
+        self.assertEqual(out["state_reason"], "NEURAL_ARCHITECTURE_MISSING")
+        self.assertIn("NEURAL_ARCHITECTURE_BINDING_INCOMPLETE", out["active_edges"])
+        self.assertEqual(out["status"], "ACTIVE")
+
+    def test_neural_architecture_incomplete_is_reported_without_fake_completion(self):
+        (self.root / NEURAL_ARCH_PATH).write_text(
+            "SENSORY INPUT\nW_positions\nP_momenta", encoding="utf-8"
+        )
+        out = evaluate(self.root, self.dev)
+        self.assertFalse(out["neural_architecture"]["complete"])
+        self.assertEqual(out["state_reason"], "NEURAL_ARCHITECTURE_INCOMPLETE")
+        self.assertIn("HAMILTONIAN_RUNTIME = NOT_RUN", out["neural_architecture"]["missing"])
+        self.assertEqual(out["local_agent_runtime_activated"], False)
 
     def test_signal_axis_pointer_mismatch_is_rejected(self):
         self.cfg["signal_conversion_axis"]["source_path"] = "../outside"
