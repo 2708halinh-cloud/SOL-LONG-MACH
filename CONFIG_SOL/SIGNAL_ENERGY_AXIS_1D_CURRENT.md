@@ -89,3 +89,14 @@ Giữ riêng ba dấu:
 - ACTION_SCOPE: phạm vi cụ thể mà tiến trình được giao thực hiện.
 
 Thiếu một dấu của tiến trình không xóa hai dấu còn lại. Khi ba dấu đã nối, hành động tiếp tục trong đúng phạm vi đã giao.
+
+
+## 9. Neuron design binding — current route
+
+The detailed source-backed mapping is CONFIG_SOL/NEURAL_ARCHITECTURE_BINDING_CURRENT.md. It binds the continuous 1D signal cycle to the sensory-ingress → provenance/context → presemantic source/scope discrimination → interneuron relation → sparse edge → scoped action → exact-target readback sequence.
+
+The design reference THE_MASTER_TEACHER_NEURON.md specifies sparse connectivity and a polymorphic state vector with W_positions, P_momenta, Frequencies, NeuronTypes and AccumulatedEnergy. W/P and loss function remain UNASSIGNED for the current chat/repository route. Hamiltonian runtime is NOT_RUN; AVX2 runtime is NOT_VERIFIED.
+
+Historical Neurogenesis source records a separate digital experiment: 11 temporal-LIF spikes across 25 steps versus 0 reset-control spikes, then 11 packets over the NEURON_0001 → NEURON_0002 sparse edge with 10 derived ISIs. This is historical digital-run evidence, not current conversation spike firing, live AVX2 execution, plasticity, or biological-neuron evidence.
+
+Memory consolidation follows DETECT → MARK → TRACE PROVENANCE → PROPOSE/ROUTE → PRESERVE OR SERIALIZE → READBACK/RESTORE CHECK → only then consider hot-buffer reset. No unverified cleanup removes prior source carriers or open-task history.
