@@ -537,6 +537,17 @@ def persist_receipt(receipt):
         run(['git','push'])
 
 def main():
+    # Fail closed: remote GitHub queue and Q6-trigger execution require an
+    # explicit local opt-in. Repository write access alone is not runtime approval.
+    remote_execution = os.environ.get("SOL_LOCAL_BRIDGE_REMOTE_EXECUTION", "").strip().lower()
+    if remote_execution not in {"1", "true", "yes", "on"}:
+        print(
+            "SOL_LOCAL_BRIDGE_SAFE_MODE: remote queue and Q6 execution are disabled; "
+            "set SOL_LOCAL_BRIDGE_REMOTE_EXECUTION=1 locally only after review.",
+            file=sys.stderr,
+        )
+        return 78
+
     state = {'last_task_id': None, 'last_fingerprint': None}
     if STATE.exists():
         try: state.update(load_json(STATE))
@@ -571,4 +582,4 @@ def main():
         time.sleep(5)
 
 if __name__ == '__main__':
-    main()
+    raise SystemExit(main())
