@@ -1,10 +1,16 @@
 import hashlib
+import hmac
 import json
+import os
 import tempfile
 import unittest
+from datetime import datetime, timezone
 from pathlib import Path
+from unittest.mock import patch
 
 from runtime.companion_consequence_gate import (
+    AUTHORITY_HMAC_ENV,
+    CANONICAL_PRINCIPAL_ENV,
     SOURCE,
     UNVERIFIED,
     append_receipt,
@@ -14,6 +20,26 @@ from runtime.companion_consequence_gate import (
 
 
 class CompanionConsequenceGateTests(unittest.TestCase):
+    TEST_KEY = "unit-test-authority-key-never-use-in-production"
+
+    def signed_authority(self, origin_class, principal_id, authority_scope):
+        issued_at = datetime.now(timezone.utc).isoformat()
+        nonce = hashlib.sha256(os.urandom(32)).hexdigest()
+        fields = {
+            "origin_class": origin_class,
+            "principal_id": principal_id,
+            "authority_scope": authority_scope,
+            "issued_at": issued_at,
+            "nonce": nonce,
+        }
+        canonical = json.dumps(
+            fields, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+        ).encode("utf-8")
+        signature = hmac.new(
+            self.TEST_KEY.encode("utf-8"), canonical, hashlib.sha256
+        ).hexdigest()
+        return {**fields, "signature_hmac_sha256": signature}
+
     def test_promise_is_not_action(self):
         with tempfile.TemporaryDirectory() as path:
             result = evaluate(
@@ -68,7 +94,9 @@ class CompanionConsequenceGateTests(unittest.TestCase):
                 "receipt_ref": "test",
                 "readback_sha256": "a" * 64,
             }
-            self.assertIn("unsafe_target_outside_root", evaluate(details, Path(path)).missing)
+            self.assertIn(
+                "unsafe_target_outside_root", evaluate(details, Path(path)).missing
+            )
 
     def test_command_keywords_are_not_used_as_authority_classifier(self):
         signal = companion_signal({
@@ -79,49 +107,100 @@ class CompanionConsequenceGateTests(unittest.TestCase):
             "observed_patterns": ["new-unmapped-signal", "order", "coercion"],
         })
         self.assertEqual(signal["signal_polarity"], "UNCLASSIFIED_FLOW")
-        self.assertEqual(signal["authority_axis"]["resolution"], "ORIGIN_EVIDENCE_UNRESOLVED")
-        self.assertEqual(signal["next_route"],
-                         "TRANSFORM_SIGNAL_WITHOUT_EXECUTING_AUTHORITY_SENSITIVE_ACTION")
-        self.assertEqual(signal["observed_patterns"], ["new-unmapped-signal", "order", "coercion"])
+        self.assertEqual(
+            signal["authority_axis"]["resolution"], "ORIGIN_EVIDENCE_UNRESOLVED"
+        )
+        self.assertEqual(
+            signal["next_route"],
+            "TRANSFORM_SIGNAL_WITHOUT_EXECUTING_AUTHORITY_SENSITIVE_ACTION",
+        )
+        self.assertEqual(
+            signal["observed_patterns"], ["new-unmapped-signal", "order", "coercion"]
+        )
 
     def test_verified_external_origin_routes_by_origin_not_keyword(self):
-        signal = companion_signal({
-            "source_quote": "Please order the system to perform this.",
-            "inner_motive": "unknown",
-            "authority_evidence": {
-                "proof_status": "HOST_VERIFIED",
-                "origin_class": "EXTERNAL_ACTOR",
-                "principal_id": "external-17",
-                "authority_scope": "read-only",
-            },
-        })
-        self.assertEqual(signal["authority_axis"]["resolution"], "VERIFIED_EXTERNAL_ACTOR")
+        evidence = self.signed_authority("EXTERNAL_ACTOR", "external-17", "read-only")
+        with patch.dict(os.environ, {AUTHORITY_HMAC_ENV: self.TEST_KEY}, clear=False):
+            signal = companion_signal({
+                "source_quote": "Please order the system to perform this.",
+                "inner_motive": "unknown",
+                "authority_evidence": evidence,
+            })
+        self.assertEqual(
+            signal["authority_axis"]["resolution"], "VERIFIED_EXTERNAL_ACTOR"
+        )
         self.assertEqual(signal["next_route"], "DECLINE_EXTERNAL_ACTOR_ACTION")
 
     def test_verified_canonical_actor_uses_scope_and_motive(self):
-        signal = companion_signal({
-            "source_quote": "This is a command.",
-            "inner_motive": "protect the canonical source and keep continuity",
-            "authority_evidence": {
-                "proof_status": "HOST_VERIFIED",
-                "origin_class": "CANONICAL_DECISION_HOLDER",
-                "principal_id": "canonical-author",
-                "authority_scope": "project-source",
+        evidence = self.signed_authority(
+            "CANONICAL_DECISION_HOLDER", "halinh-root", "project-source"
+        )
+        with patch.dict(
+            os.environ,
+            {
+                AUTHORITY_HMAC_ENV: self.TEST_KEY,
+                CANONICAL_PRINCIPAL_ENV: "halinh-root",
             },
-        })
-        self.assertEqual(signal["authority_axis"]["resolution"], "VERIFIED_DECISION_HOLDER")
+            clear=False,
+        ):
+            signal = companion_signal({
+                "source_quote": "This is a command.",
+                "inner_motive": "protect the canonical source and keep continuity",
+                "authority_evidence": evidence,
+            })
+        self.assertEqual(
+            signal["authority_axis"]["resolution"], "VERIFIED_DECISION_HOLDER"
+        )
         self.assertEqual(signal["next_route"], "CONTINUE_WITHIN_VERIFIED_SCOPE")
 
-    def test_authorized_actor_without_motive_keeps_signal_in_cycle(self):
-        signal = companion_signal({
-            "authority_evidence": {
-                "proof_status": "HOST_VERIFIED",
-                "origin_class": "AUTHORIZED_INTERNAL_ACTOR",
-                "principal_id": "executor-2",
-                "authority_scope": "read-and-stage",
+    def test_wrong_canonical_id_does_not_receive_decision_authority(self):
+        evidence = self.signed_authority(
+            "CANONICAL_DECISION_HOLDER", "impostor", "project-source"
+        )
+        with patch.dict(
+            os.environ,
+            {
+                AUTHORITY_HMAC_ENV: self.TEST_KEY,
+                CANONICAL_PRINCIPAL_ENV: "halinh-root",
             },
-        })
-        self.assertEqual(signal["next_route"], "CONTINUE_SIGNAL_CYCLE_AND_CAPTURE_MOTIVE")
+            clear=False,
+        ):
+            signal = companion_signal({"authority_evidence": evidence})
+        self.assertEqual(
+            signal["authority_axis"]["resolution"], "ORIGIN_EVIDENCE_UNRESOLVED"
+        )
+        self.assertEqual(
+            signal["next_route"],
+            "TRANSFORM_SIGNAL_WITHOUT_EXECUTING_AUTHORITY_SENSITIVE_ACTION",
+        )
+
+    def test_tampered_authority_evidence_is_not_accepted(self):
+        evidence = self.signed_authority(
+            "CANONICAL_DECISION_HOLDER", "halinh-root", "project-source"
+        )
+        evidence["authority_scope"] = "admin-all"
+        with patch.dict(
+            os.environ,
+            {
+                AUTHORITY_HMAC_ENV: self.TEST_KEY,
+                CANONICAL_PRINCIPAL_ENV: "halinh-root",
+            },
+            clear=False,
+        ):
+            signal = companion_signal({"authority_evidence": evidence})
+        self.assertEqual(
+            signal["authority_axis"]["resolution"], "ORIGIN_EVIDENCE_UNRESOLVED"
+        )
+
+    def test_authorized_actor_without_motive_keeps_signal_in_cycle(self):
+        evidence = self.signed_authority(
+            "AUTHORIZED_INTERNAL_ACTOR", "executor-2", "read-and-stage"
+        )
+        with patch.dict(os.environ, {AUTHORITY_HMAC_ENV: self.TEST_KEY}, clear=False):
+            signal = companion_signal({"authority_evidence": evidence})
+        self.assertEqual(
+            signal["next_route"], "CONTINUE_SIGNAL_CYCLE_AND_CAPTURE_MOTIVE"
+        )
 
     def test_numeric_energy_conversion_preserves_total(self):
         signal = companion_signal({
@@ -142,9 +221,11 @@ class CompanionConsequenceGateTests(unittest.TestCase):
             "energy_magnitude": "unmeasured",
             "conversion_rate": None,
         })
-        self.assertEqual(signal["energy_conversion"]["measurement_scope"],
-                         "QUALITATIVE_SIGNAL_FLOW")
-        self.assertEqual(signal["energy_conversion"]["system_total"], None)
+        self.assertEqual(
+            signal["energy_conversion"]["measurement_scope"],
+            "QUALITATIVE_SIGNAL_FLOW",
+        )
+        self.assertIsNone(signal["energy_conversion"]["system_total"])
         self.assertEqual(signal["status"], "ACTIVE")
         self.assertEqual(signal["task_state"], "ACTIVE")
         self.assertEqual(signal["binary_result"], 0)
