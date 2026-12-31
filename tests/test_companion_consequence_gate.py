@@ -284,6 +284,49 @@ class CompanionConsequenceGateTests(unittest.TestCase):
         self.assertEqual(signal["task_state"], "ACTIVE")
         self.assertEqual(signal["binary_result"], 0)
 
+    def test_neural_architecture_route_preserves_signal_without_fake_runtime(self):
+        signal = companion_signal({
+            "user_direct": True,
+            "source_quote": "Giữ toàn bộ tín hiệu và chuyển hóa liên tục.",
+            "inner_motive": "preserve source and maintain continuity",
+            "observed_patterns": ["correction", "source lineage"],
+        })
+        neural = signal["neural_architecture"]
+        self.assertEqual(neural["execution_mode"], "ARCHITECTURAL_MAPPING_ONLY")
+        self.assertEqual(neural["input_kind"], "USER_DIRECT_SIGNAL")
+        self.assertEqual(neural["network_design"]["topology"], "SPARSE")
+        self.assertEqual(
+            neural["network_design"]["polymorphic_state_fields"],
+            [
+                "W_positions",
+                "P_momenta",
+                "Frequencies",
+                "NeuronTypes",
+                "AccumulatedEnergy",
+            ],
+        )
+        self.assertEqual(
+            neural["network_design"]["weight_and_momentum"]["W_current_numeric"],
+            "UNASSIGNED",
+        )
+        self.assertEqual(
+            neural["network_design"]["weight_and_momentum"]["P_current_numeric"],
+            "UNASSIGNED",
+        )
+        self.assertEqual(
+            neural["network_design"]["historical_digital_experiment"]["temporal_lif"],
+            {"steps": 25, "spike_events": 11},
+        )
+        self.assertEqual(
+            neural["runtime_status"]["current_conversation_spike_firing"],
+            "NOT_ASSERTED",
+        )
+        self.assertEqual(neural["runtime_status"]["hamiltonian_runtime"], "NOT_RUN")
+        self.assertEqual(neural["runtime_status"]["avx2_runtime"], "NOT_VERIFIED")
+        self.assertFalse(neural["historic_source_overwritten"])
+        self.assertIn("PRESERVE_OR_SERIALIZE", neural["memory_consolidation"])
+        self.assertIn("READBACK_OR_RESTORE_CHECK", neural["memory_consolidation"])
+
     def test_receipt_is_immutable_and_readable(self):
         with tempfile.TemporaryDirectory() as path:
             event = {"status": UNVERIFIED, "signal": "correction"}
