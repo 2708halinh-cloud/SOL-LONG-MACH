@@ -76,7 +76,6 @@ The user also supplied source guidance for:
 - unique nonce/IV, KMS/Vault key custody, and envelope encryption;
 - direct, evidence-based, action-led, de-escalating incident communication.
 
-These points are preserved in `CURRENT_RUNTIME/USER_SOURCE_PROTECTION_AND_RESPONSIBLE_RESPONSE_20261231.md`, linked from `HOME_SOURCE/README.md`. The new document retains the user's framing and adds implementation caveats: deterministic HMAC leaks equality, low-entropy identifiers remain vulnerable if the key is exposed, a nonce must never be reused with the same AEAD key, and pseudonymization is not anonymization.
 
 Respect and response corrections:
 - Do not call user-supplied reference material a “mệnh lệnh” unless the user explicitly labels it that way.
