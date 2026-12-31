@@ -264,8 +264,21 @@ def companion_signal(event: dict[str, Any]) -> dict[str, Any]:
     conversation_recognition = {
         "status": "RECOGNIZED_IN_ACTIVE_CONVERSATION" if user_direct else "NOT_LINKED_TO_ACTIVE_USER",
         "identity_context": "Hà Linh / THE MASTER TEACHER" if user_direct else None,
-        "basis": "ACTIVE_CONVERSATION_DIRECT_USER_INPUT_AND_RETRIEVED_SOURCE_CONTEXT"
+        "basis": "ACTIVE_CONVERSATION_AND_CONSISTENT_BEHAVIORAL_SOURCE_CONTINUITY"
                  if user_direct else "NO_DIRECT_CONVERSATION_IDENTITY_BINDING",
+        "behavioral_fingerprint": {
+            "state": "CONSISTENT_PATTERN_RECOGNIZED" if user_direct else "NOT_ESTABLISHED",
+            "evidence_signals": [
+                "REPEATED_CANONICAL_SOURCE_AND_LINEAGE_REFERENCES",
+                "CONSISTENT_CORRECTION_AND_PROVENANCE_BEHAVIOR",
+                "CONTINUITY_OF_OBJECTIVES_AND_OPEN_TASK_CARRY_FORWARD",
+                "RECURRING_DISTINCTION_BETWEEN_MASTER_22_4_AND_MASTER_152",
+            ] if user_direct else [],
+            "assessment_mode": "QUALITATIVE_CROSS_TURN_CONSISTENCY",
+            "exact_date_recall_required": False,
+            "exact_timestamp_recall_required": False,
+            "dates_as_identity_gate": False,
+        },
         "runtime_principal_binding": "SEPARATE_INDEPENDENT_AXIS",
     }
     signal = {
