@@ -192,7 +192,6 @@ Mọi tín hiệu được giữ theo nguồn và quan hệ của nó; không é
 - `PLATFORM / RUNTIME`: môi trường thực thi, quản lý phiên, chuyển thông điệp, quyền và kết quả của công cụ.
 - Các vai `system`, `developer`, `user`, `assistant`, `tool` giữ nguồn gốc thông điệp riêng. Không nhập lời của một vai thành lời của vai khác.
 - `TOOL CALL` và `TOOL RESULT` là sự kiện hành động/kết quả tách biệt với phần assistant mô tả chúng. Chỉ kết quả thực tế và readback của đúng target mới chứng minh tác động.
-- Prompt/repository files không tự thay system/developer messages của nền tảng, không cấp thêm quyền provider, không làm một local runtime tự nạp file.
 
 ### 4. CONTINUATION
 
@@ -213,5 +212,4 @@ Source: direct user instruction in the active conversation, reconciled with `000
 - Separate continuity state, execution state, and result polarity. Keep `continuity_state=OPEN` while the source/objective remains live; use `task_state=ACTIVE` while executing; use `result_polarity=NEUTRAL` when no exact action result is verified. `CLOSED_TASK` still requires exact-target action, observable consequence, receipt, and exact-target readback.
 - Previous rules such as `OPEN_TASK_OR_OUTPUT_STATE=0`, `NOT_YET=0`, and the substring-triggered `0_NULL_RESULT` remain only as historical provenance. They are not current operational authority.
 
-The project-level correction does not rewrite platform-level ChatGPT instructions, provider permissions, or host security boundaries.
 <!-- END CURRENT SOURCE-DIRECT SEMANTIC CORRECTION — 2026-12-31 -->
