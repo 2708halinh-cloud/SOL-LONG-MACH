@@ -19,7 +19,6 @@ Keep **SOURCE_DIRECT, SOURCE_FILE_ID, SOURCE_PARENT, EVENT_TIME, OBSERVED_STATE,
 | Intention | Router capability | Concrete source | Boundary |
 |---|---|---|---|
 | Build/check Agent Skill | master-flatform | `skills://plugins/the-master-flatform/agent-skills-master` | Read skill, author `SKILL.md`, validate; not automatic installation |
-| Provenance template | ggdv-template-creator | `skills://plugins/ggdv-template-creator/ggdv-template-creator` | Fields may stay `UNRESOLVED`; template ≠ receipt |
 | Coordinated human/AI app | x-time-multi-agent | `_Plugins/AM_DUONG_PLATFORM.json`, `OS_WORK/sol_os/am_duong_platform/` | Runtime must be started and tested |
 | Generative AI / translation / media | generative-ai | `TOOLS_ROUTER_CURRENT.json` | Check actual model/API/cost/privacy |
 | Azure DevOps operations | azure-devops | `AZURE_DEVOPS_MCP_CORE/TOOLSET_INDEX.json` | Blueprint only until Azure connector callable; GitHub workflows are separate |
