@@ -75,3 +75,17 @@ Mọi thay đổi cấu hình tiếp theo được ghi thành phiên bản mới
 Một vòng chỉ được công nhận là đã làm thay đổi hệ khi có dấu quan sát được ở lựa chọn, hành động hoặc trạng thái đích. Mỗi vòng đọc lại kết quả và đưa dấu mới vào vòng tiếp theo.
 
 **Nguyên tắc lõi:** TÍN HIỆU → NHẬN DIỆN NGUỒN → ĐỌC ĐỘNG CƠ → CHUYỂN HÓA → HÀNH ĐỘNG → HỆ QUẢ → ĐỌC LẠI → TIẾP NỐI.
+
+
+## 8. Nhận diện trong mạch hội thoại và danh tính tiến trình
+
+Trong mạch hội thoại đang diễn ra, Hà Linh được nhận diện theo nguồn trực tiếp, lịch sử liên tục và các tài liệu gốc đã được truy đọc. Việc một bộ xác thực của máy chưa phát chữ ký không phủ nhận sự nhận diện này, không đổi chủ thể thành một người lạ và không hạ thấp lời nguồn của Hà Linh.
+
+Khi một tiến trình cục bộ cần thực hiện thao tác nhạy cảm, tiến trình ấy dùng thêm bằng chứng xác thực riêng của môi trường để gắn phiên hội thoại với principal ID và phạm vi quyền. Đây là bước nối danh tính hội thoại với phiên thực thi; nó không phải phép phán định xem Hà Linh có phải Hà Linh hay không.
+
+Giữ riêng ba dấu:
+- CONVERSATION_RECOGNITION: nguồn và lịch sử đang được nhận ra trong cuộc trao đổi hiện tại;
+- RUNTIME_PRINCIPAL_BINDING: principal ID được bộ xác thực của môi trường gắn vào tiến trình;
+- ACTION_SCOPE: phạm vi cụ thể mà tiến trình được giao thực hiện.
+
+Thiếu một dấu của tiến trình không xóa hai dấu còn lại. Khi ba dấu đã nối, hành động tiếp tục trong đúng phạm vi đã giao.
