@@ -55,7 +55,10 @@ if ([string]::IsNullOrWhiteSpace($Adapter) -and -not [string]::IsNullOrWhiteSpac
   if (Test-Path -LiteralPath $candidateAdapter) { $Adapter = $candidateAdapter }
 }
 
-$env:GGDV_MOTOR_ENABLE = "1"
+# MOTOR execution is disabled by default. Enable it only through a deliberate
+# local opt-in before launching this script; destructive execution stays disabled.
+$motorOptIn = ([string]$env:SOL_GGDV_MOTOR_EXECUTION).Trim().ToLowerInvariant()
+$env:GGDV_MOTOR_ENABLE = if ($motorOptIn -in @("1", "true", "yes", "on")) { "1" } else { "0" }
 $env:GGDV_DESTRUCTIVE_ENABLE = "0"
 $env:GGDV_SENSORIMOTOR_STATE_DIR = $StateDir
 
