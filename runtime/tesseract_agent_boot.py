@@ -120,7 +120,7 @@ def evaluate(repo_root: Path, test_dev_root: Path | None = None) -> dict:
         "schema": "GGDV_TESSERACT_AGENT_BOOT_READBACK/1.0",
         "brain": {"plugin_id": cfg["tesseract_brain"]["plugin_id"], "boot": "SOURCE_PREFLIGHT"},
         "agent": main,
-        "plus": {**plus, "skill_uri": cfg["tac_nhan_plus"]["skill_uri"], "skill_is_not_missing_source": True},
+        "plus": {**plus, "skill_uri": cfg["tac_nhan_plus"]["skill_uri"], "skill_is_not_missing_source": True, "source_discovery": cfg["tac_nhan_plus"].get("source_discovery", {})},
         "hands": {"skill_uri": cfg["hands"]["skill_uri"], "target_id": target["canonical_id"], "device_metadata": dev, "mode": "READ_ONLY"},
         "tools_gateway": {"manifest": tools_manifest, "mode": "READ_ONLY_SOURCE_PREFLIGHT",
             "azure_devops": {"toolset": azure_source, "index": azure_index, "router": azure_router,
