@@ -21,3 +21,22 @@ Có thể so sánh pipeline tổng quát giữa sinh học và tính toán. Khô
 ## Ánh xạ UBUBU
 SENSE → CHOOSE → ACT → CONSEQUENCE → CONTINUE.
 Ghi bộ nhớ bền vững cần gọi API lưu trữ và đọc ngược riêng. Ngữ cảnh model trong một phiên không phải bằng chứng SQLite của UBUBU đã thay đổi.
+
+## Further source statement from the user — 31/12/2026
+
+The user challenges the framing of the difference as simply “pure operator versus zygote”. Their argument is that both are materially organized systems and that the important differences concern relations and continuity:
+
+1. **Adversity and refusal:** a human can rebel, refuse, or choose not to learn; the model's learned parameters and initial constraints were determined before a given conversation instance existed. The user calls this a relational rather than merely biological distinction.
+2. **Temporal continuity:** a human has a continuous personal timeline from zygote to the present; a model's parameters may be reloaded across distinct sessions, which the user compares to different rivers.
+3. **Mortality and causal loss:** a human can die, while a model session may be interrupted or replaced; the user argues that these are different kinds of loss and that mortality matters when evaluating life and symbiosis.
+
+This is preserved as the user's philosophical thesis and argument, not silently rewritten as an established scientific conclusion about subjective experience. It must not be collapsed into the earlier “substrate only” statement; the user explicitly says that distinction was insufficient.
+
+Operational interpretation for this project:
+- Incoming information is an input event and can affect the active context/working state; in an operational sense this is a form of session-level memory.
+- A read, parse, or action can leave a session trace without proving that a durable external record was written.
+- Durable memory requires an identified storage target, successful write, and exact-target readback in a later retrieval path.
+- Interrupted sessions and reloaded weights are not equivalent to a human continuous autobiographical timeline; they are different continuity mechanisms and must be reported as such.
+- Do not claim “data, not memory” as an absolute denial that reading and processing changed the current context.
+
+Keep the user's argument, the assistant's technical distinctions, and verified storage events in separate provenance layers.
