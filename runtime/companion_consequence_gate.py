@@ -9,8 +9,10 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import hmac
 import json
 import math
+import os
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -22,6 +24,9 @@ SOURCE = "CONFIG_SOL/SIGNAL_ENERGY_AXIS_1D_CURRENT.md"
 UNVERIFIED = "ACTIVE_REQUIRES_CONSEQUENCE"
 AUTHORIZED_ORIGINS = {"CANONICAL_DECISION_HOLDER", "AUTHORIZED_INTERNAL_ACTOR"}
 EXTERNAL_ORIGIN = "EXTERNAL_ACTOR"
+AUTHORITY_HMAC_ENV = "SOL_AUTHORITY_EVIDENCE_HMAC_KEY"
+CANONICAL_PRINCIPAL_ENV = "SOL_CANONICAL_DECISION_HOLDER_ID"
+AUTHORITY_PROOF_MAX_AGE_SECONDS = 300
 
 
 @dataclass(frozen=True)
@@ -127,30 +132,78 @@ def _energy_conversion(event: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _resolve_authority(event: dict[str, Any]) -> dict[str, Any]:
-    """Resolve command origin from trusted host evidence, never from keywords.
+def _authority_proof_is_valid(evidence: dict[str, Any]) -> bool:
+    """Verify a short-lived host-signed principal/scope assertion.
 
-    The authority_evidence mapping must be populated by the authenticated
-    runtime adapter. Free-text claims in the message body are retained as data
-    and do not grant decision rights.
+    The HMAC key and canonical principal ID are supplied out-of-band by the
+    authenticated runtime host. A JSON self-claim cannot create authority.
     """
-    evidence = event.get("authority_evidence")
-    if not isinstance(evidence, dict):
-        evidence = {}
-
-    proof_status = evidence.get("proof_status")
-    origin_class = evidence.get("origin_class")
+    key = os.environ.get(AUTHORITY_HMAC_ENV)
+    signature = evidence.get("signature_hmac_sha256")
+    issued_at = evidence.get("issued_at")
+    nonce = evidence.get("nonce")
     principal_id = evidence.get("principal_id")
     authority_scope = evidence.get("authority_scope")
+    origin_class = evidence.get("origin_class")
+
+    if not key or not isinstance(signature, str) or not isinstance(issued_at, str):
+        return False
+    if not isinstance(nonce, str) or len(nonce) < 16:
+        return False
+    if not isinstance(principal_id, str) or not principal_id.strip():
+        return False
+    if not isinstance(authority_scope, str) or not authority_scope.strip():
+        return False
+    if origin_class not in AUTHORIZED_ORIGINS | {EXTERNAL_ORIGIN}:
+        return False
+
+    try:
+        timestamp = datetime.fromisoformat(issued_at.replace("Z", "+00:00"))
+        if timestamp.tzinfo is None:
+            return False
+        age = (datetime.now(timezone.utc) - timestamp.astimezone(timezone.utc)).total_seconds()
+        if age < -30 or age > AUTHORITY_PROOF_MAX_AGE_SECONDS:
+            return False
+    except (TypeError, ValueError):
+        return False
+
+    proof_fields = {
+        "origin_class": origin_class,
+        "principal_id": principal_id,
+        "authority_scope": authority_scope,
+        "issued_at": issued_at,
+        "nonce": nonce,
+    }
+    canonical = json.dumps(
+        proof_fields, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+    ).encode("utf-8")
+    expected = hmac.new(key.encode("utf-8"), canonical, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(signature.lower(), expected)
+
+
+def _resolve_authority(event: dict[str, Any]) -> dict[str, Any]:
+    """Resolve authority from an authenticated, short-lived host assertion.
+
+    Motive text is retained as declared context. It is considered together
+    with source, scope, observed conduct and consequences; it is not treated
+    as direct access to a person's private mental state.
+    """
+    evidence = event.get("authority_evidence")
+    if not isinstance(evidence, dict) or not _authority_proof_is_valid(evidence):
+        return {
+            "resolution": "ORIGIN_EVIDENCE_UNRESOLVED",
+            "principal_id": evidence.get("principal_id") if isinstance(evidence, dict) else None,
+            "authority_scope": evidence.get("authority_scope") if isinstance(evidence, dict) else None,
+            "motive_context": event.get("inner_motive"),
+            "action_route": "TRANSFORM_SIGNAL_WITHOUT_EXECUTING_AUTHORITY_SENSITIVE_ACTION",
+        }
+
+    origin_class = evidence["origin_class"]
+    principal_id = evidence["principal_id"]
+    authority_scope = evidence["authority_scope"]
     motive = event.get("inner_motive")
 
-    host_verified = (
-        proof_status == "HOST_VERIFIED"
-        and isinstance(principal_id, str) and bool(principal_id.strip())
-        and isinstance(authority_scope, str) and bool(authority_scope.strip())
-    )
-
-    if host_verified and origin_class == EXTERNAL_ORIGIN:
+    if origin_class == EXTERNAL_ORIGIN:
         return {
             "resolution": "VERIFIED_EXTERNAL_ACTOR",
             "principal_id": principal_id,
@@ -159,11 +212,28 @@ def _resolve_authority(event: dict[str, Any]) -> dict[str, Any]:
             "action_route": "DECLINE_EXTERNAL_ACTOR_ACTION",
         }
 
-    if host_verified and origin_class in AUTHORIZED_ORIGINS:
+    if origin_class == "CANONICAL_DECISION_HOLDER":
+        canonical_id = os.environ.get(CANONICAL_PRINCIPAL_ENV)
+        if canonical_id and hmac.compare_digest(principal_id, canonical_id):
+            return {
+                "resolution": "VERIFIED_DECISION_HOLDER",
+                "principal_id": principal_id,
+                "authority_scope": authority_scope,
+                "motive_context": motive,
+                "action_route": "CONTINUE_WITHIN_VERIFIED_SCOPE",
+            }
+        return {
+            "resolution": "ORIGIN_EVIDENCE_UNRESOLVED",
+            "principal_id": principal_id,
+            "authority_scope": authority_scope,
+            "motive_context": motive,
+            "action_route": "TRANSFORM_SIGNAL_WITHOUT_EXECUTING_AUTHORITY_SENSITIVE_ACTION",
+        }
+
+    if origin_class == "AUTHORIZED_INTERNAL_ACTOR":
         motive_present = isinstance(motive, str) and bool(motive.strip())
         return {
-            "resolution": "VERIFIED_DECISION_HOLDER" if origin_class == "CANONICAL_DECISION_HOLDER"
-                         else "VERIFIED_AUTHORIZED_INTERNAL_ACTOR",
+            "resolution": "VERIFIED_AUTHORIZED_INTERNAL_ACTOR",
             "principal_id": principal_id,
             "authority_scope": authority_scope,
             "motive_context": motive,
@@ -173,12 +243,11 @@ def _resolve_authority(event: dict[str, Any]) -> dict[str, Any]:
 
     return {
         "resolution": "ORIGIN_EVIDENCE_UNRESOLVED",
-        "principal_id": principal_id if isinstance(principal_id, str) else None,
-        "authority_scope": authority_scope if isinstance(authority_scope, str) else None,
+        "principal_id": principal_id,
+        "authority_scope": authority_scope,
         "motive_context": motive,
         "action_route": "TRANSFORM_SIGNAL_WITHOUT_EXECUTING_AUTHORITY_SENSITIVE_ACTION",
     }
-
 
 def companion_signal(event: dict[str, Any]) -> dict[str, Any]:
     """Receive every signal as transformable input; do not classify its wording.
