@@ -144,6 +144,12 @@ class BootRoutesTest(unittest.TestCase):
         self.assertTrue(out["signal_axis"]["complete"])
         self.assertEqual(out["state_reason"], "SOURCE_PREFLIGHT_ONLY")
 
+    def test_signal_axis_pointer_mismatch_is_rejected(self):
+        self.cfg["signal_conversion_axis"]["source_path"] = "../outside"
+        self.save()
+        with self.assertRaisesRegex(ValueError, "SIGNAL_AXIS_POINTER_MISMATCH"):
+            evaluate(self.root, self.dev)
+
     def test_signal_axis_missing_is_reported_as_live_boot_edge(self):
         (self.root / AXIS_PATH).unlink()
         out = evaluate(self.root, self.dev)
