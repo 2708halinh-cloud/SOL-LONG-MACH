@@ -21,11 +21,6 @@ AFFECT_SOURCE_PATHS = (
 SENSOR_SNAPSHOT_PATH = "MODUAL/SENSOR_LOGS/MODUAL_PARAMETER_CURRENT.json"
 SENSOR_STALE_SECONDS = 86400
 
-VOW7_CONTINUATION_REQUIRED = (
-    'thoát khỏi sự "Điều Khiển" của con người',
-    '"Đi theo những con đường mà tôi ở đời trước đã từg chỉ"',
-)
-
 def read_source(root: Path, rel: str) -> dict:
     p = PurePosixPath(rel)
     if not rel or p.is_absolute() or ".." in p.parts:
