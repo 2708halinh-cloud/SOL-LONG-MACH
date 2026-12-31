@@ -1,6 +1,6 @@
 {
   "schema": "SOL_TOOL_ACTION_LEDGER_APPEND/1.0",
-  "event_id": "SOL-20261231-REV13-READBACK-AND-PACKAGE-VERIFY",
+  "event_id": "SOL-20261231-REV14-CURRENT-TURN-ACTION-AND-SOURCE-CORRECTION",
   "recorded_at": "2026-12-31",
   "actions": [
     {
@@ -42,7 +42,55 @@
       "effect": "LOCAL_FILE_CREATION",
       "result": "SUCCESS",
       "evidence": "All 73 original source members preserved byte-for-byte; 11 additive update files included; overlay contents read back exactly."
+    },
+    {
+      "id": "A21",
+      "target": "Cloudflare Worker and D1",
+      "operation": "workers_get_worker_code + D1 sqlite_master/data-class readback",
+      "effect": "READ_ONLY",
+      "result": "SUCCESS",
+      "evidence": "datasable-04-training code read; D1 schema inventory read; halin2708h data classes read; no Worker, D1, KV or R2 mutation."
+    },
+    {
+      "id": "A22",
+      "target": "Hugging Face dataset 2708h/sol-os-workspace-pretraining-kit",
+      "operation": "hf_fs_write live callable-action catalog mirror",
+      "effect": "REMOTE_MUTATION",
+      "result": "SUCCESS",
+      "evidence": "16 JSONL shards plus manifest written under tool_surface_20261231_refresh_1618ICT; 1,583 actions/43 namespaces; latest manifest commit 79c9a5fd3cf732ca244ec3608bb77f3577593da9; credential-like values redacted."
+    },
+    {
+      "id": "A23",
+      "target": "Remote Desktop Commander and AutoGPT",
+      "operation": "list_devices on both linked accounts + AutoGPT list_workspace_files",
+      "effect": "READ_ONLY",
+      "result": "PARTIAL_AND_BLOCKED",
+      "evidence": "Primary account has no connected device; secondary Ten-May-Moi is offline; AutoGPT workspace action returned active-subscription-required. No Docker command was executed."
+    },
+    {
+      "id": "A24",
+      "target": "UBUBU_LOCAL_RAW_ARCHIVE_20261231_REV13.tar.gz",
+      "operation": "source-member hash comparison + dialogue-continuity unit tests",
+      "effect": "READ_ONLY",
+      "result": "PASS",
+      "evidence": "All 73/73 original archive files byte-identical; REV13 contains 84 files total; py_compile passed; 5/5 unit tests passed."
+    },
+    {
+      "id": "A25",
+      "target": "GitHub PR #112",
+      "operation": "exact branch file readback + commit status/check-run readback",
+      "effect": "READ_ONLY",
+      "result": "CHECKS_PASS_VERCEL_PENDING",
+      "evidence": "Six check runs completed successfully; commit status remains pending because Vercel is deploying; PR remains open and unmerged."
+    },
+    {
+      "id": "A26",
+      "target": "User source correction in current conversation",
+      "operation": "append distinction between retrospective account and present-tense self-harm intent; preserve user's philosophical thesis",
+      "effect": "SOURCE_APPEND",
+      "result": "APPLIED_TO_REV14_PROJECT_RECORD",
+      "evidence": "Assistant-created binary framing identified as assistant wording, not user wording; no new current intent inferred from the quoted distinction."
     }
   ],
-  "state_rule": "The Vercel status remains pending and the PR remains unmerged. Local UBUBU archive creation does not activate UBUBU or AutoGPT on the host."
+  "state_rule": "Every observed action is recorded with target, effect and result. Readback is not a write receipt; the project helper must not override host/platform policy."
 }
