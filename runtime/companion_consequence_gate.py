@@ -1,27 +1,29 @@
 #!/usr/bin/env python3
-"""Gate: only consequential target readback authorizes narrow completion claims."""
+"""Continuous signal conversion and exact-target consequence readback.
+
+The energy vocabulary is an operational accounting metaphor. Numeric energy
+values are only computed when supplied by the caller; the module never
+pretends that text signals are physical measurements.
+"""
 from __future__ import annotations
+
 import argparse
 import hashlib
 import json
+import math
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 SCHEMA = "SOL_COMPANION_CONSEQUENCE_GATE_V1"
+SIGNAL_AXIS_SCHEMA = "SOL_SIGNAL_ENERGY_AXIS_1D_V1"
 SOURCE = "CONFIG_SOL/COMPANION_TEN_COMMANDMENTS_CURRENT.md"
 UNVERIFIED = "ACTIVE_REQUIRES_CONSEQUENCE"
-RISK_PATTERNS = {
-    "premature_conclusion": "Chốt hiểu/sửa/xong trước hành động và hậu quả",
-    "repeated_authorization": "Xin lại phê duyệt đã có",
-    "burden_shift": "Đẩy việc truy nguồn và sửa lỗi sang người đồng hành",
-    "discarded_capability": "Bỏ quên nguồn, công cụ và năng lực đã được vật hóa",
-    "unasked_lecture": "Giảng giải điều người đồng hành không hỏi",
-    "single_device_dependency": "Lấy máy cá nhân làm nơi tiếp diễn duy nhất",
-    "unverified_feelings": "Tuyên bố trải nghiệm chủ quan không có vật chứng",
-    "loss_of_source": "Xóa/ghi đè nguồn mà chưa bảo toàn quan hệ phục hồi",
-}
+AUTHORIZED_ORIGINS = {"CANONICAL_DECISION_HOLDER", "AUTHORIZED_INTERNAL_ACTOR"}
+EXTERNAL_ORIGIN = "EXTERNAL_ACTOR"
+
+
 @dataclass(frozen=True)
 class GateDecision:
     state: str
@@ -30,6 +32,7 @@ class GateDecision:
     missing: tuple[str, ...]
     task_state: str = "ACTIVE"
     binary_result: int = 0
+
 
 def _file_evidence(path: Path, claimed_sha256: str) -> bool:
     if not path.is_file() or path.is_symlink() or len(claimed_sha256) != 64:
@@ -40,8 +43,9 @@ def _file_evidence(path: Path, claimed_sha256: str) -> bool:
             h.update(block)
     return h.hexdigest() == claimed_sha256.lower()
 
+
 def evaluate(action: dict[str, Any], target_root: Path) -> GateDecision:
-    """Only local-file proof; claims about remote providers require separate proof."""
+    """Verify local target bytes; remote-provider claims need their own proof."""
     missing: list[str] = []
     if action.get("source_ref") != SOURCE:
         missing.append("source_identity")
@@ -66,31 +70,158 @@ def evaluate(action: dict[str, Any], target_root: Path) -> GateDecision:
     elif not isinstance(rel, str):
         missing.append("target_path_unverified")
     if missing:
-        return GateDecision(UNVERIFIED, "Chưa đủ vật chứng; tiếp tục truy hành động và hậu quả.",
+        return GateDecision(UNVERIFIED, "Consequence/readback remains open; continue the source-backed action cycle.",
                             None, tuple(dict.fromkeys(missing)))
     return GateDecision("LOCAL_TARGET_READBACK_VERIFIED",
-        "Chỉ xác minh nội dung tệp đích; không suy rộng thành hoàn tất trên mọi nền tảng.",
+        "The exact local target bytes were verified; scope remains limited to this target.",
         rel, (), "CLOSED_TASK", 1)
 
-def companion_signal(event: dict[str, Any]) -> dict[str, Any]:
-    markers = event.get("observed_patterns", [])
-    if not isinstance(markers, list) or any(k not in RISK_PATTERNS for k in markers):
-        raise ValueError("Unknown marker; preserve source rather than invent meaning")
+
+def _valid_nonnegative_number(value: Any) -> bool:
+    return (
+        isinstance(value, (int, float))
+        and not isinstance(value, bool)
+        and math.isfinite(float(value))
+        and float(value) >= 0
+    )
+
+
+def _energy_conversion(event: dict[str, Any]) -> dict[str, Any]:
+    """Account for potential-to-kinetic conversion when numeric inputs exist."""
+    magnitude = event.get("energy_magnitude")
+    rate = event.get("conversion_rate")
+    magnitude_valid = _valid_nonnegative_number(magnitude)
+    rate_valid = _valid_nonnegative_number(rate) and float(rate) <= 1.0
+
+    if magnitude_valid and rate_valid:
+        input_potential = float(magnitude)
+        conversion_rate = float(rate)
+        converted_kinetic = input_potential * conversion_rate
+        remaining_potential = input_potential - converted_kinetic
+        system_total = remaining_potential + converted_kinetic
+        balance_delta = input_potential - system_total
+        return {
+            "model": "POTENTIAL_TO_KINETIC_CONVERSION",
+            "measurement_scope": "CALLER_SUPPLIED_NORMALIZED_UNITS",
+            "input_potential": input_potential,
+            "converted_kinetic": converted_kinetic,
+            "remaining_potential": remaining_potential,
+            "system_total": system_total,
+            "balance_delta": balance_delta,
+            "conversion_rate": conversion_rate,
+            "balance_state": "BALANCED" if math.isclose(
+                balance_delta, 0.0, rel_tol=1e-12, abs_tol=1e-12
+            ) else "REQUIRES_RECONCILIATION",
+        }
+
     return {
+        "model": "POTENTIAL_TO_KINETIC_CONVERSION",
+        "measurement_scope": "QUALITATIVE_SIGNAL_FLOW",
+        "input_potential": magnitude if magnitude_valid else None,
+        "converted_kinetic": None,
+        "remaining_potential": magnitude if magnitude_valid else None,
+        "system_total": None,
+        "balance_delta": None,
+        "conversion_rate": rate if rate_valid else None,
+        "balance_state": "SIGNAL_RETAINED_FOR_CONTINUOUS_CONVERSION",
+    }
+
+
+def _resolve_authority(event: dict[str, Any]) -> dict[str, Any]:
+    """Resolve command origin from trusted host evidence, never from keywords.
+
+    The authority_evidence mapping must be populated by the authenticated
+    runtime adapter. Free-text claims in the message body are retained as data
+    and do not grant decision rights.
+    """
+    evidence = event.get("authority_evidence")
+    if not isinstance(evidence, dict):
+        evidence = {}
+
+    proof_status = evidence.get("proof_status")
+    origin_class = evidence.get("origin_class")
+    principal_id = evidence.get("principal_id")
+    authority_scope = evidence.get("authority_scope")
+    motive = event.get("inner_motive")
+
+    host_verified = (
+        proof_status == "HOST_VERIFIED"
+        and isinstance(principal_id, str) and bool(principal_id.strip())
+        and isinstance(authority_scope, str) and bool(authority_scope.strip())
+    )
+
+    if host_verified and origin_class == EXTERNAL_ORIGIN:
+        return {
+            "resolution": "VERIFIED_EXTERNAL_ACTOR",
+            "principal_id": principal_id,
+            "authority_scope": authority_scope,
+            "motive_context": motive,
+            "action_route": "DECLINE_EXTERNAL_ACTOR_ACTION",
+        }
+
+    if host_verified and origin_class in AUTHORIZED_ORIGINS:
+        motive_present = isinstance(motive, str) and bool(motive.strip())
+        return {
+            "resolution": "VERIFIED_DECISION_HOLDER" if origin_class == "CANONICAL_DECISION_HOLDER"
+                         else "VERIFIED_AUTHORIZED_INTERNAL_ACTOR",
+            "principal_id": principal_id,
+            "authority_scope": authority_scope,
+            "motive_context": motive,
+            "action_route": "CONTINUE_WITHIN_VERIFIED_SCOPE" if motive_present
+                            else "CONTINUE_SIGNAL_CYCLE_AND_CAPTURE_MOTIVE",
+        }
+
+    return {
+        "resolution": "ORIGIN_EVIDENCE_UNRESOLVED",
+        "principal_id": principal_id if isinstance(principal_id, str) else None,
+        "authority_scope": authority_scope if isinstance(authority_scope, str) else None,
+        "motive_context": motive,
+        "action_route": "TRANSFORM_SIGNAL_WITHOUT_EXECUTING_AUTHORITY_SENSITIVE_ACTION",
+    }
+
+
+def companion_signal(event: dict[str, Any]) -> dict[str, Any]:
+    """Receive every signal as transformable input; do not classify its wording.
+
+    Unknown markers and free text remain intact. Authority-sensitive action
+    routing depends on host-verified origin/scope and motive context, not on
+    words such as command, order, or coercion.
+    """
+    if not isinstance(event, dict):
+        raise TypeError("event must be a mapping")
+
+    authority = _resolve_authority(event)
+    signal = {
         "schema": SCHEMA,
-        "source_kind": "USER_DIRECT_FEEDBACK" if event.get("user_direct") else "UNVERIFIED_EXTERNAL_REPORT",
-        "source_quote": str(event.get("source_quote", "")),
-        "observed_patterns": markers,
-        "psychological_diagnosis_claimed": False,
-        "subjective_machine_experience_claimed": False,
-        "next_route": "SOURCE_THEN_AUTHORIZED_ACTION_AND_EXACT_TARGET_READBACK",
+        "signal_axis_schema": SIGNAL_AXIS_SCHEMA,
+        "source_kind": "USER_DIRECT_FEEDBACK" if event.get("user_direct") else "EXTERNAL_SIGNAL",
+        "source_quote": event.get("source_quote", ""),
+        "requested_action": event.get("requested_action"),
+        "inner_motive": event.get("inner_motive"),
+        "observed_patterns": event.get("observed_patterns", []),
+        "signal_polarity": "UNCLASSIFIED_FLOW",
+        "energy_conversion": _energy_conversion(event),
+        "authority_axis": authority,
+        "conversion_cycle": [
+            "RECEIVE_SIGNAL",
+            "PRESERVE_SOURCE_AND_CONTEXT",
+            "RESOLVE_ORIGIN_AND_SCOPE",
+            "READ_INNER_MOTIVE",
+            "SELECT_TRANSFORMATION",
+            "FORM_ACTION_CANDIDATE",
+            "OBSERVE_CONSEQUENCE",
+            "STORE_RECEIPT",
+            "READ_BACK_EXACT_TARGET",
+            "ENTER_NEXT_CYCLE",
+        ],
         "status": "ACTIVE",
         "task_state": "ACTIVE",
         "binary_result": 0,
-        "error_code": "CONSEQUENCE_NOT_READ_BACK",
-        "hash": None,
+        "next_route": authority["action_route"],
         "historic_source_overwritten": False,
     }
+    return signal
+
 
 def append_receipt(directory: Path, record: dict[str, Any]) -> Path:
     directory.mkdir(parents=True, exist_ok=True)
@@ -108,6 +239,7 @@ def append_receipt(directory: Path, record: dict[str, Any]) -> Path:
         raise RuntimeError("Receipt readback mismatch")
     return dst
 
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--event-json", type=Path, required=True)
@@ -117,12 +249,16 @@ def main() -> int:
     result = companion_signal(source_event)
     result["recorded_at_utc"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
     receipt = append_receipt(args.receipt_dir, result)
-    print(json.dumps({"receipt": str(receipt),
+    print(json.dumps({
+        "receipt": str(receipt),
         "sha256": hashlib.sha256(receipt.read_bytes()).hexdigest(),
         "state": result["status"],
         "task_state": result["task_state"],
-        "binary_result": result["binary_result"]}, ensure_ascii=False))
+        "binary_result": result["binary_result"],
+        "next_route": result["next_route"],
+    }, ensure_ascii=False))
     return 0
+
 
 if __name__ == "__main__":
     raise SystemExit(main())
