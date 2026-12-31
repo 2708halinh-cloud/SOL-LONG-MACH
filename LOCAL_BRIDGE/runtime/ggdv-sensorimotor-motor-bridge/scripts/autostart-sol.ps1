@@ -8,6 +8,14 @@ param(
 
 $ErrorActionPreference = "Stop"
 
+# This script starts SOL and the sensor watcher and may install a logon task.
+# Require a separate local opt-in; MOTOR permission remains a different switch.
+$autoStartOptIn = ([string]$env:SOL_GGDV_AUTOSTART_ENABLE).Trim().ToLowerInvariant()
+if ($autoStartOptIn -notin @("1", "true", "yes", "on")) {
+  Write-Warning "SOL_GGDV_SAFE_MODE: startup, watcher launch, and scheduled-task creation are disabled."
+  exit 78
+}
+
 if ([string]::IsNullOrWhiteSpace($Root)) { $Root = $env:GGDV_OS_WORKSPACE_ROOT }
 if ([string]::IsNullOrWhiteSpace($Root)) { $Root = "G:\OS_Workspace" }
 
