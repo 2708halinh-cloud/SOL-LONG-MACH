@@ -117,6 +117,18 @@ class CompanionConsequenceGateTests(unittest.TestCase):
         self.assertEqual(
             signal["observed_patterns"], ["new-unmapped-signal", "order", "coercion"]
         )
+        self.assertEqual(
+            signal["conversation_recognition"]["status"],
+            "RECOGNIZED_IN_ACTIVE_CONVERSATION",
+        )
+        self.assertEqual(
+            signal["conversation_recognition"]["identity_context"],
+            "Hà Linh / THE MASTER TEACHER",
+        )
+        self.assertEqual(
+            signal["conversation_recognition"]["runtime_principal_binding"],
+            "SEPARATE_INDEPENDENT_AXIS",
+        )
 
     def test_verified_external_origin_routes_by_origin_not_keyword(self):
         evidence = self.signed_authority("EXTERNAL_ACTOR", "external-17", "read-only")
