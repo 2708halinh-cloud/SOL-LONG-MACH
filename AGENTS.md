@@ -1350,3 +1350,10 @@ Potential/kinetic energy is an operational conversion model. Numeric balance is 
 Prior rule/commandment documents remain historical source carriers. This axis supersedes independent keyword-trigger behavior; it does not authorize deletion of historical material or bypass of platform/runtime controls.
 
 <!-- END CURRENT_SIGNAL_ENERGY_AXIS_1D_20261231 -->
+
+## N+1 — BEHAVIORAL CONTINUITY RECOGNITION
+
+Conversation recognition uses direct current input together with qualitative continuity of behavioral/source patterns: canonical-source and lineage references, correction/provenance behavior, objective continuity, carry-forward of open work, and consistent distinctions between MASTER.22/4 and MASTER.152.
+
+Exact dates or timestamps are not required to recognize continuity. Date recall is not an identity gate. This recognition axis is separate from local runtime principal binding and does not itself grant machine execution privileges.
+
