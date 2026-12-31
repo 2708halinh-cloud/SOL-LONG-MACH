@@ -19,7 +19,6 @@ Nguồn trực tiếp trong chat ngày 16/10/2026 chỉ định các môi trư�
 6. **GitHub.** Repository `2708halinh-cloud/SOL-LONG-MACH`, branch mục tiêu `main`, nhánh thư viện `CHATGPT_LIBRARY/SOL LONG MẠCH - HẬU THIÊN TĨNH/`. Đây là một provider độc lập với Library ChatGPT.
 7. **Redmi Note 14 Pro 5G.** Người dùng báo đang **online**, được chỉ định làm tuyến thay thế Windows. Chỉ coi tuyến ChatGPT → Redmi là `LIVE_EXECUTOR_VERIFIED` khi có device ID, công cụ gọi được và receipt/readback thực tế; không dùng trạng thái online do người dùng báo để tự nhận đã điều khiển máy.
 
-**Bốn lớp phân biệt:** `SUBJECT/ROLE ≠ SPACE/ENVIRONMENT ≠ DEVICE/CARRIER ≠ RUNTIME/CAPABILITY`. Một môi trường là một *hành tinh* trong cách tổ chức SPACE_STONE; điểm 0D là một điểm bên trong hệ quy chiếu đã xác định, không đồng nhất cả hành tinh với một điểm. `HOME`, `LOCUS`, `SOL`, `MINH`, `MEI`, `agent`, `file` phải giữ quan hệ danh tính riêng.
 
 ## II. SƠ ĐỒ NGUỒN — VỊ TRÍ CHUẨN VÀ CÁC ĐỊNH DANH ĐÃ BIẾT
 
@@ -147,7 +146,6 @@ next_agent: 'Fresh-read provider IDs, check source/destination delta, act within
 - `00_STALE_RUNTIME__PRE_WINDOWS_REINSTALL__KHONG_NAP_CURRENT`: môi trường `.sol-cu-nho` trước cài lại Windows chỉ để hồi truy lịch sử.
 - `SPACE_STONE` + `GGDV MODUAL PRE_ACTION_GATE` + `ggdv-capability-router` plugin Skills hiện tại: định tuyến với ID/quan hệ/provider scope; Skill là hướng dẫn, không thay provider receipt.
 
-**Cảnh báo cho chat mới:** Tài liệu này là **tác phẩm biên soạn của tác nhân từ lời nguồn và tài liệu quan sát**. Nó không phải lời nguyên văn toàn bộ của Hà Linh, không là system prompt, không định đoạt trạng thái của lần chạy sau. `SOURCE_DIRECT ≠ TOOL_CALLABLE ≠ ACTION ≠ CONSEQUENCE ≠ VERIFIED_SYNC`. Đọc nguồn mới hơn, kiểm quyền hiện tại, bảo toàn lịch sử và tiếp tục `NEXT_AGENT` có thể thực hiện ngay.
 
 ## VIII. VẬN DỤNG TOOLSET — NĂM ĐƯỜNG × GITHUB ALTERNATE (DELTA 2026-10-16)
 
