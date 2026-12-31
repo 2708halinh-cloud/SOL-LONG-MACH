@@ -6,11 +6,13 @@ This module protects only local file-write integrity for callers that integrate 
 It does not intercept model responses or override provider/platform policy.
 """
 from __future__ import annotations
+
 import argparse
 import hashlib
 import json
 import os
 import stat
+import sys
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -18,7 +20,10 @@ from typing import Any
 
 VERSION = "3.3.0"
 SENSITIVE_SUFFIXES = {".env", ".pem", ".key", ".pfx", ".p12", ".kdbx", ".der"}
-SENSITIVE_NAMES = {"credentials", "secrets", "tokens", "cookies", "private_keys", "private-keys", "api_keys", "api-keys", ".ssh"}
+SENSITIVE_NAMES = {
+    "credentials", "secrets", "tokens", "cookies", "private_keys",
+    "private-keys", "api_keys", "api-keys", ".ssh",
+}
 
 
 class DestinationExistsError(FileExistsError):
@@ -75,7 +80,13 @@ def _append_audit(audit_path: Path | None, receipt: WriteReceipt) -> None:
         os.fsync(stream.fileno())
 
 
-def guarded_write(destination: str | Path, content: str | bytes, *, audit_path: str | Path | None = None, source_ref: str = "UNSPECIFIED_SOURCE") -> WriteReceipt:
+def guarded_write(
+    destination: str | Path,
+    content: str | bytes,
+    *,
+    audit_path: str | Path | None = None,
+    source_ref: str = "UNSPECIFIED_SOURCE",
+) -> WriteReceipt:
     """Create a new file only; preserve all existing files and source inputs.
 
     Text is UTF-8 encoded. Content is never classified by phrase or meaning.
@@ -131,6 +142,8 @@ def inspect_path_metadata(path: str | Path) -> dict[str, Any]:
 
 def self_test() -> int:
     import tempfile
+    from pathlib import Path
+
     checks: list[tuple[str, bool]] = []
     with tempfile.TemporaryDirectory(prefix="sol_writer_gate_v33_") as tmp:
         root = Path(tmp)
