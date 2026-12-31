@@ -320,22 +320,6 @@ Every listed source path was fetched after its write; its current blob SHA is re
 - R-014 run `48976480292`: local emitter exposed two separate issues: OP_RESULT did not receive task_state derived from the durable checkpoint, and the test imported `continuity_guard.Checkpoint` while the emitter checked `runtime.continuity_guard.Checkpoint`, causing Python class-identity mismatch. The emitter now injects the binary task state; the test imports the canonical package path. Both exact changes were read back. Final run `48976687497` passed all three R-014 workflow steps, including all 14 local-emitter tests.
 - These earlier failures remain evidence and are not relabeled as successes; final passing runs are distinct later executions.
 
-### 4. Runtime scope boundary
-
-PROVED:
-- GitHub canonical Python sources and tests were updated and fetched back.
-- GitHub-hosted CI compiled and ran the modified code.
-- Current task-state output from Tesseract mainboard is ACTIVE or CLOSED_TASK; binary result reflects whether a verified action occurred in the cycle.
-- The local emitter derives task state from the durable checkpoint and requires exact local evidence for OP_RESULT.
-
-NOT PROVED:
-- Windows `G:\OS_Workspace` bytes were not changed by these GitHub commits.
-- The local Hybrid AI `.codex` runtime or a ChatGPT-hosted runtime has not been shown to load these GitHub changes.
-- CI runs validate the repository-hosted test environment; they do not prove installation/deployment on the user's physical PC.
-
-The Windows write lane remains blocked by the actual Desktop Commander quota message recorded above. Do not retry that route while the provider message instructs not to retry/reconnect. Continue other independent carriers and retain exact-target readback requirements for each.
-
-
 ## ADDITIONAL REPOSITORY ENTRYPOINTS — RAW ERROR / BINARY TRUTH — 2026-12-12
 
 A second inventory pass found two more active repository-root entrypoints. Both were appended (prior content preserved), fetched after write, and checked for the hard-lock marker, NOT_YET marker, CLOSED_TASK evidence rule, and OPEN=0 task-state rule.
@@ -453,11 +437,6 @@ All carry `CURRENT BINARY TASK-STATE CORRECTION — SOURCE_DIRECT 2026-12-12` ap
 - Library mirror `CHATGPT_LIBRARY/TESSERACT_6D_ARCHITECTURE_20261026/MOTHERBOARD_ARCHITECTURE.md`: blob `e5f82c2b24116f3c15ce7aee471c52dcdf9e97a8`.
 - Library mirror `.../OS_WORK/tools/TESSERACT_OS_6D/README.md`: blob `8ae90addb9601d75c29824c5f46e30904b5c4a3a`.
 - Library mirror `.../OS_WORK/tools/TESSERACT_OS_6D/MOTHERBOARD_ARCHITECTURE.md`: blob `a73c8827b4c4c82eabf577d747478dd9e9ba07e2`.
-
-### 6. Separate Windows carrier
-
-The Windows local file `G:\OS_Workspace\AGENTS.md` remains a separate carrier. No Windows write/readback receipt exists for this hard lock. Desktop Commander previously returned its exact monthly-usage-limit message and instructed not to retry or reconnect; do not retry that route. GitHub commits and passing GitHub-hosted CI do not prove the local Windows file or local Hybrid AI runtime has received or loaded these changes.
-
 
 <!-- BEGIN CURRENT SOURCE-DIRECT SEMANTIC CORRECTION — 2026-12-31 -->
 ## CURRENT SEMANTICS — OPEN / ACTIVE / FALSE / 0 / T0
