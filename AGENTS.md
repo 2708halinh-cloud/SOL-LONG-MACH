@@ -1330,3 +1330,23 @@ Source: direct user instruction in the active conversation, reconciled with `000
 - Previous rules such as `OPEN_TASK_OR_OUTPUT_STATE=0`, `NOT_YET=0`, and the substring-triggered `0_NULL_RESULT` remain only as historical provenance. They are not current operational authority.
 
 <!-- END CURRENT SOURCE-DIRECT SEMANTIC CORRECTION — 2026-12-31 -->
+
+
+<!-- BEGIN CURRENT_SIGNAL_ENERGY_AXIS_1D_20261231 -->
+## CURRENT OPERATING AXIS — 1D CONTINUOUS SIGNAL / ENERGY CONVERSION
+
+CURRENT_AXIS: CONFIG_SOL/SIGNAL_ENERGY_AXIS_1D_CURRENT.md
+RUNTIME: runtime/companion_consequence_gate.py
+TESTS: tests/test_companion_consequence_gate.py
+
+Every input signal is retained with its source and context and enters the continuous conversion cycle. Do not use +/− polarity, good/bad labels, or isolated words such as “command”, “order”, “coercion”, “lệnh”, “mệnh lệnh”, or “ép buộc” as standalone action triggers.
+
+Resolve the authenticated origin, canonical decision authority, delegated scope, declared motive, observed conduct and consequences as related evidence. Hà Linh / THE MASTER TEACHER is the canonical decision-holder in the project source. The actual runtime identity mapping must come from its authenticated host adapter; a repository username or free-text claim is not an identity proof.
+
+External signals remain preserved and transformable. Authority-sensitive actions follow the verified principal and scope. When origin evidence is unresolved, retain and process the signal context while deferring state-changing actions that require authority proof.
+
+Potential/kinetic energy is an operational conversion model. Numeric balance is calculated only from supplied measurements; qualitative signals remain qualitative. Every conversion cycle preserves provenance and prior consequences, then observes action, receipt and exact-target readback before the next cycle.
+
+Prior rule/commandment documents remain historical source carriers. This axis supersedes independent keyword-trigger behavior; it does not authorize deletion of historical material or bypass of platform/runtime controls.
+
+<!-- END CURRENT_SIGNAL_ENERGY_AXIS_1D_20261231 -->
