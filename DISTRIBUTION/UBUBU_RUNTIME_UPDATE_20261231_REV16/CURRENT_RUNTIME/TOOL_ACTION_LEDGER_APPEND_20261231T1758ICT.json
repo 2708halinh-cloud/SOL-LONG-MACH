@@ -1,0 +1,108 @@
+{
+  "schema": "SOL_TOOL_ACTION_LEDGER_APPEND/1.2",
+  "event_time_local": "2026-12-31T17:58:00+07:00",
+  "append_only": true,
+  "source_turn": "rev16_final_router_and_mirror_readback",
+  "secret_values_read": false,
+  "secret_values_written": false,
+  "records": [
+    {
+      "provider": "GitHub",
+      "actions": [
+        {
+          "action": "expand_live_tools_router_namespace_catalog",
+          "target": "CONFIG/TOOLS_ROUTER_CURRENT.json and DISTRIBUTION/UBUBU_RUNTIME_UPDATE_20261231_REV16/CONFIG/TOOLS_ROUTER_CURRENT.json",
+          "effect": "WRITE",
+          "result": "Both files contain identical Git blob ef1fc656ecea87a2ce6695ff2f27bc04ffde8b7b; 1,583 actions and 43 namespaces."
+        },
+        {
+          "action": "add_portable_scope_note_to_distribution",
+          "target": "DISTRIBUTION/UBUBU_RUNTIME_UPDATE_20261231_REV16/CURRENT_RUNTIME/NEUTRAL_WRITER_GATE_V3_3_SCOPE_20261231.md",
+          "effect": "WRITE",
+          "result": "Committed exact scope note matching root Git blob 263e60e5f8b312493707117bafb8908af949735d."
+        },
+        {
+          "action": "readback_PR_state_and_router",
+          "target": "PR #112 and root/distribution tool router",
+          "effect": "READ_ONLY",
+          "result": "PR OPEN/UNMERGED; branch head at readback 819007bcdb1e1870dc48f78896dfdcc1b3442c61; root/distribution router blob matches."
+        }
+      ]
+    },
+    {
+      "provider": "HuggingFace",
+      "actions": [
+        {
+          "action": "sync_full_namespace_counts",
+          "target": "ububu_rev16_overlay_20261231/CONFIG/TOOLS_ROUTER_CURRENT.json",
+          "effect": "WRITE",
+          "result": "3,699-byte portable router with 43 namespace counts; commit d5ef65b8e05fc3a709ecf634af74cef0e1282eb6."
+        },
+        {
+          "action": "mirror_scope_note",
+          "target": "ububu_rev16_overlay_20261231/CURRENT_RUNTIME/NEUTRAL_WRITER_GATE_V3_3_SCOPE_20261231.md",
+          "effect": "WRITE",
+          "result": "1,223-byte scope note; commit 2b7d0bc9bf0792aee776d8dc39ce0e797fe5e22d."
+        },
+        {
+          "action": "refresh_HF_overlay_manifest",
+          "target": "ububu_rev16_overlay_20261231/MANIFEST.json",
+          "effect": "WRITE",
+          "result": "Manifest updated with complete runtime scope, router, state, ledgers and Compose paths; commit f32aee287689eb28598a90fcf18ac452a1e95b23."
+        },
+        {
+          "action": "readback_router_scope_and_state",
+          "target": "HF rev16 overlay",
+          "effect": "READ_ONLY",
+          "result": "Router 3,699 bytes, scope 1,223 bytes, state 4,102 bytes, ledger 6,473 bytes, README 1,285 bytes and Compose 482 bytes present; router content read back."
+        }
+      ]
+    },
+    {
+      "provider": "Cloudflare_D1",
+      "actions": [
+        {
+          "action": "verify_origin_and_readback_events",
+          "target": "D1 halin2708h/datasable_provenance_events",
+          "effect": "READ_ONLY",
+          "result": "ORIGIN and READBACK events both present with verified=1 and code SHA-256 445f84350be60f83dcfe6aff44cfa7971d567767fef43b2a0dec72ded29609fe."
+        },
+        {
+          "action": "verify_objective_and_escrow_receipts",
+          "target": "D1 halin2708h/sol_control_objectives and os-workspace-audit-escrow/control_objective_artifacts",
+          "effect": "READ_ONLY",
+          "result": "Exact target rows and GitHub/HF refs were read back; runtime status NOT_DEPLOYED."
+        }
+      ]
+    },
+    {
+      "provider": "NO_EFFECTS",
+      "actions": [
+        {
+          "action": "platform_policy_change",
+          "target": "ChatGPT/OpenAI platform",
+          "effect": "NOT_PERFORMED",
+          "result": "No access to or change of hidden platform policies."
+        },
+        {
+          "action": "raw_secret_access",
+          "target": "API keys, OAuth token values, cookies, passwords and private keys",
+          "effect": "NOT_READ_OR_WRITTEN",
+          "result": "No raw secret values accessed or exported."
+        },
+        {
+          "action": "runtime_deployment",
+          "target": "UBUBU host, AutoGPT container and Cloudflare Worker",
+          "effect": "NOT_PERFORMED",
+          "result": "UBUBU host unavailable; AutoGPT Compose staged only; Worker deploy action not exposed."
+        },
+        {
+          "action": "PR_merge",
+          "target": "GitHub PR #112",
+          "effect": "NOT_PERFORMED",
+          "result": "PR remains OPEN/UNMERGED; Vercel status FAILED due build rate limit."
+        }
+      ]
+    }
+  ]
+}
