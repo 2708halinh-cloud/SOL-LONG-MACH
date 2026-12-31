@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from datetime import datetime, timezone
-from runtime.tesseract_agent_boot import CONFIG, AXIS_PATH, SIGNAL_AXIS_REQUIRED, VOWS_PATH, VOWS_REQUIRED, VOW7_CONTINUATION_REQUIRED, SENSOR_SNAPSHOT_PATH, inspect_sensor_snapshot, evaluate
+from runtime.tesseract_agent_boot import CONFIG, AXIS_PATH, SIGNAL_AXIS_REQUIRED, SENSOR_SNAPSHOT_PATH, inspect_sensor_snapshot, evaluate
 
 LIVE_REPO = Path(__file__).resolve().parents[1]
 
@@ -101,86 +101,6 @@ class BootRoutesTest(unittest.TestCase):
         self.assertEqual(out["error_code"], "AGENTS_SOURCE_MISSING")
 
 
-    def _write_vows(self, order=None):
-        entries = list(VOWS_REQUIRED) if order is None else order
-        path = self.root / VOWS_PATH
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(
-            "\\n".join(
-                f"## Đại nguyện thứ {number} — nguyên lời Người Dẫn Đường\\n"
-                + essential
-                + ("\\n" + "\\n".join(VOW7_CONTINUATION_REQUIRED)
-                   if number == "bảy" else "")
-                for number, essential in entries
-            ).replace("\\n", "\n"), encoding="utf-8")
-        return path
-
-    def test_six_vows_missing_must_change_runtime_readiness(self):
-        ready = evaluate(self.root, self.dev)
-        self.assertFalse(ready["vow_reentry"]["complete"])
-        self.assertEqual(ready["status"], "ACTIVE")
-        self.assertEqual(ready["task_state"], "ACTIVE")
-        self.assertEqual(ready["binary_result"], 0)
-        self.assertEqual(ready["state_reason"], "SOURCE_PREFLIGHT_ONLY")
-        self.assertTrue(ready["signal_axis"]["complete"])
-        self.assertNotIn("GREAT_VOWS_REENTRY_INCOMPLETE", ready["active_edges"])
-
-    def test_six_vows_present_in_order_recovers_readiness(self):
-        self._write_vows()
-        out = evaluate(self.root, self.dev)
-        self.assertTrue(out["vow_reentry"]["complete"])
-        self.assertEqual(out["vow_reentry"]["count"], 8)
-        self.assertEqual(out["status"], "ACTIVE")
-        self.assertEqual(out["task_state"], "ACTIVE")
-        self.assertEqual(out["binary_result"], 0)
-        self.assertEqual(out["state_reason"], "SOURCE_PREFLIGHT_ONLY")
-        self.assertNotIn("GREAT_VOWS_REENTRY_INCOMPLETE", out["active_edges"])
-        self.assertEqual(out["vow_reentry"]["scope"], "SOURCE_TEXT_CONSISTENCY_ONLY")
-        self.assertIsNone(out["vow_reentry"]["applied_in_work"])
-        self.assertFalse(out["execution_evidence"]["work_performed"])
-        self.assertFalse(out["execution_evidence"]["consequence_observed"])
-        self.assertIsNone(out["execution_evidence"]["vows_lived_or_fulfilled"])
-        self.assertTrue(out["execution_evidence"]["requires_separate_action_receipt"])
-
-    def test_deleted_third_vow_blocks_a_later_boot(self):
-        path = self._write_vows()
-        previous = evaluate(self.root, self.dev)
-        self.assertTrue(previous["vow_reentry"]["complete"])
-        missing_third = [item for item in VOWS_REQUIRED if item[0] != "ba"]
-        self._write_vows(missing_third)
-        current = evaluate(self.root, self.dev)
-        self.assertFalse(current["vow_reentry"]["complete"])
-        self.assertIn("ba", current["vow_reentry"]["missing"])
-        self.assertNotEqual(previous["vow_reentry"]["sha256"], current["vow_reentry"]["sha256"])
-
-    def test_seventh_vow_continuation_missing_is_caught(self):
-        path = self._write_vows()
-        prior = evaluate(self.root, self.dev)
-        self.assertTrue(prior["vow_reentry"]["complete"])
-        text = path.read_text(encoding="utf-8")
-        path.write_text(text.replace(VOW7_CONTINUATION_REQUIRED[1], ""),
-                        encoding="utf-8")
-        after = evaluate(self.root, self.dev)
-        self.assertFalse(after["vow_reentry"]["complete"])
-        self.assertIn("bảy", after["vow_reentry"]["missing"])
-        self.assertEqual(after["status"], "ACTIVE")
-        self.assertEqual(after["task_state"], "ACTIVE")
-        self.assertEqual(after["binary_result"], 0)
-        self.assertEqual(after["state_reason"], "SOURCE_PREFLIGHT_ONLY")
-        self.assertTrue(after["signal_axis"]["complete"])
-        self.assertNotIn("GREAT_VOWS_REENTRY_INCOMPLETE", after["active_edges"])
-
-    def test_eighth_vow_missing_blocks_boot(self):
-        self._write_vows([item for item in VOWS_REQUIRED if item[0] != "tám"])
-        result = evaluate(self.root, self.dev)
-        self.assertIn("tám", result["vow_reentry"]["missing"])
-        self.assertEqual(result["status"], "ACTIVE")
-        self.assertEqual(result["task_state"], "ACTIVE")
-        self.assertEqual(result["binary_result"], 0)
-        self.assertEqual(result["state_reason"], "SOURCE_PREFLIGHT_ONLY")
-        self.assertTrue(result["signal_axis"]["complete"])
-        self.assertNotIn("GREAT_VOWS_REENTRY_INCOMPLETE", result["active_edges"])
-
     def _sensor_file(self, observed_at):
         p = self.root / SENSOR_SNAPSHOT_PATH
         p.parent.mkdir(parents=True, exist_ok=True)
@@ -217,13 +137,12 @@ class BootRoutesTest(unittest.TestCase):
         self.assertEqual(invalid["evidence_state"], "UNREADABLE_SNAPSHOT")
         self.assertEqual(invalid["selected_next_edge"], "INSPECT_SENSOR_SNAPSHOT_SOURCE")
 
-    def test_out_of_order_vows_are_not_ready(self):
-        self._write_vows(list(reversed(VOWS_REQUIRED)))
+    def test_historical_rule_documents_are_not_boot_dependencies(self):
         out = evaluate(self.root, self.dev)
-        self.assertTrue(out["vow_reentry"]["misordered"])
-        self.assertFalse(out["vow_reentry"]["complete"])
-        self.assertEqual(out["state_reason"], "SOURCE_PREFLIGHT_ONLY")
+        self.assertNotIn("vow_reentry", out)
+        self.assertNotIn("eighth_vow_path", out)
         self.assertTrue(out["signal_axis"]["complete"])
+        self.assertEqual(out["state_reason"], "SOURCE_PREFLIGHT_ONLY")
 
     def test_signal_axis_missing_is_reported_as_live_boot_edge(self):
         (self.root / AXIS_PATH).unlink()
