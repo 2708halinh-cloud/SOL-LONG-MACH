@@ -1,0 +1,48 @@
+{
+  "schema": "SOL_TOOL_ACTION_LEDGER_APPEND/1.0",
+  "event_id": "SOL-20261231-REV13-READBACK-AND-PACKAGE-VERIFY",
+  "recorded_at": "2026-12-31",
+  "actions": [
+    {
+      "id": "A16",
+      "target": "GitHub PR #112",
+      "operation": "get_pr_info + combined status",
+      "effect": "READ_ONLY",
+      "result": "SUCCESS_WITH_PENDING_CHECK",
+      "evidence": "PR is open and mergeable; Vercel status context is pending; no merge performed."
+    },
+    {
+      "id": "A17",
+      "target": "GitHub branch catalog and runtime files",
+      "operation": "fetch_file exact-target readback",
+      "effect": "READ_ONLY",
+      "result": "SUCCESS",
+      "evidence": "Index readback 1,583 actions / 43 namespaces; 4 parts contain 396, 396, 396 and 395 entries; runtime helper, tests and rev13 delta read back."
+    },
+    {
+      "id": "A18",
+      "target": "Tool catalog redaction validation",
+      "operation": "scan serialized catalog for email/token/account-link patterns",
+      "effect": "READ_ONLY",
+      "result": "PASS_WITH_FALSE_POSITIVE_CLASSIFIED",
+      "evidence": "12 broad-regex hits were OData annotations n@odata.nextLink/n@odata.type, not email addresses; decoded action contracts have zero email-address matches; zero bearer-token, provider-token-prefix or account-link-ID matches."
+    },
+    {
+      "id": "A19",
+      "target": "UBUBU overlay test suite",
+      "operation": "python -m unittest discover",
+      "effect": "READ_ONLY",
+      "result": "PASS",
+      "evidence": "5 dialogue continuity tests passed."
+    },
+    {
+      "id": "A20",
+      "target": "UBUBU updated archive",
+      "operation": "create additive archive + compare original member hashes + exact overlay readback",
+      "effect": "LOCAL_FILE_CREATION",
+      "result": "SUCCESS",
+      "evidence": "All 73 original source members preserved byte-for-byte; 11 additive update files included; overlay contents read back exactly."
+    }
+  ],
+  "state_rule": "The Vercel status remains pending and the PR remains unmerged. Local UBUBU archive creation does not activate UBUBU or AutoGPT on the host."
+}
