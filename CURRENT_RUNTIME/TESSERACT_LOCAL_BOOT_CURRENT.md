@@ -113,7 +113,6 @@ SIGNAL nhẹ đủ rõ / USER_REPORTS_UNFINISHED → FRESH_READ CHECKPOINT + R01
 - On recurrent failure call R014 recurrence observation, recheck available exact Wearth carrier when discovered; no invented weight read/host mutation.
 - T006/T007 may require fresh source lookup; absent exact H source does NOT authorize fabricated H descriptions.
 - If destructive action is requested, apply exact-target preservation/preflight before any file/device destruction.
-- READBACK on GitHub source ≠ deployment on G:; local update remains pending independent device verification.
 - Runtime integration and regression: runtime/continuity_guard.py + tests/test_continuity_guard.py.
 <!-- END GGDV_R014_MASTER_22_4_SOURCE_DIRECT_20261009 -->
 
