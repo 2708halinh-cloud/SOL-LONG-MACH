@@ -24,7 +24,6 @@ description: Kích hoạt khi @TIME_STONE, @Sol Long Mạch, bắt đầu dự �
 
 ## Phân giải mâu thuẫn 2 nguồn
 
-`XÓA/BỎ CƠ CHẾ GÂY LỖI KHỎI MẠCH CURRENT` ≠ `XÓA VẬT CHỨNG LỊCH SỬ`.
 
 - Được thay thế/ghi đè **các nhãn hiện hành, INDEX/cache, bản chiếu CURRENT, luật quyết định lỗi đã xác minh**; có thể cắt đường gọi tới cơ chế `SUBRITETIED`.
 - Không xóa hoặc ghi lại dấu RAW, bản gốc, thư mục lịch sử, event_id, timestamp gốc, source/hash, correction và hậu quả. Xóa artifact dẫn xuất chỉ khi provenance, bản thay thế và đường khôi phục đã được xác minh.
