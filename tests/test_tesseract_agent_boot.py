@@ -31,6 +31,22 @@ class BootRoutesTest(unittest.TestCase):
         self.assertIn("AGENTS_CONTUNE_MD_NOT_FOUND", out["active_edges"])
         self.assertFalse(out["plus"]["exists"])
         self.assertFalse((self.root / "AGENTS_CONTUNE.md").exists())
+        discovery = out["plus"]["source_discovery"]
+        self.assertEqual(discovery["state"], "OPEN_EXACT_SOURCE_BYTES_NOT_FETCHED")
+        self.assertEqual(
+            discovery["verified_lineage_reference"]["verified_mapping"]["AGENTS_CONTUNE"],
+            "ITEM mang ký hiệu .MASTER.22/4",
+        )
+        self.assertEqual(
+            discovery["verified_lineage_reference"]["verified_mapping"]["AGENT_CONTUNE"],
+            "ITEM mang ký hiệu .MASTER.152",
+        )
+
+    def test_singular_agent_contune_is_not_bound_to_plural_plus(self):
+        (self.root / "AGENT_CONTUNE.md").write_text("MASTER.152 ONLY", encoding="utf-8")
+        out = evaluate(self.root, self.dev)
+        self.assertFalse(out["plus"]["exists"])
+        self.assertIn("AGENTS_CONTUNE_MD_NOT_FOUND", out["active_edges"])
 
     def test_exact_contune_and_fresh_main(self):
         a = evaluate(self.root, self.dev)
