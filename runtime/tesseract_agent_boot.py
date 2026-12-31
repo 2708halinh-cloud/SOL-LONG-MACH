@@ -10,6 +10,8 @@ from pathlib import Path, PurePosixPath
 
 CONFIG = "CONFIG_SOL/TESSERACT_AGENT_BOOT_ROUTES_CURRENT.json"
 AXIS_PATH = "CONFIG_SOL/SIGNAL_ENERGY_AXIS_1D_CURRENT.md"
+NEURAL_ARCH_PATH = "CONFIG_SOL/NEURAL_ARCHITECTURE_BINDING_CURRENT.md"
+NEURAL_ARCH_REQUIRED = ("SENSORY INPUT", "W_positions", "P_momenta", "HAMILTONIAN_RUNTIME = NOT_RUN", "READBACK / RESTORE CHECK")
 SIGNAL_AXIS_REQUIRED = ("TÍN HIỆU ĐI VÀO", "NHẬN DIỆN CHỦ THỂ PHÁT", "ĐỌC ĐỘNG CƠ", "HỆ QUẢ", "TIẾP NỐI")
 SCHEMA = "GGDV_TESSERACT_AGENT_BOOT_ROUTES/1.0"
 AFFECT_SOURCE_PATHS = (
@@ -45,6 +47,38 @@ def inspect_signal_axis(root: Path) -> dict:
     return {**baseline, "complete": not missing, "missing": missing,
             "selected_next_edge": "CONTINUE_SIGNAL_CONVERSION" if not missing
                                   else "RECONCILE_SIGNAL_AXIS_SOURCE"}
+
+
+def inspect_neural_architecture(root: Path, cfg: dict) -> dict:
+    """Read and validate the current neuron design binding without claiming execution."""
+    neural_cfg = cfg.get("neural_architecture", {})
+    if neural_cfg.get("source_path") != NEURAL_ARCH_PATH:
+        raise ValueError("NEURAL_ARCHITECTURE_POINTER_MISMATCH")
+    source = read_source(root, NEURAL_ARCH_PATH)
+    baseline = {
+        **source,
+        "mode": neural_cfg.get("mode"),
+        "runtime_claim": neural_cfg.get("runtime_claim"),
+        "scope": "CURRENT_NEURAL_DESIGN_BINDING",
+    }
+    if not source["exists"]:
+        return {
+            **baseline,
+            "complete": False,
+            "missing": list(NEURAL_ARCH_REQUIRED),
+            "selected_next_edge": "READ_OR_RESTORE_NEURAL_ARCHITECTURE_BINDING",
+        }
+    text = (root / NEURAL_ARCH_PATH).read_text(encoding="utf-8")
+    missing = [marker for marker in NEURAL_ARCH_REQUIRED if marker not in text]
+    return {
+        **baseline,
+        "complete": not missing,
+        "missing": missing,
+        "selected_next_edge": "CONTINUE_1D_NEURAL_SIGNAL_ROUTE" if not missing
+                              else "RECONCILE_NEURAL_ARCHITECTURE_BINDING",
+        "runtime_execution": "NOT_ASSERTED",
+        "historical_digital_experiment": "HISTORICAL_SOURCE_EVIDENCE_ONLY",
+    }
 
 
 def inspect_sensor_snapshot(root: Path, now: datetime | None = None) -> dict:
@@ -97,6 +131,7 @@ def evaluate(repo_root: Path, test_dev_root: Path | None = None) -> dict:
     axis_cfg = cfg.get("signal_conversion_axis", {})
     if axis_cfg.get("source_path") != AXIS_PATH:
         raise ValueError("SIGNAL_AXIS_POINTER_MISMATCH")
+    neural_architecture = inspect_neural_architecture(root, cfg)
     if cfg.get("separates_from") != "ROOT_NEUTRAL_USB_IMAGE_WRITER":
         raise ValueError("BOOT_ROLE_COLLISION")
     target = cfg["hands"]["target"]
@@ -113,6 +148,7 @@ def evaluate(repo_root: Path, test_dev_root: Path | None = None) -> dict:
     azure_index = read_source(root, azure_cfg["index"])
     azure_router = read_source(root, azure_cfg["read_only_router"])
     signal_axis = inspect_signal_axis(root)
+    neural_architecture = inspect_neural_architecture(root, cfg)
     sensorimotor_readback = inspect_sensor_snapshot(root)
     affect_sources = [read_source(root, p) for p in AFFECT_SOURCE_PATHS]
     dev = device_metadata(test_dev_root if test_dev_root is not None else Path("/dev"))
@@ -126,6 +162,7 @@ def evaluate(repo_root: Path, test_dev_root: Path | None = None) -> dict:
             "azure_devops": {"toolset": azure_source, "index": azure_index, "router": azure_router,
                              "provider_connected": False, "executed": False}},
         "signal_axis": signal_axis,
+        "neural_architecture": neural_architecture,
         "sensorimotor_readback": sensorimotor_readback,
         "status": "ACTIVE",
         "task_state": "ACTIVE",
@@ -133,7 +170,9 @@ def evaluate(repo_root: Path, test_dev_root: Path | None = None) -> dict:
         "binary_result": 0,
         "state_reason": ("AGENTS_SOURCE_MISSING" if not main["exists"] else
                          "SIGNAL_AXIS_MISSING" if not signal_axis["exists"] else
-                         "SIGNAL_AXIS_INCOMPLETE" if not signal_axis["complete"] else "SOURCE_PREFLIGHT_ONLY"),
+                         "SIGNAL_AXIS_INCOMPLETE" if not signal_axis["complete"] else
+                         "NEURAL_ARCHITECTURE_MISSING" if not neural_architecture["exists"] else
+                         "NEURAL_ARCHITECTURE_INCOMPLETE" if not neural_architecture["complete"] else "SOURCE_PREFLIGHT_ONLY"),
         "error_code": ("AGENTS_SOURCE_MISSING" if not main["exists"] else
                        "SIGNAL_AXIS_MISSING" if not signal_axis["exists"] else None),
         "hash": None,
@@ -145,6 +184,7 @@ def evaluate(repo_root: Path, test_dev_root: Path | None = None) -> dict:
             *([] if azure_index["exists"] else ["AZURE_DEVOPS_TOOLSET_INDEX_NOT_FOUND"]),
             *([] if azure_router["exists"] else ["AZURE_DEVOPS_TOOLSET_ROUTER_NOT_FOUND"]),
             *([] if signal_axis["complete"] else ["SIGNAL_ENERGY_AXIS_INCOMPLETE"]),
+            *([] if neural_architecture["complete"] else ["NEURAL_ARCHITECTURE_BINDING_INCOMPLETE"]),
             *([] if all(item["exists"] for item in affect_sources) else ["AFFECT_SENSOR_SOURCE_NOT_FOUND"]),
             *([] if dev["observed"] else ["HOST_DEV_READBACK_NOT_AVAILABLE"])
         ],
@@ -159,7 +199,8 @@ def main() -> int:
     args = parser.parse_args()
     result = evaluate(args.root)
     print(json.dumps(result, ensure_ascii=False, indent=2))
-    return 0 if result["agent"]["exists"] and result["signal_axis"]["complete"] else 2
+    return 0 if (result["agent"]["exists"] and result["signal_axis"]["complete"]
+                 and result["neural_architecture"]["complete"]) else 2
 
 if __name__ == "__main__":
     raise SystemExit(main())
