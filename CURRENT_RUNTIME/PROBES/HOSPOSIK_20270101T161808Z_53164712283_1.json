@@ -1,0 +1,90 @@
+{
+  "schema": "SOL_EXTERNAL_ENDPOINT_PROBE/2.0",
+  "observed_at": "2027-01-01T16:18:06.903Z",
+  "source": "GitHub-hosted runner; not the user device",
+  "proxy": {
+    "host": "160.187.171.100",
+    "port": 29400,
+    "purpose": "PAC-configured HTTP forward proxy",
+    "tcp": {
+      "reachable": true,
+      "local_address": "10.0.130.101",
+      "local_port": 53492,
+      "retryable": false,
+      "attempts": 1
+    },
+    "connect_to_origin": {
+      "status": 502,
+      "proxy_authenticate": null,
+      "header_preview": "HTTP/1.0 502 Bad Gateway\r\nConnection: close\r\nContent-type: text/html; charset=utf-8",
+      "retryable": false,
+      "attempts": 1
+    }
+  },
+  "origin": {
+    "host": "gambbrazil.gambbrazil.fun",
+    "port": 443,
+    "tcp": {
+      "reachable": false,
+      "error": "ENOTFOUND",
+      "retryable": false,
+      "attempts": 1
+    },
+    "dns": {
+      "A": {
+        "http_status": 200,
+        "dns_status": 0,
+        "answers": [],
+        "retryable": false,
+        "attempts": 1
+      },
+      "AAAA": {
+        "http_status": 200,
+        "dns_status": 0,
+        "answers": [],
+        "retryable": false,
+        "attempts": 1
+      },
+      "CNAME": {
+        "http_status": 200,
+        "dns_status": 0,
+        "answers": [],
+        "retryable": false,
+        "attempts": 1
+      },
+      "TXT": {
+        "http_status": 200,
+        "dns_status": 0,
+        "answers": [
+          {
+            "type": 16,
+            "data": "\"v=spf1 include:_spf.mail.hostinger.com ~all\"",
+            "ttl": 3600
+          },
+          {
+            "type": 16,
+            "data": "\"v=HOSPOSIK1; service=agent-dns-memory-router; scope=local; public_endpoint=pending\"",
+            "ttl": 3600
+          }
+        ],
+        "retryable": false,
+        "attempts": 1
+      }
+    },
+    "tls": {
+      "error": "ENOTFOUND",
+      "message": "getaddrinfo ENOTFOUND gambbrazil.gambbrazil.fun",
+      "retryable": false,
+      "attempts": 1
+    },
+    "websocket_unauthenticated": {
+      "error": "ENOTFOUND",
+      "message": "getaddrinfo ENOTFOUND gambbrazil.gambbrazil.fun",
+      "retryable": false,
+      "attempts": 1
+    }
+  },
+  "pac_source": "https://github.com/2708halinh-cloud/Api/blob/main/proxi",
+  "credentials_sent": false,
+  "classification": "HOSPOSIK_PUBLIC_DNS_UNBOUND"
+}
